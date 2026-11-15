@@ -32,7 +32,10 @@ docs/
 research/
 wiki/
 tools/
-data/
+data/*
+# ...except the definition files the auth and world servers ship beside their program (their project files copy
+# data/definitions into the publish output; LandmarkEmulator.Definitions/DefinitionsConfig.cs).
+!data/definitions/
 
 # Projects not published by docker/Dockerfile (desktop, capture, tests, local host).
 LandmarkEmulator.Tests/

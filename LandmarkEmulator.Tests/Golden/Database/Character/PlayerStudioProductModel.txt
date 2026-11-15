@@ -1,0 +1,85 @@
+# EF Core model of CharacterContext entity PlayerStudioProductModel (table player_studio_product): IEntityType.ToDebugString(LongDefault) of the design-time model, MySQL provider, MariaDB 11.4. Tests/Database/ModelTests.cs.
+EntityType: PlayerStudioProductModel
+  Properties: 
+    Id (ulong) Required PK AfterSave:Throw ValueGenerated.OnAdd
+      Annotations: 
+        MySql:ValueGenerationStrategy: IdentityColumn
+        Relational:ColumnName: id
+        Relational:ColumnType: bigint(20) unsigned
+    Approvals (uint) Required
+      Annotations: 
+        Relational:ColumnName: approvals
+        Relational:ColumnType: int(10) unsigned
+    CreatedAt (DateTime) Required
+      Annotations: 
+        Relational:ColumnName: createdAt
+        Relational:ColumnType: datetime
+    Description (string) Required ValueGenerated.OnAdd
+      Annotations: 
+        Relational:ColumnName: description
+        Relational:ColumnType: varchar(1024)
+        Relational:DefaultValue: 
+    Headline (string) Required ValueGenerated.OnAdd
+      Annotations: 
+        Relational:ColumnName: headline
+        Relational:ColumnType: varchar(256)
+        Relational:DefaultValue: 
+    ItemType (uint) Required ValueGenerated.OnAdd
+      Annotations: 
+        Relational:ColumnName: itemType
+        Relational:ColumnType: int(10) unsigned
+        Relational:DefaultValue: 2
+    ListedAt (DateTime?)
+      Annotations: 
+        Relational:ColumnName: listedAt
+        Relational:ColumnType: datetime
+    Name (string) Required ValueGenerated.OnAdd
+      Annotations: 
+        Relational:ColumnName: name
+        Relational:ColumnType: varchar(128)
+        Relational:DefaultValue: 
+    OwnerGuid (ulong) Required Index
+      Annotations: 
+        Relational:ColumnName: ownerGuid
+        Relational:ColumnType: bigint(20) unsigned
+    Price (uint) Required
+      Annotations: 
+        Relational:ColumnName: price
+        Relational:ColumnType: int(10) unsigned
+    Rejections (uint) Required
+      Annotations: 
+        Relational:ColumnName: rejections
+        Relational:ColumnType: int(10) unsigned
+    Status (byte) Required
+      Annotations: 
+        Relational:ColumnName: status
+        Relational:ColumnType: tinyint(3) unsigned
+    Tags (string) Required ValueGenerated.OnAdd
+      Annotations: 
+        Relational:ColumnName: tags
+        Relational:ColumnType: varchar(512)
+        Relational:DefaultValue: 
+    TemplateId (ulong) Required Index
+      Annotations: 
+        Relational:ColumnName: templateId
+        Relational:ColumnType: bigint(20) unsigned
+    WorldId (uint) Required ValueGenerated.OnAdd
+      Annotations: 
+        Relational:ColumnName: worldId
+        Relational:ColumnType: int(10) unsigned
+        Relational:DefaultValue: 0
+  Keys: 
+    Id PK
+      Annotations: 
+        Relational:Name: PRIMARY
+  Indexes: 
+    OwnerGuid
+      Annotations: 
+        Relational:Name: ownerGuid
+    TemplateId
+      Annotations: 
+        Relational:Name: templateId
+  Annotations: 
+    QueryFilter: p => ((((value(LandmarkEmulator.Database.Character.CharacterContext).GalleryWorldId == 0) OrElse (p.ItemType != 3)) OrElse (p.WorldId == 0)) OrElse (p.WorldId == value(LandmarkEmulator.Database.Character.CharacterContext).GalleryWorldId))
+    Relational:Schema: 
+    Relational:TableName: player_studio_product

@@ -13,6 +13,8 @@
     <ProjectReference Include="..\LandmarkEmulator.AuthServer\LandmarkEmulator.AuthServer.csproj" />
     <ProjectReference Include="..\LandmarkEmulator.Gateway\LandmarkEmulator.Gateway.csproj" />
     <ProjectReference Include="..\LandmarkEmulator.Shared\LandmarkEmulator.Shared.csproj" />
+    <ProjectReference Include="..\LandmarkEmulator.Protocol\LandmarkEmulator.Protocol.csproj" />
+    <ProjectReference Include="..\LandmarkEmulator.Definitions\LandmarkEmulator.Definitions.csproj" />
     <ProjectReference Include="..\LandmarkEmulator.WorldServer\LandmarkEmulator.WorldServer.csproj" />
   </ItemGroup>
 

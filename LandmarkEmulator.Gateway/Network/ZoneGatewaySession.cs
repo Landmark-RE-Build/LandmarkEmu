@@ -1,8 +1,5 @@
 using LandmarkEmulator.Database.Character.Model;
-using LandmarkEmulator.Gateway.Network.Message;
 using LandmarkEmulator.Shared.Game;
-using System;
-using System.Collections.Generic;
 using System.Threading;
 
 namespace LandmarkEmulator.Gateway.Network

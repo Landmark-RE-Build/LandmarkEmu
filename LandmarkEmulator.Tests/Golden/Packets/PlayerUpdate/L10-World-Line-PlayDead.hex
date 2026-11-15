@@ -1,0 +1,5 @@
+# An emote chat line (ChatFromStringId): what the subject is sent (LineAndPoseGoldenTests).
+## packet 0: ChatBase (opcode bytes 1300), 43 bytes
+00000000  13 00 04 00 01 0C 80 7D 00 00 00 00 C8 CE 08 00
+00000010  01 00 00 00 00 00 00 00 00 00 00 00 00 00 00 00
+00000020  00 00 00 00 00 00 00 00 00 00 00

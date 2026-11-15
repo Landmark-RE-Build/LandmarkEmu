@@ -1,0 +1,3 @@
+# TargetBase 0xB5 fed through the receive path: set, remove, remove all, unhandled, short, long, empty (TargetGoldenTests).
+## packet 0: TargetBase (opcode bytes B500), 9 bytes
+00000000  B5 00 07 00 08 00 00 00 01

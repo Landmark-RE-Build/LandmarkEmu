@@ -1,0 +1,9 @@
+# Dev command treestream (usage: treestream [metres]): per line '> line: replies, A <packets to the admin> B <packets to the other player> | thrown | other log levels | closed', then replies, the dev commands' log lines and the packets (DevCommandGoldenTests).
+> treestream: replies 0, A 0, B 0
+  log I DevAlpha tree stream: range 400 m (drop 480 m), nothing held (re-zoning, on hold or not in the world)
+  log I DevBravo tree stream: range 400 m (drop 480 m), nothing held (re-zoning, on hold or not in the world)
+  log I Dev command run for 2 player(s): treestream
+> treestream 128: replies 0, A 0, B 0
+  log I DevAlpha tree stream: range 128 m (drop 208 m), nothing held (re-zoning, on hold or not in the world)
+  log I DevBravo tree stream: range 128 m (drop 208 m), nothing held (re-zoning, on hold or not in the world)
+  log I Dev command run for 2 player(s): treestream 128

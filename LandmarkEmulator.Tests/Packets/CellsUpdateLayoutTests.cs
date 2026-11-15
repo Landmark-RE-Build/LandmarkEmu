@@ -1,9 +1,4 @@
 using LandmarkEmulator.Parser;
-using LandmarkEmulator.WorldServer.Game.Terrain;
-using System;
-using System.Collections.Generic;
-using System.IO;
-using Xunit;
 
 namespace LandmarkEmulator.Tests.Packets
 {

@@ -1,15 +1,9 @@
-using LandmarkEmulator.Internal.Commerce;
-using NLog;
-using System;
-using System.Collections.Generic;
-using System.IO;
-using System.Linq;
 using System.Text.Json;
 
 namespace LandmarkEmulator.CommerceServer
 {
     /// <summary>
-    /// Build contests in the commerce service (were Game/Contests.cs in each world; world-channel-service.md §5.1: one
+    /// Build contests in the commerce service (were Game/Economy/Contests.cs in each world; world-channel-service.md §5.1: one
     /// Competition tab for everyone, entries from several worlds). The client side is unchanged:
     /// <list type="bullet">
     /// <item>RatingBase 0x1D RequestContestsRequest → 0x1E RequestContestsReply (the Contest window's drop-down, data source
@@ -81,7 +75,7 @@ namespace LandmarkEmulator.CommerceServer
         /// <summary>
         /// A contest vote (AddVote "Contests"; body ours: string item id, u64 site — the site on the voter's world): counted
         /// once per player for each entry of that site in a contest that is voting; the reply carries the site's contest
-        /// vote total (Contests.Vote + Ratings.HandleAddVote's reply).
+        /// vote total (Contests.Vote + Ratings.AddVote's reply).
         /// </summary>
         public void Vote(WorldLink world, CommerceClientRequest request)
         {
@@ -138,7 +132,10 @@ namespace LandmarkEmulator.CommerceServer
                     File.WriteAllBytes(Path.Combine(ShotFolder, $"{contest.Id}_{caller.World}_{submit.Site}_{i}.bin"), submit.Screenshots[i]);
                 hub.SendGalleryStatus(caller.World, submit.Site);
             }
-            hub.SendClient(world, caller, ClientPackets.ContestEntryResults(ok, submit.SiteName, contest?.Name ?? submit.Contest));
+            hub.SendClient(world, caller, ZoneWire.Encode(new ClaimsSubmitContestEntryResults
+            {
+                Success = ok, SiteName = submit.SiteName ?? "", ContestName = contest?.Name ?? submit.Contest ?? ""
+            }));
             log.Info($"{caller.Name} (world {caller.World}) entered site {submit.Site} into \"{submit.Contest}\": " +
                 (ok ? $"ok ({submit.Screenshots.Count} screenshot(s))" : !submit.Allowed ? "refused (too many entries too fast)"
                     : !listed ? "refused (not published to the gallery)" : "refused") + ".");

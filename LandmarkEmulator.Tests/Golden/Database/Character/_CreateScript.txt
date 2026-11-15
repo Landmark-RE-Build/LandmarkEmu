@@ -1,0 +1,286 @@
+# DDL of CharacterContext: Database.GenerateCreateScript(), MySQL provider (Pomelo), MariaDB 11.4. Tests/Database/ModelTests.cs.
+ALTER DATABASE CHARACTER SET utf8mb4;
+
+
+CREATE TABLE `character` (
+    `id` bigint(20) unsigned NOT NULL DEFAULT 0,
+    `accountId` bigint(20) unsigned NOT NULL DEFAULT 0,
+    `name` varchar(50) CHARACTER SET utf8mb4 NULL DEFAULT '',
+    `gender` tinyint(3) unsigned NOT NULL DEFAULT 0,
+    `race` tinyint(3) unsigned NOT NULL DEFAULT 0,
+    `skinTint` int(10) unsigned NOT NULL DEFAULT 0,
+    `profileTypeId` int(10) unsigned NOT NULL DEFAULT 0,
+    `lastServerId` bigint(20) unsigned NOT NULL DEFAULT 0,
+    `lastOnline` datetime NULL,
+    `createTime` datetime NOT NULL DEFAULT current_timestamp(),
+    `deleteTime` datetime NULL,
+    `originalName` varchar(50) CHARACTER SET utf8mb4 NULL,
+    `zoneId` int(10) unsigned NOT NULL DEFAULT 406,
+    `loginCount` int(10) unsigned NOT NULL DEFAULT 0,
+    `playedMinutes` int(10) unsigned NOT NULL DEFAULT 0,
+    `bio` varchar(512) CHARACTER SET utf8mb4 NOT NULL DEFAULT '',
+    `chatBubbleFg` int(10) unsigned NOT NULL DEFAULT 16777215,
+    `chatBubbleBg` int(10) unsigned NOT NULL DEFAULT 13951728,
+    `chatBubbleSize` int(10) unsigned NOT NULL DEFAULT 1,
+    `positionX` float NOT NULL DEFAULT 0,
+    `positionY` float NOT NULL DEFAULT 0,
+    `positionZ` float NOT NULL DEFAULT 0,
+    `rotationX` float NOT NULL DEFAULT 0,
+    `rotationY` float NOT NULL DEFAULT 0,
+    `rotationZ` float NOT NULL DEFAULT 0,
+    `rotationW` float NOT NULL DEFAULT 0,
+    CONSTRAINT `PK_character` PRIMARY KEY (`id`)
+) CHARACTER SET=utf8mb4;
+
+
+CREATE TABLE `character_action_slot` (
+    `characterId` bigint(20) unsigned NOT NULL,
+    `barId` int(10) unsigned NOT NULL,
+    `slotId` int(10) unsigned NOT NULL,
+    `type` int(10) unsigned NOT NULL DEFAULT 0,
+    `value` bigint(20) unsigned NOT NULL DEFAULT 0,
+    CONSTRAINT `PRIMARY` PRIMARY KEY (`characterId`, `barId`, `slotId`)
+) CHARACTER SET=utf8mb4;
+
+
+CREATE TABLE `character_friend` (
+    `characterId` bigint(20) unsigned NOT NULL,
+    `friendId` bigint(20) unsigned NOT NULL,
+    CONSTRAINT `PRIMARY` PRIMARY KEY (`characterId`, `friendId`)
+) CHARACTER SET=utf8mb4;
+
+
+CREATE TABLE `character_ignore` (
+    `characterId` bigint(20) unsigned NOT NULL,
+    `ignoredId` bigint(20) unsigned NOT NULL,
+    `name` varchar(64) CHARACTER SET utf8mb4 NOT NULL DEFAULT '',
+    CONSTRAINT `PRIMARY` PRIMARY KEY (`characterId`, `ignoredId`)
+) CHARACTER SET=utf8mb4;
+
+
+CREATE TABLE `character_inventory_filter` (
+    `characterId` bigint(20) unsigned NOT NULL,
+    `filterId` int(10) unsigned NOT NULL,
+    `name` varchar(255) CHARACTER SET utf8mb4 NOT NULL,
+    `filterString` varchar(2048) CHARACTER SET utf8mb4 NOT NULL,
+    CONSTRAINT `PRIMARY` PRIMARY KEY (`characterId`, `filterId`)
+) CHARACTER SET=utf8mb4;
+
+
+CREATE TABLE `character_npc_flag` (
+    `characterId` bigint(20) unsigned NOT NULL,
+    `npcId` varchar(64) CHARACTER SET utf8mb4 NOT NULL,
+    `key` varchar(64) CHARACTER SET utf8mb4 NOT NULL,
+    `value` int(11) NOT NULL,
+    CONSTRAINT `PRIMARY` PRIMARY KEY (`characterId`, `npcId`, `key`)
+) CHARACTER SET=utf8mb4;
+
+
+CREATE TABLE `character_objective` (
+    `characterId` bigint(20) unsigned NOT NULL,
+    `objectiveId` int(10) unsigned NOT NULL,
+    `achievementId` int(10) unsigned NOT NULL,
+    `state` tinyint(3) unsigned NOT NULL,
+    `current` int(10) unsigned NOT NULL,
+    CONSTRAINT `PRIMARY` PRIMARY KEY (`characterId`, `objectiveId`)
+) CHARACTER SET=utf8mb4;
+
+
+CREATE TABLE `character_palette_entry` (
+    `characterId` bigint(20) unsigned NOT NULL,
+    `slot` int(10) unsigned NOT NULL,
+    `type` int(10) unsigned NOT NULL,
+    `value` bigint(20) unsigned NOT NULL,
+    CONSTRAINT `PRIMARY` PRIMARY KEY (`characterId`, `slot`)
+) CHARACTER SET=utf8mb4;
+
+
+CREATE TABLE `character_preference` (
+    `characterId` bigint(20) unsigned NOT NULL,
+    `kind` int(10) unsigned NOT NULL,
+    `xml` blob NOT NULL,
+    `updatedAt` datetime NOT NULL,
+    CONSTRAINT `PRIMARY` PRIMARY KEY (`characterId`, `kind`)
+) CHARACTER SET=utf8mb4;
+
+
+CREATE TABLE `character_recipe` (
+    `characterId` bigint(20) unsigned NOT NULL,
+    `recipeId` int(10) unsigned NOT NULL,
+    CONSTRAINT `PRIMARY` PRIMARY KEY (`characterId`, `recipeId`)
+) CHARACTER SET=utf8mb4;
+
+
+CREATE TABLE `character_unlock` (
+    `characterId` bigint(20) unsigned NOT NULL,
+    `kind` int(10) unsigned NOT NULL,
+    `value` int(10) unsigned NOT NULL,
+    CONSTRAINT `PRIMARY` PRIMARY KEY (`characterId`, `kind`, `value`)
+) CHARACTER SET=utf8mb4;
+
+
+CREATE TABLE `guild` (
+    `id` bigint(20) unsigned NOT NULL,
+    `name` varchar(64) CHARACTER SET utf8mb4 NOT NULL,
+    `motd` varchar(512) CHARACTER SET utf8mb4 NOT NULL DEFAULT '',
+    `leaderId` bigint(20) unsigned NOT NULL,
+    `createTime` datetime NOT NULL,
+    `description` varchar(1024) CHARACTER SET utf8mb4 NOT NULL DEFAULT '',
+    `appData` varchar(2048) CHARACTER SET utf8mb4 NOT NULL DEFAULT '',
+    `ranks` text CHARACTER SET utf8mb4 NULL,
+    `log` mediumtext CHARACTER SET utf8mb4 NULL,
+    CONSTRAINT `PRIMARY` PRIMARY KEY (`id`)
+) CHARACTER SET=utf8mb4;
+
+
+CREATE TABLE `guild_member` (
+    `characterId` bigint(20) unsigned NOT NULL,
+    `guildId` bigint(20) unsigned NOT NULL,
+    `rankId` int(10) unsigned NOT NULL,
+    CONSTRAINT `PRIMARY` PRIMARY KEY (`characterId`)
+) CHARACTER SET=utf8mb4;
+
+
+CREATE TABLE `mail` (
+    `id` bigint(20) unsigned NOT NULL AUTO_INCREMENT,
+    `recipientGuid` bigint(20) unsigned NOT NULL,
+    `senderGuid` bigint(20) unsigned NOT NULL,
+    `senderName` varchar(64) CHARACTER SET utf8mb4 NOT NULL DEFAULT '',
+    `subject` varchar(128) CHARACTER SET utf8mb4 NOT NULL DEFAULT '',
+    `body` varchar(4096) CHARACTER SET utf8mb4 NOT NULL DEFAULT '',
+    `sentAt` datetime NOT NULL,
+    `isRead` tinyint(1) NOT NULL DEFAULT FALSE,
+    `attachments` varchar(256) CHARACTER SET utf8mb4 NOT NULL DEFAULT '',
+    `kind` int(10) unsigned NOT NULL,
+    CONSTRAINT `PRIMARY` PRIMARY KEY (`id`)
+) CHARACTER SET=utf8mb4;
+
+
+CREATE TABLE `player_studio_product` (
+    `id` bigint(20) unsigned NOT NULL AUTO_INCREMENT,
+    `ownerGuid` bigint(20) unsigned NOT NULL,
+    `templateId` bigint(20) unsigned NOT NULL,
+    `itemType` int(10) unsigned NOT NULL DEFAULT 2,
+    `name` varchar(128) CHARACTER SET utf8mb4 NOT NULL DEFAULT '',
+    `description` varchar(1024) CHARACTER SET utf8mb4 NOT NULL DEFAULT '',
+    `headline` varchar(256) CHARACTER SET utf8mb4 NOT NULL DEFAULT '',
+    `tags` varchar(512) CHARACTER SET utf8mb4 NOT NULL DEFAULT '',
+    `price` int(10) unsigned NOT NULL,
+    `status` tinyint(3) unsigned NOT NULL,
+    `approvals` int(10) unsigned NOT NULL,
+    `rejections` int(10) unsigned NOT NULL,
+    `createdAt` datetime NOT NULL,
+    `listedAt` datetime NULL,
+    `worldId` int(10) unsigned NOT NULL DEFAULT 0,
+    CONSTRAINT `PRIMARY` PRIMARY KEY (`id`)
+) CHARACTER SET=utf8mb4;
+
+
+CREATE TABLE `player_studio_review` (
+    `id` bigint(20) unsigned NOT NULL AUTO_INCREMENT,
+    `productId` bigint(20) unsigned NOT NULL,
+    `reviewerGuid` bigint(20) unsigned NOT NULL,
+    `verdict` int(10) unsigned NOT NULL,
+    `createdAt` datetime NOT NULL,
+    CONSTRAINT `PRIMARY` PRIMARY KEY (`id`)
+) CHARACTER SET=utf8mb4;
+
+
+CREATE TABLE `showcase_digest_run` (
+    `id` bigint(20) unsigned NOT NULL AUTO_INCREMENT,
+    `slot` varchar(32) CHARACTER SET utf8mb4 NOT NULL,
+    `ranAt` datetime NOT NULL,
+    `mails` int(10) unsigned NOT NULL,
+    CONSTRAINT `PRIMARY` PRIMARY KEY (`id`)
+) CHARACTER SET=utf8mb4;
+
+
+CREATE TABLE `showcase_follow` (
+    `id` bigint(20) unsigned NOT NULL AUTO_INCREMENT,
+    `followerGuid` bigint(20) unsigned NOT NULL,
+    `creatorGuid` bigint(20) unsigned NOT NULL,
+    `creatorName` varchar(64) CHARACTER SET utf8mb4 NOT NULL DEFAULT '',
+    `tags` varchar(160) CHARACTER SET utf8mb4 NOT NULL DEFAULT '',
+    `followedAt` datetime NOT NULL,
+    CONSTRAINT `PRIMARY` PRIMARY KEY (`id`)
+) CHARACTER SET=utf8mb4;
+
+
+CREATE TABLE `template` (
+    `id` bigint(20) unsigned NOT NULL AUTO_INCREMENT,
+    `ownerGuid` bigint(20) unsigned NOT NULL,
+    `authorName` varchar(64) CHARACTER SET utf8mb4 NOT NULL DEFAULT '',
+    `name` varchar(128) CHARACTER SET utf8mb4 NOT NULL DEFAULT '',
+    `tags` varchar(512) CHARACTER SET utf8mb4 NOT NULL DEFAULT '',
+    `sizeX` int(10) unsigned NOT NULL,
+    `sizeY` int(10) unsigned NOT NULL,
+    `sizeZ` int(10) unsigned NOT NULL,
+    `materials` varchar(1024) CHARACTER SET utf8mb4 NOT NULL DEFAULT '',
+    `blocks` longblob NOT NULL,
+    `createdAt` datetime NOT NULL,
+    CONSTRAINT `PRIMARY` PRIMARY KEY (`id`)
+) CHARACTER SET=utf8mb4;
+
+
+CREATE TABLE `character_customisation` (
+    `id` bigint(20) unsigned NOT NULL DEFAULT 0,
+    `slot` int(10) unsigned NOT NULL DEFAULT 0,
+    `option` int(10) unsigned NOT NULL DEFAULT 0,
+    `tint` int(10) unsigned NOT NULL DEFAULT 0,
+    CONSTRAINT `PRIMARY` PRIMARY KEY (`id`, `slot`),
+    CONSTRAINT `FK__character_customisation_id__character_id` FOREIGN KEY (`id`) REFERENCES `character` (`id`) ON DELETE CASCADE
+) CHARACTER SET=utf8mb4;
+
+
+CREATE TABLE `character_item` (
+    `id` bigint(20) unsigned NOT NULL,
+    `characterId` bigint(20) unsigned NOT NULL DEFAULT 0,
+    `itemDefinitionId` int(10) unsigned NOT NULL DEFAULT 0,
+    `count` int(10) unsigned NOT NULL DEFAULT 0,
+    `container` int(10) unsigned NOT NULL DEFAULT 0,
+    `slot` int(10) unsigned NOT NULL DEFAULT 0,
+    `wear` float NOT NULL DEFAULT 0,
+    `tradeableAfter` datetime NULL,
+    `expiresAt` datetime NULL,
+    `autoResupply` tinyint(1) NOT NULL DEFAULT FALSE,
+    CONSTRAINT `PRIMARY` PRIMARY KEY (`id`),
+    CONSTRAINT `FK__character_item_characterId__character_id` FOREIGN KEY (`characterId`) REFERENCES `character` (`id`) ON DELETE CASCADE
+) CHARACTER SET=utf8mb4;
+
+
+CREATE INDEX `accountId` ON `character` (`accountId`);
+
+
+CREATE INDEX `friendId` ON `character_friend` (`friendId`);
+
+
+CREATE INDEX `characterId` ON `character_item` (`characterId`);
+
+
+CREATE UNIQUE INDEX `name` ON `guild` (`name`);
+
+
+CREATE INDEX `guildId` ON `guild_member` (`guildId`);
+
+
+CREATE INDEX `recipientGuid` ON `mail` (`recipientGuid`);
+
+
+CREATE INDEX `ownerGuid` ON `player_studio_product` (`ownerGuid`);
+
+
+CREATE INDEX `templateId` ON `player_studio_product` (`templateId`);
+
+
+CREATE UNIQUE INDEX `productReviewer` ON `player_studio_review` (`productId`, `reviewerGuid`);
+
+
+CREATE UNIQUE INDEX `slot` ON `showcase_digest_run` (`slot`);
+
+
+CREATE UNIQUE INDEX `follow` ON `showcase_follow` (`followerGuid`, `creatorGuid`, `tags`);
+
+
+CREATE INDEX `ownerGuid` ON `template` (`ownerGuid`);
+
+

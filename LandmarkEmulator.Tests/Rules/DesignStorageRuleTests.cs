@@ -1,16 +1,7 @@
-using LandmarkEmulator.Database.Character.Model;
-using LandmarkEmulator.Tests.Support;
-using LandmarkEmulator.WorldServer.Game;
-using System;
-using System.Collections.Concurrent;
-using System.Collections.Generic;
-using System.Reflection;
-using Xunit;
-
 namespace LandmarkEmulator.Tests.Rules
 {
     /// <summary>
-    /// Design storage (Game/Templates.cs): Player Studio designs take no storage while PlayerStudioDesignsFreeStorage is on
+    /// Design storage (Game/Construction/Templates.cs): Player Studio designs take no storage while PlayerStudioDesignsFreeStorage is on
     /// (live: wiki Designs, bought designs don't count toward the limit; developers' Hotfix Notes 17 Oct 2014, designs
     /// submitted to Player Studio no longer count against Voxel Storage). The database is never reached: the marketplace
     /// set and the owner's unlocks are filled in memory.
@@ -30,7 +21,7 @@ namespace LandmarkEmulator.Tests.Rules
             MarketField.SetValue(null, new HashSet<ulong> { Listed });
             GalleryField.SetValue(null, new HashSet<ulong>());
             // The owner's unlocks as loaded (none): no Player Studio purchases, so no copy lookup in the database.
-            var cache = (ConcurrentDictionary<ulong, HashSet<(uint Kind, uint Value)>>)Private.Field(typeof(Unlocks), "cache");
+            var cache = Unlocks.CacheForTests;
             cache.TryAdd(Owner, new HashSet<(uint Kind, uint Value)>());
         }
 
@@ -88,7 +79,7 @@ namespace LandmarkEmulator.Tests.Rules
         {
             world.Config.DesignsFollowAccount = false;
             var session = world.Session(Owner, "NewMe");
-            Assert.Equal(0, Templates.AdoptAccountDesigns(session));
+            Assert.Equal(0, Templates.AdoptAccountDesigns(session.Player));
         }
 
         /// <summary>A bought copy is recognised by its product's source design: same name, size and materials.</summary>

@@ -1,0 +1,26 @@
+# LandmarkEmulator.WorldServer.Game.Progression.DailyGoals.All: the hard-coded table as recorded (Support/DefinitionsDump.cs explains the format)
+shape: list
+count: 21
+[
+  {"Id":663,"Lumens":30,"NameText":575703,"ObjectiveText":575727,"Required":5},
+  {"Id":664,"Lumens":30,"NameText":575704,"ObjectiveText":575728,"Required":5},
+  {"Id":665,"Lumens":45,"NameText":575705,"ObjectiveText":575240,"Required":5},
+  {"Id":666,"Lumens":40,"NameText":575706,"ObjectiveText":575736,"Required":50},
+  {"Id":667,"Lumens":30,"NameText":575707,"ObjectiveText":575129,"Required":25},
+  {"Id":668,"Lumens":30,"NameText":575708,"ObjectiveText":575130,"Required":25},
+  {"Id":669,"Lumens":30,"NameText":575709,"ObjectiveText":575131,"Required":25},
+  {"Id":670,"Lumens":30,"NameText":575710,"ObjectiveText":575132,"Required":25},
+  {"Id":671,"Lumens":30,"NameText":575711,"ObjectiveText":575133,"Required":25},
+  {"Id":672,"Lumens":30,"NameText":575712,"ObjectiveText":575134,"Required":25},
+  {"Id":673,"Lumens":30,"NameText":575713,"ObjectiveText":575135,"Required":25},
+  {"Id":674,"Lumens":35,"NameText":575714,"ObjectiveText":575270,"Required":16000},
+  {"Id":675,"Lumens":40,"NameText":575715,"ObjectiveText":575270,"Required":16000},
+  {"Id":676,"Lumens":40,"NameText":575716,"ObjectiveText":575317,"Required":4000},
+  {"Id":677,"Lumens":30,"NameText":575717,"ObjectiveText":575158,"Required":25},
+  {"Id":678,"Lumens":30,"NameText":575718,"ObjectiveText":575159,"Required":25},
+  {"Id":679,"Lumens":30,"NameText":575719,"ObjectiveText":575160,"Required":25},
+  {"Id":680,"Lumens":30,"NameText":575720,"ObjectiveText":575161,"Required":25},
+  {"Id":681,"Lumens":30,"NameText":575721,"ObjectiveText":575162,"Required":25},
+  {"Id":682,"Lumens":30,"NameText":575722,"ObjectiveText":575163,"Required":25},
+  {"Id":683,"Lumens":30,"NameText":575723,"ObjectiveText":575164,"Required":25}
+]

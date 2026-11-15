@@ -1,8 +1,5 @@
 using LandmarkEmulator.Shared.Configuration;
 using Microsoft.Extensions.Hosting;
-using NLog;
-using System;
-using System.Threading;
 using System.Threading.Tasks;
 
 namespace LandmarkEmulator.WorldChannel

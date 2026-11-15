@@ -1,26 +1,33 @@
-using LandmarkEmulator.Tests.Support;
-using LandmarkEmulator.WorldServer.Game;
-using LandmarkEmulator.WorldServer.Network;
-using LandmarkEmulator.WorldServer.Network.Message;
-using System.Collections.Generic;
-using System.Linq;
-using System.Text.RegularExpressions;
-using Xunit;
-
 namespace LandmarkEmulator.Tests.Rules
 {
     /// <summary>
-    /// Dev commands (Game/DevCommands, DevCommands.Usage.cs): every command has a usage line, and a command missing a
+    /// Dev commands (Game/Operations/DevCommands, DevCommands.Usage.cs): every command has a usage line, and a command missing a
     /// required argument, or given one that doesn't parse, answers "usage: …" instead of throwing.
     /// </summary>
     public class DevCommandUsageTests
     {
         private static readonly DevCommands.Source Console = new("test");
 
-        /// <summary>Every top-level case label of the command switch, as the wiki generator reads them (24-space indent).</summary>
+        /// <summary>
+        /// Every case label of the command switches, as the wiki generator reads them: a <c>case "name":</c> on a line of its
+        /// own, in every <c>DevCommands*.cs</c> part (the command groups DevCommands.&lt;Group&gt;.cs, each with its own
+        /// switch). A switch nested inside a command writes its labels with code on the same line, so they are not read.
+        /// </summary>
         private static List<string> CaseLabels()
-            => Regex.Matches(Repo.Read("LandmarkEmulator.WorldServer", "Game", "DevCommands.cs"), "(?m)^ {24}case \"([^\"]+)\":")
+            => Regex.Matches(Repo.ReadAll("LandmarkEmulator.WorldServer", "Game/Operations", "DevCommands*.cs"), "(?m)^\\s+case \"([^\"]+)\":\\s*$")
                 .Select(m => m.Groups[1].Value).ToList();
+
+        /// <summary>
+        /// Each command is a case of exactly one group's switch: <c>DevCommands.RunGroups</c> asks the groups in a fixed
+        /// order, so a name in two of them would only ever run in the first.
+        /// </summary>
+        [Fact]
+        public void EveryCaseLabel_AppearsOnce_AcrossTheParts()
+        {
+            List<string> labels = CaseLabels();
+            Assert.Equal(DevCommands.Usages.Count, labels.Count);
+            Assert.Empty(labels.GroupBy(l => l).Where(g => g.Count() > 1).Select(g => $"{g.Key} x{g.Count()}"), "case labels found more than once");
+        }
 
         [Fact]
         public void EveryCommand_HasAUsageLine_AndEveryUsageLineACommand()
@@ -49,7 +56,7 @@ namespace LandmarkEmulator.Tests.Rules
         [Fact]
         public void EveryCommandWithRequiredArguments_AnswersItsUsage_OnEmptyArguments()
         {
-            var noPlayers = new List<WorldSession>();
+            var noPlayers = new List<Player>();
             var problems = new List<string>();
             foreach (string command in DevCommands.Usages.Keys.Where(c => DevCommands.RequiredArguments(c) > 0))
                 foreach (string line in new[] { command, "@Nobody " + command })
@@ -73,7 +80,7 @@ namespace LandmarkEmulator.Tests.Rules
         [Fact]
         public void ABadArgument_AnswersTheUsage()
         {
-            List<string> replies = DevCommands.Run(new[] { ("timeofday noon", Console) }, new List<WorldSession>());
+            List<string> replies = DevCommands.Run(new[] { ("timeofday noon", Console) }, new List<Player>());
             Assert.Equal(1, replies.Count);
             Assert.True(replies[0].StartsWith("usage: timeofday <hour 0-24> (FormatException"), replies[0]);
         }

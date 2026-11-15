@@ -1,16 +1,3 @@
-using LandmarkEmulator.Tests.Support;
-using LandmarkEmulator.WorldServer.Game;
-using LandmarkEmulator.WorldServer.Network;
-using LandmarkEmulator.WorldServer.Network.Handlers;
-using LandmarkEmulator.WorldServer.Network.Message;
-using LandmarkEmulator.WorldServer.Network.Message.Model;
-using System;
-using System.Collections;
-using System.Collections.Generic;
-using System.Linq;
-using System.Reflection;
-using Xunit;
-
 namespace LandmarkEmulator.Tests.Rules
 {
     /// <summary>
@@ -22,8 +9,7 @@ namespace LandmarkEmulator.Tests.Rules
         private readonly FakeWorld world = new();
         private readonly List<WorldSession> added = new();
 
-        private static IList Players => (IList)Private.Field(typeof(PlayerManager), "players");
-        private static IDictionary Loading => (IDictionary)Private.Field(typeof(PlayerManager), "holds");
+        private static PlayerKeyed Loading => Private.Keyed(typeof(PlayerManager), "holds");
 
         /// <summary>A login hold as Enter makes it (its first drop report counts at once).</summary>
         private static object LoginHold(DateTime since)
@@ -38,7 +24,7 @@ namespace LandmarkEmulator.Tests.Rules
         {
             foreach (WorldSession s in added)
             {
-                Players.Remove(s);
+                PlayerManager.PlayersForTests.Remove(s.Player);
                 Loading.Remove(s);
             }
             world.Dispose();
@@ -48,8 +34,8 @@ namespace LandmarkEmulator.Tests.Rules
         private WorldSession InWorld(ulong guid, string name, bool loading)
         {
             WorldSession s = world.Session(guid, name);
-            s.LoadingScreenDown = !loading;
-            Players.Add(s);
+            s.Player.LoadingScreenDown = !loading;
+            PlayerManager.PlayersForTests.Add(s.Player);
             if (loading)
                 Loading[s] = LoginHold(DateTime.UtcNow);
             added.Add(s);
@@ -67,22 +53,21 @@ namespace LandmarkEmulator.Tests.Rules
         private static void AssertShown(WorldSession session, params ulong[] guids)
         {
             List<ulong> shown = Shown(session);
-            Assert.True(shown.SequenceEqual(guids), $"{session.CharacterName} was shown [{string.Join(", ", shown)}]");
+            Assert.True(shown.SequenceEqual(guids), $"{session.Player.CharacterName} was shown [{string.Join(", ", shown)}]");
         }
 
         private static void Introduce(WorldSession viewer, WorldSession subject)
             => Private.Call(typeof(PlayerManager), "Introduce", viewer, subject);
 
         private static int PendingMovement(WorldSession session)
-            => ((IDictionary)typeof(WorldSession).GetField("pendingMovement", BindingFlags.NonPublic | BindingFlags.Instance)!
-                .GetValue(session)).Count;
+            => session.PendingMovementForTests.Count;
 
         [Theory]
         [InlineData(new byte[] { 0 }, true)]
         [InlineData(new byte[] { 1 }, false)]
         [InlineData(new byte[0], true)]
         public void ClientLoading_ZeroMeansTheScreenDropped(byte[] body, bool left)
-            => Assert.Equal(left, PlayerUpdateLoading.LeftLoading(body));
+            => Assert.Equal(left, Wire.Read<PlayerUpdateLoading>(body).Message.LoadingScreenGone);
 
         [Fact]
         public void WhileLoading_NobodyIsShownEitherWay()
@@ -103,14 +88,14 @@ namespace LandmarkEmulator.Tests.Rules
             WorldSession online = InWorld(0x7011, "Online", loading: false);
             WorldSession newcomer = InWorld(0x7012, "Newcomer", loading: true);
 
-            PlayerManager.LoadingScreenLeft(newcomer);
+            PlayerManager.LoadingScreenLeft(newcomer.Player);
 
-            AssertShown(online, newcomer.PlayerGuid);
-            AssertShown(newcomer, online.PlayerGuid);
+            AssertShown(online, newcomer.Player.PlayerGuid);
+            AssertShown(newcomer, online.Player.PlayerGuid);
             Assert.False(Loading.Contains(newcomer));
 
             // A second drop report (no hold: a later screen with nobody waiting) shows nothing again.
-            PlayerManager.LoadingScreenLeft(newcomer);
+            PlayerManager.LoadingScreenLeft(newcomer.Player);
             Assert.Empty(Shown(online));
             Assert.Empty(Shown(newcomer));
         }
@@ -121,13 +106,13 @@ namespace LandmarkEmulator.Tests.Rules
             WorldSession first = InWorld(0x7021, "First", loading: true);
             WorldSession second = InWorld(0x7022, "Second", loading: true);
 
-            PlayerManager.LoadingScreenLeft(first);
+            PlayerManager.LoadingScreenLeft(first.Player);
             Assert.Empty(Shown(first));
             Assert.Empty(Shown(second));
 
-            PlayerManager.LoadingScreenLeft(second);
-            AssertShown(first, second.PlayerGuid);
-            AssertShown(second, first.PlayerGuid);
+            PlayerManager.LoadingScreenLeft(second.Player);
+            AssertShown(first, second.Player.PlayerGuid);
+            AssertShown(second, first.Player.PlayerGuid);
         }
 
         [Fact]
@@ -136,17 +121,17 @@ namespace LandmarkEmulator.Tests.Rules
             WorldSession online = InWorld(0x7031, "Online", loading: false);
             WorldSession newcomer = InWorld(0x7032, "Newcomer", loading: true);
 
-            MiscHandler.HandleLoading(newcomer, Message(1));   // the loading state starting: nothing
+            FakeWorld.Feed(newcomer, Message(1));   // the loading state starting: nothing
             Assert.Empty(Shown(online));
-            Assert.False(newcomer.LoadingScreenDown);
+            Assert.False(newcomer.Player.LoadingScreenDown);
 
-            MiscHandler.HandleLoading(newcomer, Message(0));
-            Assert.True(newcomer.LoadingScreenDown);
-            AssertShown(online, newcomer.PlayerGuid);
-            AssertShown(newcomer, online.PlayerGuid);
+            FakeWorld.Feed(newcomer, Message(0));
+            Assert.True(newcomer.Player.LoadingScreenDown);
+            AssertShown(online, newcomer.Player.PlayerGuid);
+            AssertShown(newcomer, online.Player.PlayerGuid);
 
             // A later drop with no hold behind it (a pause screen, a re-zone already shown) sends nothing.
-            MiscHandler.HandleLoading(newcomer, Message(0));
+            FakeWorld.Feed(newcomer, Message(0));
             Assert.Empty(Shown(online));
             Assert.Empty(Shown(newcomer));
         }
@@ -156,16 +141,16 @@ namespace LandmarkEmulator.Tests.Rules
         {
             WorldSession online = InWorld(0x7041, "Online", loading: false);
             WorldSession newcomer = InWorld(0x7042, "Newcomer", loading: true);
-            byte[] body = { 0x02, 1, 2, 3 };
+            var body = new MovementFrame(new byte[] { 0x02, 1, 2, 3 });
 
-            PlayerManager.RelayMovement(online, body);
-            PlayerManager.RelayMovement(newcomer, body);
+            PlayerManager.RelayMovement(online.Player, body);
+            PlayerManager.RelayMovement(newcomer.Player, body);
             Assert.Equal(0, PendingMovement(newcomer));
             Assert.Equal(0, PendingMovement(online));
 
-            PlayerManager.LoadingScreenLeft(newcomer);
-            PlayerManager.RelayMovement(online, body);
-            PlayerManager.RelayMovement(newcomer, body);
+            PlayerManager.LoadingScreenLeft(newcomer.Player);
+            PlayerManager.RelayMovement(online.Player, body);
+            PlayerManager.RelayMovement(newcomer.Player, body);
             Assert.Equal(1, PendingMovement(newcomer));
             Assert.Equal(1, PendingMovement(online));
         }
@@ -181,27 +166,22 @@ namespace LandmarkEmulator.Tests.Rules
             Assert.Empty(Shown(online));
 
             Private.Call(typeof(PlayerManager), "ShowOverdue", entered + PlayerManager.LoadingShowLimit + TimeSpan.FromSeconds(1));
-            AssertShown(online, newcomer.PlayerGuid);
-            AssertShown(newcomer, online.PlayerGuid);
+            AssertShown(online, newcomer.Player.PlayerGuid);
+            AssertShown(newcomer, online.Player.PlayerGuid);
         }
 
         [Fact]
         public void HeldPlayerWhoLeft_IsForgotten()
         {
             WorldSession newcomer = InWorld(0x7061, "Newcomer", loading: true);
-            Players.Remove(newcomer);
+            PlayerManager.PlayersForTests.Remove(newcomer.Player);
 
             Private.Call(typeof(PlayerManager), "ShowOverdue", DateTime.UtcNow);
 
             Assert.False(Loading.Contains(newcomer));
         }
 
-        private static PlayerUpdateLoading Message(byte value)
-        {
-            var m = new PlayerUpdateLoading();
-            typeof(InformationalMessage).GetProperty(nameof(InformationalMessage.Body))!.GetSetMethod(true)!
-                .Invoke(m, new object[] { new[] { value } });
-            return m;
-        }
+        /// <summary>The client's PlayerUpdate ClientLoading packet {u8 value} (26 00 6C 00 00 00, then the byte).</summary>
+        private static byte[] Message(byte value) => ZoneWire.Of<PlayerUpdateLoading>(new[] { value });
     }
 }

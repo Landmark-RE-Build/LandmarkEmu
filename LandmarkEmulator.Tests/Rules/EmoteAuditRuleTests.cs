@@ -1,20 +1,7 @@
-using LandmarkEmulator.Database.Character.Model;
-using LandmarkEmulator.Tests.Support;
-using LandmarkEmulator.WorldServer.Game;
-using LandmarkEmulator.WorldServer.Game.Inventory;
-using LandmarkEmulator.WorldServer.Network;
-using LandmarkEmulator.WorldServer.Network.Message;
-using System;
-using System.Collections.Generic;
-using System.Linq;
-using System.Numerics;
-using System.Reflection;
-using Xunit;
-
 namespace LandmarkEmulator.Tests.Rules
 {
     /// <summary>
-    /// The emote / animation audit of 2026-10-18 (Game/Emotes.cs, docs/protocol.md "Emotes"): every emote word plays the
+    /// The emote / animation audit of 2026-10-18 (Game/Characters/Emotes.cs, docs/protocol.md "Emotes"): every emote word plays the
     /// same selection on the player's own client and on the observers' (RequestAnimationSelection, no turn), says its chat
     /// lines, and moods and walk stances are remembered for players who meet the player later.
     /// </summary>
@@ -26,7 +13,7 @@ namespace LandmarkEmulator.Tests.Rules
         {
             ulong guid = System.Threading.Interlocked.Increment(ref nextGuid);
             WorldSession s = world.Session(guid, "Emote" + (guid & 0xFFFF));
-            var character = (CharacterModel)typeof(WorldSession).GetField("currentCharacter", BindingFlags.NonPublic | BindingFlags.Instance)!.GetValue(s)!;
+            var character = s.CharacterForTests;
             character.PositionX = x;
             character.PositionZ = z;
             character.ZoneId = zone;
@@ -35,7 +22,7 @@ namespace LandmarkEmulator.Tests.Rules
 
         /// <summary>The RequestAnimationSelection packets a viewer got for this subject: (selection, clear sit).</summary>
         private static (uint Selection, bool ClearSit)[] Selections(List<(ZoneMessageOpcode Opcode, byte[] Body)> sent, WorldSession subject)
-            => sent.Where(p => p.Opcode == ZoneMessageOpcode.PlayerUpdateRequestAnimationSelectionWire && BitConverter.ToUInt64(p.Body, 0) == subject.PlayerGuid)
+            => sent.Where(p => p.Opcode == ZoneMessageOpcode.PlayerUpdateRequestAnimationSelectionWire && BitConverter.ToUInt64(p.Body, 0) == subject.Player.PlayerGuid)
                 .Select(p => (BitConverter.ToUInt32(p.Body, 8), p.Body[12] != 0)).ToArray();
 
         /// <summary>The ChatPacketFromStringId lines a viewer got: (text id, target).</summary>
@@ -138,7 +125,7 @@ namespace LandmarkEmulator.Tests.Rules
         {
             using var world = new FakeWorld();
             WorldSession actor = At(world, 0f), near = At(world, 30f), far = At(world, 200f);
-            Emotes.Emote(actor, "wave", new[] { actor, near, far });
+            Emotes.Emote(actor.Player, "wave", new[] { actor.Player, near.Player, far.Player });
 
             var own = FakeWorld.Outgoing(actor);
             var seen = FakeWorld.Outgoing(near);
@@ -157,15 +144,15 @@ namespace LandmarkEmulator.Tests.Rules
         {
             using var world = new FakeWorld();
             WorldSession actor = At(world, 0f), near = At(world, 5f);
-            actor.CurrentTarget = near.PlayerGuid;
-            Emotes.Emote(actor, "bow", new[] { actor, near });
-            Assert.Equal(new[] { (560136u, near.PlayerGuid) }, Lines(FakeWorld.Outgoing(actor)));   // You bow to [*target*].
-            Assert.Equal(new[] { (559186u, near.PlayerGuid) }, Lines(FakeWorld.Outgoing(near)));    // [*speaker*] bows to [*target*].
+            actor.Player.CurrentTarget = near.Player.PlayerGuid;
+            Emotes.Emote(actor.Player, "bow", new[] { actor.Player, near.Player });
+            Assert.Equal(new[] { (560136u, near.Player.PlayerGuid) }, Lines(FakeWorld.Outgoing(actor)));   // You bow to [*target*].
+            Assert.Equal(new[] { (559186u, near.Player.PlayerGuid) }, Lines(FakeWorld.Outgoing(near)));    // [*speaker*] bows to [*target*].
 
             // A word with no targeted line for the player: the plain one, still with the target for the others' line.
-            Emotes.Emote(actor, "shoo", new[] { actor, near });
-            Assert.Equal(new[] { (560151u, near.PlayerGuid) }, Lines(FakeWorld.Outgoing(actor)));
-            Assert.Equal(new[] { (559368u, near.PlayerGuid) }, Lines(FakeWorld.Outgoing(near)));
+            Emotes.Emote(actor.Player, "shoo", new[] { actor.Player, near.Player });
+            Assert.Equal(new[] { (560151u, near.Player.PlayerGuid) }, Lines(FakeWorld.Outgoing(actor)));
+            Assert.Equal(new[] { (559368u, near.Player.PlayerGuid) }, Lines(FakeWorld.Outgoing(near)));
         }
 
         /// <summary>
@@ -177,30 +164,30 @@ namespace LandmarkEmulator.Tests.Rules
         {
             using var world = new FakeWorld();
             WorldSession actor = At(world, 0f), near = At(world, 10f), walker = At(world, 300f), newcomer = At(world, 500f);
-            var zone = new[] { actor, near, walker, newcomer };
-            Emotes.Emote(actor, "angry", zone);
+            var zone = new[] { actor.Player, near.Player, walker.Player, newcomer.Player };
+            Emotes.Emote(actor.Player, "angry", zone);
             Assert.Equal(new[] { (219u, false) }, Selections(FakeWorld.Outgoing(actor), actor));
             Assert.Equal(new[] { (219u, false) }, Selections(FakeWorld.Outgoing(near), actor));
             Assert.Empty(Selections(FakeWorld.Outgoing(walker), actor));
-            Assert.Equal(219u, Emotes.MoodOf(actor.PlayerGuid));
+            Assert.Equal(219u, Emotes.MoodOf(actor.Player.PlayerGuid));
 
-            Emotes.Moved(walker, new Vector3(50f, 0f, 0f), () => zone);
-            Emotes.Moved(walker, new Vector3(49f, 0f, 0f), () => zone);
+            Emotes.Moved(walker.Player, new Vector3(50f, 0f, 0f), () => zone);
+            Emotes.Moved(walker.Player, new Vector3(49f, 0f, 0f), () => zone);
             Assert.Equal(new[] { (219u, false) }, Selections(FakeWorld.Outgoing(walker), actor));
 
-            Emotes.IntroducePose(newcomer, actor);
+            Emotes.IntroducePose(newcomer.Player, actor.Player);
             Assert.Equal(new[] { (219u, false) }, Selections(FakeWorld.Outgoing(newcomer), actor));
 
             // The mood stays while the player walks about (it is not a stance).
-            Emotes.Moved(actor, new Vector3(20f, 0f, 0f), () => zone);
-            Assert.Equal(219u, Emotes.MoodOf(actor.PlayerGuid));
+            Emotes.Moved(actor.Player, new Vector3(20f, 0f, 0f), () => zone);
+            Assert.Equal(219u, Emotes.MoodOf(actor.Player.PlayerGuid));
 
-            Emotes.Emote(actor, "calm", zone);
+            Emotes.Emote(actor.Player, "calm", zone);
             Assert.Equal(new[] { (218u, false) }, Selections(FakeWorld.Outgoing(walker), actor));
             Assert.Equal(new[] { (218u, false) }, Selections(FakeWorld.Outgoing(newcomer), actor));
-            Assert.Equal(0u, Emotes.MoodOf(actor.PlayerGuid));
-            Emotes.IntroducePose(At(world, 1f), actor);
-            Emotes.Forget(actor);
+            Assert.Equal(0u, Emotes.MoodOf(actor.Player.PlayerGuid));
+            Emotes.IntroducePose(At(world, 1f).Player, actor.Player);
+            Emotes.Forget(actor.Player);
         }
 
         /// <summary>
@@ -213,27 +200,27 @@ namespace LandmarkEmulator.Tests.Rules
         {
             using var world = new FakeWorld();
             WorldSession actor = At(world, 0f), near = At(world, 10f), newcomer = At(world, 500f);
-            var zone = new[] { actor, near, newcomer };
-            Emotes.Emote(actor, "talking", zone);
+            var zone = new[] { actor.Player, near.Player, newcomer.Player };
+            Emotes.Emote(actor.Player, "talking", zone);
             Assert.Equal(new[] { (252u, false) }, Selections(FakeWorld.Outgoing(actor), actor));
             Assert.Equal(new[] { (252u, false) }, Selections(FakeWorld.Outgoing(near), actor));
-            Assert.Equal(252u, Emotes.LoopOf(actor.PlayerGuid));
+            Assert.Equal(252u, Emotes.LoopOf(actor.Player.PlayerGuid));
 
-            Emotes.Moved(actor, new Vector3(30f, 0f, 0f), () => zone);
-            Assert.Equal(252u, Emotes.LoopOf(actor.PlayerGuid));      // walking keeps it
-            Emotes.IntroducePose(newcomer, actor);
+            Emotes.Moved(actor.Player, new Vector3(30f, 0f, 0f), () => zone);
+            Assert.Equal(252u, Emotes.LoopOf(actor.Player.PlayerGuid));      // walking keeps it
+            Emotes.IntroducePose(newcomer.Player, actor.Player);
             Assert.Equal(new[] { (252u, false) }, Selections(FakeWorld.Outgoing(newcomer), actor));
 
-            Emotes.Emote(actor, "stop", zone);
+            Emotes.Emote(actor.Player, "stop", zone);
             Assert.Equal(new[] { (253u, false) }, Selections(FakeWorld.Outgoing(newcomer), actor));   // told it, so told the end
-            Assert.Equal(0u, Emotes.LoopOf(actor.PlayerGuid));
+            Assert.Equal(0u, Emotes.LoopOf(actor.Player.PlayerGuid));
 
-            Emotes.Emote(actor, "talking", zone);
+            Emotes.Emote(actor.Player, "talking", zone);
             FakeWorld.Outgoing(near);
-            Emotes.Emote(actor, "wave", zone);                         // EmoteLoop 0 on the client
-            Assert.Equal(0u, Emotes.LoopOf(actor.PlayerGuid));
+            Emotes.Emote(actor.Player, "wave", zone);                         // EmoteLoop 0 on the client
+            Assert.Equal(0u, Emotes.LoopOf(actor.Player.PlayerGuid));
             Assert.Equal(new[] { (253u, false), (217u, false) }, Selections(FakeWorld.Outgoing(near), actor));
-            Emotes.Forget(actor);
+            Emotes.Forget(actor.Player);
         }
 
         /// <summary>YellIsEmote off: /yell is left to the client's shout alias (not registered, not run).</summary>
@@ -255,13 +242,13 @@ namespace LandmarkEmulator.Tests.Rules
             {
                 using var world = new FakeWorld();
                 WorldSession actor = At(world, 0f), standing = At(world, 150f);
-                var zone = new[] { actor, standing };
-                Emotes.Emote(actor, "happy", zone);
+                var zone = new[] { actor.Player, standing.Player };
+                Emotes.Emote(actor.Player, "happy", zone);
                 Assert.Empty(Selections(FakeWorld.Outgoing(standing), actor));
-                Emotes.Moved(actor, new Vector3(100f, 0f, 0f), () => zone);
-                Emotes.Moved(actor, new Vector3(101f, 0f, 0f), () => zone);
+                Emotes.Moved(actor.Player, new Vector3(100f, 0f, 0f), () => zone);
+                Emotes.Moved(actor.Player, new Vector3(101f, 0f, 0f), () => zone);
                 Assert.Equal(new[] { (220u, false) }, Selections(FakeWorld.Outgoing(standing), actor));
-                Emotes.Forget(actor);
+                Emotes.Forget(actor.Player);
             }
             finally
             {
@@ -275,15 +262,15 @@ namespace LandmarkEmulator.Tests.Rules
         {
             using var world = new FakeWorld();
             WorldSession skipper = At(world, 0f), kneeler = At(world, 0f, 50f);
-            var zone = new[] { skipper, kneeler };
-            Emotes.Emote(skipper, "skip", zone);
-            Emotes.Emote(kneeler, "kneel", zone);
-            Emotes.Moved(skipper, new Vector3(10f, 0f, 0f), () => zone);
-            Emotes.Moved(kneeler, new Vector3(10f, 0f, 50f), () => zone);
-            Assert.Equal(248u, Emotes.StanceOf(skipper.PlayerGuid));
-            Assert.Equal(0u, Emotes.StanceOf(kneeler.PlayerGuid));
-            Emotes.Forget(skipper);
-            Emotes.Forget(kneeler);
+            var zone = new[] { skipper.Player, kneeler.Player };
+            Emotes.Emote(skipper.Player, "skip", zone);
+            Emotes.Emote(kneeler.Player, "kneel", zone);
+            Emotes.Moved(skipper.Player, new Vector3(10f, 0f, 0f), () => zone);
+            Emotes.Moved(kneeler.Player, new Vector3(10f, 0f, 50f), () => zone);
+            Assert.Equal(248u, Emotes.StanceOf(skipper.Player.PlayerGuid));
+            Assert.Equal(0u, Emotes.StanceOf(kneeler.Player.PlayerGuid));
+            Emotes.Forget(skipper.Player);
+            Emotes.Forget(kneeler.Player);
         }
 
         /// <summary>/lie is a stance: clear-sit, remembered, shown to a newcomer with the mood.</summary>
@@ -292,14 +279,14 @@ namespace LandmarkEmulator.Tests.Rules
         {
             using var world = new FakeWorld();
             WorldSession actor = At(world, 0f), newcomer = At(world, 400f);
-            Emotes.Emote(actor, "sad", new[] { actor });
-            Emotes.Emote(actor, "lie", new[] { actor });
+            Emotes.Emote(actor.Player, "sad", new[] { actor.Player });
+            Emotes.Emote(actor.Player, "lie", new[] { actor.Player });
             Assert.Equal(new[] { (221u, false), (480u, true) }, Selections(FakeWorld.Outgoing(actor), actor));
-            Emotes.IntroducePose(newcomer, actor);
+            Emotes.IntroducePose(newcomer.Player, actor.Player);
             Assert.Equal(new[] { (480u, true), (221u, false) }, Selections(FakeWorld.Outgoing(newcomer), actor));
-            Emotes.Forget(actor);
-            Assert.Equal(0u, Emotes.MoodOf(actor.PlayerGuid));
-            Assert.Equal(0u, Emotes.StanceOf(actor.PlayerGuid));
+            Emotes.Forget(actor.Player);
+            Assert.Equal(0u, Emotes.MoodOf(actor.Player.PlayerGuid));
+            Assert.Equal(0u, Emotes.StanceOf(actor.Player.PlayerGuid));
         }
 
         /// <summary>
@@ -311,7 +298,7 @@ namespace LandmarkEmulator.Tests.Rules
         {
             using var world = new FakeWorld();
             WorldSession actor = At(world, 0f), near = At(world, 5f);
-            Emotes.Play(actor, 226, new Vector3(0f, 0f, 3f), includeSelf: true, new[] { actor, near });
+            Emotes.Play(actor.Player, 226, new Vector3(0f, 0f, 3f), includeSelf: true, new[] { actor.Player, near.Player });
             var own = FakeWorld.Outgoing(actor);
             Assert.Equal(new[] { (226u, false) }, Selections(own, actor));
             Assert.False(own.Any(p => p.Opcode == ZoneMessageOpcode.AbilityPlayAnim));

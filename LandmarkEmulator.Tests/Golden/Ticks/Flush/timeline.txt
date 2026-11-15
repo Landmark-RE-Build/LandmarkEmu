@@ -1,0 +1,10 @@
+# The order of one session's flush (WorldTickGoldenTests.FlushOrder). Per tick, the packets each client got: index in its .hex file, opcode bytes.
+tick 1 @0.250s Alpha: #0 260058000000
+tick 1 @0.250s Bravo: #0 260058000000
+tick 2 @0.500s Alpha: #1-#47 260062000000 x47
+tick 2 @0.500s Bravo: #1-#47 260062000000 x47
+== one tick: a chat line, a raw packet, Alpha's movement, an event on an unfinished task and one behind it
+tick 3 @0.750s Alpha: #48 1300
+tick 3 @0.750s Bravo: #48 26007F000000, #49 1300, #50 7F00
+== the task finishes: both events run at the next flush, in order
+tick 4 @1.000s Bravo: #51 EE07, #52 EE08

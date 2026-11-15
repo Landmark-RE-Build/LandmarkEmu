@@ -1,0 +1,29 @@
+# LandmarkEmulator.Shared.Game.Cosmetics.Outfits: the hard-coded table as recorded (Support/DefinitionsDump.cs explains the format)
+shape: list
+count: 24
+[
+  {"DescriptionId":565426,"Id":900301,"ImageSetId":2295,"Mesh":"Skeleton_Light_000","Name":"Skeletal Bodysuit (White)","NameId":565425,"Proof":"tint = mesh default [I]","Tint":"Skeleton_Light_00"},
+  {"DescriptionId":565426,"Id":900302,"ImageSetId":10738,"Mesh":"Skeleton_Light_000","Name":"Skeletal Bodysuit (Pink)","NameId":572805,"Proof":"tint by text order [I]","Tint":"Skeleton_Light_01"},
+  {"DescriptionId":565426,"Id":900303,"ImageSetId":10737,"Mesh":"Skeleton_Light_000","Name":"Skeletal Bodysuit (Orange)","NameId":572806,"Proof":"tint by text order [I]","Tint":"Skeleton_Light_02"},
+  {"DescriptionId":565426,"Id":900304,"ImageSetId":10735,"Mesh":"Skeleton_Light_000","Name":"Skeletal Bodysuit (Cyan)","NameId":572807,"Proof":"tint by text order [I]","Tint":"Skeleton_Light_03"},
+  {"DescriptionId":565426,"Id":900305,"ImageSetId":10736,"Mesh":"Skeleton_Light_000","Name":"Skeletal Bodysuit (Green)","NameId":572808,"Proof":"tint by text order [I]","Tint":"Skeleton_Light_04"},
+  {"DescriptionId":565426,"Id":900306,"ImageSetId":10739,"Mesh":"Skeleton_Light_000","Name":"Skeletal Bodysuit (Red)","NameId":572809,"Proof":"tint by text order [I]","Tint":"Skeleton_Light_05"},
+  {"DescriptionId":566191,"Id":900311,"ImageSetId":9649,"Mesh":"Holiday_Light_001","Name":"Holiday Sweater (Green & Tan)","NameId":566189,"Proof":"tint = mesh default [I]","Tint":"Holiday_Light_00"},
+  {"DescriptionId":566191,"Id":900312,"ImageSetId":9650,"Mesh":"Holiday_Light_001","Name":"Holiday Sweater (Red & Brown)","NameId":566207,"Proof":"tint by text order [I]","Tint":"Holiday_Light_02"},
+  {"DescriptionId":566191,"Id":900313,"ImageSetId":9648,"Mesh":"Holiday_Light_001","Name":"Holiday Sweater (Brown & Green)","NameId":566208,"Proof":"tint by text order [I]","Tint":"Holiday_Light_03"},
+  {"DescriptionId":566191,"Id":900314,"ImageSetId":9649,"Mesh":"Holiday_Light_001","Name":"Holiday Sweater (Green)","NameId":577741,"Proof":"tint: all green, worn on the test copy 2026-10-17 (ArtTints colours, agent-leads2-b.md L103); icon placeholder [I]","Tint":"GreenGreen00"},
+  {"DescriptionId":566191,"Id":900315,"ImageSetId":9648,"Mesh":"Holiday_Light_001","Name":"Holiday Sweater (Blue)","NameId":577742,"Proof":"tint: navy blue, worn on the test copy 2026-10-17 (ArtTints colours, agent-leads2-b.md L103); icon placeholder [I]","Tint":"Colony_Light_09"},
+  {"DescriptionId":564150,"Id":900321,"ImageSetId":1905,"Mesh":"Colony_Heavy_001","Name":"Colonist's Flight Suit (Silver)","NameId":564149,"Proof":"tint = mesh default (Grey) [I]","Tint":"Colony_Heavy_05"},
+  {"DescriptionId":577738,"Id":900322,"ImageSetId":1905,"Mesh":"Colony_Heavy_001","Name":"Colonist's Flight Suit (Merry Red)","NameId":577737,"Proof":"worn on the test copy 2026-10-17: deep red on this mesh (03 shows navy) [P runtime]","Tint":"Colony_Heavy_13"},
+  {"DescriptionId":577738,"Id":900323,"ImageSetId":1905,"Mesh":"Colony_Heavy_001","Name":"Colonist's Flight Suit (Forest Green)","NameId":577739,"Proof":"alias named Green on Battle Armor 2514; worn: green [P runtime]","Tint":"Colony_Heavy_02"},
+  {"DescriptionId":577738,"Id":900324,"ImageSetId":1905,"Mesh":"Colony_Heavy_001","Name":"Colonist's Flight Suit (Festive Blue)","NameId":577740,"Proof":"worn on the test copy 2026-10-17: blue on this mesh (04 shows black / white) [P runtime]","Tint":"Colony_Heavy_12"},
+  {"DescriptionId":568789,"Id":900331,"ImageSetId":10119,"Mesh":"Anniversary_Light_000","Name":"Year Zero Survivor's Outfit (Blue)","NameId":568788,"Proof":"tint by text order [I]","Tint":"Anniversary_00"},
+  {"DescriptionId":568789,"Id":900332,"ImageSetId":10121,"Mesh":"Anniversary_Light_000","Name":"Year Zero Survivor's Outfit (White)","NameId":568790,"Proof":"tint by text order [I]","Tint":"Anniversary_01"},
+  {"DescriptionId":568789,"Id":900333,"ImageSetId":10120,"Mesh":"Anniversary_Light_000","Name":"Year Zero Survivor's Outfit (Red)","NameId":568791,"Proof":"tint by text order [I]","Tint":"Anniversary_02"},
+  {"DescriptionId":568789,"Id":900334,"ImageSetId":10118,"Mesh":"Anniversary_Light_000","Name":"Year Zero Survivor's Outfit (Black)","NameId":568792,"Proof":"tint by text order [I]","Tint":"Anniversary_03"},
+  {"DescriptionId":560092,"Id":900343,"ImageSetId":749,"Mesh":"Founder_000","Name":"Tech Commander's Gear","NameId":560078,"Proof":"tint = mesh default [I]","Tint":"Founder_00"},
+  {"DescriptionId":560090,"Id":900341,"ImageSetId":750,"Mesh":"Founder_001","Name":"Tech Sergeant's Gear","NameId":560076,"Proof":"tint = mesh default [I]","Tint":"Founder_01"},
+  {"DescriptionId":564996,"Id":900342,"ImageSetId":2162,"Mesh":"Founder_001","Name":"Tech Sergeant's Gear (Orange)","NameId":564995,"Proof":"placeholder tint [I]","Tint":"Founder_08"},
+  {"DescriptionId":560091,"Id":900344,"ImageSetId":754,"Mesh":"Trailblazer_000","Name":"Noble's Regalia","NameId":560077,"Proof":"mesh by icon + wiki [I, strong]; tint = mesh default [I]","Tint":"TrailBlazer_01"},
+  {"DescriptionId":560089,"Id":900345,"ImageSetId":755,"Mesh":"TrailBlazer_001","Name":"Courtier's Regalia","NameId":560075,"Proof":"mesh by icon + wiki [I, strong]; tint = mesh default [I]","Tint":"TrailBlazer_00"}
+]

@@ -1,0 +1,10 @@
+{
+  "$schema": "../../schemas/station-prop-overrides.schema.json",
+  "kind": "station-prop-overrides",
+  "schemaVersion": 1,
+  "meta": {"notes":"Props whose crafting station is not the one the name and model rule gives (CraftingStations.Build applies these last). The order carries no meaning. The S0 golden Golden/Definitions/Tables/Production/CraftingStations.propOverrides.txt pins the loaded rows.","provenance":"[P] the Lumen Station (item 3265) places prop 2565, named Magical Monument like the salvager, but its own description is ether shard shop, which is station 55 (the Lumen shop).","source":"server rule: the station prop overrides (until rewrite step S6 the propOverrides table of CraftingStations.cs)"},
+  "envelope": {},
+  "entries": [
+    {"propId":2565,"stationId":55,"note":"the Lumen Station's prop, named like the salvager"}
+  ]
+}

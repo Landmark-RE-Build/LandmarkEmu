@@ -1,0 +1,4 @@
+# TargetNotOnline.Tell (returned True): the packets the player was sent (TargetClientNotOnlineGoldenTests).
+## packet 0: TargetClientNotOnline (opcode bytes 1A00), 18 bytes
+00000000  1A 00 A2 01 80 7D 00 00 00 00 04 00 00 00 47 6F
+00000010  6E 65

@@ -1,0 +1,9 @@
+# Zone handler and message table of the world server, one file per family: key (family, sub, direction) | legacy opcode | handler or message | attribute | declaring member (HandlerTableGoldenTests).
+PlayerUpdate 0x26 sub 0xB ToClient | - | message ZoneMessage(Direction=ToClient, Family=PlayerUpdate, Sub=11) | PlayerUpdatePlayCompositeEffect : IReadable, IWritable
+PlayerUpdate 0x26 sub 0x39 ToClient | - | message ZoneMessage(Direction=ToClient, Family=PlayerUpdate, Sub=57) | PlayerUpdateKnockedOut : IReadable, IWritable
+PlayerUpdate 0x26 sub 0x3B ToServer | - | handler ZoneMessageHandler() | LandmarkEmulator.WorldServer.Network.Handlers.PlayerUpdateHandler.HandleRespawn(WorldSession, PlayerUpdateRespawn)
+PlayerUpdate 0x26 sub 0x3B ToServer | - | message ZoneMessage(Direction=ToServer, Family=PlayerUpdate, Sub=59) | PlayerUpdateRespawn : IReadable, IWritable
+PlayerUpdate 0x26 sub 0x42 ToClient | - | message ZoneMessage(Direction=ToClient, Family=PlayerUpdate, Sub=66) | PlayerUpdateStartRevive : IReadable, IWritable
+PlayerUpdate 0x26 sub 0x43 ToClient | - | message ZoneMessage(Direction=ToClient, Family=PlayerUpdate, Sub=67) | PlayerUpdateStopRevive : IReadable, IWritable
+PlayerUpdate 0x26 sub 0x44 ToClient | - | message ZoneMessage(Direction=ToClient, Family=PlayerUpdate, Sub=68) | PlayerUpdateReadyToRevive : IReadable, IWritable
+PlayerUpdate 0x26 sub 0x51 ToClient | - | message ZoneMessage(Direction=ToClient, Family=PlayerUpdate, Sub=81) | PlayerUpdateUpdateCharacterStateDelta : IReadable, IWritable

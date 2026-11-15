@@ -1,10 +1,3 @@
-using LandmarkEmulator.WorldServer.Network;
-using NLog;
-using System;
-using System.Collections.Generic;
-using System.Linq;
-using System.Numerics;
-
 namespace LandmarkEmulator.WorldServer.Game.Combat
 {
     /// <summary>The seven launch affinities (weapon / armour / accessory "keywords"; wiki "Affinity").</summary>
@@ -29,8 +22,8 @@ namespace LandmarkEmulator.WorldServer.Game.Combat
     /// <item>Radiance: <b>Illuminate</b> (a shield intercepts damage), <b>Exalt</b> (more damage, every weapon property
     /// stronger), <b>Rejuvenate</b> (life regeneration).</item>
     /// </list>
-    /// Durations, strengths and stack limits were server data (lost); the numbers here are ours and kept in one place
-    /// (<see cref="Defs"/>). Visuals are the client's own state effects (ActorCompositeEffectDefinitions:
+    /// Durations, strengths and stack limits were server data (lost); the numbers are ours and kept in one place
+    /// (<see cref="Statuses.Defs"/>, from data/definitions/combat/statuses.json). Visuals are the client's own state effects (ActorCompositeEffectDefinitions:
     /// PFX_Combat_Misc_State_*); a player's own states also show on the buff bar under the client's property name (text
     /// 574468 Frenzy … 574494 Exalt) with the affinity's buff icon (image sets 12206-12218 icon_abilities_*_buff).
     /// </summary>
@@ -71,44 +64,22 @@ namespace LandmarkEmulator.WorldServer.Game.Combat
         DirtyFighting
     }
 
-    public static class Statuses
+    public static partial class Statuses
     {
         private static readonly ILogger log = LogManager.GetCurrentClassLogger();
 
         /// <summary>One state's rules: name text, debuff or buff, seconds, stack cap, visual, the affinity it belongs to.</summary>
         public sealed record Def(Status Kind, uint NameText, bool Debuff, float Seconds, int MaxStacks, uint Visual, Affinity Affinity);
 
-        public static readonly Dictionary<Status, Def> Defs = new Def[]
-        {
-            new(Status.Burn, 574469, true, 4f, 1, 11287, Affinity.Fire),             // PFX_Combat_Misc_State_Debuff_DoT_Fire_01
-            new(Status.Freeze, 565471, true, 3f, 1, 10181, Affinity.Water),          // PFX_Combat_Misc_State_Frozen
-            new(Status.Electrocute, 574482, true, 2.5f, 1, 11290, Affinity.Lightning), // ..._Debuff_DoT_Lightning_01
-            new(Status.Crush, 574488, true, 3f, 1, 11292, Affinity.Earth),            // PFX_Combat_Misc_State_Knockdown
-            new(Status.Cripple, 574489, true, 5f, 1, 11289, Affinity.Affliction),     // PFX_Combat_Misc_State_Snared
-            new(Status.Rot, 574490, true, 6f, 1, 11565, Affinity.Affliction),         // Affliction_Daggers_Attack02_DamageDot
-            new(Status.Condemn, 574492, true, 3f, 1, 10297, Affinity.Shadow),         // PFX_Combat_Misc_State_Rooted_StasisField
-            new(Status.Torment, 574491, true, 6f, 1, 11579, Affinity.Shadow),         // Shadow_SwordShield_Attack01_DamageHit
-            new(Status.Exposed, 0, true, 4f, 1, 0, Affinity.Earth),
-            new(Status.Weakened, 0, true, 4f, 1, 0, Affinity.Affliction),
-            new(Status.Siphoned, 0, true, 4f, 1, 0, Affinity.Shadow),
-            new(Status.Overloaded, 0, true, 4f, 1, 11290, Affinity.Lightning),
-            new(Status.Snare, 565472, true, 2f, 1, 11289, Affinity.Affliction),       // PFX_Combat_Misc_State_Snared
-            new(Status.Frenzy, 574468, false, 8f, 1, 11535, Affinity.Fire),          // PFX_Combat_Fire_Bow_Attack01_Buff_Stage2
-            new(Status.Flow, 574471, false, 10f, 5, 0, Affinity.Water),
-            new(Status.Supercharge, 574473, false, 8f, 1, 11556, Affinity.Lightning), // Lightning_2HSword_Attack01_Buff
-            new(Status.Energize, 574483, false, 8f, 5, 11560, Affinity.Lightning),    // PFX_Combat_Misc_State_Energy_Gain
-            new(Status.Harden, 574487, false, 10f, 1, 11616, Affinity.Earth),         // PFX_Combat_Misc_State_Shield_Physical
-            new(Status.Infect, 574485, false, 10f, 5, 0, Affinity.Affliction),
-            new(Status.Illuminate, 574493, false, 8f, 1, 11667, Affinity.Radiance),   // PFX_Combat_Misc_State_Shield_Radiance
-            new(Status.Exalt, 574494, false, 8f, 1, 11649, Affinity.Radiance),
-            new(Status.Rejuvenate, 574486, false, 5f, 1, 11668, Affinity.Radiance),   // PFX_Combat_Misc_State_Health_Gain
-            new(Status.Block, 0, false, 2f, 1, 0, Affinity.None),
-            new(Status.Immune, 0, false, 1.2f, 1, 0, Affinity.Shadow),
-            new(Status.Eruption, 0, false, 4f, 1, 0, Affinity.Fire),
-            new(Status.Bulwark, 0, false, 4f, 1, 0, Affinity.Earth),
-            new(Status.Consecrated, 0, false, 1.5f, 1, 0, Affinity.Radiance),
-            new(Status.DirtyFighting, 573184, false, 4f, 1, 0, Affinity.Affliction),
-        }.ToDictionary(d => d.Kind);
+        /// <summary>
+        /// Each state's rules: the kind <c>statuses</c> (<see cref="Content.Defs.Statuses"/>,
+        /// data/definitions/combat/statuses.json, whose meta says where the values come from and whose entries name each
+        /// visual's effect; until step S6 of the rework it was a table here), made into this lookup once per definition
+        /// snapshot, in the file's order.
+        /// </summary>
+        public static Dictionary<Status, Def> Defs => DefinitionStore.Derived("L9.Statuses.Defs", () => Content.Defs.Statuses.InOrder
+            .Select(d => new Def(Enum.Parse<Status>(d.Status), d.NameText, d.Debuff, d.Seconds, d.MaxStacks, d.Visual, Enum.Parse<Affinity>(d.Affinity)))
+            .ToDictionary(d => d.Kind));
 
         /// <summary>Buff-bar icon per affinity (icon_abilities_&lt;affinity&gt;_buff).</summary>
         public static uint BuffIcon(Affinity a) => a switch
@@ -123,7 +94,7 @@ namespace LandmarkEmulator.WorldServer.Game.Combat
             public int Stacks;
             /// <summary>When it was last put on (a re-application counts as a new one).</summary>
             public DateTime Applied;
-            public WorldSession Source;
+            public Player Source;
             /// <summary>Damage per second (Burn, Rot), life per second (Rejuvenate), shield left (Illuminate).</summary>
             public float Power;
             public DateTime NextTick;
@@ -137,20 +108,20 @@ namespace LandmarkEmulator.WorldServer.Game.Combat
         public static bool Has(ulong entity, Status s)
         {
             lock (sync)
-                return on.TryGetValue(entity, out var map) && map.TryGetValue(s, out Entry e) && e.Ends > DateTime.UtcNow;
+                return on.TryGetValue(entity, out var map) && map.TryGetValue(s, out Entry e) && e.Ends > GameClock.UtcNow;
         }
 
         /// <summary>When the state was last put on the entity; default when it doesn't have it.</summary>
         public static DateTime AppliedAt(ulong entity, Status s)
         {
             lock (sync)
-                return on.TryGetValue(entity, out var map) && map.TryGetValue(s, out Entry e) && e.Ends > DateTime.UtcNow ? e.Applied : default;
+                return on.TryGetValue(entity, out var map) && map.TryGetValue(s, out Entry e) && e.Ends > GameClock.UtcNow ? e.Applied : default;
         }
 
         public static int Stacks(ulong entity, Status s)
         {
             lock (sync)
-                return on.TryGetValue(entity, out var map) && map.TryGetValue(s, out Entry e) && e.Ends > DateTime.UtcNow ? e.Stacks : 0;
+                return on.TryGetValue(entity, out var map) && map.TryGetValue(s, out Entry e) && e.Ends > GameClock.UtcNow ? e.Stacks : 0;
         }
 
         public static bool AtMax(ulong entity, Status s) => Stacks(entity, s) >= Defs[s].MaxStacks;
@@ -180,12 +151,12 @@ namespace LandmarkEmulator.WorldServer.Game.Combat
         /// Puts a state on an entity (or refreshes it and adds <paramref name="stacks"/> up to the cap). The state's
         /// effect plays for its viewers; on a player its buff-bar icon is shown. Returns true if it was new.
         /// </summary>
-        public static bool Apply(ulong entity, Status s, WorldSession source, float power = 0f, float seconds = 0f, int stacks = 1,
-            IEnumerable<WorldSession> viewers = null)
+        public static bool Apply(ulong entity, Status s, Player source, float power = 0f, float seconds = 0f, int stacks = 1,
+            IEnumerable<Player> viewers = null)
         {
             Def def = Defs[s];
             float secs = seconds > 0 ? seconds : def.Seconds;
-            DateTime now = DateTime.UtcNow;
+            DateTime now = GameClock.UtcNow;
             bool fresh;
             int total;
             lock (sync)
@@ -205,9 +176,9 @@ namespace LandmarkEmulator.WorldServer.Game.Combat
             }
             if (def.Visual != 0 && (fresh || def.MaxStacks > 1))
                 HitEffects.PlayOn(entity, def.Visual, viewers ?? Viewers(entity, source), (uint)(secs * 1000));
-            if (PlayerManager.FindByGuid(entity) is WorldSession player && def.NameText != 0)
+            if (PlayerManager.FindByGuid(entity) is Player player && def.NameText != 0)
                 Buffs.ShowStatus(player, "status:" + s, def.NameText, BuffIcon(def.Affinity), TimeSpan.FromSeconds(secs), (uint)total);
-            if (fresh && PlayerManager.FindByGuid(entity) is WorldSession p2)
+            if (fresh && PlayerManager.FindByGuid(entity) is Player p2)
                 WeaponCombat.StatusChanged(p2, s, true);
             // A blocking stance (started or refreshed) is shown to the other clients: their sweeps stop on it (BlockStance).
             if (s == Status.Block && PlayerManager.FindByGuid(entity) != null)
@@ -243,7 +214,7 @@ namespace LandmarkEmulator.WorldServer.Game.Combat
         {
             if (s == Status.Block)
                 BlockStance.PlayerUnblocked(entity);
-            if (PlayerManager.FindByGuid(entity) is not WorldSession player)
+            if (PlayerManager.FindByGuid(entity) is not Player player)
                 return;
             if (Defs[s].NameText != 0)
                 Buffs.HideStatus(player, "status:" + s);
@@ -257,7 +228,7 @@ namespace LandmarkEmulator.WorldServer.Game.Combat
             uint through;
             lock (sync)
             {
-                if (!on.TryGetValue(entity, out var map) || !map.TryGetValue(Status.Illuminate, out Entry e) || e.Ends <= DateTime.UtcNow)
+                if (!on.TryGetValue(entity, out var map) || !map.TryGetValue(Status.Illuminate, out Entry e) || e.Ends <= GameClock.UtcNow)
                     return amount;
                 float soak = Math.Min(e.Power, amount);
                 e.Power -= soak;
@@ -272,9 +243,9 @@ namespace LandmarkEmulator.WorldServer.Game.Combat
         }
 
         /// <summary>Who sees an entity's state effect: a creature's viewers, a player's zone.</summary>
-        public static IEnumerable<WorldSession> Viewers(ulong entity, WorldSession fallback = null)
+        public static IEnumerable<Player> Viewers(ulong entity, Player fallback = null)
         {
-            if (PlayerManager.FindByGuid(entity) is WorldSession p)
+            if (PlayerManager.FindByGuid(entity) is Player p)
                 return PlayerManager.InZone(p.ZoneId).Where(v => Vector3.Distance(v.Position, p.Position) < 150f).Append(p).Distinct();
             var list = Creatures.ViewersOfGuid(entity);
             return fallback != null ? list.Append(fallback).Distinct() : list;
@@ -290,7 +261,7 @@ namespace LandmarkEmulator.WorldServer.Game.Combat
         /// </summary>
         public static void Update()
         {
-            DateTime now = DateTime.UtcNow;
+            DateTime now = GameClock.UtcNow;
             if (now < nextTick)
                 return;
             nextTick = now.AddMilliseconds(250);
@@ -351,11 +322,11 @@ namespace LandmarkEmulator.WorldServer.Game.Combat
                         Creatures.StatusDamage(e.Source, entity, (uint)Math.Max(1, e.Power));
                     break;
                 case Status.Rejuvenate:
-                    if (PlayerManager.FindByGuid(entity) is WorldSession healed && e.Power > 0)
+                    if (PlayerManager.FindByGuid(entity) is Player healed && e.Power > 0)
                         Health.Heal(healed, (uint)e.Power);
                     break;
                 case Status.Energize:
-                    if (PlayerManager.FindByGuid(entity) is WorldSession energized)
+                    if (PlayerManager.FindByGuid(entity) is Player energized)
                         WeaponAttacks.GainEnergy(energized, 3.0 * e.Stacks * Gear.EnergizeRegenFactor(energized));
                     break;
                 case Status.Overloaded:
@@ -365,7 +336,7 @@ namespace LandmarkEmulator.WorldServer.Game.Combat
         }
 
         /// <summary>A player left: their own states go (no icons to clear).</summary>
-        public static void Forget(WorldSession session)
+        public static void Forget(Player session)
         {
             lock (sync)
                 on.Remove(session.PlayerGuid);

@@ -1,0 +1,6 @@
+# What the sender is sent for ChestBase 0xFF sub 3, case ListMissing (ChestGoldenTests).
+## packet 0: ChestBase (opcode bytes FF00), 51 bytes
+00000000  FF 00 04 00 00 00 04 00 00 00 00 00 00 00 00 00
+00000010  00 00 99 00 5F 7D 00 00 00 00 99 00 5F 7D 00 00
+00000020  00 00 00 00 00 00 00 00 00 00 00 04 00 00 00 00
+00000030  00 00 00

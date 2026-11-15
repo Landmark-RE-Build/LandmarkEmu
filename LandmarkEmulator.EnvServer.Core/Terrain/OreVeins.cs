@@ -1,11 +1,4 @@
-﻿using NLog;
-using System;
-using System.Collections.Generic;
-using System.IO;
-using System.Linq;
-using System.Numerics;
-
-namespace LandmarkEmulator.WorldServer.Game.Terrain
+﻿namespace LandmarkEmulator.EnvServer.Terrain
 {
     /// <summary>
     /// Ore veins, as the live servers made them: the client never spawns veins (its VeinProvider code is server-side
@@ -35,7 +28,7 @@ namespace LandmarkEmulator.WorldServer.Game.Terrain
     /// <see cref="Zone.CoarseGround"/>), it is sure only under the cache's floor: surface veins are buried there or left
     /// out (<see cref="PioneerSurfaceVeins"/>; the 2026-11-01 lumps, trace/0695/pioneer-veins.md).
     /// </summary>
-    public static class OreVeins
+    public static partial class OreVeins
     {
         private static readonly ILogger log = LogManager.GetCurrentClassLogger();
 
@@ -639,7 +632,7 @@ namespace LandmarkEmulator.WorldServer.Game.Terrain
         /// </summary>
         public static IReadOnlyList<(uint Zone, List<ulong> Cells)> Update(IEnumerable<(uint Zone, Vector3 Position)> players)
         {
-            DateTime now = DateTime.UtcNow;
+            DateTime now = GameClock.UtcNow;
             if (now < nextUpdate || definitions == null)
                 return Array.Empty<(uint, List<ulong>)>();
             nextUpdate = now + UpdateInterval;
@@ -771,7 +764,7 @@ namespace LandmarkEmulator.WorldServer.Game.Terrain
         {
             if (ZoneOf(zone == 0 ? TerrainStore.HomeContinent : zone) is not Zone z)
                 return;
-            DateTime now = DateTime.UtcNow;
+            DateTime now = GameClock.UtcNow;
             lock (sync)
                 foreach (ulong id in cells)
                     if (z.Cells.TryGetValue(id, out OreCell cell))
@@ -788,7 +781,6 @@ namespace LandmarkEmulator.WorldServer.Game.Terrain
             var found = new List<(Vein, Vector3, float)>();
             if (ZoneOf(zone == 0 ? TerrainStore.HomeContinent : zone) is not Zone z)
                 return found;
-            var origin = TerrainStore.ZoneOrigin;
             lock (sync)
                 foreach (Vein vein in z.Veins.Values)
                 {
@@ -796,7 +788,7 @@ namespace LandmarkEmulator.WorldServer.Game.Terrain
                     float bestDistance = float.MaxValue;
                     foreach (var p in vein.Points)
                     {
-                        var local = new Vector3((float)((p.X - origin.X) / 10), (float)((p.Y - origin.Y) / 10), (float)((p.Z - origin.Z) / 10));
+                        var local = TerrainEdits.ToLocal(p.X, p.Y, p.Z);
                         float d = Vector3.Distance(local, position);
                         if (d < bestDistance)
                         {

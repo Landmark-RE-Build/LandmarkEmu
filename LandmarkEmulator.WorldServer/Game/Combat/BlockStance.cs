@@ -1,12 +1,3 @@
-using LandmarkEmulator.Shared.Network;
-using LandmarkEmulator.WorldServer.Network;
-using LandmarkEmulator.WorldServer.Network.Message;
-using NLog;
-using System;
-using System.Collections.Generic;
-using System.Linq;
-using System.Numerics;
-
 namespace LandmarkEmulator.WorldServer.Game.Combat
 {
     /// <summary>
@@ -66,7 +57,7 @@ namespace LandmarkEmulator.WorldServer.Game.Combat
     /// Setting <see cref="WorldServerConfiguration.BlockStanceVisible"/> (Docker BLOCK_STANCE_VISIBLE, default true = live;
     /// dev "blockvisible on|off").
     /// </summary>
-    public static class BlockStance
+    public static partial class BlockStance
     {
         private static readonly ILogger log = LogManager.GetCurrentClassLogger();
 
@@ -88,7 +79,7 @@ namespace LandmarkEmulator.WorldServer.Game.Combat
         /// <summary>The setting BlockStanceVisible unless the dev command switched it.</summary>
         public static bool Visible
         {
-            get => visible ?? LandmarkEmulator.Shared.Configuration.ConfigurationManager<WorldServerConfiguration>.Instance.Config?.BlockStanceVisible ?? true;
+            get => visible ?? WorldConfig.Current?.BlockStanceVisible ?? true;
             set => visible = value;
         }
 
@@ -99,7 +90,7 @@ namespace LandmarkEmulator.WorldServer.Game.Combat
             public DateTime Until;
             /// <summary>A creature's stance ends by time here; a player's when the Block state ends (Statuses).</summary>
             public bool Creature;
-            public readonly HashSet<WorldSession> Told = new();
+            public readonly HashSet<Player> Told = new();
         }
 
         private static readonly Dictionary<ulong, Stance> stances = new();
@@ -121,36 +112,36 @@ namespace LandmarkEmulator.WorldServer.Game.Combat
             if (!Visible)
                 return;
             // Viewers first, outside this lock (Creatures' own lock is taken there).
-            List<WorldSession> viewers = ViewersOf(guid);
+            List<Player> viewers = ViewersOf(guid);
             uint now = (uint)ServerClock.Milliseconds;
             bool refresh;
-            HashSet<WorldSession> before;
-            List<WorldSession> told;
+            HashSet<Player> before;
+            List<Player> told;
             lock (sync)
             {
                 refresh = stances.TryGetValue(guid, out Stance s);
                 if (!refresh)
                     stances[guid] = s = new Stance();
-                before = new HashSet<WorldSession>(s.Told);
+                before = new HashSet<Player>(s.Told);
                 s.Arc = arc;
-                s.Until = DateTime.UtcNow.AddSeconds(seconds);
+                s.Until = GameClock.UtcNow.AddSeconds(seconds);
                 s.Creature = creature;
-                foreach (WorldSession v in viewers)
+                foreach (Player v in viewers)
                     s.Told.Add(v);
                 told = s.Told.Where(v => !v.Disconnected).ToList();
             }
-            byte[] set = DeltaBody(guid, BlockingBit, 0, now);
-            byte[] effectEnd = Buffs.CharacterEffectEnd(guid, EffectName);
-            byte[] effect = Buffs.CharacterEffectStart(guid, EffectName, BlockEffectType, arc, Height, seconds, now);
-            foreach (WorldSession v in told)
+            ZonePacket set = ZonePacket.Of(Delta(guid, BlockingBit, 0, now));
+            ZonePacket effectEnd = ZonePacket.Of(Buffs.CharacterEffectEnd(guid, EffectName));
+            ZonePacket effect = ZonePacket.Of(Buffs.CharacterEffectStart(guid, EffectName, BlockEffectType, arc, Height, seconds, now));
+            foreach (Player v in told)
             {
                 // A refresh: those told before already have the bit; their effect is ended and started again with the new
                 // duration (the client ignores an EffectStart whose key the character already carries). New viewers get both.
                 if (before.Contains(v))
-                    v.EnqueueMessage(ZoneMessageOpcode.AbilityEffectEnd, effectEnd);
+                    v.Send(effectEnd);
                 else
-                    v.EnqueueMessage(ZoneMessageOpcode.PlayerUpdateUpdateCharacterStateDeltaWire, set);
-                v.EnqueueMessage(ZoneMessageOpcode.AbilityEffectStart, effect);
+                    v.Send(set);
+                v.Send(effect);
             }
             log.Debug($"Block stance {guid:X}: {(refresh ? "refreshed" : "started")} for {seconds:0.#} s, {told.Count} viewers.");
         }
@@ -160,7 +151,7 @@ namespace LandmarkEmulator.WorldServer.Game.Combat
 
         private static void End(ulong guid)
         {
-            List<WorldSession> told;
+            List<Player> told;
             lock (sync)
             {
                 if (!stances.Remove(guid, out Stance s))
@@ -169,12 +160,12 @@ namespace LandmarkEmulator.WorldServer.Game.Combat
             }
             if (told.Count == 0)
                 return;
-            byte[] clear = DeltaBody(guid, 0, BlockingBit, (uint)ServerClock.Milliseconds);
-            byte[] effectEnd = Buffs.CharacterEffectEnd(guid, EffectName);
-            foreach (WorldSession v in told)
+            ZonePacket clear = ZonePacket.Of(Delta(guid, 0, BlockingBit, (uint)ServerClock.Milliseconds));
+            ZonePacket effectEnd = ZonePacket.Of(Buffs.CharacterEffectEnd(guid, EffectName));
+            foreach (Player v in told)
             {
-                v.EnqueueMessage(ZoneMessageOpcode.PlayerUpdateUpdateCharacterStateDeltaWire, clear);
-                v.EnqueueMessage(ZoneMessageOpcode.AbilityEffectEnd, effectEnd);
+                v.Send(clear);
+                v.Send(effectEnd);
             }
             log.Debug($"Block stance {guid:X} ended, {told.Count} viewers.");
         }
@@ -183,7 +174,7 @@ namespace LandmarkEmulator.WorldServer.Game.Combat
         /// <paramref name="viewer"/> has just been shown <paramref name="subject"/> (a player introduced, a creature
         /// spawned): a stance still up is sent after the character, so the client has the entity to put it on.
         /// </summary>
-        public static void Introduce(WorldSession viewer, ulong subject)
+        public static void Introduce(Player viewer, ulong subject)
         {
             Stance s;
             float left;
@@ -191,19 +182,18 @@ namespace LandmarkEmulator.WorldServer.Game.Combat
             {
                 if (!stances.TryGetValue(subject, out s))
                     return;
-                left = (float)(s.Until - DateTime.UtcNow).TotalSeconds;
+                left = (float)(s.Until - GameClock.UtcNow).TotalSeconds;
                 if (left <= 0)
                     return;
                 s.Told.Add(viewer);
             }
             uint now = (uint)ServerClock.Milliseconds;
-            viewer.EnqueueMessage(ZoneMessageOpcode.PlayerUpdateUpdateCharacterStateDeltaWire, DeltaBody(subject, BlockingBit, 0, now));
-            viewer.EnqueueMessage(ZoneMessageOpcode.AbilityEffectStart,
-                Buffs.CharacterEffectStart(subject, EffectName, BlockEffectType, s.Arc, Height, left, now));
+            viewer.Send(Delta(subject, BlockingBit, 0, now));
+            viewer.Send(Buffs.CharacterEffectStart(subject, EffectName, BlockEffectType, s.Arc, Height, left, now));
         }
 
         /// <summary>A player shown another player: only within the stance's range (<see cref="Statuses.Viewers"/>' 150 m).</summary>
-        public static void Introduce(WorldSession viewer, WorldSession subject)
+        public static void Introduce(Player viewer, Player subject)
         {
             if (viewer != subject && viewer.ZoneId == subject.ZoneId && Vector3.Distance(viewer.Position, subject.Position) < ViewRange)
                 Introduce(viewer, subject.PlayerGuid);
@@ -222,7 +212,7 @@ namespace LandmarkEmulator.WorldServer.Game.Combat
                 stances.Remove(guid);
         }
 
-        public static void Forget(WorldSession session)
+        public static void Forget(Player session)
         {
             lock (sync)
             {
@@ -257,27 +247,19 @@ namespace LandmarkEmulator.WorldServer.Game.Combat
         // ---- Packets -----------------------------------------------------------------------------------------------
 
         /// <summary>The viewers who get a stance: <see cref="Statuses.Viewers"/> without the blocker; none for a hidden admin.</summary>
-        private static List<WorldSession> ViewersOf(ulong guid)
+        private static List<Player> ViewersOf(ulong guid)
         {
-            if (PlayerManager.FindByGuid(guid) is WorldSession p && AdminCommands.IsHidden(p))
-                return new List<WorldSession>();
+            if (PlayerManager.FindByGuid(guid) is Player p && AdminCommands.IsHidden(p))
+                return new List<Player>();
             return Statuses.Viewers(guid).Where(v => v.PlayerGuid != guid && !v.Disconnected).ToList();
         }
 
         /// <summary>
-        /// UpdateCharacterStateDelta body after the opcode (26 00 51 00 00 00, session): u64 guid, u64 source = 0,
-        /// u64 set, u64 clear, u32 time (server ms). 36 bytes; the reader wants exactly these (FUN_142c4fb90).
+        /// UpdateCharacterStateDelta (<see cref="PlayerUpdateUpdateCharacterStateDelta"/>, PlayerUpdate 0x26 sub 0x51) on a
+        /// character: the bits in <paramref name="set"/> on, those in <paramref name="clear"/> off, source 0, at
+        /// <paramref name="time"/> (server ms).
         /// </summary>
-        internal static byte[] DeltaBody(ulong guid, ulong set, ulong clear, uint time)
-        {
-            var output = new List<byte>(36);
-            var w = new GamePacketWriter(output);
-            w.Write(guid);
-            w.Write(0ul);
-            w.Write(set);
-            w.Write(clear);
-            w.Write(time);
-            return output.ToArray();
-        }
+        internal static PlayerUpdateUpdateCharacterStateDelta Delta(ulong guid, ulong set, ulong clear, uint time)
+            => new() { Guid = guid, Set = set, Clear = clear, Time = time };
     }
 }

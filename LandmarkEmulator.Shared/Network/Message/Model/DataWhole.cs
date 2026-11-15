@@ -1,5 +1,3 @@
-using LandmarkEmulator.Shared.Network.Cryptography;
-
 namespace LandmarkEmulator.Shared.Network.Message.Model
 {
     [ProtocolMessage(ProtocolMessageOpcode.Data, useEncryption: true)]

@@ -1,10 +1,4 @@
-﻿using LandmarkEmulator.AuthServer.Network.Message.Static;
-using LandmarkEmulator.Shared.Network;
-using LandmarkEmulator.Shared.Network.Message;
-using System;
-using System.Collections.Generic;
-
-namespace LandmarkEmulator.AuthServer.Network.Message.Model.Shared
+﻿namespace LandmarkEmulator.AuthServer.Network.Message.Model.Shared
 {
     /// <summary>
     /// The login tunnel (Login::ExternalPackets::PacketTunnelAppPacketServerToClient 0x11 / ClientToServer 0x10; 0.695

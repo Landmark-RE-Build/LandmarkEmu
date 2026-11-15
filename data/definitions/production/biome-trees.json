@@ -1,0 +1,12 @@
+{
+  "$schema": "../../schemas/biome-trees.schema.json",
+  "kind": "biome-trees",
+  "schemaVersion": 1,
+  "meta": {"notes":"The trees of the old tree lists per biome (Gathering; a biome with placement sets gets its trees from the sets): the tree models (Models.txt ids; a spot picks one by its roll), the chance per candidate spot, the wood a felled tree gives. The entry with otherBiomes true (exactly one) is for every biome no entry lists. Only models whose .adr names a collision mesh (CollisionData .cdt) are listed: 344 GnarledPine_Large01 and 350 Birch_Medium01 have none, so players walked through them. The S0 goldens Golden/Definitions/Tables/Production/Gathering.treeKinds.txt and Gathering.fallbackTrees.Models.txt pin the loaded rows (the other-biomes density 0.03 and wood 71 are in no golden).","provenance":"[P] the models: the Models.txt ids of each biome's own tree sets. [P] Burled Wood (72) from every Old Growth tree: hotfix 11 May 2016 (P5415, all old growth forest trees should now be giving burled wood); one wood per biome (13 Apr 2016, P4628). [I] the densities; Striped Wood (73) for the Volcanic trees, Plain Wood (71) elsewhere.","source":"server rule: the trees per biome (until rewrite step S6 the treeKinds and fallbackTrees tables of Gathering.cs)"},
+  "envelope": {},
+  "entries": [
+    {"name":"OldGrowthForestSurface","biomes":[50],"otherBiomes":false,"models":[338,342,343,345,346,347,348,349],"density":0.16,"wood":72,"note":"sky and audio JaggedPine: jagged, gnarled and diamond pines; Burled Wood"},
+    {"name":"VolcanicSurface","biomes":[47],"otherBiomes":false,"models":[225,226,1370,1371],"density":0.05,"wood":73,"note":"Lavastorm: sparse scorched trees; Striped Wood"},
+    {"name":"other biomes","biomes":[],"otherBiomes":true,"models":[351,352,1467,1468,1469],"density":0.03,"wood":71,"note":"every other biome; Plain Wood"}
+  ]
+}

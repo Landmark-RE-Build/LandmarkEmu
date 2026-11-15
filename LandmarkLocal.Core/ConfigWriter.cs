@@ -1,4 +1,3 @@
-using System.Text.Json;
 using System.Text.Json.Nodes;
 
 namespace LandmarkLocal;
@@ -61,7 +60,9 @@ public static class ConfigWriter
     {
         string conn = Conn(settings, "lmemu_auth");
         string charConn = Conn(settings, "lmemu_character");
-        string zoneConn = Conn(settings, "lmemu_world_" + settings.WorldKey);
+        // The world database by world id (ZoneServerId 1 below); the one by key, from before the database split, is moved
+        // into it on the first start (the solo player's builds come along).
+        string worldConn = Conn(settings, "lmemu_world_1");
         string landmark = settings.LandmarkFolder.Replace('\\', '/');
         string overrides = Path.Combine(paths.WorldDataDir, "settings-overrides.json").Replace('\\', '/');
 
@@ -80,7 +81,8 @@ public static class ConfigWriter
             {
                 ["Auth"] = Db(conn),
                 ["Character"] = Db(charConn),
-                ["Zone"] = Db(zoneConn),
+                ["World"] = Db(worldConn),
+                ["LegacyWorld"] = "lmemu_world_" + settings.WorldKey,
             },
             ["GameDataPath"] = paths.GameDataDir.Replace('\\', '/'),
             ["GameDirectory"] = landmark,

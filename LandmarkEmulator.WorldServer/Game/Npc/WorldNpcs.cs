@@ -1,9 +1,3 @@
-using LandmarkEmulator.WorldServer.Network;
-using System;
-using System.Collections.Generic;
-using System.Linq;
-using System.Numerics;
-
 namespace LandmarkEmulator.WorldServer.Game.Npc
 {
     /// <summary>
@@ -23,7 +17,7 @@ namespace LandmarkEmulator.WorldServer.Game.Npc
             public Vector3 Home;
             public List<Vector3> Route = new();
             public int RouteIndex;
-            public DateTime NextDwell = DateTime.UtcNow;
+            public DateTime NextDwell = GameClock.UtcNow;
             public bool Walking;
             public ulong TalkingTo;           // player guid while in conversation / question open
             public DateTime TalkUntil;
@@ -51,11 +45,11 @@ namespace LandmarkEmulator.WorldServer.Game.Npc
         /// story answer and gave them a quest they were never asked (trace/0695/phaseE4-logic.md F2).
         /// </summary>
         private const ulong QuestionIdBit = 1UL << 62;
-        private static DateTime nextTick = DateTime.UtcNow;
+        private static DateTime nextTick = GameClock.UtcNow;
 
         private sealed class PendingSpeak
         {
-            public WorldSession Session;
+            public Player Session;
             public string NpcId;
             public DateTime When;
         }
@@ -88,12 +82,12 @@ namespace LandmarkEmulator.WorldServer.Game.Npc
             foreach (ulong g in old)
                 Creatures.DespawnStory(g);
 
-            uint homeZone = Terrain.TerrainStore.HomeContinent;
+            uint homeZone = TerrainStore.HomeContinent;
             foreach (NpcDef def in AllDefs())
             {
                 uint zone = def.Zone != 0 ? def.Zone : homeZone;
                 Vector3 home = def.HomePosition(zone);
-                if (Terrain.TerrainHeights.HeightAt(home.X, home.Z, zone) is float ground)
+                if (TerrainHeights.HeightAt(home.X, home.Z, zone) is float ground)
                     home.Y = ground;
                 ulong guid = Creatures.SpawnStory(zone, home, def.SpawnerName, 0, def.DisplayName);
                 if (guid == 0)
@@ -114,7 +108,7 @@ namespace LandmarkEmulator.WorldServer.Game.Npc
                     Home = home,
                     Route = def.WaypointPositions(zone).Select(p =>
                     {
-                        if (Terrain.TerrainHeights.HeightAt(p.X, p.Z, zone) is float g)
+                        if (TerrainHeights.HeightAt(p.X, p.Z, zone) is float g)
                             p.Y = g;
                         return p;
                     }).ToList()
@@ -141,7 +135,7 @@ namespace LandmarkEmulator.WorldServer.Game.Npc
 
         private static void FlagInteractable(ulong guid)
         {
-            var flagging = new Network.Message.Model.DynamicInteractionFlagging();
+            var flagging = new DynamicInteractionFlagging();
             flagging.Guids.Add(guid);
             Vector3? at = Creatures.StoryPosition(guid);
             if (at == null)
@@ -150,13 +144,13 @@ namespace LandmarkEmulator.WorldServer.Game.Npc
             lock (sync)
                 if (byGuid.TryGetValue(guid, out string id) && byId.TryGetValue(id, out Instance inst))
                     zone = inst.Zone;
-            foreach (WorldSession s in PlayerManager.InZone(zone))
+            foreach (Player s in PlayerManager.InZone(zone))
                 if (Vector3.Distance(s.Position, at.Value) < 200f)
                     s.EnqueueMessage(flagging);
         }
 
         /// <summary>InteractRequest: returns true when handled as a world NPC.</summary>
-        public static bool Click(WorldSession session, ulong guid)
+        public static bool Click(Player session, ulong guid)
         {
             Instance inst;
             lock (sync)
@@ -173,7 +167,7 @@ namespace LandmarkEmulator.WorldServer.Game.Npc
             return true;
         }
 
-        private static void ScheduleSpeak(WorldSession session, Instance inst, int delayMs)
+        private static void ScheduleSpeak(Player session, Instance inst, int delayMs)
         {
             if (delayMs <= 0)
             {
@@ -185,19 +179,19 @@ namespace LandmarkEmulator.WorldServer.Game.Npc
                 {
                     Session = session,
                     NpcId = inst.Def.Id,
-                    When = DateTime.UtcNow.AddMilliseconds(delayMs)
+                    When = GameClock.UtcNow.AddMilliseconds(delayMs)
                 });
         }
 
         /// <summary>PropPacketDialogResponse for a world-NPC question; returns true when consumed.</summary>
-        public static bool DialogResponse(WorldSession session, ulong questionId, bool accepted)
+        public static bool DialogResponse(Player session, ulong questionId, bool accepted)
         {
             PendingQuestion q;
             lock (sync)
             {
                 if (!questions.TryGetValue(questionId, out q) || q.AskedOf != session.PlayerGuid)
                     return false;
-                if (q.Until < DateTime.UtcNow || !q.Answered.Add(session.PlayerGuid))
+                if (q.Until < GameClock.UtcNow || !q.Answered.Add(session.PlayerGuid))
                     return true;   // ours, but late or already answered
             }
             if (!TryGetDef(q.NpcId, out NpcDef def))
@@ -243,7 +237,7 @@ namespace LandmarkEmulator.WorldServer.Game.Npc
             return true;
         }
 
-        private static void SpeakFor(WorldSession session, Instance inst)
+        private static void SpeakFor(Player session, Instance inst)
         {
             NpcDef def = inst.Def;
             ulong ch = session.PlayerGuid;
@@ -311,7 +305,7 @@ namespace LandmarkEmulator.WorldServer.Game.Npc
             OfferGreeting(session, inst, def, first: true);
         }
 
-        private static void OfferGreeting(WorldSession session, Instance inst, NpcDef def, bool first)
+        private static void OfferGreeting(Player session, Instance inst, NpcDef def, bool first)
         {
             LineDef greet = Line(def, first ? "greet" : "greet_again")
                 ?? Line(def, "greet")
@@ -331,7 +325,7 @@ namespace LandmarkEmulator.WorldServer.Game.Npc
         private static LineDef Line(NpcDef def, string key)
             => def.Lines != null && def.Lines.TryGetValue(key, out LineDef line) ? line : null;
 
-        private static void Say(WorldSession session, Instance inst, LineDef line)
+        private static void Say(Player session, Instance inst, LineDef line)
         {
             if (line == null || string.IsNullOrEmpty(line.Text))
                 return;
@@ -350,7 +344,7 @@ namespace LandmarkEmulator.WorldServer.Game.Npc
                         NpcId = inst.Def.Id,
                         Creature = inst.Guid,
                         AskedOf = session.PlayerGuid,
-                        Until = DateTime.UtcNow.AddSeconds(Math.Max(line.Seconds, 8) + 5)
+                        Until = GameClock.UtcNow.AddSeconds(Math.Max(line.Seconds, 8) + 5)
                     };
                 }
             }
@@ -368,9 +362,7 @@ namespace LandmarkEmulator.WorldServer.Game.Npc
                 Chat.NpcSay(inst.Guid, name, inst.Zone, at, line.Text);
             }
             else if (Creatures.IsFullFor(session, inst.Guid))
-            {
                 Props.DisplayTextTo(session, inst.Guid, line.Text, mode, line.Seconds, 0, creature: inst.Guid);
-            }
             else
             {
                 // No full actor yet: chat as the NPC, skip DisplayPropText so we don't attribute to the player.
@@ -382,12 +374,12 @@ namespace LandmarkEmulator.WorldServer.Game.Npc
             Creatures.StoryFocus(inst.Guid, session.Position);
         }
 
-        private static void PauseForTalk(Instance inst, WorldSession session)
+        private static void PauseForTalk(Instance inst, Player session)
         {
             lock (sync)
             {
                 inst.TalkingTo = session.PlayerGuid;
-                inst.TalkUntil = DateTime.UtcNow.AddSeconds(20);
+                inst.TalkUntil = GameClock.UtcNow.AddSeconds(20);
                 inst.Walking = false;
             }
             Creatures.StoryWalk(inst.Guid, Creatures.StoryPosition(inst.Guid) ?? inst.Home, 0);
@@ -397,9 +389,9 @@ namespace LandmarkEmulator.WorldServer.Game.Npc
         public static void Update()
         {
             FlushPendingSpeaks();
-            if (DateTime.UtcNow < nextTick)
+            if (GameClock.UtcNow < nextTick)
                 return;
-            nextTick = DateTime.UtcNow.AddMilliseconds(500);
+            nextTick = GameClock.UtcNow.AddMilliseconds(500);
             List<Instance> list;
             lock (sync)
                 list = byId.Values.ToList();
@@ -411,7 +403,7 @@ namespace LandmarkEmulator.WorldServer.Game.Npc
             // Drop old questions.
             lock (sync)
             {
-                foreach (ulong id in questions.Where(kv => kv.Value.Until < DateTime.UtcNow).Select(kv => kv.Key).ToList())
+                foreach (ulong id in questions.Where(kv => kv.Value.Until < GameClock.UtcNow).Select(kv => kv.Key).ToList())
                     questions.Remove(id);
             }
         }
@@ -421,7 +413,7 @@ namespace LandmarkEmulator.WorldServer.Game.Npc
             List<PendingSpeak> due;
             lock (sync)
             {
-                DateTime now = DateTime.UtcNow;
+                DateTime now = GameClock.UtcNow;
                 due = pendingSpeaks.Where(p => p.When <= now).ToList();
                 if (due.Count == 0)
                     return;
@@ -444,7 +436,7 @@ namespace LandmarkEmulator.WorldServer.Game.Npc
             Vector3? at = Creatures.StoryPosition(inst.Guid);
             if (at == null)
                 return;
-            foreach (WorldSession s in PlayerManager.InZone(inst.Zone))
+            foreach (Player s in PlayerManager.InZone(inst.Zone))
             {
                 if (s.RezoneTarget != null)
                     continue;
@@ -471,7 +463,7 @@ namespace LandmarkEmulator.WorldServer.Game.Npc
         {
             if (inst.Route.Count < 2)
                 return;
-            DateTime now = DateTime.UtcNow;
+            DateTime now = GameClock.UtcNow;
             lock (sync)
             {
                 if (inst.TalkingTo != 0 && now < inst.TalkUntil)
@@ -500,7 +492,7 @@ namespace LandmarkEmulator.WorldServer.Game.Npc
         }
 
         /// <summary>Admin helpers: reload | goto &lt;id&gt; | talk &lt;id&gt; | reset | flag &lt;id&gt; &lt;key&gt; [value].</summary>
-        public static string DevCommand(WorldSession session, string[] args)
+        public static string DevCommand(Player session, string[] args)
         {
             if (args.Length == 0)
                 return "usage: npc reload | npc goto <id> | npc talk <id> | npc reset | npc flag <id> <key> [value]";

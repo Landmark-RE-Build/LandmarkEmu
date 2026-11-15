@@ -1,9 +1,3 @@
-using LandmarkEmulator.Internal.Social;
-using System;
-using System.Collections.Generic;
-using System.Linq;
-using Xunit;
-
 namespace LandmarkEmulator.Tests.Rules
 {
     /// <summary>

@@ -1,0 +1,5 @@
+# Zone handler and message table of the world server, one file per family: key (family, sub, direction) | legacy opcode | handler or message | attribute | declaring member (HandlerTableGoldenTests).
+InGamePurchase 0x45 sub 0x47 ToServer | - | handler ZoneMessageHandler() | LandmarkEmulator.WorldServer.Network.Handlers.InGamePurchaseSitesHandler.PointOfNeedRequest(WorldSession, InGamePurchasePointOfNeedRequest)
+InGamePurchase 0x45 sub 0x47 ToServer | - | message ZoneMessage(Direction=ToServer, Family=InGamePurchase, Sub=71) | InGamePurchasePointOfNeedRequest : IReadable, IWritable
+InGamePurchase 0x45 sub 0x4A ToServer | - | handler ZoneMessageHandler() | LandmarkEmulator.WorldServer.Network.Handlers.InGamePurchaseSitesHandler.ModifyScreenshots(WorldSession, InGamePurchaseModifyScreenshots)
+InGamePurchase 0x45 sub 0x4A ToServer | - | message ZoneMessage(Direction=ToServer, Family=InGamePurchase, Sub=74) | InGamePurchaseModifyScreenshots : IReadable, IWritable

@@ -1,0 +1,24 @@
+# The text that may stay in the definition files (rewrite step S11; LandmarkEmulator.Tests/Architecture/
+# DefinitionTextTests.cs; docs/definitions/README.md, "No client text"). A definition holds text ids (nameId,
+# descriptionId), not text: an entry or envelope property named name / description, or ending in Name / Description,
+# with a non-empty string value, is refused unless its file and key are listed here with exactly the count of such
+# values the file has. One block per lane (the lane of the file in tools/refactor/lanes.tsv). This list may only
+# shrink: a count that falls, or a key the file no longer has, fails until its line is lowered or taken off in the same
+# commit.
+#
+# Lines: <lane> <path> <key> <count> <reason>: <text>
+# Reasons: client-text (a copy of the client's own text the server compares with or logs; the item record keeps the
+# text id), capture (the live server's own text in a captured packet the server replays), server (text the server
+# itself writes, shows or sends), key (the entry's key, naming a client table row or model name).
+
+L3 data/definitions/fixtures/fireworks-kinds.json itemName 22 client-text: the firework item's name as the client's text gives it; only the server's log and the fallback when the client's text file is missing show it
+L3 data/definitions/props/prop-base.json internalName 1974 capture: each prop's name text in the live server's own PropBase list (the 145-PropBase capture), replayed as it was sent
+L5 data/definitions/item-uses/design-aliases.json itemName 25 client-text: the design item's name as the client's text gives it; the server compares the item's name text with it, so it is the key
+L5 data/definitions/item-uses/storage-expansions.json name 3 server: the storage's name in the server's own log and refusal lines (Inventory, Vault, Design)
+L5 data/definitions/production/barren-recipes.json itemName 12 client-text: the recipe item's name as its text id reads; only the dev command's log shows it
+L5 data/definitions/production/biome-plants.json name 5 key: the plant's name in the client's model file names, the entry's key
+L5 data/definitions/production/biome-trees.json name 3 key: the biome's name in the client's biome table (or the every-other-biome entry), the entry's key
+L10 data/definitions/npc/creature-dev-kinds.json name 6 server: what the admin menu shows for the dev creature kind
+L10 data/definitions/npc/creature-kinds.json name 8 server: the creature's name over its head, which the server sends
+L10 data/definitions/npc/pets.json name 7 server: the pet's name in the server's logs
+L10 data/definitions/npc/ruin-spawner-weapons.json name 27 server: the ruin spawner's role name in the server's own weapon-row notes

@@ -1,9 +1,3 @@
-using LandmarkEmulator.Database.Character.Model;
-using LandmarkEmulator.Gateway.Network;
-using LandmarkEmulator.Gateway.Network.Message;
-using System;
-using System.Collections.Concurrent;
-
 namespace LandmarkEmulator.WorldServer.Network
 {
     /// <summary>
@@ -22,7 +16,7 @@ namespace LandmarkEmulator.WorldServer.Network
         {
         }
 
-        protected override string DisplayName => Zone?.CharacterName ?? base.DisplayName;
+        protected override string DisplayName => Zone?.Player.CharacterName ?? base.DisplayName;
 
         protected override bool ZoneReady => Zone != null;
 
@@ -62,7 +56,7 @@ namespace LandmarkEmulator.WorldServer.Network
                 catch (Exception e)
                 {
                     // One bad packet must not stop the rest of this tick's network update (every session's).
-                    log.Error(e, $"Client packet from {zone.CharacterName} failed.");
+                    log.Error(e, $"Client packet from {zone.Player.CharacterName} failed.");
                 }
             }
             zone.Flush();
@@ -110,7 +104,7 @@ namespace LandmarkEmulator.WorldServer.Network
                     }
                     catch (Exception e)
                     {
-                        log.Error(e, $"Client packet from {zone.CharacterName} failed.");
+                        log.Error(e, $"Client packet from {zone.Player.CharacterName} failed.");
                     }
                 }
             }

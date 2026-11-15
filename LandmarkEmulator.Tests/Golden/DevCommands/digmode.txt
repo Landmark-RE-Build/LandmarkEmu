@@ -1,0 +1,8 @@
+# Dev command digmode (usage: digmode <n>): per line '> line: replies, A <packets to the admin> B <packets to the other player> | thrown | other log levels | closed', then replies, the dev commands' log lines and the packets (DevCommandGoldenTests).
+> digmode: replies 1, A 1, B 0
+  reply usage: digmode <n>
+  log W Dev command (DevAlpha (golden)): usage: digmode <n>
+  A 69005A8608000000000001000000070000006D6573736167651200000075736167653A206469676D6F6465203C6E3E000000000000000000000000
+> digmode 5: replies 0, A 0, B 0
+  log I Dig offset mode 5.
+  log I Dev command run for 2 player(s): digmode 5

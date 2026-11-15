@@ -1,6 +1,3 @@
-using LandmarkEmulator.Internal.Social;
-using System.Collections.Generic;
-
 namespace LandmarkEmulator.WorldServer.Game.Social
 {
     /// <summary>

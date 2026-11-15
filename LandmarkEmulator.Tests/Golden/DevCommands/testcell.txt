@@ -1,0 +1,13 @@
+# Dev command testcell (usage: testcell <level> <x> <y> <z> [height 0-65535] [extent] [variant] [origin]): per line '> line: replies, A <packets to the admin> B <packets to the other player> | thrown | other log levels | closed', then replies, the dev commands' log lines and the packets (DevCommandGoldenTests).
+> testcell: replies 1, A 1, B 0
+  reply usage: testcell <level> <x> <y> <z> [height 0-65535] [extent] [variant] [origin]
+  log W Dev command (DevAlpha (golden)): usage: testcell <level> <x> <y> <z> [height 0-65535] [extent] [variant] [origin]
+  A 69005A8608000000000001000000070000006D6573736167655000000075736167653A207465737463656C6C203C6C6576656C3E203C783E203C793E203C7A3E205B68656967687420302D36353533355D205B657874656E745D205B76617269616E745D205B6F726967696E5D000000000000000000000000
+> testcell 0 1 2 3: replies 0, A 1, B 1
+  log I Dev command run for 2 player(s): testcell 0 1 2 3
+  A EC000B0000000300000210000000010000000100000000
+  B EC000B0000000300000210000000010000000100000000
+> testcell 0 1 2 3 20000 30000 9: replies 0, A 1, B 1
+  log I Dev command run for 2 player(s): testcell 0 1 2 3 20000 30000 9
+  A EC000B0000000300000210000000010000000100000000
+  B EC000B0000000300000210000000010000000100000000

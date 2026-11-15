@@ -1,0 +1,13 @@
+# Dev command send (usage: send <hex bytes>): per line '> line: replies, A <packets to the admin> B <packets to the other player> | thrown | other log levels | closed', then replies, the dev commands' log lines and the packets (DevCommandGoldenTests).
+> send: replies 1, A 1, B 0
+  reply usage: send <hex bytes>
+  log W Dev command (DevAlpha (golden)): usage: send <hex bytes>
+  A 69005A8608000000000001000000070000006D6573736167651700000075736167653A2073656E64203C6865782062797465733E000000000000000000000000
+> send 9A 00 05: replies 1, A 2, B 0
+  reply send: refused for DevBravo: client code runs only on the caller and on admins (setting DEV_CLIENT_CODE_ON_OTHERS is off).
+  log I Dev send from DevAlpha (golden) for DevAlpha: sent: 9A 00 05
+  log I Dev send from DevAlpha (golden) for DevBravo: refused: 9A 00 05
+  log W Dev command (DevAlpha (golden)): send: refused for DevBravo: client code runs only on the caller and on admins (setting DEV_CLIENT_CODE_ON_OTHERS is off).
+  log I Dev command run for 1 player(s): send 9A 00 05
+  A 9A0005
+  A 69005A8608000000000001000000070000006D6573736167657900000073656E643A207265667573656420666F7220446576427261766F3A20636C69656E7420636F64652072756E73206F6E6C79206F6E207468652063616C6C657220616E64206F6E2061646D696E73202873657474696E67204445565F434C49454E545F434F44455F4F4E5F4F5448455253206973206F6666292E000000000000000000000000

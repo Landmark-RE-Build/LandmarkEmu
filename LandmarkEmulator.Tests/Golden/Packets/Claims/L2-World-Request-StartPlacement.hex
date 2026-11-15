@@ -1,0 +1,3 @@
+# What the owner, then the visitor, are sent for ClaimsBase 0xF9 from the client, case StartPlacement (ClaimsGoldenTests).
+## packet 0: CommandBase (opcode bytes 1E00), 8 bytes
+00000000  1E 00 4D 00 0A 00 00 00

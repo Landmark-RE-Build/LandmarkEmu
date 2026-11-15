@@ -1,0 +1,22 @@
+# Zone handler and message table of the world server, one file per family: key (family, sub, direction) | legacy opcode | handler or message | attribute | declaring member (HandlerTableGoldenTests).
+Encounter 0x2C | - | handler ZoneSubFallback() | LandmarkEmulator.WorldServer.Network.Handlers.EncounterHandler.Other(WorldSession, SubMessage)
+Encounter 0x2C | - | message ZoneFamily(Family=Encounter) | EncounterHandler
+Encounter 0x2C sub 0x2 ToClient | - | message ZoneMessage(Direction=ToClient, Family=Encounter, Sub=2) | EncounterPlayerEnter : IReadable, IWritable
+Encounter 0x2C sub 0x6 ToClient | - | message ZoneMessage(Direction=ToClient, Family=Encounter, Sub=6) | EncounterShutdown : IReadable, IWritable
+Encounter 0x2C sub 0x67 ToServer | - | handler ZoneMessageHandler() | LandmarkEmulator.WorldServer.Network.Handlers.EncounterHandler.InvitationResponse(WorldSession, EncounterInvitationResponse)
+Encounter 0x2C sub 0x67 ToServer | - | message ZoneMessage(Direction=ToServer, Family=Encounter, Sub=103) | EncounterInvitationResponse : IReadable, IWritable
+Encounter 0x2C sub 0x69 ToServer | - | handler ZoneMessageHandler() | LandmarkEmulator.WorldServer.Network.Handlers.EncounterHandler.DuelInvitationResponse(WorldSession, EncounterDuelInvitationResponse)
+Encounter 0x2C sub 0x69 ToServer | - | message ZoneMessage(Direction=ToServer, Family=Encounter, Sub=105) | EncounterDuelInvitationResponse : IReadable, IWritable
+Encounter 0x2C sub 0x6A ToClient | - | message ZoneMessage(Direction=ToClient, Family=Encounter, Sub=106) | EncounterState : IReadable, IWritable
+Encounter 0x2C sub 0x6B ToClient | - | message ZoneMessage(Direction=ToClient, Family=Encounter, Sub=107) | EncounterZoneIsReady : IReadable, IWritable
+Encounter 0x2C sub 0x6C ToServer | - | handler ZoneMessageHandler() | LandmarkEmulator.WorldServer.Network.Handlers.EncounterHandler.RequestEntrance(WorldSession, EncounterRequestEntrance)
+Encounter 0x2C sub 0x6C ToServer | - | message ZoneMessage(Direction=ToServer, Family=Encounter, Sub=108) | EncounterRequestEntrance : IReadable, IWritable
+Encounter 0x2C sub 0x6D ToServer | - | handler ZoneMessageHandler() | LandmarkEmulator.WorldServer.Network.Handlers.EncounterHandler.RequestExit(WorldSession, EncounterRequestExit)
+Encounter 0x2C sub 0x6D ToServer | - | message ZoneMessage(Direction=ToServer, Family=Encounter, Sub=109) | EncounterRequestExit : IReadable, IWritable
+Encounter 0x2C sub 0x72 ToClient | - | message ZoneMessage(Direction=ToClient, Family=Encounter, Sub=114) | EncounterDetailsResponse : IReadable, IWritable
+Encounter 0x2C sub 0x78 ToClient | - | message ZoneMessage(Direction=ToClient, Family=Encounter, Sub=120) | EncounterParticipantMessage : IReadable, IWritable
+Encounter 0x2C sub 0x79 ToClient | - | message ZoneMessage(Direction=ToClient, Family=Encounter, Sub=121) | EncounterTerminate : IReadable, IWritable
+Encounter 0x2C sub 0x7C ToServer | - | handler ZoneMessageHandler() | LandmarkEmulator.WorldServer.Network.Handlers.EncounterHandler.CancelPending(WorldSession, EncounterCancelPending)
+Encounter 0x2C sub 0x7C ToServer | - | message ZoneMessage(Direction=ToServer, Family=Encounter, Sub=124) | EncounterCancelPending : IReadable, IWritable
+Encounter 0x2C sub 0x7D ToClient | - | message ZoneMessage(Direction=ToClient, Family=Encounter, Sub=125) | EncounterShowDeathWindow : IReadable, IWritable
+Encounter 0x2C sub 0x7E ToClient | - | message ZoneMessage(Direction=ToClient, Family=Encounter, Sub=126) | EncounterHideDeathWindow : IReadable, IWritable

@@ -1,0 +1,6 @@
+# Ability 0x27 cast replies (CastSuccess 7, CastFail 6, AbilityEnd 5), the delayed ones after 5 s (AbilityGoldenTests).
+## packet 0: AbilityCastFail (opcode bytes 27000600), 51 bytes
+00000000  27 00 06 00 06 00 00 00 00 00 00 01 05 90 7D 00
+00000010  00 00 00 01 EE FF C0 00 00 00 00 34 12 CD AB E1
+00000020  10 00 00 00 00 00 00 00 00 00 00 00 00 00 00 00
+00000030  00 00 00

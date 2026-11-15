@@ -1,7 +1,7 @@
 # Membership and the trial key
 
 How the client keeps a player's membership, what live Landmark did with it, and what this server does
-(`LandmarkEmulator.WorldServer/Game/Membership.cs`, `AuthServer/Zone/LoginQueue.cs`). Client addresses are the
+(`LandmarkEmulator.WorldServer/Game/Progression/Membership.cs`, `AuthServer/Zone/LoginQueue.cs`). Client addresses are the
 **0.695** build (`Landmark64.exe`, image base `0x140000000`); the packets are the same in 0.589. Full trace with
 evidence: `research/trace/0695/agent-membership.md`.
 

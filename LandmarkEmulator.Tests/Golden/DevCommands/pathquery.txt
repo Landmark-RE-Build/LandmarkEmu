@@ -1,0 +1,6 @@
+# Dev command pathquery (usage: pathquery <dx> <dy> <dz>): per line '> line: replies, A <packets to the admin> B <packets to the other player> | thrown | other log levels | closed', then replies, the dev commands' log lines and the packets (DevCommandGoldenTests).
+> pathquery: replies 1, A 1, B 0
+  reply usage: pathquery <dx> <dy> <dz>
+  log W Dev command (DevAlpha (golden)): usage: pathquery <dx> <dy> <dz>
+  A 69005A8608000000000001000000070000006D6573736167651F00000075736167653A20706174687175657279203C64783E203C64793E203C647A3E000000000000000000000000
+> pathquery 1 0 1: skipped (a path query on the pathing worker thread, answered when that thread gets to it)

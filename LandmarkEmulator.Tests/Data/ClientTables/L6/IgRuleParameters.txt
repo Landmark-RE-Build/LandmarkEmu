@@ -1,0 +1,10 @@
+#*ID^RULE_ID^OVERRIDE_DEFAULT_VALUE^
+2^1^-1^
+1^1^5^
+3^2^True^
+# a comment line
+
+4^3^
+5^x^7^
+6^2^ 2.5 ^
+7^4

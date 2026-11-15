@@ -1,6 +1,3 @@
-
-using System.IO.Compression;
-
 namespace LandmarkEmulator.PatchPacks
 {
     /// <summary>

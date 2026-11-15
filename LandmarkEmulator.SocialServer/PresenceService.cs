@@ -1,10 +1,3 @@
-using LandmarkEmulator.Database.Social.Model;
-using LandmarkEmulator.Internal.Social;
-using NLog;
-using System;
-using System.Collections.Generic;
-using System.Linq;
-
 namespace LandmarkEmulator.SocialServer
 {
     /// <summary>
@@ -93,7 +86,7 @@ namespace LandmarkEmulator.SocialServer
             bool known = Register(world, entry);
             OnlineCharacter character = online[entry.CharacterGuid];
             if (!known)
-                hub.SendTo(Watchers(character.Guid), ClientPackets.FriendOnline(character.Name, character.Guid));
+                hub.SendTo(Watchers(character.Guid), ZoneWire.Encode(new FriendOnline { Name = character.Name ?? "", Guid = character.Guid }));
             Bootstrap(character, announce: !known);
             hub.Friends.Entered(character);
             log.Info($"{character} entered world {entry.WorldId} (zone {entry.ZoneId}){(known ? ", already online: no note to friends" : "")}.");
@@ -207,7 +200,7 @@ namespace LandmarkEmulator.SocialServer
             foreach (OnlineCharacter character in online.Values.Where(c => c.LeftAt is DateTime left && now - left >= grace).ToList())
             {
                 online.Remove(character.Guid);
-                hub.SendTo(Watchers(character.Guid), ClientPackets.FriendOffline(character.Guid));
+                hub.SendTo(Watchers(character.Guid), ZoneWire.Encode(new FriendOffline { Guid = character.Guid }));
                 hub.Guilds.WentOffline(character.Guid);
                 hub.Chat.WentOffline(character.Guid);
                 hub.Groups.WentOffline(character.Guid);

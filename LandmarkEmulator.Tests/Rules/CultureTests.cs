@@ -1,16 +1,3 @@
-using LandmarkEmulator.Shared.Configuration;
-using LandmarkEmulator.Shared.GameTable;
-using LandmarkEmulator.Tests.Support;
-using LandmarkEmulator.WorldServer.Game;
-using Microsoft.Extensions.Configuration;
-using System;
-using System.Collections;
-using System.Collections.Generic;
-using System.Globalization;
-using System.IO;
-using System.Reflection;
-using Xunit;
-
 namespace LandmarkEmulator.Tests.Rules
 {
     /// <summary>

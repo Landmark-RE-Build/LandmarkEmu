@@ -20,8 +20,8 @@ time it starts. The connection strings are built by the compose files from `DB_P
 | Database | Schema | Used by | Tables |
 |---|---|---|---|
 | [Auth](Database-Auth) | `lmemu_auth` | login server, worlds, gateways | 3 |
-| [Character](Database-Character) | `lmemu_character` | login server, worlds | 31 |
-| [World](Database-World) | `lmemu_world_<WORLD_KEY>` | its world | 9 |
+| [Character](Database-Character) | `lmemu_character` | login server, worlds | 21 |
+| [World](Database-World) | `lmemu_world_<WORLD_ID>` | its world | 13 |
 | [Social](Database-Social) | `lmemu_social` | social service | 7 |
 | [Commerce](Database-Commerce) | `lmemu_commerce` | commerce service | 14 |
 | [World-Channel](Database-World-Channel) | `lmemu_wc_<WORLD_KEY>` | the world's world-channel service | 1 |

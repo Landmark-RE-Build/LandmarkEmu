@@ -1,9 +1,4 @@
-﻿using LandmarkEmulator.AuthServer.Network.Message.Static;
-using LandmarkEmulator.Shared.Configuration;
-using LandmarkEmulator.Shared.Database;
-using LandmarkEmulator.Shared.GameTable;
-using LandmarkEmulator.Shared.GameTable.Model;
-using System;
+﻿using LandmarkEmulator.Shared.GameTable.Model;
 using System.Text.RegularExpressions;
 
 namespace LandmarkEmulator.AuthServer

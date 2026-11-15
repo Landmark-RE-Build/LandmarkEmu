@@ -1,0 +1,9 @@
+# Dev command kick (usage: @Name kick [seconds] [reason] | @Name kick cancel): per line '> line: replies, A <packets to the admin> B <packets to the other player> | thrown | other log levels | closed', then replies, the dev commands' log lines and the packets (DevCommandGoldenTests).
+> kick: replies 0, A 0, B 0
+  log W Dev command "kick": kick needs a player ("@Name kick …"); not run.
+> @DevBravo kick 30 Golden: replies 0, A 0, B 2 | log W1
+  log I Dev command run for 1 player(s): kick 30 Golden
+  B 69005A8608000000000001000000070000006D65737361676539000000596F752077696C6C2062652072656D6F7665642066726F6D207468652073657276657220696E203330207365636F6E64732E20476F6C64656E000000000000000000000000
+  B 650006000000476F6C64656E1E000000
+> @DevBravo kick cancel: replies 0, A 0, B 0
+  log I Dev command run for 1 player(s): kick cancel

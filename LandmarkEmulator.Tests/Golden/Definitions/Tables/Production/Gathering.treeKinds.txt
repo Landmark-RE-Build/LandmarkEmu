@@ -1,0 +1,7 @@
+# LandmarkEmulator.WorldServer.Game.Production.Gathering.treeKinds: the hard-coded table as recorded (Support/DefinitionsDump.cs explains the format)
+shape: dictionary, key: Int32, comparer: default
+count: 2
+{
+  "50": {"Density":0.16,"Models":[338,342,343,345,346,347,348,349],"Wood":72},
+  "47": {"Density":0.05,"Models":[225,226,1370,1371],"Wood":73}
+}

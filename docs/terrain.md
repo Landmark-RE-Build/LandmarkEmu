@@ -70,7 +70,7 @@ same calls work over the network.
 ### Solidity grids for the creature navigation (`SiteSolidity.cs`, OPEN-LEADS L133)
 
 `IEnvironmentServer.SolidityOf(zone, box)` turns the stored voxels in a global dm box (a build site, or a Chaos Cavern
-outpost players dug into) into a coarse grid for `Game/Pathing` (docs/gameplay.md "Creature pathing"):
+outpost players dug into) into a coarse grid for `Game/World/Pathing` (docs/gameplay.md "Creature pathing"):
 
 - the composite the client draws: layers 0, 1, 2 of every stored level-2 cell meeting the box, a later layer's written
   voxel over an earlier one's; per voxel: unwritten (generated ground shows), air (material 0 / InteriorAir), solid;
@@ -133,7 +133,7 @@ The client names them (FUN_143bb4ef0 — the Environment Server's job-type namer
 
 | Layer | Client name | What goes there | Live manifest |
 |---|---|---|---|
-| 0 | Cell Poi | Server world stamps: the Spire, outposts, the Pioneer sites' slate slabs (`Game/Pioneer.Slab.cs`) | 38,190 cells, levels 2-10 |
+| 0 | Cell Poi | Server world stamps: the Spire, outposts, the Pioneer sites' slate slabs (`Game/Sites/Pioneer.Slab.cs`) | 38,190 cells, levels 2-10 |
 | 1 | Cell Permanent | Player building on build sites | 11,162 cells, levels 2-10 |
 | 2 | Cell Timed Persistent | Digging outside build sites (heals after ~20 min), ore veins | 125,246 cells, levels 2-4 |
 | 3 | Cell Transient | Unused | none |
@@ -147,7 +147,7 @@ get their surface redone against the holes that are left (`TerrainEdits.RefreshO
 where the ground came back. Entries made since
 2026-10-16 heal inside build sites too (older log entries keep their old rule: site voxels kept): destruction on a site
 in Play Mode (dynamite, 100 s; a Linking Area's "Destroy Voxels", 10000 s) carves the owner's build only in this layer,
-so it comes back (`Game/VoxelDestruction.cs`; the log line gained two fields, the heal delay and the site flag). A new dig never postpones an older one's heal (a developer, 27 Jul 2016: each destruction is a volume
+so it comes back (`Game/Construction/VoxelDestruction.cs`; the log line gained two fields, the heal delay and the site flag). A new dig never postpones an older one's heal (a developer, 27 Jul 2016: each destruction is a volume
 of negative space with its own pending heal and due time). The queue is kept in `TerrainEdits/heal-queue.log`
 (append-only, compacted at start), so heals happen on time across server restarts. Layer-2 cells from before the queue
 heal whole at their file time + 20 minutes.
@@ -314,7 +314,7 @@ min, u16 box max (voxel indices in the cell), signed varint k: k < 0 = a bit set
 entry per placed Player Studio design with a voxel in the cell (its placer's voxels inside its box, from the ownership
 grid; k = −1, no weights). The client never adds instances itself; for each one it doesn't know it asks
 GetInstanceDetailsRequest 0xF0/0x12 and gets 0xF0/0x13 (`Game.TemplateInstances.SendDetails`). Format and client
-addresses: `TemplateInstanceLookup` and `Game/TemplateInstances.cs` comments.
+addresses: `TemplateInstanceLookup` and `Game/Construction/TemplateInstances.cs` comments.
 
 ### How the client draws a dig (`TerrainEdits.Sphere` / `SurfaceVertices`)
 
@@ -683,7 +683,7 @@ The 0.695 client ships ocean maps and surface caches for continents 436 / 437 / 
 Party, 461 Winter Holiday Party and 462 Isle of Judgement in StaticZoneData. The islands have no bitmaps of their own.
 
 Their surface caches match the developers' template island: 436 matches 427 / 429 and 437 matches 438. So
-SendZoneDetails names these bitmaps (`Game/Landscapes.cs`):
+SendZoneDetails names these bitmaps (`Game/World/Landscapes.cs`):
 
 | Zone | Continent | Shape bitmap | HeightLayerIds bitmap | BiomeIds bitmap |
 |---|---|---|---|---|
@@ -714,7 +714,7 @@ What the server keeps for the islands:
   Management list gives each site the world it is on.
 - **Logging in on a closed island:** a character who logs in on an island that is now closed starts at the home
   Spire.
-- **Sites on a closed island** (`Game/Landscapes.EventExpiry.cs`): the island open at each start is remembered in the
+- **Sites on a closed island** (`Game/World/Landscapes.EventExpiry.cs`): the island open at each start is remembered in the
   world database (`world_prop_setting` row propId 0, key `events_island_open`, value = zone id, 0 = none). When a start
   finds a different island open (or none), the one remembered has closed. With `EventIslandExpireOnClose` (Docker
   `EVENT_ISLAND_EXPIRE_ON_CLOSE`, default true = live; it deletes builds, so back up first) its sites expire on the first world tick
@@ -875,7 +875,7 @@ Into a deep cave that hangs the renderer (Scene Draw → QuerySimpleVisibility, 
 3-minute watchdog kills it (`0xBAADC0DE`). Its "loading screen" byte (+0x41) does not help: state 0x13 checks
 world-ready at the character's stale stored position.
 
-So teleports over 300 m go through the client's own zone change (`Game/Teleport.cs`, `Rezone`):
+So teleports over 300 m go through the client's own zone change (`Game/World/Teleport.cs`, `Rezone`):
 
 1. **ClientBeginZoning** (0x23) with the current zone name and zone id 406. The client shows the loading screen,
    builds a fresh terrain engine and goes to WaitForZoneLoad (state 0x14). It also **drops every entity except the
@@ -938,7 +938,7 @@ first two with the site games, 2026-10-11):
   zoning deferred 1 s).
 
 
-## Voxel templates (`.otd`, `Game/Terrain/VoxelTemplate.cs`)
+## Voxel templates (`.otd`, `EnvServer.Core/Terrain/VoxelTemplate.cs`)
 
 The client ships prefab structures in `CommonData/Voxel/templates/*.otd` (the Spire base `base_portal_spire.otd`,
 castles, floating islands, building platforms…). Reader `FUN_143470510`, version 6, little-endian:
@@ -951,7 +951,7 @@ castles, floating islands, building platforms…). Reader `FUN_143470510`, versi
 | `u32 n` × `{u16 material, u32}` | Material list (empty in the Spire templates). |
 | varint `n` × prop | `u64` id, `u32` prop definition, `u32` model, `f32 ×3` position in metres from the corner, `f32 ×4` rotation, `f32 ×3` scale, `u64`, `u64`, `u32`, varint `n` × 16 bytes, varint `n` × 20 bytes `{u32, u32, u64 linked prop, u32}`. Varint (`FUN_14346f8f0`): bit 0 sign, bits 1–2 extra byte count, value >> 3. |
 
-The Spire (`Game/Spire.cs`) places its template props once per landscape (marker `TerrainEdits/spire_base.txt` for the
+The Spire (`Game/World/Spire.cs`) places its template props once per landscape (marker `TerrainEdits/spire_base.txt` for the
 home continent, `spire_base_<zone>.txt` for the others, holding `merge x y z deck …`: the template corner as a global
 voxel and any deck-carve box, or `deck none`).
 
@@ -1014,7 +1014,7 @@ Landmarks of Landmark templates prove it (only that order keeps their builds ins
 before, it used `BlockData.Index` (x first), which swapped x and y inside each cell whenever the corner wasn't on a cell
 boundary.
 
-### Landmarks of Landmark (`Game/LandmarksOfLandmark.cs`)
+### Landmarks of Landmark (`Game/World/LandmarksOfLandmark.cs`)
 
 The contest-winning builds the developers placed beside every Spire (list of 3 Aug 2016, forum thread 57799; 145 entries:
 5 live worlds × 29 landscapes, in `LandmarksOfLandmark.Table.cs`). The server shows one world's set (`LandmarksOfLandmarkWorld`

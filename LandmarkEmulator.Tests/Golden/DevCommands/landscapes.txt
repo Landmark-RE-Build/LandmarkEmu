@@ -1,0 +1,5 @@
+# Dev command landscapes (usage: landscapes): per line '> line: replies, A <packets to the admin> B <packets to the other player> | thrown | other log levels | closed', then replies, the dev commands' log lines and the packets (DevCommandGoldenTests).
+> landscapes: replies 0, A 1, B 1
+  log I Dev command run for 2 player(s): landscapes
+  A FC00030100000002000000148F0800140000000000000000000000
+  B FC00030100000002000000148F0800140000000000000000000000

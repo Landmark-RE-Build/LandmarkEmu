@@ -1,0 +1,53 @@
+# EF Core model of CharacterContext entity GuildModel (table guild): IEntityType.ToDebugString(LongDefault) of the design-time model, MySQL provider, MariaDB 11.4. Tests/Database/ModelTests.cs.
+EntityType: GuildModel
+  Properties: 
+    Id (ulong) Required PK AfterSave:Throw
+      Annotations: 
+        Relational:ColumnName: id
+        Relational:ColumnType: bigint(20) unsigned
+    AppData (string) Required ValueGenerated.OnAdd
+      Annotations: 
+        Relational:ColumnName: appData
+        Relational:ColumnType: varchar(2048)
+        Relational:DefaultValue: 
+    CreateTime (DateTime) Required
+      Annotations: 
+        Relational:ColumnName: createTime
+        Relational:ColumnType: datetime
+    Description (string) Required ValueGenerated.OnAdd
+      Annotations: 
+        Relational:ColumnName: description
+        Relational:ColumnType: varchar(1024)
+        Relational:DefaultValue: 
+    LeaderId (ulong) Required
+      Annotations: 
+        Relational:ColumnName: leaderId
+        Relational:ColumnType: bigint(20) unsigned
+    Log (string)
+      Annotations: 
+        Relational:ColumnName: log
+        Relational:ColumnType: mediumtext
+    Motd (string) Required ValueGenerated.OnAdd
+      Annotations: 
+        Relational:ColumnName: motd
+        Relational:ColumnType: varchar(512)
+        Relational:DefaultValue: 
+    Name (string) Required Index
+      Annotations: 
+        Relational:ColumnName: name
+        Relational:ColumnType: varchar(64)
+    Ranks (string)
+      Annotations: 
+        Relational:ColumnName: ranks
+        Relational:ColumnType: text
+  Keys: 
+    Id PK
+      Annotations: 
+        Relational:Name: PRIMARY
+  Indexes: 
+    Name Unique
+      Annotations: 
+        Relational:Name: name
+  Annotations: 
+    Relational:Schema: 
+    Relational:TableName: guild

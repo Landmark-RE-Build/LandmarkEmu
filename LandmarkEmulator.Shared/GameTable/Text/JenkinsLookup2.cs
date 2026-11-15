@@ -7,10 +7,7 @@
         http://burtleburtle.net/bob/c/lookup2.c
         lookup2.c, by Bob Jenkins, December 1996, Public Domain.
         */
-        public static uint Lookup (string value)
-        {
-            return hash(value.ToCharArray());
-        }
+        public static uint Lookup (string value) => hash(value.ToCharArray());
 
         private static uint[] mix(uint a, uint b, uint c)
         {
@@ -138,9 +135,6 @@
             return c >> 0;
         }
 
-        private static uint ord(char chr)
-        {
-            return chr;
-        }
+        private static uint ord(char chr) => chr;
     }
 }

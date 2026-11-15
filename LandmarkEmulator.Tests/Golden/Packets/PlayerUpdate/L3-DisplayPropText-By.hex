@@ -1,0 +1,5 @@
+# PlayerUpdate 0x26 sub 0x79 DisplayPropText to the players near a spot (PlayerUpdatePropTextGoldenTests).
+## packet 0: PlayerUpdateDisplayPropText (opcode bytes 260079000000), 42 bytes
+00000000  26 00 79 00 00 00 00 00 00 00 00 00 00 00 01 00
+00000010  7F 7D 00 00 00 00 07 00 00 00 57 65 6C 63 6F 6D
+00000020  65 05 00 00 00 08 00 00 00 00

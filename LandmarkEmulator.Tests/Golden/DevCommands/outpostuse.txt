@@ -1,0 +1,9 @@
+# Dev command outpostuse (usage: outpostuse <n> <chest|crystal>): per line '> line: replies, A <packets to the admin> B <packets to the other player> | thrown | other log levels | closed', then replies, the dev commands' log lines and the packets (DevCommandGoldenTests).
+> outpostuse: replies 1, A 1, B 0
+  reply usage: outpostuse <n> <chest|crystal>
+  log W Dev command (DevAlpha (golden)): usage: outpostuse <n> <chest|crystal>
+  A 69005A8608000000000001000000070000006D6573736167652500000075736167653A206F7574706F7374757365203C6E3E203C63686573747C6372797374616C3E000000000000000000000000
+> outpostuse 0 chest: replies 0, A 0, B 0 | thrown NullReferenceException x1
+  log E Dev command failed (DevAlpha (golden)): outpostuse 0 chest
+> outpostuse 0 crystal: replies 0, A 0, B 0 | thrown NullReferenceException x1
+  log E Dev command failed (DevAlpha (golden)): outpostuse 0 crystal

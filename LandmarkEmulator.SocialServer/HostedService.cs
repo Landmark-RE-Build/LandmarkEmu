@@ -1,8 +1,4 @@
-using LandmarkEmulator.Database.Social;
-using LandmarkEmulator.Shared.Configuration;
 using Microsoft.Extensions.Hosting;
-using NLog;
-using System;
 using System.Net;
 using System.Threading;
 using System.Threading.Tasks;

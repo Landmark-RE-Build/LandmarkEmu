@@ -1,21 +1,4 @@
-﻿using LandmarkEmulator.Shared.Network;
-using LandmarkEmulator.Tests.Support;
-using LandmarkEmulator.WorldServer.Game;
-using LandmarkEmulator.WorldServer.Game.Terrain;
-using LandmarkEmulator.WorldServer.Network;
-using LandmarkEmulator.WorldServer.Network.Handlers;
-using LandmarkEmulator.WorldServer.Network.Message;
-using LandmarkEmulator.WorldServer.Network.Message.Model;
-using LandmarkEmulator.WorldServer.Network.Message.Model.Shared;
-using System;
-using System.Collections;
-using System.Collections.Generic;
-using System.Linq;
-using System.Numerics;
-using System.Reflection;
-using Xunit;
-
-namespace LandmarkEmulator.Tests.Rules
+﻿namespace LandmarkEmulator.Tests.Rules
 {
     /// <summary>
     /// Tree health and the harvest target (Gathering.Health.cs; trace/0695/healthbar-*.md; player report 2026-10-31: no
@@ -73,8 +56,7 @@ namespace LandmarkEmulator.Tests.Rules
             var spawn = Get<PlayerUpdateAddLightweightProp>(tree, "Spawn");
             var at = new Vector3(spawn.Position.X, spawn.Position.Y, spawn.Position.Z);
             WorldSession session = world.Session(playerGuid, "Logger" + (playerGuid & 0xFF));
-            var character = (LandmarkEmulator.Database.Character.Model.CharacterModel)typeof(WorldSession)
-                .GetField("currentCharacter", BindingFlags.NonPublic | BindingFlags.Instance)!.GetValue(session);
+            var character = session.CharacterForTests;
             character.ZoneId = zone;
             (character.PositionX, character.PositionY, character.PositionZ) = (at.X + 2f, at.Y, at.Z);
             FakeWorld.Outgoing(session);
@@ -94,14 +76,15 @@ namespace LandmarkEmulator.Tests.Rules
                 return (guid, row, type, reader.ReadUInt());
             }).ToList();
 
-        private static TargetRequest Target(ushort sub, Action<GamePacketWriter> body)
-            => Wire.Read<TargetRequest>(Wire.Write(w => { w.WriteUShort(sub); body(w); })).Message;
+        /// <summary>A TargetBase packet as the client sends it: opcode bytes, u16 sub, then the body.</summary>
+        private static byte[] Target(ushort sub, Action<GamePacketWriter> body)
+            => ZoneWire.Of(ZoneMessageOpcode.TargetBase, Wire.Write(w => { w.WriteUShort(sub); body(w); }));
 
         [Fact]
         public void TreeSize_ComesFromTheModelNameAndFootprint()
         {
-            var names = (Dictionary<uint, string>)Private.Field(typeof(ModelFootprints), "names");
-            var footprints = (Dictionary<uint, (float Radius, Vector3 Offset)>)Private.Field(typeof(ModelFootprints), "footprints");
+            var names = ModelFootprints.NamesForTests;
+            var footprints = ModelFootprints.FootprintsForTests;
             var models = new (uint Id, string Name, float Radius, int Size)[]
             {
                 (990001, "Biome_JaggedPine_Trees_DiamondPine_Large01.adr", 7f, 3),
@@ -134,6 +117,37 @@ namespace LandmarkEmulator.Tests.Rules
             }
         }
 
+        /// <summary>
+        /// Step P7 of the rework: a generated node is an entity (IEntity, ILiving) whose members read its own fields, and
+        /// its position is in the local frame: it is the spawn packet's position as sent, and a player standing 2 m from
+        /// it in the local frame (Player.Position) is in reach. The removal the node sites send is the plain one.
+        /// </summary>
+        [Fact]
+        public void ATreeNode_IsAnEntity_InTheLocalFrame()
+        {
+            object tree = FirstTree();
+            var entity = (IEntity)tree;
+            var living = (ILiving)tree;
+            var spawn = Get<PlayerUpdateAddLightweightProp>(tree, "Spawn");
+            Assert.Equal(Get<ulong>(tree, "Guid"), entity.Guid);
+            Assert.Equal(EntityKind.GatherNode, entity.Kind);
+            Assert.Equal(EntityKind.GatherNode, EntityGuids.KindOf(entity.Guid));
+            Assert.True(Gathering.IsNode(entity.Guid));
+            Assert.Equal(zone, entity.ZoneId);
+            Assert.Equal(spawn.TransientId, entity.TransientId);
+            Assert.Equal(new Vector3(spawn.Position.X, spawn.Position.Y, spawn.Position.Z), entity.Position);
+            Assert.Equal(Get<uint>(tree, "Health"), living.Health);
+            Assert.Equal(Get<uint>(tree, "InitialHealth"), living.MaxHealth);
+            Assert.False(living.IsDead);
+
+            (WorldSession session, ulong guid, Vector3 at) = Beside(tree, 0x7100_0000_0000_0031);
+            Assert.Equal(entity.Position, at);
+            Assert.Equal(at + new Vector3(2f, 0f, 0f), session.Player.Position);
+            Assert.True(Gathering.Chop(session.Player, guid, at));
+
+            Assert.Equal(Wire.Write(new PlayerUpdateRemovePlayer { Guid = guid }), Wire.Write(EntityPackets.Remove(guid)));
+        }
+
         [Fact]
         public void Chop_TakesTheAxeDamage_SendsTheSwingerTheTreesHealth_AndFellsItAtZero()
         {
@@ -142,19 +156,21 @@ namespace LandmarkEmulator.Tests.Rules
             Assert.Equal(18u, Get<uint>(tree, "LifeRow"));           // "Tree - Very Small": 350 of 351
             Assert.Equal(350u, Get<uint>(tree, "Health"));
 
-            Assert.True(Gathering.Chop(session, guid, at));
+            Assert.True(Gathering.Chop(session.Player, guid, at));
             var first = FakeWorld.Outgoing(session);
             Assert.Equal((guid, 18u, 1u, 350u - Gathering.AxeDamage), Health(first).Single());
-            // No click before the swing (a held button): the server puts the tree in the harvest slot itself, once.
-            Assert.Equal(Gathering.SetTargetBody(guid, Gathering.HarvestTargetSlot), first.Single(p => p.Opcode == ZoneMessageOpcode.TargetBase).Body);
-            Assert.True(Gathering.Chop(session, guid, at));
+            // No click before the swing (a held button): the server puts the tree in the harvest slot itself, once
+            // (TargetSetTarget; Outgoing shows the u16 sub in front of the model's body).
+            Assert.Equal(BitConverter.GetBytes((ushort)TargetSub.SetTarget).Concat(Wire.Write(new TargetSetTarget { Target = guid, Slot = Gathering.HarvestTargetSlot })),
+                first.Single(p => p.Opcode == ZoneMessageOpcode.TargetBase).Body);
+            Assert.True(Gathering.Chop(session.Player, guid, at));
             Assert.DoesNotContain(ZoneMessageOpcode.TargetBase, FakeWorld.Outgoing(session).Select(p => p.Opcode));
 
             // 350 / 80: the fifth swing fells it; no record of 0 is sent (the tree is removed instead).
             for (int swing = 3; swing <= 5; swing++)
             {
                 Assert.True(Get<bool>(tree, "Standing"));
-                Assert.True(Gathering.Chop(session, guid, at));
+                Assert.True(Gathering.Chop(session.Player, guid, at));
             }
             Assert.False(Get<bool>(tree, "Standing"));
             Assert.All(Health(FakeWorld.Outgoing(session)), r => Assert.NotEqual(0u, r.Value));
@@ -181,7 +197,7 @@ namespace LandmarkEmulator.Tests.Rules
             Assert.Equal(200u, Get<PlayerUpdateAddLightweightProp>(tree, "Spawn").Profile);   // size 0 (no model names in tests), Plain Wood
 
             (WorldSession session, _, Vector3 at) = Beside(tree, 0x7100_0000_0000_0021);
-            Assert.False(Gathering.Chop(session, 0x5000_0000_0000_0099, at));   // a creature (or prop) beside the tree
+            Assert.False(Gathering.Chop(session.Player, 0x5000_0000_0000_0099, at));   // a creature (or prop) beside the tree
             Assert.Equal(350u, Get<uint>(tree, "Health"));
             Assert.Empty(Health(FakeWorld.Outgoing(session)));
         }
@@ -209,7 +225,7 @@ namespace LandmarkEmulator.Tests.Rules
             for (int i = 0; i < hits; i++)
             {
                 Assert.True(Get<bool>(tree, "Standing"));
-                Assert.True(Gathering.Chop(session, guid, at));
+                Assert.True(Gathering.Chop(session.Player, guid, at));
             }
             Assert.False(Get<bool>(tree, "Standing"));
             Assert.Empty(Health(FakeWorld.Outgoing(session)));
@@ -222,17 +238,17 @@ namespace LandmarkEmulator.Tests.Rules
             (WorldSession session, ulong guid, _) = Beside(tree, 0x7100_0000_0000_0013);
 
             // The client asks for slot 8 (a node clicked before its full data is still friendly).
-            InteractionHandler.HandleTarget(session, Target(2, w => { w.Write(guid); w.Write(8u); }));
+            FakeWorld.Feed(session, Target(2, w => { w.Write(guid); w.Write(8u); }));
             var sent = FakeWorld.Outgoing(session);
             Assert.Equal(new[] { ZoneMessageOpcode.ResourcesBase, ZoneMessageOpcode.TargetBase }, sent.Select(p => p.Opcode));
             Assert.Equal((guid, 18u, 1u, 350u), Health(sent).Single());
             Assert.Equal(Wire.Write(w => { w.WriteUShort(6); w.Write(guid); w.Write(Gathering.HarvestTargetSlot); w.Write(true); }), sent[1].Body);
-            Assert.Equal(guid, session.CurrentTarget);
+            Assert.Equal(guid, session.Player.CurrentTarget);
 
             // Removing slot 9 forgets the harvest target: a swing then reaches nobody else.
-            InteractionHandler.HandleTarget(session, Target(3, w => w.Write(Gathering.HarvestTargetSlot)));
-            Assert.Equal(0ul, session.CurrentTarget);
-            var targets = (IDictionary)Private.Field(typeof(Gathering), "harvestTargets");
+            FakeWorld.Feed(session, Target(3, w => w.Write(Gathering.HarvestTargetSlot)));
+            Assert.Equal(0ul, session.Player.CurrentTarget);
+            PlayerKeyed targets = Private.Keyed(typeof(Gathering), "harvestTargets");
             lock (Private.Field(typeof(Gathering), "sync"))
                 Assert.False(targets.Contains(session));
         }
@@ -243,10 +259,10 @@ namespace LandmarkEmulator.Tests.Rules
             object tree = FirstTree();
             (WorldSession chopper, ulong guid, Vector3 at) = Beside(tree, 0x7100_0000_0000_0014);
             (WorldSession watcher, _, _) = Beside(tree, 0x7100_0000_0000_0015);
-            InteractionHandler.HandleTarget(watcher, Target(2, w => { w.Write(guid); w.Write(9u); }));
+            FakeWorld.Feed(watcher, Target(2, w => { w.Write(guid); w.Write(9u); }));
             FakeWorld.Outgoing(watcher);
 
-            Assert.True(Gathering.Chop(chopper, guid, at));
+            Assert.True(Gathering.Chop(chopper.Player, guid, at));
             Assert.Equal((guid, 18u, 1u, 270u), Health(FakeWorld.Outgoing(watcher)).Single());
         }
 
@@ -258,23 +274,23 @@ namespace LandmarkEmulator.Tests.Rules
             uint transient = Get<PlayerUpdateAddLightweightProp>(tree, "Spawn").TransientId;
 
             // Undamaged and not targeted: the full data alone (neutral).
-            Assert.True(Gathering.SendFull(session, guid));
+            Assert.True(Gathering.SendFull(session.Player, guid));
             var sent = FakeWorld.Outgoing(session);
             Assert.Single(sent);
             Assert.Equal(Wire.Write(new PlayerUpdateLightweightToFullProp { TransientId = transient, Disposition = 1 }), sent[0].Body);
             Assert.NotEqual(Wire.Write(new PlayerUpdateLightweightToFullProp { TransientId = transient }), sent[0].Body);
 
             // The harvester's tree: the full data clears the client's record, so the health follows it.
-            Assert.True(Gathering.Chop(session, guid, at));
+            Assert.True(Gathering.Chop(session.Player, guid, at));
             FakeWorld.Outgoing(session);
-            Assert.True(Gathering.SendFull(session, guid));
+            Assert.True(Gathering.SendFull(session.Player, guid));
             sent = FakeWorld.Outgoing(session);
             Assert.Equal(ZoneMessageOpcode.ResourcesBase, sent.Last().Opcode);
             Assert.Equal((guid, 18u, 1u, 270u), Health(sent).Single());
 
             // Someone passing the damaged tree can't see its bar: the full data alone.
             (WorldSession passer, _, _) = Beside(tree, 0x7100_0000_0000_0018);
-            Assert.True(Gathering.SendFull(passer, guid));
+            Assert.True(Gathering.SendFull(passer.Player, guid));
             Assert.Empty(Health(FakeWorld.Outgoing(passer)));
         }
 
@@ -295,16 +311,16 @@ namespace LandmarkEmulator.Tests.Rules
             object tree = FirstTree();
             (WorldSession session, ulong guid, _) = Beside(tree, 0x7100_0000_0000_001A);
             const ulong creature = 0x5000_0000_0000_0042;
-            InteractionHandler.HandleTarget(session, Target(2, w => { w.Write(creature); w.Write(3u); }));
-            InteractionHandler.HandleTarget(session, Target(2, w => { w.Write(guid); w.Write(9u); }));
-            Assert.Equal(guid, session.CurrentTarget);
+            FakeWorld.Feed(session, Target(2, w => { w.Write(creature); w.Write(3u); }));
+            FakeWorld.Feed(session, Target(2, w => { w.Write(guid); w.Write(9u); }));
+            Assert.Equal(guid, session.Player.CurrentTarget);
 
             // The tree falls; the client asks to remove slot 9 every frame until the answer arrives.
-            InteractionHandler.HandleTarget(session, Target(3, w => w.Write(9u)));
-            InteractionHandler.HandleTarget(session, Target(3, w => w.Write(9u)));
-            Assert.Equal(creature, session.CurrentTarget);
-            InteractionHandler.HandleTarget(session, Target(3, w => w.Write(3u)));
-            Assert.Equal(0ul, session.CurrentTarget);
+            FakeWorld.Feed(session, Target(3, w => w.Write(9u)));
+            FakeWorld.Feed(session, Target(3, w => w.Write(9u)));
+            Assert.Equal(creature, session.Player.CurrentTarget);
+            FakeWorld.Feed(session, Target(3, w => w.Write(3u)));
+            Assert.Equal(0ul, session.Player.CurrentTarget);
         }
 
         [Fact]
@@ -312,9 +328,9 @@ namespace LandmarkEmulator.Tests.Rules
         {
             object tree = FirstTree();
             (WorldSession session, ulong guid, _) = Beside(tree, 0x7100_0000_0000_001B);
-            InteractionHandler.HandleTarget(session, Target(2, w => { w.Write(guid); w.Write(9u); }));
-            InteractionHandler.HandleTarget(session, Target(2, w => { w.Write(0x5000_0000_0000_0043ul); w.Write(9u); }));
-            var targets = (IDictionary)Private.Field(typeof(Gathering), "harvestTargets");
+            FakeWorld.Feed(session, Target(2, w => { w.Write(guid); w.Write(9u); }));
+            FakeWorld.Feed(session, Target(2, w => { w.Write(0x5000_0000_0000_0043ul); w.Write(9u); }));
+            PlayerKeyed targets = Private.Keyed(typeof(Gathering), "harvestTargets");
             lock (Private.Field(typeof(Gathering), "sync"))
                 Assert.False(targets.Contains(session));
         }
@@ -331,29 +347,27 @@ namespace LandmarkEmulator.Tests.Rules
         public void CreatureFullData_IsFollowedByItsLife()
         {
             WorldSession session = world.Session(0x7100_0000_0000_0017, "Hunter");
-            var character = (LandmarkEmulator.Database.Character.Model.CharacterModel)typeof(WorldSession)
-                .GetField("currentCharacter", BindingFlags.NonPublic | BindingFlags.Instance)!.GetValue(session);
+            var character = session.CharacterForTests;
             character.ZoneId = zone;
             (character.PositionX, character.PositionY, character.PositionZ) = (100f, 1010f, 100f);
             // Resources.txt is not shipped with the tests: one Life row stands in for the table's.
-            FieldInfo rows = typeof(Creatures).GetField("lifeRows", BindingFlags.NonPublic | BindingFlags.Static)!;
-            object previous = rows.GetValue(null);
-            rows.SetValue(null, new List<(uint Row, uint Max)> { (4, 100000) });
+            List<(uint Row, uint Max)> previous = Creatures.LifeRowsForTests;
+            Creatures.LifeRowsForTests = new List<(uint Row, uint Max)> { (4, 100000) };
             List<(ZoneMessageOpcode Opcode, byte[] Body)> sent;
             ulong creature;
             try
             {
-                Creatures.SpawnNear(session, 3f, 0f);
-                creature = Creatures.NearestGuid(session, 10f);
+                Creatures.SpawnNear(session.Player, 3f, 0f);
+                creature = Creatures.NearestGuid(session.Player, 10f);
                 Assert.NotEqual(0ul, creature);
                 FakeWorld.Outgoing(session);
 
-                Assert.True(Creatures.SendFull(session, creature));
+                Assert.True(Creatures.SendFull(session.Player, creature));
                 sent = FakeWorld.Outgoing(session);
             }
             finally
             {
-                rows.SetValue(null, previous);
+                Creatures.LifeRowsForTests = previous;
             }
             int full = sent.FindIndex(p => p.Opcode == ZoneMessageOpcode.PlayerUpdateLightweightToFullNpcWire);
             int life = sent.FindIndex(p => p.Opcode == ZoneMessageOpcode.ResourcesBase);

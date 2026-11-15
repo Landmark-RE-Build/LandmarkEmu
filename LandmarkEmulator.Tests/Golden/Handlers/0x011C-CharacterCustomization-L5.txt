@@ -1,0 +1,2 @@
+# Zone handler and message table of the world server, one file per family: key (family, sub, direction) | legacy opcode | handler or message | attribute | declaring member (HandlerTableGoldenTests).
+CharacterCustomization 0x11C sub 0x2 ToClient | - | message ZoneMessage(Direction=ToClient, Family=CharacterCustomization, Sub=2) | CharacterCustomizationAddKnowledgeResponse : IReadable, IWritable

@@ -1,0 +1,23 @@
+{
+  "$schema": "../../schemas/prospector-finds.schema.json",
+  "kind": "prospector-finds",
+  "schemaVersion": 1,
+  "meta": {"notes":"The raw resources the two prospecting tools look for (Consumables.Report): the Ore Prospector the raw ores, the Ground Sounder the gems and rare stones; the nearest vein of one of them is reported and their veins light up around the player. The file order is the order of each tool's set. The S0 goldens Golden/Definitions/Tables/Items/Consumables.ores.txt and Consumables.gems.txt pin the loaded rows.","provenance":"[P] itemId: the client's item records of the raw resources (the vein items). [I] which tool finds which: the tools' descriptions (Ground Sounder: gems and rare stones).","source":"server rule: the prospectors' targets (until rewrite step S6 the ores and gems tables of Consumables.cs)"},
+  "envelope": {},
+  "entries": [
+    {"itemId":34,"detector":"Ore Prospector","note":"Copper"},
+    {"itemId":35,"detector":"Ore Prospector","note":"Tin"},
+    {"itemId":36,"detector":"Ore Prospector","note":"Iron"},
+    {"itemId":37,"detector":"Ore Prospector","note":"Silver"},
+    {"itemId":39,"detector":"Ore Prospector","note":"Gold"},
+    {"itemId":47,"detector":"Ground Sounder","note":"Marble"},
+    {"itemId":48,"detector":"Ground Sounder","note":"Amaranthine"},
+    {"itemId":49,"detector":"Ground Sounder","note":"Obsidian"},
+    {"itemId":50,"detector":"Ground Sounder","note":"Alabaster"},
+    {"itemId":51,"detector":"Ground Sounder","note":"Agate"},
+    {"itemId":56,"detector":"Ground Sounder","note":"Emerald"},
+    {"itemId":57,"detector":"Ground Sounder","note":"Sapphire"},
+    {"itemId":58,"detector":"Ground Sounder","note":"Ruby"},
+    {"itemId":59,"detector":"Ground Sounder","note":"Diamond"}
+  ]
+}

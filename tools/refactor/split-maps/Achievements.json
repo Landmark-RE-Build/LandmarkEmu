@@ -1,0 +1,46 @@
+{
+  "file": "LandmarkEmulator.WorldServer/Game/Progression/Achievements.cs",
+  "class": "Achievements",
+  "parts": {
+    "Template": [
+      "Load", "Parse", "AddDailies", "AppendRecords", "Patch", "RewardBundle", "Reader"
+    ],
+    "Progress": [
+      "StateOf", "IsComplete", "ProgressOf", "LoadCharacter", "Progress", "objectivesByText", "ObjectivesByText",
+      "ProgressByText", "ProgressByTexts", "Complete", "ResetObjectives", "LuminaryScore", "HasProgress", "Set", "Save"
+    ],
+    "Network": [
+      "SendInitial", "WriteRecord", "SendAdd", "GlobalAnnounceSub", "Announce", "Build"
+    ],
+    "Tracker": [
+      "SendTracker", "MaxTracked", "WatchableGoal", "StopTrackingCompleted", "HandleRequest"
+    ],
+    "Hooks": [
+      "PropsToYou", "CampfirePlaced", "LikedSite", "TravelledToSite", "HeroicMovement", "UndergroundAdventure",
+      "VisitNonPioneer", "AxeTutorial", "AxeLifetime", "PickLifetimeTier2", "Harvested", "ItemName", "RecipeLearned",
+      "PropRecipeLearned", "BlocksPlaced", "BlocksRemoved", "GroupJoined", "IsFungus", "FungusDied", "SiteModeChanged",
+      "DefeatFlameblades", "EquipWeapon", "BuildModeOpened", "OpenBuildModeOnSite", "Moved", "UiEvent",
+      "BarrenFlamebladeItem", "DungeonStarterSetItem", "PlaceSimpleStool", "PropTinted", "PropPlaced", "Crafted",
+      "craftObjectives", "CraftObjectives", "MonstersKilled", "ItemTraded", "DesignsPlaced", "DesignsPlacedTier2",
+      "IsCaveMonster", "Killed", "Traded", "DesignTraded", "GuildJoined", "TreasureChestOpened", "DesignItemCreated",
+      "LikeGivenOrReceived", "LikedTaggedSite", "SiteVisited", "ScanCompleted", "DesignPlaced", "BasicAttackUsed",
+      "OpenLumenStation", "OpenSiteManagement", "CustomizeSiteName"
+    ]
+  },
+  "headers": {
+    "Template": "The goal definitions: reading the captured AchievementInitialize (the template) with the client's layout and the offsets of every per-character field, the Daily goals made from one captured record, appending built records, and the little-endian reader over the template.",
+    "Progress": "A character's goal progress: objective states (saved or default), completion and the completion fraction, loading at login, counting towards an objective (by id or by its text), completing a goal (rewards, meta goals, unlocked tiers, the next Getting Started goal), resets, the Luminary Score and saving objective rows.",
+    "Network": "AchievementBase packets to the client: the per-character Initialize list at zone-in, one patched record, AchievementAdd, the GlobalAnnounce of capstone titles to everyone, and the sub + body builder.",
+    "Tracker": "The Goals tracker (watch list): TrackerInitialize, the recipe goals the crafting window may watch, dropping completed goals from the tracked set, and the client's TrackerUpdate (the one AchievementBase request the server handles).",
+    "Hooks": "What game systems report and the objectives it counts: harvesting, recipes, building, groups, biomes visited, site mode, UI events, props placed and tinted, crafting, kills, trades, likes, site visits, scans and designs placed, with the objective ids they use."
+  },
+  "allowFieldMoves": [
+    "objectivesByText", "ObjectivesByText", "GlobalAnnounceSub", "MaxTracked", "PropsToYou", "TrackPropsToYou",
+    "PlaceCampfire", "LikeGallerySite", "TravelToPlayerSite", "FireGrapple", "UndergroundAdventure", "VisitNonPioneer",
+    "AxeTutorial", "PickTutorial", "AxeLifetime", "PickLifetime", "PickLifetimeTier2", "DefeatFlameblades",
+    "EquipWeapon", "BuildModeOpened", "OpenBuildModeOnSite", "BarrenFlamebladeItem", "PlaceFlameblade",
+    "DungeonStarterSetItem", "CraftDungeonStarterSet", "PlaceSimpleStool", "TintSimpleStool", "craftObjectives",
+    "CraftObjectives", "MonstersKilled", "ItemTraded", "DesignsPlaced", "DesignsPlacedTier2", "BasicAttackUsed",
+    "PowerAttackUsed", "OpenLumenStation", "OpenSiteManagement", "CustomizeSiteName"
+  ]
+}

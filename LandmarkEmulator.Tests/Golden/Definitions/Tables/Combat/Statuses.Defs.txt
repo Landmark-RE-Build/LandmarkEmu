@@ -1,0 +1,33 @@
+# LandmarkEmulator.WorldServer.Game.Combat.Statuses.Defs: the hard-coded table as recorded (Support/DefinitionsDump.cs explains the format)
+shape: dictionary, key: Status, comparer: default
+count: 28
+{
+  "Burn": {"Affinity":"Fire","Debuff":true,"Kind":"Burn","MaxStacks":1,"NameText":574469,"Seconds":4,"Visual":11287},
+  "Freeze": {"Affinity":"Water","Debuff":true,"Kind":"Freeze","MaxStacks":1,"NameText":565471,"Seconds":3,"Visual":10181},
+  "Electrocute": {"Affinity":"Lightning","Debuff":true,"Kind":"Electrocute","MaxStacks":1,"NameText":574482,"Seconds":2.5,"Visual":11290},
+  "Crush": {"Affinity":"Earth","Debuff":true,"Kind":"Crush","MaxStacks":1,"NameText":574488,"Seconds":3,"Visual":11292},
+  "Cripple": {"Affinity":"Affliction","Debuff":true,"Kind":"Cripple","MaxStacks":1,"NameText":574489,"Seconds":5,"Visual":11289},
+  "Rot": {"Affinity":"Affliction","Debuff":true,"Kind":"Rot","MaxStacks":1,"NameText":574490,"Seconds":6,"Visual":11565},
+  "Condemn": {"Affinity":"Shadow","Debuff":true,"Kind":"Condemn","MaxStacks":1,"NameText":574492,"Seconds":3,"Visual":10297},
+  "Torment": {"Affinity":"Shadow","Debuff":true,"Kind":"Torment","MaxStacks":1,"NameText":574491,"Seconds":6,"Visual":11579},
+  "Exposed": {"Affinity":"Earth","Debuff":true,"Kind":"Exposed","MaxStacks":1,"NameText":0,"Seconds":4,"Visual":0},
+  "Weakened": {"Affinity":"Affliction","Debuff":true,"Kind":"Weakened","MaxStacks":1,"NameText":0,"Seconds":4,"Visual":0},
+  "Siphoned": {"Affinity":"Shadow","Debuff":true,"Kind":"Siphoned","MaxStacks":1,"NameText":0,"Seconds":4,"Visual":0},
+  "Overloaded": {"Affinity":"Lightning","Debuff":true,"Kind":"Overloaded","MaxStacks":1,"NameText":0,"Seconds":4,"Visual":11290},
+  "Snare": {"Affinity":"Affliction","Debuff":true,"Kind":"Snare","MaxStacks":1,"NameText":565472,"Seconds":2,"Visual":11289},
+  "Frenzy": {"Affinity":"Fire","Debuff":false,"Kind":"Frenzy","MaxStacks":1,"NameText":574468,"Seconds":8,"Visual":11535},
+  "Flow": {"Affinity":"Water","Debuff":false,"Kind":"Flow","MaxStacks":5,"NameText":574471,"Seconds":10,"Visual":0},
+  "Supercharge": {"Affinity":"Lightning","Debuff":false,"Kind":"Supercharge","MaxStacks":1,"NameText":574473,"Seconds":8,"Visual":11556},
+  "Energize": {"Affinity":"Lightning","Debuff":false,"Kind":"Energize","MaxStacks":5,"NameText":574483,"Seconds":8,"Visual":11560},
+  "Harden": {"Affinity":"Earth","Debuff":false,"Kind":"Harden","MaxStacks":1,"NameText":574487,"Seconds":10,"Visual":11616},
+  "Infect": {"Affinity":"Affliction","Debuff":false,"Kind":"Infect","MaxStacks":5,"NameText":574485,"Seconds":10,"Visual":0},
+  "Illuminate": {"Affinity":"Radiance","Debuff":false,"Kind":"Illuminate","MaxStacks":1,"NameText":574493,"Seconds":8,"Visual":11667},
+  "Exalt": {"Affinity":"Radiance","Debuff":false,"Kind":"Exalt","MaxStacks":1,"NameText":574494,"Seconds":8,"Visual":11649},
+  "Rejuvenate": {"Affinity":"Radiance","Debuff":false,"Kind":"Rejuvenate","MaxStacks":1,"NameText":574486,"Seconds":5,"Visual":11668},
+  "Block": {"Affinity":"None","Debuff":false,"Kind":"Block","MaxStacks":1,"NameText":0,"Seconds":2,"Visual":0},
+  "Immune": {"Affinity":"Shadow","Debuff":false,"Kind":"Immune","MaxStacks":1,"NameText":0,"Seconds":1.2,"Visual":0},
+  "Eruption": {"Affinity":"Fire","Debuff":false,"Kind":"Eruption","MaxStacks":1,"NameText":0,"Seconds":4,"Visual":0},
+  "Bulwark": {"Affinity":"Earth","Debuff":false,"Kind":"Bulwark","MaxStacks":1,"NameText":0,"Seconds":4,"Visual":0},
+  "Consecrated": {"Affinity":"Radiance","Debuff":false,"Kind":"Consecrated","MaxStacks":1,"NameText":0,"Seconds":1.5,"Visual":0},
+  "DirtyFighting": {"Affinity":"Affliction","Debuff":false,"Kind":"DirtyFighting","MaxStacks":1,"NameText":573184,"Seconds":4,"Visual":0}
+}

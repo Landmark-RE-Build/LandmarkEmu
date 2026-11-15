@@ -1,10 +1,3 @@
-using LandmarkEmulator.Internal.Social;
-using LandmarkEmulator.WorldServer.Network;
-using NLog;
-using System;
-using System.Collections.Generic;
-using System.Linq;
-
 namespace LandmarkEmulator.WorldServer.Game.Social
 {
     /// <summary>
@@ -28,7 +21,7 @@ namespace LandmarkEmulator.WorldServer.Game.Social
         private static readonly ILogger log = LogManager.GetCurrentClassLogger();
 
         private readonly Func<ISocialMessage, bool> send;
-        private readonly Func<WorldSession, ulong?> connectionOf;
+        private readonly Func<Player, ulong?> connectionOf;
         private readonly Func<bool> connected;
         private readonly Action<Action> onWorldThread;
         private readonly uint worldId;
@@ -37,7 +30,7 @@ namespace LandmarkEmulator.WorldServer.Game.Social
         /// <summary>GroupStateForZone per character hosted here (absent = not grouped).</summary>
         private readonly Dictionary<ulong, GroupView> groups = new();
 
-        public RemoteGroups(Func<ISocialMessage, bool> send, Func<WorldSession, ulong?> connectionOf, Func<bool> connected,
+        public RemoteGroups(Func<ISocialMessage, bool> send, Func<Player, ulong?> connectionOf, Func<bool> connected,
             Action<Action> onWorldThread, uint worldId)
         {
             this.send = send;
@@ -49,7 +42,7 @@ namespace LandmarkEmulator.WorldServer.Game.Social
 
         public bool IsConnected => connected();
 
-        public bool Request(WorldSession session, byte sub, byte[] body, byte[] memberRecord, int locationOffset)
+        public bool Request(Player session, byte sub, byte[] body, byte[] memberRecord, int locationOffset)
         {
             if (connectionOf(session) is not ulong connection)
                 return false;
@@ -62,7 +55,7 @@ namespace LandmarkEmulator.WorldServer.Game.Social
             });
         }
 
-        public bool PublishRow(WorldSession session, byte[] memberRecord, int locationOffset)
+        public bool PublishRow(Player session, byte[] memberRecord, int locationOffset)
             => send(new GroupMemberRow
             {
                 CharacterGuid = session.PlayerGuid, WorldId = worldId, ZoneId = session.ZoneId, LocationOffset = (uint)locationOffset,

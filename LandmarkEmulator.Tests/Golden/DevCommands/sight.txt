@@ -1,0 +1,31 @@
+# Dev command sight (usage: sight): per line '> line: replies, A <packets to the admin> B <packets to the other player> | thrown | other log levels | closed', then replies, the dev commands' log lines and the packets (DevCommandGoldenTests).
+> sight: replies 0, A 0, B 0 | thrown ArgumentNullException x1, DirectoryNotFoundException x1 | log D1 W1
+  log I sight DevAlpha: player spot solid: True at <10, 20, 30>
+  log I sight DevAlpha:   column -2.0 m: not in a ruin, cave air False
+  log I sight DevAlpha:   column -1.5 m: not in a ruin, cave air False
+  log I sight DevAlpha:   column -1.0 m: not in a ruin, cave air False
+  log I sight DevAlpha:   column -0.5 m: not in a ruin, cave air False
+  log I sight DevAlpha:   column +0.0 m: not in a ruin, cave air False
+  log I sight DevAlpha:   column +0.5 m: not in a ruin, cave air False
+  log I sight DevAlpha:   column +1.0 m: not in a ruin, cave air False
+  log I sight DevAlpha:   column +1.5 m: not in a ruin, cave air False
+  log I sight DevAlpha:   column +2.0 m: not in a ruin, cave air False
+  log I sight DevAlpha:   column +2.5 m: not in a ruin, cave air False
+  log I sight DevAlpha:   column +3.0 m: not in a ruin, cave air False
+  log I sight DevAlpha:   column +3.5 m: not in a ruin, cave air False
+  log I sight DevAlpha:   column +4.0 m: not in a ruin, cave air False
+  log I sight DevBravo: player spot solid: True at <12, 20, 30>
+  log I sight DevBravo:   column -2.0 m: not in a ruin, cave air False
+  log I sight DevBravo:   column -1.5 m: not in a ruin, cave air False
+  log I sight DevBravo:   column -1.0 m: not in a ruin, cave air False
+  log I sight DevBravo:   column -0.5 m: not in a ruin, cave air False
+  log I sight DevBravo:   column +0.0 m: not in a ruin, cave air False
+  log I sight DevBravo:   column +0.5 m: not in a ruin, cave air False
+  log I sight DevBravo:   column +1.0 m: not in a ruin, cave air False
+  log I sight DevBravo:   column +1.5 m: not in a ruin, cave air False
+  log I sight DevBravo:   column +2.0 m: not in a ruin, cave air False
+  log I sight DevBravo:   column +2.5 m: not in a ruin, cave air False
+  log I sight DevBravo:   column +3.0 m: not in a ruin, cave air False
+  log I sight DevBravo:   column +3.5 m: not in a ruin, cave air False
+  log I sight DevBravo:   column +4.0 m: not in a ruin, cave air False
+  log I Dev command run for 2 player(s): sight

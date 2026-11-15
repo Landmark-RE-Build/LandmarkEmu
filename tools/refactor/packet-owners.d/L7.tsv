@@ -1,0 +1,11 @@
+# L7.tsv: the packet-owner rows lane L7 added itself (Phase 4 core-unblock; tools/refactor/README.md "Lane ownership").
+# Same columns as tools/refactor/packet-owners.tsv. The lane edits this file; lane_check.py checks every row: its own
+# owner, no family row, a base the lane already owns a row of, one owner per (base, sub, direction) and one lane per
+# (base, sub) across packet-owners.tsv and every file here.
+base	family	sub	name	dir	owner	source	files
+0xF5	Palette	0x5	PaletteUpdate	S>C	L7	client	LandmarkEmulator.WorldServer/Game/Construction/Palettes.cs
+0xF0	Template	0x2	TemplateListResponse	S>C	L7	client	LandmarkEmulator.WorldServer/Game/Construction/Templates.cs
+0xF4	VoxelConstruction	0x5	OffGridPasteClientRequest	C>S	L7	client	LandmarkEmulator.WorldServer/Game/Construction/BuildingOffGridPaste.cs
+0xF4	VoxelConstruction	0x1	ApplyDiffRequest	C>S	L7	client	LandmarkEmulator.WorldServer/Game/Construction/Building.cs
+0xF4	VoxelConstruction	0x2	ClientSelectionAreaRequest	C>S	L7	client	LandmarkEmulator.WorldServer/Game/Construction/BuildingClipboard.cs
+0x10C	WorldEditing	0x0	WorldEditingClear	S>C	L7	server	LandmarkEmulator.WorldServer/Game/Construction/WorldEditing.cs

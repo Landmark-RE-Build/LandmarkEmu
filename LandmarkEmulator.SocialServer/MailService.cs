@@ -1,15 +1,7 @@
-using LandmarkEmulator.Database.Social.Model;
-using LandmarkEmulator.Internal.Social;
-using LandmarkEmulator.Shared.Network;
-using NLog;
-using System;
-using System.Collections.Generic;
-using System.Linq;
-
 namespace LandmarkEmulator.SocialServer
 {
     /// <summary>
-    /// The mailboxes, moved out of the world server's Game/Mail.cs with the same client behaviour (social-service.md
+    /// The mailboxes, moved out of the world server's Game/Social/Mail.cs with the same client behaviour (social-service.md
     /// §5.1 item 5; MailBase 0xF8, u32 sub, client dispatcher FUN_1432c9770). Mail is shared by every world: a letter
     /// to a player on another world arrives in the same inbox.
     /// <list type="bullet">
@@ -33,9 +25,8 @@ namespace LandmarkEmulator.SocialServer
     {
         private static readonly ILogger log = LogManager.GetCurrentClassLogger();
 
-        // Server → client subs, 0.695 numbers (as Game/Mail.cs; re/out/packet_ids_695.tsv cMailPacketId*).
-        private const uint ComposeResponse = 5, InboxListResponse = 8, DeleteMessageResponse = 0xC, NewMailNotification = 0xF,
-            ConsumeAttachmentResponse = 0x11;
+        // The client packets are the world's models (Protocol/Zone/Messages/Mail/, 0.695 numbers: MailSub), sent as models
+        // (SocialHub.SendTo), and the forwarded requests are read with the same models.
 
         // Result codes.
         private const uint Success = 0, UserNotFound = 1, SelfWithAttachment = 2, ServiceUnavailable = 3,
@@ -69,27 +60,41 @@ namespace LandmarkEmulator.SocialServer
             }
             try
             {
-                var r = new GamePacketReader(request.Body);
                 switch (request.Sub)
                 {
                     case MailMessages.InboxListRequest:
+                        ReadModel<MailInboxListRequest>(request.Body);
                         SendInbox(player);
                         break;
                     case MailMessages.ReadMessageRequest:
-                        Read(player, r.ReadULong());
+                        Read(player, ReadModel<MailReadMsgRequest>(request.Body).MailId);
                         break;
                     case MailMessages.DeleteMessageRequest:
-                        Delete(player, r.ReadULong());
+                        Delete(player, ReadModel<MailDeleteMsgRequest>(request.Body).MailId);
                         break;
                     case MailMessages.ConsumeAttachmentRequest:
-                        TakeAttachments(player, r.ReadULong(), r.ReadULong());
+                    {
+                        MailConsumeAttachmentRequest take = ReadModel<MailConsumeAttachmentRequest>(request.Body);
+                        TakeAttachments(player, take.MailId, take.AttachmentId);
                         break;
+                    }
                 }
             }
             catch (Exception e)
             {
                 log.Warn($"Bad mail request 0x{request.Sub:X} from {player}: {e.Message}");
             }
+        }
+
+        /// <summary>
+        /// A forwarded request's body read with the world's model (the exceptions of a body that does not read are the old
+        /// reads' ones: the caller's warning).
+        /// </summary>
+        private static T ReadModel<T>(byte[] body) where T : ZoneMessage, new()
+        {
+            var model = new T { Source = body };
+            model.Read(new GamePacketReader(body));
+            return model;
         }
 
         /// <summary>
@@ -103,26 +108,20 @@ namespace LandmarkEmulator.SocialServer
             if (expired > 0)
                 log.Info($"Deleted {expired} expired message(s) from {player}'s inbox.");
             IReadOnlyList<SocialMailModel> inbox = hub.Store.GetInbox(player.Guid, MaxInbox);
-            hub.SendTo(player, ClientPackets.Mail(InboxListResponse, w =>
+            hub.SendTo(player, new MailInboxListResponse
             {
-                w.Write(0u);
-                w.Write(player.Guid);
-                w.WriteUShort(1);
-                w.Write((uint)inbox.Count);
-                foreach (SocialMailModel m in inbox)
+                ListType = 0, Owner = player.Guid, Flags = 1,
+                Messages = inbox.Select(m => new MailData
                 {
-                    w.Write(m.Id);
-                    w.Write(m.SenderGuid);
-                    ClientPackets.WriteName(w, m.SenderName);
-                    w.Write(m.Subject ?? "");
-                    w.Write(m.Body ?? "");
-                    w.Write(UnixSeconds(m.SentAt));
-                    w.Write(m.IsRead ? 1u : 0u);
-                    w.WriteUShort((ushort)m.Attachments.Count(a => !a.Taken));
-                    w.Write(m.Kind);
-                }
-            }));
+                    Id = m.Id, SenderGuid = m.SenderGuid, SenderName = Name(m.SenderName), Subject = m.Subject ?? "", Body = m.Body ?? "",
+                    SentAt = UnixSeconds(m.SentAt), IsRead = m.IsRead ? 1u : 0u, AttachmentCount = (ushort)m.Attachments.Count(a => !a.Taken),
+                    Kind = m.Kind
+                }).ToList()
+            });
         }
+
+        /// <summary>A name block as the server writes one: the name as the first name, the rest 0 / "".</summary>
+        private static LandmarkEmulator.Protocol.Zone.Records.NameBlock Name(string name) => new() { First = name ?? "" };
 
         /// <summary>ReadMessageRequest (9) {u64 id}: marked read; the zone writes the reading window's packet.</summary>
         private void Read(OnlineCharacter player, ulong id)
@@ -144,11 +143,7 @@ namespace LandmarkEmulator.SocialServer
         private void Delete(OnlineCharacter player, ulong id)
         {
             uint result = hub.Store.DeleteMail(id, player.Guid) ? Success : MessageNotFound;
-            hub.SendTo(player, ClientPackets.Mail(DeleteMessageResponse, w =>
-            {
-                w.Write(id);
-                w.Write(result);
-            }));
+            hub.SendTo(player, new MailDeleteMsgResponse { MailId = id, Result = result });
         }
 
         /// <summary>
@@ -234,12 +229,7 @@ namespace LandmarkEmulator.SocialServer
 
         /// <summary>ConsumeAttachmentResponse (0x11, 0.695 reader FUN_1433741d0): u64 mail, u64 attachment, u32 result.</summary>
         private void SendConsumeResponse(OnlineCharacter player, ulong mailId, ulong attachment, uint result)
-            => hub.SendTo(player, ClientPackets.Mail(ConsumeAttachmentResponse, w =>
-            {
-                w.Write(mailId);
-                w.Write(attachment);
-                w.Write(result);
-            }));
+            => hub.SendTo(player, new MailConsumeAttachmentResponse { MailId = mailId, AttachmentId = attachment, Result = result });
 
         /// <summary>The recipient paid cash on delivery: the coins go back to the sender as a mail with coins attached.</summary>
         private void PayCod(SocialMailModel paid, uint coins)
@@ -270,12 +260,7 @@ namespace LandmarkEmulator.SocialServer
             void Answer(uint result, string name = null)
             {
                 if (sender != null)
-                    hub.SendTo(sender, ClientPackets.Mail(ComposeResponse, w =>
-                    {
-                        w.Write(result);
-                        if (result == UserNotFound || result == InboxFull)
-                            ClientPackets.WriteName(w, name ?? "");
-                    }));
+                    hub.SendTo(sender, MailComposeResponse.Of(result, name));
                 hub.SendService(world, new MailComposeResult
                 {
                     Stored = result == Success, Token = compose.Token, SenderGuid = compose.SenderGuid, Result = result
@@ -396,7 +381,7 @@ namespace LandmarkEmulator.SocialServer
                 if (hub.Presence.Find(group.Key) is { Connected: true } online)
                 {
                     ushort count = (ushort)Math.Min(ushort.MaxValue, group.Count());
-                    hub.SendTo(online, ClientPackets.Mail(NewMailNotification, w => w.Write(count)));
+                    hub.SendTo(online, new MailNewMailInboxNotification { Count = count });
                 }
         }
 

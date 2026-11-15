@@ -1,0 +1,5 @@
+# Dev command states (usage: states): per line '> line: replies, A <packets to the admin> B <packets to the other player> | thrown | other log levels | closed', then replies, the dev commands' log lines and the packets (DevCommandGoldenTests).
+> states: replies 0, A 0, B 0 | thrown DirectoryNotFoundException x1 | log W1
+  log I DevAlpha states: self [] Energy 456/456
+  log I DevBravo states: self [] Energy 456/456
+  log I Dev command run for 2 player(s): states

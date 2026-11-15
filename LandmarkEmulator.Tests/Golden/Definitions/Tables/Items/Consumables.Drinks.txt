@@ -1,0 +1,11 @@
+# LandmarkEmulator.WorldServer.Game.Items.Consumables.Drinks: the hard-coded table as recorded (Support/DefinitionsDump.cs explains the format)
+shape: list
+count: 6
+[
+  443,
+  444,
+  445,
+  210,
+  211,
+  212
+]

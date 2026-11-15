@@ -1,0 +1,10 @@
+# Dev command loot (usage: loot reload): per line '> line: replies, A <packets to the admin> B <packets to the other player> | thrown | other log levels | closed', then replies, the dev commands' log lines and the packets (DevCommandGoldenTests).
+> loot: replies 1, A 1, B 0
+  reply usage: loot reload
+  log W Dev command (DevAlpha (golden)): usage: loot reload
+  A 69005A8608000000000001000000070000006D6573736167651200000075736167653A206C6F6F742072656C6F6164000000000000000000000000
+> loot list: replies 1, A 1, B 0
+  reply usage: loot reload
+  log W Dev command (DevAlpha (golden)): usage: loot reload
+  log I Dev command run for 2 player(s): loot list
+  A 69005A8608000000000001000000070000006D6573736167651200000075736167653A206C6F6F742072656C6F6164000000000000000000000000

@@ -1,7 +1,5 @@
 using Haukcode.PcapngUtils;
 using Haukcode.PcapngUtils.Common;
-using System;
-using System.Threading;
 
 namespace LandmarkEmulator.Parser
 {

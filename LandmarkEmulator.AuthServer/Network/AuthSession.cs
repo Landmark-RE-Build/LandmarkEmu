@@ -1,12 +1,5 @@
-﻿using LandmarkEmulator.AuthServer.Network.Message;
-using LandmarkEmulator.AuthServer.Network.Packets;
-using LandmarkEmulator.Database.Auth.Model;
-using LandmarkEmulator.Database.Character.Model;
-using LandmarkEmulator.Shared.Network;
-using LandmarkEmulator.Shared.Network.Message;
-using System;
+﻿using LandmarkEmulator.AuthServer.Network.Packets;
 using System.Collections.Concurrent;
-using System.Collections.Generic;
 using System.Net;
 
 namespace LandmarkEmulator.AuthServer.Network
@@ -38,10 +31,7 @@ namespace LandmarkEmulator.AuthServer.Network
             Account = model;
         }
 
-        public override void OnAccept(EndPoint ep)
-        {
-            base.OnAccept(ep);
-        }
+        public override void OnAccept(EndPoint ep) => base.OnAccept(ep);
 
         protected override void OnGamePacket(ushort sequence, byte[] data)
         {
@@ -84,32 +74,20 @@ namespace LandmarkEmulator.AuthServer.Network
                 log.Debug($"Full {packet.Opcode} payload: {BitConverter.ToString(packet.Data)}");
             }
 
-            try
-            {
-                handlerInfo.Invoke(this, message);
-            }
-            catch (InvalidPacketValueException exception)
-            {
-                log.Error(exception);
+            if (!MessageHandlers.Run(log, () => handlerInfo.Invoke(this, message)))
                 OnDisconnect();
-            }
-            catch (Exception exception)
-            {
-                log.Error(exception);
-            }
         }
 
         private void SendPacket(AuthPacket packet)
         {
-            List<byte> data = new();
-            var writer = new GamePacketWriter(data);
+            var writer = new GamePacketWriter();
 
             writer.Write((byte)packet.Opcode);
             writer.WriteBytes(packet.Data);
 
             log.Debug($"Sending packet {packet.Opcode}(0x{packet.Opcode:X})");
 
-            PackAndSend(data.ToArray());
+            PackAndSend(writer.ToArray());
         }
 
         public void EnqueueMessage(IWritable message)

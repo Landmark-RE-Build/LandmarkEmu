@@ -1,15 +1,7 @@
-using LandmarkEmulator.Tests.Support;
-using LandmarkEmulator.WorldServer.Game;
-using LandmarkEmulator.WorldServer.Network;
-using LandmarkEmulator.WorldServer.Network.Message.Model;
-using System;
-using System.Collections.Generic;
-using Xunit;
-
 namespace LandmarkEmulator.Tests.Rules
 {
     /// <summary>
-    /// A bag placement's build mode (Game/BuildModeHolster.cs, review 2026-10-18b #6 / #7): only a build mode the client
+    /// A bag placement's build mode (Game/Construction/BuildModeHolster.cs, review 2026-10-18b #6 / #7): only a build mode the client
     /// confirmed opening for the placement is closed, and the close runs on the world tick.
     /// </summary>
     public class BuildModeRuleTests : IDisposable
@@ -30,13 +22,12 @@ namespace LandmarkEmulator.Tests.Rules
 
         private static Props.PlacedProp Prop(ulong guid) => new() { PropId = 1, Spawn = new PlayerUpdateAddLightweightProp { Guid = guid } };
 
-        private static Dictionary<WorldSession, DateTime> Map(string name)
-            => (Dictionary<WorldSession, DateTime>)Private.Field(typeof(BuildModeHolster), name);
+        /// <summary>BuildModeHolster's <c>openPending</c> or <c>closeDue</c> (session or Player to the time).</summary>
+        private static PlayerKeyed Map(string name) => Private.Keyed(typeof(BuildModeHolster), name);
 
-        private static bool OpenedByPlacement(WorldSession s)
-            => ((HashSet<WorldSession>)Private.Field(typeof(BuildModeHolster), "openedByPlacement")).Contains(s);
+        private static bool OpenedByPlacement(WorldSession s) => Private.Keyed(typeof(BuildModeHolster), "openedByPlacement").Contains(s);
 
-        private static void Backdate(string map, WorldSession s, TimeSpan by) => Map(map)[s] = Map(map)[s] - by;
+        private static void Backdate(string map, WorldSession s, TimeSpan by) => Map(map)[s] = (DateTime)Map(map)[s] - by;
 
         [Fact]
         public void ConfirmedOpen_IsClosedOnTheTickAfterCancel()
@@ -45,9 +36,9 @@ namespace LandmarkEmulator.Tests.Rules
             ulong prop = ++nextGuid;
             try
             {
-                BuildModeHolster.OpenForPlacement(s, Prop(prop));
+                BuildModeHolster.OpenForPlacement(s.Player, Prop(prop));
                 Assert.NotEmpty(FakeWorld.Outgoing(s));                // the open code went out
-                BuildModeHolster.BuildMode(s, true);                   // the client's CommandPacketBuilderMode {1}
+                BuildModeHolster.BuildMode(s.Player, true);                   // the client's CommandPacketBuilderMode {1}
                 Assert.True(OpenedByPlacement(s));
                 BuildModeHolster.PlacementEnded(prop);                 // cancel (unplaced prop removed)
                 BuildModeHolster.Update();
@@ -59,7 +50,7 @@ namespace LandmarkEmulator.Tests.Rules
             }
             finally
             {
-                BuildModeHolster.Forget(s);
+                BuildModeHolster.Forget(s.Player);
             }
         }
 
@@ -71,11 +62,11 @@ namespace LandmarkEmulator.Tests.Rules
             ulong prop = ++nextGuid;
             try
             {
-                BuildModeHolster.OpenForPlacement(s, Prop(prop));
-                BuildModeHolster.BuildMode(s, true);
+                BuildModeHolster.OpenForPlacement(s.Player, Prop(prop));
+                BuildModeHolster.BuildMode(s.Player, true);
                 FakeWorld.Outgoing(s);
                 BuildModeHolster.PlacementSettled(prop);               // first Save
-                Assert.False(Map("closeDue").ContainsKey(s));
+                Assert.False(Map("closeDue").Contains(s));
                 BuildModeHolster.Update();
                 Assert.Empty(FakeWorld.Outgoing(s));
                 // Kept open on purpose: from now on the player's build mode, not the placement's (phaseE4-logic.md F3).
@@ -83,7 +74,7 @@ namespace LandmarkEmulator.Tests.Rules
             }
             finally
             {
-                BuildModeHolster.Forget(s);
+                BuildModeHolster.Forget(s.Player);
             }
         }
 
@@ -94,20 +85,20 @@ namespace LandmarkEmulator.Tests.Rules
             ulong first = ++nextGuid, second = ++nextGuid;
             try
             {
-                BuildModeHolster.OpenForPlacement(s, Prop(first));
-                BuildModeHolster.BuildMode(s, true);
+                BuildModeHolster.OpenForPlacement(s.Player, Prop(first));
+                BuildModeHolster.BuildMode(s.Player, true);
                 BuildModeHolster.PlacementSettled(first);              // placed; the player keeps building
                 FakeWorld.Outgoing(s);
-                BuildModeHolster.OpenForPlacement(s, Prop(second));    // another bag item while in build mode
+                BuildModeHolster.OpenForPlacement(s.Player, Prop(second));    // another bag item while in build mode
                 FakeWorld.Outgoing(s);
                 BuildModeHolster.PlacementEnded(second);               // Escape
-                Assert.False(Map("closeDue").ContainsKey(s));
+                Assert.False(Map("closeDue").Contains(s));
                 BuildModeHolster.Update();
                 Assert.Empty(FakeWorld.Outgoing(s));                   // no close code
             }
             finally
             {
-                BuildModeHolster.Forget(s);
+                BuildModeHolster.Forget(s.Player);
             }
         }
 
@@ -118,19 +109,19 @@ namespace LandmarkEmulator.Tests.Rules
             ulong prop = ++nextGuid;
             try
             {
-                BuildModeHolster.OpenForPlacement(s, Prop(prop));     // the client's guard said no: no answer
+                BuildModeHolster.OpenForPlacement(s.Player, Prop(prop));     // the client's guard said no: no answer
                 Backdate("openPending", s, BuildModeHolster.OpenConfirmWindow + TimeSpan.FromSeconds(1));
-                BuildModeHolster.BuildMode(s, true);                   // the player's own Tab, later
+                BuildModeHolster.BuildMode(s.Player, true);                   // the player's own Tab, later
                 Assert.False(OpenedByPlacement(s));
                 FakeWorld.Outgoing(s);
                 BuildModeHolster.PlacementEnded(prop);
-                Assert.False(Map("closeDue").ContainsKey(s));          // nothing of the placement's to close
+                Assert.False(Map("closeDue").Contains(s));          // nothing of the placement's to close
                 BuildModeHolster.Update();
                 Assert.Empty(FakeWorld.Outgoing(s));
             }
             finally
             {
-                BuildModeHolster.Forget(s);
+                BuildModeHolster.Forget(s.Player);
             }
         }
 
@@ -141,19 +132,19 @@ namespace LandmarkEmulator.Tests.Rules
             ulong prop = ++nextGuid;
             try
             {
-                BuildModeHolster.OpenForPlacement(s, Prop(prop));
-                BuildModeHolster.BuildMode(s, true);
+                BuildModeHolster.OpenForPlacement(s.Player, Prop(prop));
+                BuildModeHolster.BuildMode(s.Player, true);
                 BuildModeHolster.PlacementEnded(prop);
                 Backdate("closeDue", s, BuildModeHolster.CloseDelay);
                 ((FakeLink)s.Link).Close();
                 FakeWorld.Outgoing(s);
                 BuildModeHolster.Update();
                 Assert.Empty(FakeWorld.Outgoing(s));
-                Assert.False(Map("closeDue").ContainsKey(s));
+                Assert.False(Map("closeDue").Contains(s));
             }
             finally
             {
-                BuildModeHolster.Forget(s);
+                BuildModeHolster.Forget(s.Player);
             }
         }
     }

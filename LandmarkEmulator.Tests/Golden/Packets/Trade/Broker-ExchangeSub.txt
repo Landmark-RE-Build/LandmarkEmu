@@ -1,0 +1,2 @@
+# The world-channel trade broker: client packets taken, packets to the clients, trade messages to the zone (TradeBrokerGoldenTests).
+take sub 6 from C0A: False

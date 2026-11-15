@@ -1,0 +1,13 @@
+# What the players are sent for PropBase 0xED requests, case Enable (PropGoldenTests).
+## packet 0: PlayerUpdateSetEnabledWire (opcode bytes 260073000000), 15 bytes
+00000000  26 00 73 00 00 00 01 00 8F 7D 00 00 00 00 00
+## packet 1: PlayerUpdateSetEnabledWire (opcode bytes 260073000000), 15 bytes
+00000000  26 00 73 00 00 00 01 00 8F 7D 00 00 00 00 01
+## packet 2: PlayerUpdateSetEnabledWire (opcode bytes 260073000000), 15 bytes
+00000000  26 00 73 00 00 00 01 00 8F 7D 00 00 00 00 00
+## packet 3: PlayerUpdateSetEnabledWire (opcode bytes 260073000000), 15 bytes
+00000000  26 00 73 00 00 00 01 00 8F 7D 00 00 00 00 01
+## packet 4: PlayerUpdateSetEnabledWire (opcode bytes 260073000000), 15 bytes
+00000000  26 00 73 00 00 00 01 00 8F 7D 00 00 00 00 00
+## packet 5: PlayerUpdateSetEnabledWire (opcode bytes 260073000000), 15 bytes
+00000000  26 00 73 00 00 00 01 00 8F 7D 00 00 00 00 01

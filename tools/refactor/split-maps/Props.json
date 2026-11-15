@@ -1,0 +1,68 @@
+{
+  "file": "LandmarkEmulator.WorldServer/Game/Fixtures/Props.cs",
+  "class": "Props",
+  "parts": {
+    "Queries": [
+      "InBox", "StandingIn", "PivotOf", "PathObstaclesIn", "NameIdOf", "PlacedByZone", "RotationOf",
+      "InternalName", "ModelOf", "PlacedOf", "PlacedAll", "PositionOf", "NearestChest", "NearestPlaced",
+      "ChestsOn", "CountChestsOn", "PlacedNear", "OwnedBy", "IsMailbox", "IsParlor", "Find", "StationAt"
+    ],
+    "Text": [
+      "TextDisplayRange", "DisplayText", "DisplayTextBy", "DisplayTextTo", "IsReadable", "Read", "WritePropText",
+      "MaxVisibleText", "MaxStoredText", "StoryText", "SetText", "SendText"
+    ],
+    "Placement": [
+      "DesignPropShortfall", "PlaceDesignProp", "MaxPlaceDistance", "PlacementSpawnDepth", "PlacementSpawnPoint",
+      "PlaceFromItem", "BeginPlacement", "StartingLocationOn", "BeginReplacement", "DevSavePending",
+      "HasPendingPlacement", "CancelPendingPlacement", "LeftWorld", "PlaceNear", "PlaceLinkingArea",
+      "RespawnLinkingArea", "PlaceAt", "PlaceAdmin", "MayPlaceAt", "LocationInvalid", "NoClaimPermission",
+      "ChestLimitReached", "SecondGameTable", "CategoryLimitReached", "SiteInPlayMode", "ChestsCategoryName",
+      "MaxChestsPerAccount", "MaxPropsPerSite", "MaxSpawnersPerSite", "CreaturesCategoryName", "IsSpawner",
+      "SpawnersOn", "PlacementRefusal", "BuildRefusal", "SaveBodyLength", "Save"
+    ],
+    "Create": [
+      "Transform", "UndoMove", "MoveTo", "Create", "PlacementFlagRestoreOnCancel", "BuildPropData", "Duplicate"
+    ],
+    "Permissions": [
+      "MayUse", "MayDecorateAt", "CanEdit", "Editable", "Access", "MayRemove", "CanRemove", "MayRearrange"
+    ],
+    "Edit": [
+      "TintIdOf", "SetTint", "SetEnabled", "SetName", "DevSetTint"
+    ],
+    "Removal": [
+      "DevRemove", "Despawn", "Refund", "ChestHasItemsKey", "PickUp", "OffersRecycle", "OffersSendToInventory",
+      "StowedZone", "StowInBox", "Unstow", "ReturnInBox", "DisassembleInBox", "DevClear", "GivesNothingBack",
+      "ReturnOf", "Remove"
+    ],
+    "Cost": [
+      "TakePlacementItem", "FreeBuild", "RecipeCostOf", "RecipeCost", "DescribeCost", "CanAfford", "Pay",
+      "PlacementItem"
+    ],
+    "Persistence": [
+      "Persist", "LoadWorld"
+    ],
+    "Network": [
+      "SendTintList", "Broadcast", "SendSpawns", "PropNameUpdate", "InteractionCursor", "SendInteractionInfo",
+      "RefreshEditable", "EditableRefreshRange", "StationRange", "SendFull", "SendRemove"
+    ]
+  },
+  "headers": {
+    "Queries": "Read-only lookups over the placed props: by guid, by owner, near a player, in a box or a build site, path obstacles for creature pathing, the stations and chests a prop provides, and the prop definitions' names and models.",
+    "Text": "Sign, book and scroll text: storing the text a player writes (cleaned to the tags the 0.695 editor makes), the edit window's reply, and DisplayPropText to the players near a prop or a speaking story creature.",
+    "Placement": "Putting props into the world: the build palette's placement session (BeginPlacement, the client's Save that confirms or moves a prop), placements from items, designs, admins and dev commands, the Starting Location replacement, unfinished placements, and the placement rules and refusal codes (build permission, site prop / chest / spawner limits, Play Mode).",
+    "Create": "Making the prop entity itself (fresh guid and transient id, the PropData that opens the client's placement gizmo), Duplicate, and server-side moves and undo / redo of a move.",
+    "Permissions": "Who may use, decorate, edit, move or take a placed prop away (owner, the site's Play Around / Let's Decorate / Ultimate Power access), and PropAccess, which opens the move gizmo on a placed prop.",
+    "Edit": "Changing a placed prop's look and state: tints from the build tray (and the dev tint), switching lights and effects on or off, and the owner's own name for a prop.",
+    "Removal": "Props leaving the world: pick up, recycle and delete from the prop menu and what each gives back, despawns, a lapsed or deleted site's props (stowed, returned, refunded as materials), the selection tool's delete / cut, and the dev clear.",
+    "Cost": "What placing a prop costs and paying it: the prop recipe's materials, or a prop item from the bag, and the server's free-build setting.",
+    "Persistence": "The world database: saving a placed prop's state and loading the props placed in earlier runs.",
+    "Network": "Packets to the clients: spawning props for a viewer, the name update, interaction info (what the cursor may pick), full prop data, removing a prop from a viewer, and the tint palette."
+  },
+  "allowFieldMoves": [
+    "TextDisplayRange", "MaxVisibleText", "MaxStoredText", "MaxPlaceDistance", "PlacementSpawnDepth",
+    "LocationInvalid", "NoClaimPermission", "ChestLimitReached", "SecondGameTable", "CategoryLimitReached",
+    "SiteInPlayMode", "ChestsCategoryName", "MaxChestsPerAccount", "MaxPropsPerSite", "MaxSpawnersPerSite",
+    "CreaturesCategoryName", "SaveBodyLength", "PlacementFlagRestoreOnCancel", "PlacementFlagRecycleOnCancel",
+    "ChestHasItemsKey", "StowedZone", "FreeBuild", "InteractionCursor", "EditableRefreshRange", "StationRange"
+  ]
+}

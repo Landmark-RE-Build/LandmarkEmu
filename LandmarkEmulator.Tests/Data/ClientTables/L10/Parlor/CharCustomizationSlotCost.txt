@@ -1,0 +1,5 @@
+#*ID^DESCRIPTION^RACE_ID^SLOT_ID^MODEL_COST^TINT_COST^
+1^race 1 slot 1^1^1^10^5^
+2^race 1 slot 2^1^2^10^5^
+3^race 2 slot 1^2^1^20^6^
+4^race 2 slot 2^2^2^20^6^

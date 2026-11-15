@@ -1,8 +1,4 @@
-﻿using System;
-using System.Text;
-using System.Threading;
-
-namespace LandmarkEmulator.Parser
+﻿namespace LandmarkEmulator.Parser
 {
 	/// <summary>
 	/// An ASCII progress bar
@@ -87,10 +83,7 @@ namespace LandmarkEmulator.Parser
 			currentText = text;
 		}
 
-		private void ResetTimer()
-		{
-			timer.Change(animationInterval, TimeSpan.FromMilliseconds(-1));
-		}
+		private void ResetTimer() => timer.Change(animationInterval, TimeSpan.FromMilliseconds(-1));
 
 		public void Dispose()
 		{

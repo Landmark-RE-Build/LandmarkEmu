@@ -1,6 +1,3 @@
-using System.Collections.Generic;
-using System.Linq;
-
 namespace LandmarkEmulator.WorldServer.Network
 {
     /// <summary>
@@ -8,7 +5,7 @@ namespace LandmarkEmulator.WorldServer.Network
     /// whether the gateway runs in this process (<see cref="ClientSession"/>) or as its own (<see cref="GatewayLink"/>).
     /// PlayerManager lists the players in the world; this lists connections, including those still loading.
     /// </summary>
-    public static class ZoneSessions
+    public static partial class ZoneSessions
     {
         private static readonly object sync = new();
         private static readonly HashSet<WorldSession> sessions = new();
@@ -25,11 +22,11 @@ namespace LandmarkEmulator.WorldServer.Network
                 sessions.Remove(session);
         }
 
-        /// <summary>The sessions now (a copy).</summary>
-        public static List<WorldSession> All()
+        /// <summary>The players of the sessions now (a copy; every session has its player from the start).</summary>
+        public static List<Player> All()
         {
             lock (sync)
-                return sessions.ToList();
+                return sessions.Select(s => s.Player).ToList();
         }
 
         /// <summary>
@@ -43,11 +40,11 @@ namespace LandmarkEmulator.WorldServer.Network
         /// </summary>
         public static WorldSession ReplacementOf(WorldSession session)
         {
-            if (session == null || session.PlayerGuid == 0)
+            if (session == null || session.Player.PlayerGuid == 0)
                 return null;
             lock (sync)
-                return sessions.FirstOrDefault(s => s != session && s.PlayerGuid == session.PlayerGuid && !s.Disconnected
-                    && s.Inventory != null);
+                return sessions.FirstOrDefault(s => s != session && s.Player.PlayerGuid == session.Player.PlayerGuid && !s.Disconnected
+                    && s.Player.Inventory != null);
         }
 
         /// <summary>Connections still open.</summary>

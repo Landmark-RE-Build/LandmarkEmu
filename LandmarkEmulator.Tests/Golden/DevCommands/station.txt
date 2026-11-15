@@ -1,0 +1,9 @@
+# Dev command station (usage: station <station id>): per line '> line: replies, A <packets to the admin> B <packets to the other player> | thrown | other log levels | closed', then replies, the dev commands' log lines and the packets (DevCommandGoldenTests).
+> station: replies 1, A 1, B 0
+  reply usage: station <station id>
+  log W Dev command (DevAlpha (golden)): usage: station <station id>
+  A 69005A8608000000000001000000070000006D6573736167651B00000075736167653A2073746174696F6E203C73746174696F6E2069643E000000000000000000000000
+> station 1: replies 0, A 1, B 1
+  log I Dev command run for 2 player(s): station 1
+  A 42000700000000000000010000000000000000000000
+  B 42000700000000000000010000000000000000000000

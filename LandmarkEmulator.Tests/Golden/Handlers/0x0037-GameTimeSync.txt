@@ -1,0 +1,3 @@
+# Zone handler and message table of the world server, one file per family: key (family, sub, direction) | legacy opcode | handler or message | attribute | declaring member (HandlerTableGoldenTests).
+GameTimeSync 0x37 Both | - | handler ZoneMessageHandler() | LandmarkEmulator.WorldServer.Network.Handlers.ZoneInHandler.GameTimeSync(WorldSession, GameTimeSync)
+GameTimeSync 0x37 Both | - | message ZoneMessage(Family=GameTimeSync) | GameTimeSync : IReadable, IWritable

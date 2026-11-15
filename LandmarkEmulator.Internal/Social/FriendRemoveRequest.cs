@@ -1,13 +1,8 @@
-using System;
-using System.Collections.Generic;
-using System.IO;
-using System.Linq;
-
 namespace LandmarkEmulator.Internal.Social
 {
     /// <summary>
     /// CommandPacketRemoveFriendRequest (Command 0x1E / 0x12), read the same way by both places that carry it out — the
-    /// world's own friends code (Game/Friends.cs) and the social service (SocialServer/FriendService.cs).
+    /// world's own friends code (Game/Social/Friends.cs) and the social service (SocialServer/FriendService.cs).
     /// <para>[P] 0.695: the packet (ctor FUN_1435d5a50) is {identity +0x20, u64 guid +0xD0}; its sender FUN_1435d4aa0
     /// writes the header, the identity (FUN_142ddc260: u32, u32, u32, string first, string second) and then the u64
     /// (FUN_142c02460). The two Lua natives fill it differently:</para>
@@ -22,26 +17,16 @@ namespace LandmarkEmulator.Internal.Social
     /// </summary>
     public sealed record FriendRemoveRequest(string Name, ulong Guid)
     {
-        /// <summary>Reads the body after the u16 sub; false when the identity runs short. A missing guid reads as 0.</summary>
-        public static bool TryRead(byte[] body, out FriendRemoveRequest request)
+        /// <summary>
+        /// The request from the identity's two name parts and the guid, as the world and the social service read
+        /// CommandRemoveFriendRequest (LandmarkEmulator.Protocol): each part trimmed, joined by a space when there is a
+        /// second one.
+        /// </summary>
+        public static FriendRemoveRequest Of(string first, string second, ulong guid)
         {
-            request = null;
-            if (body == null)
-                return false;
-            try
-            {
-                var r = new InternalReader(body);
-                r.U32(); r.U32(); r.U32();
-                string first = (r.Str() ?? "").Trim();
-                string second = (r.Str() ?? "").Trim();
-                ulong guid = r.Remaining >= 8 ? r.U64() : 0;
-                request = new FriendRemoveRequest(second.Length > 0 ? (first + " " + second).Trim() : first, guid);
-                return true;
-            }
-            catch (InvalidDataException)
-            {
-                return false;
-            }
+            first = (first ?? "").Trim();
+            second = (second ?? "").Trim();
+            return new FriendRemoveRequest(second.Length > 0 ? (first + " " + second).Trim() : first, guid);
         }
 
         /// <summary>The friend this request means on a list: by name (ignoring case) when one was typed, else by guid.</summary>

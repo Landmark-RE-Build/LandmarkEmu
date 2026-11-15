@@ -1,14 +1,11 @@
-using System;
-using System.Collections.Generic;
 using System.Globalization;
-using System.Linq;
 using System.Text;
 
 namespace LandmarkEmulator.Internal.Commerce
 {
     /// <summary>
     /// The Showcase following rules and the daily digest mail's text, shared by the world (in-process commerce,
-    /// Game/ShowcaseFollow.cs) and the commerce service (LandmarkEmulator.CommerceServer/FollowService.cs), so both keep
+    /// Game/Social/ShowcaseFollow.cs) and the commerce service (LandmarkEmulator.CommerceServer/FollowService.cs), so both keep
     /// the same lists and write the same mail (docs/showcase.md "Following and the daily mail", OPEN-LEADS L137).
     /// <para>
     /// Live (Update Notes 27 Aug 2014, design/forum/patches/2014-08-27-46891): players followed creators and tags, alone or

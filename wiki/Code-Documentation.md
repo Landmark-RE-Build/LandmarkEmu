@@ -132,7 +132,8 @@ The internal ports are only on the Docker network and are never published. Ports
 | [LandmarkEmulator.Shared](Project-Shared) | library | Configuration, networking primitives, cryptography, game data tables and texts |
 | [LandmarkEmulator.Database](Project-Database) | library | Database configuration and EF Core provider setup |
 | [LandmarkEmulator.Database.Auth](Project-Database-Auth) | library | `lmemu_auth` model and migrations |
-| [LandmarkEmulator.Database.Character](Project-Database-Character) | library | `lmemu_character` / `lmemu_world_<key>` model and migrations |
+| [LandmarkEmulator.Database.Character](Project-Database-Character) | library | `lmemu_character` model and migrations |
+| [LandmarkEmulator.Database.World](Project-Database-World) | library | `lmemu_world_<WORLD_ID>` model and migrations (each world's own database) |
 | [LandmarkEmulator.Database.Social](Project-Database-Social) | library | `lmemu_social` model and migrations |
 | [LandmarkEmulator.LaunchPad](Project-LaunchPad) | Windows program | The player's launcher |
 | [LandmarkEmulator.PatchPacks](Project-PatchPacks) | library | `.lmpatch` packs, the game folder checks and the built-in file lists |

@@ -1,0 +1,5 @@
+# The same request: what another player on the landscape is sent (PlayerUpdateRequestGoldenTests).
+## packet 0: ChatBase (opcode bytes 1300), 43 bytes
+00000000  13 00 04 00 01 0A 80 7D 00 00 00 00 B6 BA 08 00
+00000010  01 00 00 00 00 00 00 00 00 00 00 00 00 00 00 00
+00000020  00 00 00 00 00 00 00 00 00 00 00

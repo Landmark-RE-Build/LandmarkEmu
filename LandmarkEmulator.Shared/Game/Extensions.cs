@@ -1,7 +1,4 @@
-﻿using System;
-using System.IO;
-
-namespace LandmarkEmulator.Shared.Game
+﻿namespace LandmarkEmulator.Shared.Game
 {
     public static class Extensions
     {
@@ -19,17 +16,12 @@ namespace LandmarkEmulator.Shared.Game
         /// <summary>
         /// Convert a <see cref="byte[]"/> into a hex string.
         /// </summary>
-        public static string ToHexString(this byte[] value)
-        {
-            return BitConverter.ToString(value).Replace("-", "");
-        }
+        public static string ToHexString(this byte[] value) => BitConverter.ToString(value).Replace("-", "");
 
         /// <summary>
         /// Checks a string to see if contains another string.
         /// </summary>
         public static bool Contains(this string source, string toCheck, StringComparison comp)
-        {
-            return source.IndexOf(toCheck, comp) >= 0;
-        }
+            => source.IndexOf(toCheck, comp) >= 0;
     }
 }

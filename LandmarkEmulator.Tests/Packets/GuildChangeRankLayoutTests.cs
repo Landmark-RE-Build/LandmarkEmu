@@ -1,8 +1,3 @@
-using LandmarkEmulator.WorldServer.Game;
-using System.IO;
-using System.Text;
-using Xunit;
-
 namespace LandmarkEmulator.Tests.Packets
 {
     /// <summary>
@@ -17,7 +12,9 @@ namespace LandmarkEmulator.Tests.Packets
         [Fact]
         public void ChangeRank_IsReadToItsEnd()
         {
-            byte[] body = Guilds.BuildChangeRank(0x11, 0x22, "Member", 0x33, "Changer", 4);
+            byte[] wire = LandmarkEmulator.Protocol.Zone.ZoneWire.Encode(Guilds.BuildChangeRank(0x11, 0x22, "Member", 0x33, "Changer", 4));
+            Assert.Equal(new byte[] { 0x83, 0x00 }, wire[..2]);
+            byte[] body = wire[2..];
             using var r = new BinaryReader(new MemoryStream(body));
             Assert.Equal(Guilds.ChangeMemberRankSub, r.ReadUInt16());
             Assert.Equal(0x11ul, r.ReadUInt64());

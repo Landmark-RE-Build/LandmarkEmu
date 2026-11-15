@@ -15,7 +15,7 @@ Pages written (everything else in wiki/ is hand-written and never touched):
                                 *Configuration.cs classes, and the settings that have no .env line.
   Command-Documentation.md      the command overview: who may run what, how dev commands are run, the group index.
   Commands-<Group>.md           one page per command group: player slash commands, the retail client's admin slash
-                                commands the server answers, and the world server's dev commands (DevCommands.cs).
+                                commands the server answers, and the world server's dev commands (DevCommands*.cs).
   Database-Documentation.md     the database overview.
   Database-<Name>.md            one page per database, a section per table with its columns, from the EF Core model
                                 snapshots (Migrations/*ModelSnapshot.cs), the model classes' comments, and the raw
@@ -24,12 +24,13 @@ Pages written (everything else in wiki/ is hand-written and never touched):
 Where the text comes from:
   - Setting descriptions are the comments of .env.example (the public, owner-facing wording); settings with no .env line
     take a short note from EXTRA_SETTING_NOTES below or their class comment.
-  - Dev command descriptions are the comment under each `case "name":` in DevCommands.cs; commands without one take
+  - Dev command descriptions are the comment under each `case "name":` in DevCommands*.cs; commands without one take
     DEV_EXTRA below. The command groups are DEV_GROUP below: a new command that is not in it lands in the Debug page and
     is reported, so add it there.
   - The admin and player slash commands are listed by hand (ADMIN_SLASH, PLAYER_SLASH): they are the client's own
     commands, recognised by sub-opcode in the server, so there is no table to read them from. The script checks that each
-    sub constant it names still exists in the code.
+    Command 0x1E request model an admin command names still exists (Protocol/Zone/Messages/Command) and still has a
+    typed handler (a [ZoneMessageHandler] method taking it, in Network/Handlers/**/CommandHandler*.cs).
   - Column descriptions are the model properties' doc comments; table notes are TABLE_NOTES below.
 
 Every comment taken from the code is cleaned for the public wiki (internal research references, client addresses and
@@ -169,9 +170,14 @@ NESTED = {
     'NetworkConfig': [('Host', 'string', ''), ('Port', 'ushort', '')],
     'DatabaseConfig': [('Auth__ConnectionString', 'string', ''), ('Auth__Provider', 'enum', 'MySql'),
                        ('Character__ConnectionString', 'string', ''), ('Character__Provider', 'enum', 'MySql'),
+                       ('World__ConnectionString', 'string', ''), ('World__Provider', 'enum', 'MySql'),
+                       ('LegacyWorld', 'string', ''),
                        ('Zone__ConnectionString', 'string', ''), ('Zone__Provider', 'enum', 'MySql'),
                        ('Social__ConnectionString', 'string', ''), ('Social__Provider', 'enum', 'MySql')],
     'CharacterCreateRules': [('StrictName', 'bool', 'false')],
+    # Definitions:Path and Definitions:Source (LandmarkEmulator.Definitions/DefinitionsConfig.cs), one row each instead
+    # of one row for the whole object per program.
+    'DefinitionsConfig': [('Path', 'string', ''), ('Source', 'enum', 'Files')],
 }
 
 # The live value of a setting where the .env.example comment does not say it in the "x = live" form the script reads,
@@ -238,6 +244,11 @@ EXTRA_DOCKER_VARIABLES = {
 INTERNAL_SETTINGS = {
     'Network__Host': 'Internal: the address the program listens on. Docker leaves it at every interface inside the '
                      'container; the port comes from the .env port line.',
+    'Definitions__Path': 'Internal: where the definition files are (empty = the `data/definitions` folder shipped '
+                         'beside the program); Docker uses the shipped files.',
+    'Definitions__Source': 'Internal: which definitions source to read: `Files` (the default) or `Database` (the '
+                           "world's definition tables, seeded from the files on the first start); the login server "
+                           'always reads the files.',
     'Database__Auth__Provider': 'Internal: always `MySql` (MySQL / MariaDB), the only database provider.',
     'Database__Character__Provider': 'Internal: always `MySql` (MySQL / MariaDB), the only database provider.',
     'WorldServer.json StoreLumenPrices': 'Internal form: owner store prices by item id as a JSON object or '
@@ -264,6 +275,10 @@ INTERNAL_ENVIRONMENT = {
                                 'docker/gateway/world.override.yml)',
     "ZONE_INTERNAL_PORT": "internal: set by docker/gateway/world.override.yml (the zone's port for the world channel)",
     'LANDMARK_NOSTREAM': 'internal test switch: 1 = no trees, plants or creatures are streamed',
+    'TEST_FILTER': 'tests only: the test runner runs only the tests whose names match',
+    'TEST_ORDER': 'tests only: reverse = the test runner runs the tests in the reverse order',
+    'DIGSHAPE_DUMP': 'tests only: 1 = the dig-shape test prints its worst cubes',
+    'LANDMARKLOCAL_ROOT': "LandmarkLocal only: its data folder when it does not run from a published folder",
 }
 
 
@@ -598,7 +613,7 @@ def settings_page():
         w('|---|---|---|---|')
         rows = []
         for name, (typ, default, summary) in props.items():
-            nested = NESTED.get(typ) or (NESTED['NetworkConfig'] if typ == 'NetworkConfig' else None)
+            nested = NESTED.get(typ.split('.')[-1])
             if typ == 'WebApiConfig':
                 for sub, (styp, sdef, ssum) in parse_config_class('LandmarkEmulator.WebAPI/Configuration/WebApiConfig.cs').items():
                     rows.append((f'WebApi__{sub}', styp, code_default(styp, sdef), ssum))
@@ -672,7 +687,7 @@ def settings_page():
     return '\n'.join(out)
 
 
-DATABASE_KEYS = {'world': ('Auth', 'Character', 'Zone'), 'auth': ('Auth', 'Character'), 'gateway': ('Auth', 'Character'),
+DATABASE_KEYS = {'world': ('Auth', 'Character', 'World', 'LegacyWorld', 'Zone'), 'auth': ('Auth', 'Character'), 'gateway': ('Auth', 'Character'),
                  'social': ('Social',)}
 
 
@@ -783,12 +798,12 @@ for group, names in {
     'Debug': 'send testcell livecell blockdmg blockcell digmode rimmode ringscale lua luacode luas sysmsg uievent lastmove '
              'whoami stream cellcompare observed propslide harvestfail veintest stampdry isair caveair durability portraitcrc '
              'abilitystats weaponkeywords ambients pinatafor spirefull gamelabels npcmode rezonecave guildpacket mailpacket '
-             'itemslot slotitems',
+             'itemslot slotitems loot',
 }.items():
     for n in names.split():
         DEV_GROUP[n] = group
 
-# Dev commands without a comment in DevCommands.cs: (syntax, what it does).
+# Dev commands without a comment in DevCommands*.cs: (syntax, what it does).
 DEV_EXTRA = {
     'give': ('give <item id> <count>', 'Gives items to the player (into the bag; what does not fit goes to overflow).'),
     'send': ('send <hex bytes>', 'Sends a raw zone packet, opcode bytes included, to the player. For protocol tests only.'),
@@ -840,58 +855,58 @@ DEV_TEXT = {
 # server does, the sub constant(s) in AdminCommands*.cs that handle it, or None).
 ADMIN_SLASH = [
     ('Travel', '/goto <name>  (also /goto player <name>, /warp)', 'Teleports the admin beside an online player (partial names '
-     'work), changing landscape when needed.', ['GotoSub']),
-    ('Travel', '/goto waypoint [name]', 'Logged only: the server keeps no player waypoints yet.', ['GotoWaypointSub']),
+     'work), changing landscape when needed.', ['CommandGotoRequest']),
+    ('Travel', '/goto waypoint [name]', 'Logged only: the server keeps no player waypoints yet.', ['CommandGotoWapointRequest']),
     ('Travel', '/location <x> <y> <z> [heading], the camera teleport, the world map\'s admin teleport',
      'Moves the admin to the exact point (TeleportToLocation). The same handler serves the Escape menu\'s Evac to Safety '
      'for everyone.', None),
     ('Server', '/target <name>  (also /gm target)', 'Looks the character up (online or not) and sets it as the client\'s '
      '"admin target", which /goto, /profile and the /item commands then use. `/target clear` is handled by the client.',
-     ['VerifyTargetSub']),
+     ['CommandVerifyAdminTargetRequest']),
     ('Server', '/hideme [on|off]', 'Hides the admin from every other player (removed from their view, not introduced to '
-     'arrivals, left out of /who) until `/hideme off`.', ['HideMeSub']),
+     'arrivals, left out of /who) until `/hideme off`.', ['CommandHideMe']),
     ('Server', '/admin', 'Opens the admin menu (a page in the in-game browser): give items, travel, building, time of day, '
      'creatures, shutdown, System Broadcast, kicks, the Player Studio staff queue, the server monitor and "Any command" '
      '(any dev command, for yourself, one player or everyone). Bound for admins when they enter the world.', None),
     ('Character', '/run <n> | /run inc <n> | /run dec <n> | /run default', 'Sets the admin\'s movement speed in metres per '
-     'second (default 12) and re-sends the stats; `default` (or 0) removes the override.', ['RunspeedSub']),
+     'second (default 12) and re-sends the stats; `default` (or 0) removes the override.', ['CommandRunSpeed']),
     ('Character', "The client's grief admin commands (set damage level, set grief level, reset)", 'Act on the admin '
      'themselves: set the grief damage points or level (1-3 warnings, 4 weapon lock, 5 suspension) or clear it. Saved with the '
-     'character. The exact command words are the client\'s and are not listed here.', ['GriefAdminSub']),
+     'character. The exact command words are the client\'s and are not listed here.', ['CommandGriefBase']),
     ('World', '/servertime (or /zonetime) hour <h> | pause | sync | warp <rate>', 'Moves, pauses or resumes, or changes the '
-     'speed of the world clock, and re-syncs everyone online.', ['GameTimeSub']),
+     'speed of the world clock, and re-syncs everyone online.', ['CommandGameTime']),
     ('World', '/clienttime set | hour | pause | sync | warp | advance | reverse', 'Changes only the admin\'s own client clock '
-     'until its next time sync (the server echoes it back; unknown modes and NaN values are refused).', ['ClientTimeSub']),
+     'until its next time sync (the server echoes it back; unknown modes and NaN values are refused).', ['CommandClientTimeRequest']),
     ('Building', '/prop <prop id>', 'Places a free prop at the point under the crosshair, owned by the admin, saved and '
-     'shown to the landscape.', ['SpawnPropSub']),
-    ('Building', '/prop reset_zone_and_wipe_db_forever_with_no_undo', 'Refused, and logged with who tried.', ['DeleteAllPropsSub']),
+     'shown to the landscape.', ['CommandSpawnProp']),
+    ('Building', '/prop reset_zone_and_wipe_db_forever_with_no_undo', 'Refused, and logged with who tried.', ['CommandDeleteAllProps']),
     ('Social', '/friend forceadd <target> [source]', "Adds the target to the source's friends list without a friend request "
-     "(the admin's own list when no source is given; the source may be offline). The admin is told the outcome.", ['ForceAddFriendSub']),
+     "(the admin's own list when no source is given; the source may be offline). The admin is told the outcome.", ['CommandForceAddFriendRequest']),
     ('Social', '/friend remove <target> [source]', "Removes the target from the source's friends list, as if the source had "
-     'removed them. The admin is told the outcome (removed, or not on the list).', ['ForceRemoveFriendSub']),
+     'removed them. The admin is told the outcome (removed, or not on the list).', ['CommandForceRemoveFriendRequest']),
     ('Items', '/item add <item> [count] [tint] [name|guid]', 'Gives items to the target (the named player, else the admin '
-     'target, else the admin). Tints are reported but not kept.', ['AddItemSub']),
+     'target, else the admin). Tints are reported but not kept.', ['CommandAddItem']),
     ('Items', '/item delete <item guid> [name|guid], /item undelete <item guid> [name|guid]', 'Deletes a stack; undelete '
-     'gives it back while the world keeps running.', ['DeleteItemSub']),
-    ('Items', '/item list [name|guid]', "Lists every stack of the target's, by container, in chat.", ['GetItemListSub']),
-    ('Items', '/item check <item> [name|guid]', 'Tells how many of that item the target has, and where.', ['GetItemInfoSub']),
+     'gives it back while the world keeps running.', ['CommandDeleteItem']),
+    ('Items', '/item list [name|guid]', "Lists every stack of the target's, by container, in chat.", ['CommandGetItemList']),
+    ('Items', '/item check <item> [name|guid]', 'Tells how many of that item the target has, and where.', ['CommandGetItemInfo']),
     ('Items', '/item random <item> [catalyst] [count]', 'Gives the item itself (this server\'s items have no rolled '
-     'variants).', ['RandomItemSub']),
+     'variants).', ['CommandRandomItem']),
     ('Items', '/item vault | unvault | collect | uncollect | vaultcollect | vaultuncollect | overflow | unoverflow | buyback | '
      'unbuyback <item> [name|guid]', 'Moves the item\'s stacks between the bag and that container. Buyback and the vault '
      'collection have no storage in the 0.695 client, so those two are refused with the reason.',
-     ['VaultItemSub', 'CollectionItemSub', 'VaultCollectionItemSub', 'OverflowItemSub', 'BuybackItemSub']),
+     ['CommandVaultItemById', 'CommandCollectionItemById', 'CommandVaultCollectionItemById', 'CommandOverflowItemById', 'CommandBuybackItemById']),
     ('Debug', '/setmodel id', 'Shows you (or your admin target) as that model to everyone on the landscape until '
-     '`/setmodel 0` or a relog.', ['SetModelSub']),
+     '`/setmodel 0` or a relog.', ['CommandSetModel']),
     ('Debug', '/vehicle, /ammo, /weaponset, /placedeffect, free-fly hide, /profile …', 'Decoded and logged with '
      'their fields; the systems behind them (vehicles, ammo, weapon sets, placed effects, job profiles) are '
-     'not built.', ['SpawnVehicleSub', 'AddAmmoSub', 'WeaponSetSub', 'PlacedEffectSub', 'FreeFlyHideSub', 'ProfileSub']),
+     'not built.', ['CommandSpawnVehicle', 'CommandAddAmmo', 'CommandWeaponSet', 'CommandPlacedEffect', 'CommandFreeFlyHide', 'CommandProfileBase']),
     ('Combat', 'The build tool "PathFindVisualize" (two clicks)', 'Runs the server\'s creature pathing between the two points '
      'and answers in chat (straight-line verdict, reached / partial / none, waypoints, length). The retail client has no '
-     'palette entry for the tool; the dev command `pathquery` sends the same request.', ['DebugPathQuerySub']),
+     'palette entry for the tool; the dev command `pathquery` sends the same request.', ['CommandDebugPathQueryRequest']),
     ('Debug', 'Admin monitor requests (pathing data, zone player count, Storybricks diagnostics)', 'Logged at most once a '
      'minute per admin and kind; the retail client never sends them and has no reader for a reply.',
-     ['PathingDataMonitorSub', 'ZonePlayerCountSub', 'StorybricksDiagnosticsSub']),
+     ['CommandPathingDataMonitorUpdateRequest', 'CommandZonePlayerCount', 'CommandStorybricksRequestDiagnostics']),
 ]
 
 # Server commands a player types. (group, syntax, who, what it does)
@@ -922,32 +937,47 @@ PLAYER_SLASH = [
 WHO_DEV = 'Console / admins'
 
 
+DEV_FOLDER = ('LandmarkEmulator.WorldServer', 'Game', 'Operations')
+
+
+def dev_command_files():
+    """Every part of the DevCommands class (DevCommands*.cs: the main file and the command groups DevCommands.<Group>.cs,
+    each with its own switch), in ordinal file-name order."""
+    folder = os.path.join(ROOT, *DEV_FOLDER)
+    return sorted(f for f in os.listdir(folder) if f.startswith('DevCommands') and f.endswith('.cs'))
+
+
 def parse_dev_commands():
-    src = read('LandmarkEmulator.WorldServer', 'Game', 'DevCommands.cs').split('\n')
-    commands, i = [], 0
-    case = re.compile(r'^\s{24}case "([^"]+)":')
-    while i < len(src):
-        m = case.match(src[i])
-        if not m:
-            i += 1
-            continue
-        names, j = [m.group(1)], i + 1
-        while j < len(src) and case.match(src[j]):
-            names.append(case.match(src[j]).group(1))
-            j += 1
-        comment, k = [], j
-        while k < len(src):
-            s = src[k].strip()
-            if s == '{':
-                k += 1
+    """Every command case of the DevCommands switches: (names, comment, 'file line n'). A case label on a line of its
+    own (a switch nested inside a command writes its labels with code on the same line: those are not commands), then
+    the comment lines under it."""
+    commands = []
+    case = re.compile(r'^\s+case "([^"]+)":\s*$')
+    for name in dev_command_files():
+        src = read(*DEV_FOLDER, name).split('\n')
+        i = 0
+        while i < len(src):
+            m = case.match(src[i])
+            if not m:
+                i += 1
                 continue
-            if s.startswith('//'):
-                comment.append(s[2:].strip())
-                k += 1
-                continue
-            break
-        commands.append((names, ' '.join(comment), i + 1))
-        i = j
+            names, j = [m.group(1)], i + 1
+            while j < len(src) and case.match(src[j]):
+                names.append(case.match(src[j]).group(1))
+                j += 1
+            comment, k = [], j
+            while k < len(src):
+                s = src[k].strip()
+                if s == '{':
+                    k += 1
+                    continue
+                if s.startswith('//'):
+                    comment.append(s[2:].strip())
+                    k += 1
+                    continue
+                break
+            commands.append((names, ' '.join(comment), f'{name} line {i + 1}'))
+            i = j
     return commands
 
 
@@ -965,18 +995,37 @@ def split_usage(names, comment):
 
 
 def emote_words():
-    text = read('LandmarkEmulator.WorldServer', 'Game', 'Emotes.cs')
+    text = read('LandmarkEmulator.WorldServer', 'Game', 'Characters', 'Emotes.cs')
     # The word table's entries: a number or a constant (["lie"] = Lie); the chat-line table's `= new(...)` are not words.
     return re.findall(r'\["(\w+)"\]\s*=\s*(?:\d+|[A-Z]\w*)\b(?!\s*\()', text)
 
 
+COMMAND_MODELS = ('LandmarkEmulator.Protocol', 'Zone', 'Messages', 'Command')
+HANDLERS = ('LandmarkEmulator.WorldServer', 'Network', 'Handlers')
+
+
 def check_subs():
-    text = ''.join(read('LandmarkEmulator.WorldServer', 'Game', f) for f in
-                   ('AdminCommands.cs', 'AdminCommands.Items.cs', 'AdminCommands.Monitor.cs'))
-    for _, syntax, _, subs in ADMIN_SLASH:
-        for sub in subs or []:
-            if not re.search(r'\b' + sub + r'\s*=', text):
-                findings.append(f'Admin slash command "{syntax}": sub constant {sub} not found in AdminCommands*.cs.')
+    """Each Command 0x1E request model ADMIN_SLASH names (since Phase 5 lane L13 the admin subs are models with typed
+    handlers; the *Sub constants are gone): its file in Protocol/Zone/Messages/Command, a client-to-server
+    [ZoneMessage(ZoneBase.Command, ...)] attribute, and a [ZoneMessageHandler] method in a CommandHandler part file
+    whose parameter is the model."""
+    handlers = ''
+    for folder, _, files in os.walk(os.path.join(ROOT, *HANDLERS)):
+        for f in sorted(files):
+            if f.startswith('CommandHandler') and f.endswith('.cs'):
+                handlers += read(os.path.join(folder, f))
+    for _, syntax, _, models in ADMIN_SLASH:
+        for model in models or []:
+            if not exists(*COMMAND_MODELS, model + '.cs'):
+                findings.append(f'Admin slash command "{syntax}": model {model} not found in Protocol/Zone/Messages/Command.')
+                continue
+            text = read(*COMMAND_MODELS, model + '.cs')
+            if not re.search(r'\[ZoneMessage\(ZoneBase\.Command,[^)]*Direction\.ToServer\)\]\s*public\s+sealed\s+class\s+'
+                             + model + r'\b', text):
+                findings.append(f'Admin slash command "{syntax}": {model} is not a client-to-server Command model.')
+            if not re.search(r'\[ZoneMessageHandler\]\s*public\s+static\s+void\s+\w+\(\s*WorldSession\s+\w+,\s*'
+                             + model + r'\s+\w+\s*\)', handlers):
+                findings.append(f'Admin slash command "{syntax}": no [ZoneMessageHandler] in CommandHandler*.cs takes {model}.')
 
 
 def command_pages():
@@ -997,7 +1046,7 @@ def command_pages():
         group = DEV_GROUP.get(names[0])
         if group is None:
             group = 'Debug'
-            findings.append(f'Dev command "{names[0]}" (DevCommands.cs line {line}) has no group in DEV_GROUP: listed under Debug.')
+            findings.append(f'Dev command "{names[0]}" ({line}) has no group in DEV_GROUP: listed under Debug.')
         parsed = split_usage(names, comment)
         if names[0] in DEV_EXTRA and (parsed is None or not parsed[1]):
             syntax, what = DEV_EXTRA[names[0]]
@@ -1027,7 +1076,7 @@ def command_pages():
     w = out.append
     w('# Command Documentation')
     w('')
-    w('> Generated by `tools/wiki_reference.py` from `DevCommands.cs`, `Emotes.cs` and the lists in the script. Edit those,')
+    w('> Generated by `tools/wiki_reference.py` from `DevCommands*.cs`, `Emotes.cs` and the lists in the script. Edit those,')
     w('> not this page.')
     w('')
     w('LandmarkEmu has three kinds of commands:')
@@ -1037,7 +1086,7 @@ def command_pages():
     w("2. **The retail client's admin slash commands** (`/goto`, `/target`, `/hideme`, `/item`, `/servertime` ...). The client")
     w('   offers them only to a player the server marks as an admin, and the server checks again for every command: a')
     w("   non-admin's command (only a modified client could send one) is refused and logged. `/admin` opens the admin menu.")
-    w("3. **Dev commands**: the world server's own command set (`Game/DevCommands.cs`), for running and testing a server.")
+    w("3. **Dev commands**: the world server's own command set (`Game/Operations/DevCommands.cs`), for running and testing a server.")
     w('   They are run from the server side, never typed in game chat (see below).')
     w('')
     w('## Who is an admin')
@@ -1167,10 +1216,6 @@ def esc(text):
 # Databases
 # ----------------------------------------------------------------------------------------------------------------------
 
-# Tables a world keeps in its own database (lmemu_world_<WORLD_KEY>) when it has one: CharacterDatabase.NewWorldContext.
-WORLD_TABLES = ['claim', 'claim_permission', 'claim_vendor_item', 'chest_item', 'world_prop', 'world_prop_binding',
-                'world_prop_setting', 'world_area', 'site_template_instance']
-
 TABLE_NOTES = {
     'account': 'One row per account: the SRP-6a login data (salt and verifier; no password is stored), the session key '
                'LaunchPad gets, the single-use server ticket for the world login, and membership.',
@@ -1198,7 +1243,13 @@ TABLE_NOTES = {
     'world_prop_setting': "Per-prop settings from a prop's settings window.",
     'world_area': 'Trigger volumes made with the Area tool (Linking Areas).',
     'site_template_instance': 'Player Studio designs placed on a site (so visitors cannot copy over them).',
-    'gallery_comment': "Comments on build sites' gallery entries.",
+    'gallery_comment': "Comments on build sites' gallery entries (this world's sites).",
+    'definition_kind': 'The definition kinds of this world (with `Definitions:Source = Database`): the shipped baseline '
+                       '(version and hash) each kind was last merged from, its schema version and envelope.',
+    'definition': 'One row per definition: the shipped document (baseline), the server owner\'s change to it (an RFC '
+                  '7386 JSON merge patch), its state, and a conflict flag after an upgrade.',
+    'definition_history': 'Every change of the definitions, append-only: the seed or merge of a kind, the rows a merge '
+                          'changed, schema upgrades of a patch, an admin\'s edit.',
     'guild': 'Guilds.',
     'guild_member': 'Guild membership and rank, one row per character.',
     'mail': 'In-game mail with attachments.',
@@ -1221,19 +1272,22 @@ DATABASES = OrderedDict([
     ('Character', {
         'schema': 'lmemu_character',
         'about': 'The characters and everything that travels with them (items, recipes, unlocks, friends, guilds, mail, '
-                 'designs, Player Studio). Shared by every world: one character visits every world, as on live Landmark. A '
-                 'world without a database of its own also keeps its build sites, props and chests here.',
+                 'designs, Player Studio). Shared by every world: one character visits every world, as on live Landmark. '
+                 "Each world keeps its build sites, props and chests in its own database (see Database: World).",
         'source': ('snapshot', 'LandmarkEmulator.Database.Character/Migrations/CharacterContextModelSnapshot.cs',
                    'LandmarkEmulator.Database.Character/Model'),
         'project': 'Project-Database-Character',
     }),
     ('World', {
-        'schema': 'lmemu_world_<WORLD_KEY>',
-        'about': "One per world (Docker: `lmemu_world_main` for the first one). The world's own data: build sites, placed "
-                 'props, chests, vendor stock, prop links and areas. It is created with the same tables as the character '
-                 'database (the same EF Core model and migrations), but only the world tables below are used.',
-        'source': ('world', None, None),
-        'project': 'Project-Database-Character',
+        'schema': 'lmemu_world_<WORLD_ID>',
+        'about': "One per world, named by the world's id in the server list (`WORLD_ID`; Docker: `lmemu_world_1` for the "
+                 "first one). The world's own data: build sites, placed props, chests, vendor stock, prop links and areas, "
+                 'gallery comments, and the definition tables. It has its own EF Core model and migrations '
+                 '(`LandmarkEmulator.Database.World`); a database made before the database split '
+                 '(`lmemu_world_<WORLD_KEY>`) is moved into it on the first start.',
+        'source': ('snapshot', 'LandmarkEmulator.Database.World/Migrations/WorldContextModelSnapshot.cs',
+                   'LandmarkEmulator.Database.World/Model'),
+        'project': 'Project-Database-World',
     }),
     ('Social', {
         'schema': 'lmemu_social',
@@ -1444,8 +1498,6 @@ def database_pages():
         kind, rel, model = info['source']
         if kind == 'snapshot':
             tables = parse_snapshot(rel) if name != 'Character' else character_tables
-        elif kind == 'world':
-            tables = OrderedDict((t, character_tables[t]) for t in WORLD_TABLES if t in character_tables)
         else:
             tables = parse_sql(rel)
         contents[name] = tables
@@ -1465,7 +1517,7 @@ def database_pages():
 
     for name, info in DATABASES.items():
         kind, rel, model_folder = info['source']
-        docs = model_docs(model_folder or ('LandmarkEmulator.Database.Character/Model' if kind == 'world' else None))
+        docs = model_docs(model_folder)
         tables = contents[name]
         out = []
         w = out.append
@@ -1475,22 +1527,15 @@ def database_pages():
         w('')
         w(info['about'])
         w('')
-        src = rel or DATABASES['Character']['source'][1]
-        w(f'Source: `{src}`' + (f' and the model classes in `{model_folder}`' if model_folder else '') + '. Code: '
+        w(f'Source: `{rel}`' + (f' and the model classes in `{model_folder}`' if model_folder else '') + '. Code: '
           f'[{info["project"].replace("-", ".").replace("Project.", "LandmarkEmulator.")}]({info["project"]}).')
         w('')
-        if name == 'Character':
-            w('Tables marked *world* are kept in the world\'s own database instead when the world has one (always under')
-            w('Docker; see [Database: World](Database-World)).')
-            w('')
         w('Tables: ' + ', '.join(f'[`{t}`](#{t})' for t in tables))
         w('')
         for table, entry in tables.items():
             w(f'## {table}')
             w('')
             note = TABLE_NOTES.get(table) or SQL_COLUMN_NOTES.get(table) or first_sentence(clean(docs.get(entry.get('class'), '')))
-            if name == 'Character' and table in WORLD_TABLES:
-                note = (note + ' ' if note else '') + '*World table.*'
             if note:
                 w(note)
                 w('')
@@ -1543,6 +1588,7 @@ TABLE_OF = {}
 def fill_table_of():
     for rel in ('LandmarkEmulator.Database.Auth/Migrations/AuthContextModelSnapshot.cs',
                 'LandmarkEmulator.Database.Character/Migrations/CharacterContextModelSnapshot.cs',
+                'LandmarkEmulator.Database.World/Migrations/WorldContextModelSnapshot.cs',
                 'LandmarkEmulator.Database.Social/Migrations/SocialContextModelSnapshot.cs'):
         for table, entry in parse_snapshot(rel).items():
             TABLE_OF[entry['class']] = table
@@ -1573,6 +1619,7 @@ def check_links():
 
     for page, text in texts.items():
         body = re.sub(r'```.*?```', '', text, flags=re.S)
+        body = re.sub(r'`[^`\n]*`', '', body)          # a link written as inline code is an example, not a link
         for m in re.finditer(r'\]\(([^)\s]+)\)', body):
             link = m.group(1)
             if re.match(r'[a-z]+:', link):

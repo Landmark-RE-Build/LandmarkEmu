@@ -1,0 +1,63 @@
+# EF Core model of WorldContext entity SiteTemplateInstanceModel (table site_template_instance): IEntityType.ToDebugString(LongDefault) of the design-time model, MySQL provider, MariaDB 11.4. Tests/Database/ModelTests.cs.
+EntityType: SiteTemplateInstanceModel
+  Properties: 
+    Id (ulong) Required PK AfterSave:Throw ValueGenerated.OnAdd
+      Annotations: 
+        MySql:ValueGenerationStrategy: IdentityColumn
+        Relational:ColumnName: id
+        Relational:ColumnType: bigint(20) unsigned
+    MaxX (double) Required
+      Annotations: 
+        Relational:ColumnName: maxX
+        Relational:ColumnType: double
+    MaxY (double) Required
+      Annotations: 
+        Relational:ColumnName: maxY
+        Relational:ColumnType: double
+    MaxZ (double) Required
+      Annotations: 
+        Relational:ColumnName: maxZ
+        Relational:ColumnType: double
+    MinX (double) Required
+      Annotations: 
+        Relational:ColumnName: minX
+        Relational:ColumnType: double
+    MinY (double) Required
+      Annotations: 
+        Relational:ColumnName: minY
+        Relational:ColumnType: double
+    MinZ (double) Required
+      Annotations: 
+        Relational:ColumnName: minZ
+        Relational:ColumnType: double
+    PlacedAt (DateTime) Required
+      Annotations: 
+        Relational:ColumnName: placedAt
+        Relational:ColumnType: datetime
+    PlacedBy (ulong) Required
+      Annotations: 
+        Relational:ColumnName: placedBy
+        Relational:ColumnType: bigint(20) unsigned
+    SiteGuid (ulong) Required Index
+      Annotations: 
+        Relational:ColumnName: siteGuid
+        Relational:ColumnType: bigint(20) unsigned
+    TemplateGuid (ulong) Required
+      Annotations: 
+        Relational:ColumnName: templateGuid
+        Relational:ColumnType: bigint(20) unsigned
+    ZoneId (uint) Required Index
+      Annotations: 
+        Relational:ColumnName: zoneId
+        Relational:ColumnType: int(10) unsigned
+  Keys: 
+    Id PK
+      Annotations: 
+        Relational:Name: PRIMARY
+  Indexes: 
+    ZoneId, SiteGuid
+      Annotations: 
+        Relational:Name: site
+  Annotations: 
+    Relational:Schema: 
+    Relational:TableName: site_template_instance

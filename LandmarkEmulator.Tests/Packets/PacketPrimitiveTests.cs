@@ -1,9 +1,3 @@
-using LandmarkEmulator.Shared.Network;
-using LandmarkEmulator.Tests.Support;
-using System;
-using System.Collections.Generic;
-using Xunit;
-
 namespace LandmarkEmulator.Tests.Packets
 {
     /// <summary>GamePacketWriter / GamePacketReader primitives: widths, endianness, strings, the 2-bit-length uint.</summary>

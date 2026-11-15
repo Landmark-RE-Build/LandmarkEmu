@@ -1,0 +1,6 @@
+# UiBase 0x32 fed through the receive path: what the player is sent (ClientStateGoldenTests).
+## packet 0: FirstTimeEventBase (opcode bytes 6D00), 51 bytes
+00000000  6D 00 05 0E 00 00 00 53 68 6F 77 48 65 6C 70 57
+00000010  69 6E 64 6F 77 15 00 00 00 53 6D 61 6C 6C 2C 42
+00000020  6C 6F 63 6B 73 5F 46 54 45 2C 54 6F 70 52 0E 00
+00000030  00 00 00

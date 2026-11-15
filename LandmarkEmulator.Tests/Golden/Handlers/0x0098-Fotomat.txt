@@ -1,0 +1,8 @@
+# Zone handler and message table of the world server, one file per family: key (family, sub, direction) | legacy opcode | handler or message | attribute | declaring member (HandlerTableGoldenTests).
+Fotomat 0x98 | - | handler ZoneSubFallback() | LandmarkEmulator.WorldServer.Network.Handlers.FotomatHandler.Other(WorldSession, SubMessage)
+Fotomat 0x98 | - | message ZoneFamily(Family=Fotomat) | FotomatHandler
+Fotomat 0x98 sub 0x1 ToServer | - | handler ZoneMessageHandler() | LandmarkEmulator.WorldServer.Network.Handlers.FotomatHandler.GeneratePortraitRequest(WorldSession, FotomatGeneratePortraitRequest)
+Fotomat 0x98 sub 0x1 ToServer | - | message ZoneMessage(Direction=ToServer, Family=Fotomat, Sub=1) | FotomatGeneratePortraitRequest : IReadable, IWritable
+Fotomat 0x98 sub 0x2 ToServer | - | handler ZoneMessageHandler() | LandmarkEmulator.WorldServer.Network.Handlers.FotomatHandler.PortraitDataRequest(WorldSession, FotomatPortraitDataRequest)
+Fotomat 0x98 sub 0x2 ToServer | - | message ZoneMessage(Direction=ToServer, Family=Fotomat, Sub=2) | FotomatPortraitDataRequest : IReadable, IWritable
+Fotomat 0x98 sub 0x3 ToClient | - | message ZoneMessage(Direction=ToClient, Family=Fotomat, Sub=3) | FotomatPlayerImageData : IReadable, IWritable

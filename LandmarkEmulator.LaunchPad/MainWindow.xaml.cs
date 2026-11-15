@@ -1,6 +1,4 @@
 using Microsoft.Web.WebView2.Core;
-using System.IO;
-using System.Windows;
 using System.Windows.Input;
 
 namespace LandmarkEmulator.LaunchPad

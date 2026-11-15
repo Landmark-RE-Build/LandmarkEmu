@@ -1,0 +1,24 @@
+# Zone handler and message table of the world server, one file per family: key (family, sub, direction) | legacy opcode | handler or message | attribute | declaring member (HandlerTableGoldenTests).
+Trade 0x3E | - | handler ZoneSubFallback() | LandmarkEmulator.WorldServer.Network.Handlers.TradeHandler.Other(WorldSession, SubMessage)
+Trade 0x3E | - | message ZoneFamily(Family=Trade) | TradeHandler
+Trade 0x3E sub 0x1 ToServer | - | handler ZoneMessageHandler() | LandmarkEmulator.WorldServer.Network.Handlers.TradeHandler.Initiate(WorldSession, TradeInitiate)
+Trade 0x3E sub 0x1 ToServer | - | message ZoneMessage(Direction=ToServer, Family=Trade, Sub=1) | TradeInitiate : IReadable, IWritable
+Trade 0x3E sub 0x2 ToClient | - | message ZoneMessage(Direction=ToClient, Family=Trade, Sub=2) | TradeInvite : IReadable, IWritable
+Trade 0x3E sub 0x3 ToServer | - | handler ZoneMessageHandler() | LandmarkEmulator.WorldServer.Network.Handlers.TradeHandler.InviteReply(WorldSession, TradeInviteReply)
+Trade 0x3E sub 0x3 ToServer | - | message ZoneMessage(Direction=ToServer, Family=Trade, Sub=3) | TradeInviteReply : IReadable, IWritable
+Trade 0x3E sub 0x4 ToClient | - | message ZoneMessage(Direction=ToClient, Family=Trade, Sub=4) | TradeStartSession : IReadable, IWritable
+Trade 0x3E sub 0x5 ToClient | - | message ZoneMessage(Direction=ToClient, Family=Trade, Sub=5) | TradeEndSession : IReadable, IWritable
+Trade 0x3E sub 0x6 ToServer | - | handler ZoneMessageHandler() | LandmarkEmulator.WorldServer.Network.Handlers.TradeHandler.Accept(WorldSession, TradeAccept)
+Trade 0x3E sub 0x6 ToServer | - | message ZoneMessage(Direction=ToServer, Family=Trade, Sub=6) | TradeAccept : IReadable, IWritable
+Trade 0x3E sub 0x7 ToServer | - | handler ZoneMessageHandler() | LandmarkEmulator.WorldServer.Network.Handlers.TradeHandler.Cancel(WorldSession, TradeCancel)
+Trade 0x3E sub 0x7 ToServer | - | message ZoneMessage(Direction=ToServer, Family=Trade, Sub=7) | TradeCancel : IReadable, IWritable
+Trade 0x3E sub 0x8 ToServer | - | handler ZoneMessageHandler() | LandmarkEmulator.WorldServer.Network.Handlers.TradeHandler.OfferItem(WorldSession, TradeOfferItem)
+Trade 0x3E sub 0x8 ToServer | - | message ZoneMessage(Direction=ToServer, Family=Trade, Sub=8) | TradeOfferItem : IReadable, IWritable
+Trade 0x3E sub 0x9 ToServer | - | handler ZoneMessageHandler() | LandmarkEmulator.WorldServer.Network.Handlers.TradeHandler.CoinCount(WorldSession, TradeCoinCount)
+Trade 0x3E sub 0x9 ToServer | - | message ZoneMessage(Direction=ToServer, Family=Trade, Sub=9) | TradeCoinCount : IReadable, IWritable
+Trade 0x3E sub 0xA ToClient | - | message ZoneMessage(Direction=ToClient, Family=Trade, Sub=10) | TradeUpdateCoinCount : IReadable, IWritable
+Trade 0x3E sub 0xB ToClient | - | message ZoneMessage(Direction=ToClient, Family=Trade, Sub=11) | TradeUpdateAddItem : IReadable, IWritable
+Trade 0x3E sub 0xC ToClient | - | message ZoneMessage(Direction=ToClient, Family=Trade, Sub=12) | TradeUpdateItemCount : IReadable, IWritable
+Trade 0x3E sub 0xD ToClient | - | message ZoneMessage(Direction=ToClient, Family=Trade, Sub=13) | TradeUpdateAccept : IReadable, IWritable
+Trade 0x3E sub 0xE ToClient | - | message ZoneMessage(Direction=ToClient, Family=Trade, Sub=14) | TradeMessage : IReadable, IWritable
+Trade 0x3E sub 0xF ToClient | - | message ZoneMessage(Direction=ToClient, Family=Trade, Sub=15) | TradeRejected : IReadable, IWritable

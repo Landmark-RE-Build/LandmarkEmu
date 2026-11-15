@@ -1,0 +1,6 @@
+# What the builder is sent for VoxelConstructionBase 0xF4 sub 2 ClientSelectionAreaRequest, case PasteNoClipboard (VoxelConstructionRequestGoldenTests).
+## packet 0: VoxelConstructionBase (opcode bytes F400), 12 bytes
+00000000  F4 00 07 02 00 00 00 01 00 00 00 00
+## packet 1: TerrainCellClientCellUpdateResponse (opcode bytes EC000300), 19 bytes
+00000000  EC 00 03 00 00 00 B8 0B 00 E8 83 BB 00 20 01 00
+00000010  00 00 00

@@ -1,26 +1,20 @@
-using LandmarkEmulator.Shared.Network;
-using LandmarkEmulator.Tests.Support;
-using LandmarkEmulator.WorldServer.Network.Message.Model;
-using System;
-using System.IO;
-using Xunit;
-
 namespace LandmarkEmulator.Tests.Packets
 {
     /// <summary>
     /// The live login packet (Resources/PacketDumps/SendSelf.bin: u16 opcode 0x0F, u32 size, body; captured 2017-02-20,
-    /// the 0.695 era) against the 0.695 model: SendSelfToClient.Read (the 0.695 reader FUN_142c19bd0's layout) must
-    /// consume the body to the last byte and Write must give it back byte for byte, so renaming fields can never move
-    /// one. The values checked are live ones the model's defaults follow (docs/sendself.md).
+    /// the 0.695 era) against the 0.695 model: SendSelfToClient.Read (the u32 length, then the 0.695 reader FUN_142c19bd0's
+    /// layout) must consume the body to the last byte and Write must give it back byte for byte, so renaming fields can
+    /// never move one. The values checked are live ones the model's defaults follow (docs/sendself.md).
     /// </summary>
     public class SendSelfCaptureTests
     {
+        /// <summary>The body after the u16 opcode: the u32 length of the player data, then the player data.</summary>
         private static byte[] Body()
         {
-            byte[] data = File.ReadAllBytes(Path.Combine(AppContext.BaseDirectory, "Resources", "PacketDumps", "SendSelf.bin"));
+            byte[] data = File.ReadAllBytes(PacketDumps.PathOf("SendSelf.bin"));
             uint size = BitConverter.ToUInt32(data, 2);
             Assert.Equal((uint)data.Length - 6u, size);
-            return data.AsSpan(6).ToArray();
+            return data.AsSpan(2).ToArray();
         }
 
         [Fact]
@@ -83,15 +77,49 @@ namespace LandmarkEmulator.Tests.Packets
             Assert.Equal("", message.Bio);
         }
 
+        /// <summary>
+        /// The u32 in front of the player data is its length (what the legacy prependSize wrote, and the old ReadCapture
+        /// read): Read keeps the capture's value, Write writes the real length, and the two agree on the capture.
+        /// </summary>
         [Fact]
-        public void LiveCapture_ReadCapture_IsThe695Layout()
+        public void LiveCapture_SizePrefix_IsThePlayerDataLength()
         {
-            byte[] file = File.ReadAllBytes(Path.Combine(AppContext.BaseDirectory, "Resources", "PacketDumps", "SendSelf.bin"));
-            var reader = new GamePacketReader(file.AsSpan(2).ToArray());
+            byte[] body = Body();
             var captured = new SendSelfToClient();
-            captured.ReadCapture(reader);
-            Assert.Equal(0u, reader.BytesRemaining, "ReadCapture must use the whole capture");
-            Assert.Equal(Body(), Wire.Write(captured), "ReadCapture and Write must agree byte for byte");
+            captured.Read(new GamePacketReader(body));
+            Assert.Equal((uint)body.Length - 4u, captured.SizePrefix);
+
+            captured.SizePrefix = 0;   // ignored by Write, which measures the player data
+            Assert.Equal(body, Wire.Write(captured), "Write must put the player data's length in front");
+        }
+
+        /// <summary>
+        /// The new-form packet (rewrite step W3.2) is the legacy one: the family header 0F 00, then the model's body, and
+        /// its opcode is still SendSelfToClient (the send path's opcode checks and its WIRE-TIMING log line look for it).
+        /// </summary>
+        [Fact]
+        public void ThePacket_IsTheFamilyHeaderAndTheBody_WithTheLegacyOpcode()
+        {
+            var message = new SendSelfToClient();
+            message.Read(new GamePacketReader(Body()));
+            ZonePacket packet = ZonePacket.Of(message);
+            Assert.Equal(Wire.Hex("0F 00"), packet.Header);
+            Assert.Equal(ZoneMessageOpcode.SendSelfToClient, packet.Opcode);
+            Assert.Equal(Body(), packet.Data);
+        }
+
+        /// <summary>
+        /// The client's 0xF packets (it never sends one) meet no reader since the legacy model went in rewrite step W3.2:
+        /// the dispatcher has no client model of the family and the legacy table no factory, so the legacy path drops them
+        /// with its warning (Golden/Sweep/0x000F-SendSelfToClient.txt).
+        /// </summary>
+        [Fact]
+        public void AClientPacket_MeetsNoReader()
+        {
+            FakeWorld.EnsureMessageTable();
+            Assert.False(ZoneMessageRegistry.Default.HasModels(ZoneBase.SendSelfToClient, Direction.ToServer));
+            Assert.False(ZoneMessageRegistry.Default.LegacyFactories.ContainsKey(ZoneMessageOpcode.SendSelfToClient));
+            Assert.Null(ZoneMessageManager.Instance.GetZoneMessage(ZoneMessageOpcode.SendSelfToClient, ClientProtocol.LandmarkClientProtocol_709));
         }
     }
 }

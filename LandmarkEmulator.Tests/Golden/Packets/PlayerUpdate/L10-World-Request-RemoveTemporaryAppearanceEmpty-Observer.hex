@@ -1,0 +1,3 @@
+# The same request: what another player on the landscape is sent (PlayerUpdateRequestGoldenTests).
+## packet 0: PlayerUpdateRemoveTemporaryAppearanceWire (opcode bytes 26000A000000), 14 bytes
+00000000  26 00 0A 00 00 00 01 0A 80 7D 00 00 00 00

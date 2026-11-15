@@ -1,0 +1,30 @@
+# EF Core model of WorldContext entity WorldPropBindingModel (table world_prop_binding): IEntityType.ToDebugString(LongDefault) of the design-time model, MySQL provider, MariaDB 11.4. Tests/Database/ModelTests.cs.
+EntityType: WorldPropBindingModel
+  Properties: 
+    Id (ulong) Required PK AfterSave:Throw
+      Annotations: 
+        Relational:ColumnName: id
+        Relational:ColumnType: bigint(20) unsigned
+    ActionId (uint) Required
+      Annotations: 
+        Relational:ColumnName: actionId
+        Relational:ColumnType: int(10) unsigned
+    EventId (uint) Required
+      Annotations: 
+        Relational:ColumnName: eventId
+        Relational:ColumnType: int(10) unsigned
+    SourceId (ulong) Required
+      Annotations: 
+        Relational:ColumnName: sourceId
+        Relational:ColumnType: bigint(20) unsigned
+    TargetId (ulong) Required
+      Annotations: 
+        Relational:ColumnName: targetId
+        Relational:ColumnType: bigint(20) unsigned
+  Keys: 
+    Id PK
+      Annotations: 
+        Relational:Name: PRIMARY
+  Annotations: 
+    Relational:Schema: 
+    Relational:TableName: world_prop_binding

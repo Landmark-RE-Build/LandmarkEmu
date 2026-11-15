@@ -1,0 +1,12 @@
+{
+  "$schema": "../../schemas/sifted-bags.schema.json",
+  "kind": "sifted-bags",
+  "schemaVersion": 1,
+  "meta": {"notes":"A bag of sifted material and the highest raw-resource tier inside: opening one gives a random handful of the resources up to that tier (ItemUses; the four tiers themselves stay in ItemUses). The order carries no meaning. The S0 golden Golden/Definitions/Tables/Items/ItemUses.siftedBags.txt pins the loaded rows.","provenance":"[P] itemId: the client's item records of the three bags. [P] topTier: the bags' descriptions (Roughwork: Tier 1 - 3, Tradesman's: Tier 1 - 4); [I] 2 for the plain Bag of Sifted Material.","source":"server rule: the sifted bags (until rewrite step S6 the siftedBags table of ItemUses.cs)"},
+  "envelope": {},
+  "entries": [
+    {"itemId":1032,"topTier":2,"note":"Bag of Sifted Material"},
+    {"itemId":1026,"topTier":3,"note":"Roughwork: Tier 1 - 3"},
+    {"itemId":1029,"topTier":4,"note":"Tradesman's: Tier 1 - 4"}
+  ]
+}

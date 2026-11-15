@@ -1,13 +1,4 @@
-using LandmarkEmulator.Shared.Configuration;
-using Microsoft.Extensions.DependencyInjection;
-using Microsoft.Extensions.Hosting;
-using Microsoft.Extensions.Hosting.Systemd;
-using Microsoft.Extensions.Hosting.WindowsServices;
-using Microsoft.Extensions.Logging;
-using NLog;
-using NLog.Extensions.Logging;
-using System;
-using System.IO;
+using LandmarkEmulator.Shared;
 using System.Reflection;
 
 namespace LandmarkEmulator.EnvServer
@@ -41,33 +32,7 @@ namespace LandmarkEmulator.EnvServer
             Directory.SetCurrentDirectory(Path.GetDirectoryName(Assembly.GetEntryAssembly().Location));
             ConfigurationManager<EnvServerConfiguration>.Instance.Initialise("EnvServer.json");
 
-            IHostBuilder builder = new HostBuilder()
-                .ConfigureLogging(lb =>
-                {
-                    lb.ClearProviders()
-                        .SetMinimumLevel(Microsoft.Extensions.Logging.LogLevel.Trace)
-                        .AddNLog();
-                })
-                .ConfigureServices(sc =>
-                {
-                    sc.AddHostedService<HostedService>();
-                })
-                .UseWindowsService()
-                .UseSystemd();
-
-            if (!WindowsServiceHelpers.IsWindowsService() && !SystemdHelpers.IsSystemdService())
-                Console.Title = Title;
-
-            try
-            {
-                IHost host = builder.Build();
-                host.Run();
-            }
-            catch (Exception e)
-            {
-                log.Fatal(e);
-            }
-            NLog.LogManager.Shutdown();
+            ServerHost.Run<HostedService>(Title, log);
         }
     }
 }

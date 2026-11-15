@@ -1,0 +1,13 @@
+# Zone handler and message table of the world server, one file per family: key (family, sub, direction) | legacy opcode | handler or message | attribute | declaring member (HandlerTableGoldenTests).
+Achievement 0x92 | - | handler ZoneSubFallback() | LandmarkEmulator.WorldServer.Network.Handlers.AchievementHandler.Other(WorldSession, SubMessage)
+Achievement 0x92 | - | message ZoneFamily(Family=Achievement) | AchievementHandler
+Achievement 0x92 sub 0x2 ToClient | - | message ZoneMessage(Direction=ToClient, Family=Achievement, Sub=2) | AchievementAdd : IReadable, IWritable
+Achievement 0x92 sub 0x3 ToClient | - | message ZoneMessage(Direction=ToClient, Family=Achievement, Sub=3) | AchievementInitialize : IReadable, IWritable
+Achievement 0x92 sub 0x4 ToClient | - | message ZoneMessage(Direction=ToClient, Family=Achievement, Sub=4) | AchievementComplete : IReadable, IWritable
+Achievement 0x92 sub 0x6 ToClient | - | message ZoneMessage(Direction=ToClient, Family=Achievement, Sub=6) | AchievementObjectiveActivated : IReadable, IWritable
+Achievement 0x92 sub 0x7 ToClient | - | message ZoneMessage(Direction=ToClient, Family=Achievement, Sub=7) | AchievementObjectiveUpdate : IReadable, IWritable
+Achievement 0x92 sub 0x8 ToClient | - | message ZoneMessage(Direction=ToClient, Family=Achievement, Sub=8) | AchievementObjectiveComplete : IReadable, IWritable
+Achievement 0x92 sub 0xB ToClient | - | message ZoneMessage(Direction=ToClient, Family=Achievement, Sub=11) | AchievementTrackerInitialize : IReadable, IWritable
+Achievement 0x92 sub 0xC ToServer | - | handler ZoneMessageHandler() | LandmarkEmulator.WorldServer.Network.Handlers.AchievementHandler.TrackerUpdate(WorldSession, AchievementTrackerUpdate)
+Achievement 0x92 sub 0xC ToServer | - | message ZoneMessage(Direction=ToServer, Family=Achievement, Sub=12) | AchievementTrackerUpdate : IReadable, IWritable
+Achievement 0x92 sub 0xF ToClient | - | message ZoneMessage(Direction=ToClient, Family=Achievement, Sub=15) | AchievementGlobalAnnounce : IReadable, IWritable

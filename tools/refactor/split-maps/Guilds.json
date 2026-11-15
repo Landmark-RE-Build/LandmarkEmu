@@ -1,0 +1,121 @@
+{
+  "file": "LandmarkEmulator.WorldServer/Game/Social/Guilds.cs",
+  "class": "Guilds",
+  "parts": {
+    "Queries": [
+      "GuildIdOf",
+      "GuildIdByName",
+      "GuildName",
+      "GuildOf",
+      "Has",
+      "OnlineMembers",
+      "LevelOf",
+      "Level",
+      "RankByName"
+    ],
+    "Lifecycle": [
+      "Enter",
+      "Leave",
+      "CharacterDeleted"
+    ],
+    "Chat": [
+      "OfficersOf",
+      "IsMuted",
+      "Mute",
+      "MembersOf"
+    ],
+    "Requests": [
+      "Handle"
+    ],
+    "Membership": [
+      "Create",
+      "Invite",
+      "Reply",
+      "ReplyAccepts",
+      "Revoke",
+      "Remove",
+      "Disband",
+      "Kick"
+    ],
+    "Ranks": [
+      "DefaultRanks",
+      "ParseRanks",
+      "UpdateRank",
+      "SaveRanks",
+      "ChangeRank",
+      "TransferLeadership"
+    ],
+    "Settings": [
+      "SetDescription",
+      "SetAppData",
+      "SetMotd"
+    ],
+    "Network": [
+      "ResendGuild",
+      "SendToMembers",
+      "SendGuild",
+      "BuildData",
+      "WriteMember",
+      "MemberGameData",
+      "BuildAddMember",
+      "OnlineStatus",
+      "BuildInvitation",
+      "WriteInvitation",
+      "InvitationTypeInvite",
+      "BuildInvitations",
+      "EmptyDataFull",
+      "BuildRank",
+      "NotificationSub",
+      "NotifyGeneralFail",
+      "Notify",
+      "BuildChangeRank",
+      "Build"
+    ],
+    "News": [
+      "LogEntry",
+      "LogJoined",
+      "AddLogSub",
+      "MaxLog",
+      "ParseLog",
+      "WriteLogEntry",
+      "AddLog",
+      "BuildRemoveLog"
+    ]
+  },
+  "headers": {
+    "Queries": "Lookups: a character's guild, a guild by name or id, rank levels, rank names and permission checks, and a guild's online members.",
+    "Lifecycle": "A player entering the world (invitations, guild data, online status to guildmates), going offline, and a deleted character leaving its guild.",
+    "Chat": "Guild and officer chat: who hears a line (online members, officers with JoinOfficerChat), and muting members on either channel.",
+    "Requests": "The GuildBase request router: reads the u16 sub of a client request and calls the system method for it.",
+    "Membership": "Joining and leaving: creating a guild, invitations (invite, reply, revoke), quitting, kicks and disbanding, with their database saves.",
+    "Ranks": "Ranks and their order: the default ranks, ranks stored as JSON, the rank editor (GuildUpdateRank), promoting / demoting members and handing on the leadership.",
+    "Settings": "The guild's own texts: description, GuildGameData app data (tag, recruiting) and the message of the day.",
+    "Network": "GuildBase packets to the clients: guild data and members, invitations, ranks, rank changes, notifications, and sending to a guild's online members.",
+    "News": "The guild window's News tab: log rows (kept, saved as JSON, capped) and their AddLog / RemoveLog packets."
+  },
+  "allowFieldMoves": [
+    "InvitationTypeInvite",
+    "NotificationSub",
+    "NotifyGeneralFail",
+    "NotifyCreated",
+    "NotifyCreateFailed",
+    "NotifyNameTaken",
+    "NotifyInvited",
+    "NotifyPlayerNotFound",
+    "NotifyPlayerInGuild",
+    "NotifyAlreadyInvited",
+    "NotifyAlreadyInGuild",
+    "NotifyChangeRankFailed",
+    "LogJoined",
+    "LogQuit",
+    "LogKicked",
+    "LogPromoted",
+    "LogDemoted",
+    "LogNewLeader",
+    "LogCreateRank",
+    "LogUpdateRank",
+    "LogDeleteRank",
+    "AddLogSub",
+    "MaxLog"
+  ]
+}

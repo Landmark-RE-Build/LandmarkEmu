@@ -1,0 +1,9 @@
+# The game files that may still name WorldSession in code (rewrite step P6; LandmarkEmulator.Tests/Architecture/
+# GameNamesNoWorldSessionTests.cs; docs/refactor-plan.md, "The Player entity"). Game code takes a Player; only the
+# Player itself names its connection. Comments and strings are not counted. One block per lane (the lane of the file in
+# tools/refactor/lanes.tsv). This list may only shrink: a count that falls, or a file that no longer names the type,
+# fails until its line is lowered or taken off in the same commit.
+#
+# Lines: <lane> <path> <count> <reason>, the count exactly how often the file's code names WorldSession.
+
+core LandmarkEmulator.WorldServer/Game/Entities/Player.cs 3 the player's connection: the Session property, the constructor's parameter, and the session's logger name the moved code logs under

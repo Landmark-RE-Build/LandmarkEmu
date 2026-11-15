@@ -1,0 +1,5 @@
+# Zone handler and message table of the world server, one file per family: key (family, sub, direction) | legacy opcode | handler or message | attribute | declaring member (HandlerTableGoldenTests).
+Ui 0x32 | - | handler ZoneSubFallback() | LandmarkEmulator.WorldServer.Network.Handlers.UiHandler.Other(WorldSession, SubMessage)
+Ui 0x32 | - | message ZoneFamily(Family=Ui) | UiHandler
+Ui 0x32 sub 0x17 ToServer | - | handler ZoneMessageHandler() | LandmarkEmulator.WorldServer.Network.Handlers.UiHandler.EventTriggered(WorldSession, UiEventTriggered)
+Ui 0x32 sub 0x17 ToServer | - | message ZoneMessage(Direction=ToServer, Family=Ui, Sub=23) | UiEventTriggered : IReadable, IWritable

@@ -45,7 +45,7 @@ sources built from it. The generated field map is `research/tables/fieldmap_Send
 | 0x75dd0 | FUN_142ba3b90 (0.695 FUN_142c3d710) | currency rate tier, 5 × u32 (`CurrencyRateTier`) | CurrencyBase 0xE5 sub 2 SetCurrencyRateTier reads the same block; never read |
 | 0x75e00, 0x75e30 | FUN_142ba3f60, FUN_142ba3d80 (0.695 FUN_142c3dae0, FUN_142c3d900) | definition variables and int sets (`DefinitionFilters::ClientDefinitionVariableManager` at 0x75df0) | constructor vtable |
 | 0x75fc0 | FUN_142ba42c0 (0.695 FUN_142c3de40) | experience rate tier, 5 × u32 (`ExperienceRateTier`), experience manager + 0xa8 | ExperienceBase 0xBE sub 0 SetExperienceRateTier reads the same block; never read |
-| 0x76920 | FUN_142b98950 | grief state: i32 grief points, i32 damage points, i32 grief level (0.695 FUN_142c324d0) | names from the client's grief dump (FUN_142e43250); written from `Game/Grief.cs` |
+| 0x76920 | FUN_142b98950 | grief state: i32 grief points, i32 damage points, i32 grief level (0.695 FUN_142c324d0) | names from the client's grief dump (FUN_142e43250); written from `Game/Combat/Grief.cs` |
 | 0x76a58 | FUN_142ba4800 | class loadouts (object at 0x76a50 owns the "Character.ClassLoadouts" data source) | FUN_142e67cf0 |
 | 0x76db8 | FUN_142b98880 (5 lists) | missions (`Missions::ClientMissionInstanceManager`) | constructor vtable |
 | 0x771d0 | FUN_142ba2610 | skill instances (`Skills::ClientSkillInstanceManager` at 0x77198) | constructor vtable |
@@ -77,8 +77,9 @@ client, [I] = inference. Values are the live capture's (Resources/PacketDumps/Se
 | `Unused24620` (Tail24490B2) | manager +0x190: written only (FUN_142f756f0, FUN_142f77eb0) [P] | 0 | 0 |
 | `OccupiedVehicleSeat` (Tail24490B3) | manager +0x194: −1 = in no vehicle (constructor FUN_142f71860, reset FUN_142f73830, leave FUN_142f73940); FUN_142f77eb0 tears the occupancy down when it changes [P]; "seat" [I] | 0xFFFFFFFF | 0xFFFFFFFF (sent 0 until 2026-10-18) |
 
-`ReadCapture` now reads the capture with the 0.695 layout (`Read`): the old capture-only tail (six bytes, a string and
-34 "unread" bytes) was the vehicle slots, the admin flag, the inventory filters and the bio read out of step.
+A capture reads with the 0.695 layout (`Read`; the capture-only `ReadCapture` went in rewrite step W3.2, when the model
+took over the u32 length in front of the player data): the old capture-only tail (six bytes, a string and 34 "unread"
+bytes) was the vehicle slots, the admin flag, the inventory filters and the bio read out of step.
 
 ## Manager blocks (named 2026-10-18 from the 0.695 readers)
 
@@ -106,7 +107,8 @@ Changed on 2026-10-18: `InventoryFilters.NextFilterId` 0 → 1 (live value and t
 filter got id 0, which RemoveFilter ignores); the equipment record lost a second record list that neither client reads
 (never on the wire, the list was empty). The live capture (`Resources/PacketDumps/SendSelf.bin`, 2017-02-20) is the
 0.695 layout end to end: `Read` consumes it to the last byte and `Write` gives it back byte for byte
-(Tests/Packets/SendSelfCaptureTests.cs). `ReadCapture`'s "0.589-era tail" (six bytes, filters, string, 34 bytes) is a
+(Tests/Packets/SendSelfCaptureTests.cs; since rewrite step W3.2 `Read` / `Write` include the u32 length of the player
+data, which the legacy prependSize used to add). The old `ReadCapture`'s "0.589-era tail" (six bytes, filters, string, 34 bytes) is a
 misreading of the 0.695 tail of the same 53 bytes.
 
 ## Crafting block (recipe manager, player +0x7aa00)
@@ -167,7 +169,7 @@ HelpPages/*_FTE.html). FirstTimeEventBase 0x6D, u8 sub:
 | 5 ScriptPacket | server → client | string function, string params, u32 event, bool clear | FUN_143580670: runs the Lua function with the comma-separated params, then marks as sub 2 |
 
 The server opens the page with ScriptPacket `ShowHelpWindow` / `Small,<page>,<position>` (Scripts/global.lua), on the
-UI events the windows report, when a pick or axe is equipped and when gear first wears (Game/FirstTimeEvents.cs).
+UI events the windows report, when a pick or axe is equipped and when gear first wears (Game/Progression/FirstTimeEvents.cs).
 
 ## Records named from the 0.695 readers (2026-10-18)
 

@@ -13,7 +13,7 @@ height a character stands on. These scripts sample that function from your own r
 3. Close the game first, then stop the runner (detaching hooks from a running game can crash it).
 4. `python pack_heights.py <GameDataPath> 406`. This writes about 27 MB.
 
-Format: see `LandmarkEmulator.WorldServer/Game/Terrain/TerrainHeights.cs`.
+Format: see `LandmarkEmulator.EnvServer.Core/Terrain/TerrainHeights.cs`.
 
 ## Several landscapes, the 0.695 client and the event islands
 

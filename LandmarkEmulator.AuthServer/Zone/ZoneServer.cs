@@ -1,9 +1,5 @@
-﻿using LandmarkEmulator.AuthServer.Network.Message.Model.Shared;
-using LandmarkEmulator.AuthServer.Zone.Static;
-using LandmarkEmulator.Database.Auth.Model;
+﻿using LandmarkEmulator.AuthServer.Zone.Static;
 using LandmarkEmulator.Shared.GameTable.Text;
-using LandmarkEmulator.Shared.Network.Message;
-using System;
 
 namespace LandmarkEmulator.AuthServer.Zone
 {

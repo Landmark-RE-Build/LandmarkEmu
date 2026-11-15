@@ -1,13 +1,8 @@
-using Microsoft.Extensions.Configuration;
-using System;
-using System.Collections.Concurrent;
-using System.Collections.Generic;
-
 namespace LandmarkEmulator.Shared.Configuration
 {
     /// <summary>
     /// The last configuration source: values a server owner set on a settings page (the world's admin Settings page,
-    /// WorldServer Game/ServerSettings), on top of the JSON file, the environment and the command line. Its values can be
+    /// WorldServer Game/Operations/ServerSettings), on top of the JSON file, the environment and the command line. Its values can be
     /// changed while the server runs (<see cref="Set"/>, <see cref="Remove"/>), so code that reads the configuration at use
     /// time (a GetValue call with the setting's name) sees a change at once. Thread-safe: the web threads write, every
     /// thread reads.

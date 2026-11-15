@@ -1,6 +1,3 @@
-using System;
-using System.Collections.Generic;
-
 namespace LandmarkEmulator.Internal.Social
 {
     /// <summary>
@@ -25,7 +22,7 @@ namespace LandmarkEmulator.Internal.Social
         public const ushort GroupFamily = 0x2B;
         public const uint MemberRowSub = 0x10001, StateForZoneSub = 0x10002;
 
-        /// <summary>The client subs a zone hands on (GroupPackets: Invite 1, Join 2, Leave 4, Kick 5, Disband 6, SetGroupOwner 8).</summary>
+        /// <summary>The client subs a zone hands on (GroupsSub: Invite 1, Join 2, Leave 4, Kick 5, Disband 6, SetGroupOwner 8).</summary>
         public static bool IsForwardedSub(uint sub) => sub is 1 or 2 or 4 or 5 or 6 or 8;
 
         /// <summary>The group message in a service packet of family 0x2B, or null.</summary>
@@ -46,7 +43,7 @@ namespace LandmarkEmulator.Internal.Social
     /// GroupMemberRow (ours, 0x2B / 0x10001, zone → social): u64 characterGuid, u32 worldId (the zone's world), u32 zoneId,
     /// u32 locationOffset, u32 n + n bytes record. The record is the client's group member record exactly as the zone's
     /// party frames wrote it before the split (Groups.MemberRecord: player block, status, location, resources; reader
-    /// FUN_142d3ebe0); locationOffset is where its location block starts (GroupPackets.LocationWorldOffset…), which the
+    /// FUN_142d3ebe0); locationOffset is where its location block starts (SocialServer GroupService.LocationWorldOffset…), which the
     /// service needs to hide the position from players on other worlds and to mark a member "linkdead". Sent once a
     /// second at most and only when the row changed (health, energy in steps of 10, landscape, position in 5 m steps,
     /// knocked out), for grouped characters, and right before every Invite / Join the zone hands on (so a new group

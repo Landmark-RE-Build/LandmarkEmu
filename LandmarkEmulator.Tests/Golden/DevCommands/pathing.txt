@@ -1,0 +1,3 @@
+# Dev command pathing (usage: pathing [on|off]): per line '> line: replies, A <packets to the admin> B <packets to the other player> | thrown | other log levels | closed', then replies, the dev commands' log lines and the packets (DevCommandGoldenTests).
+> pathing: skipped (asks the pathing worker thread for tiles: what it reports depends on that thread's timing and on the tiles earlier tests left in its cache)
+> pathing off: skipped (asks the pathing worker thread for tiles: what it reports depends on that thread's timing and on the tiles earlier tests left in its cache)

@@ -1,0 +1,15 @@
+# Sub sweep of family 0x0077 CommerceSessionRequest (no sub-opcode, width from: nosub): per case 'sub body: A <packets to the sender> B <packets to the observer> | unanswered | thrown | log levels | closed', then the packets (SubSweepGoldenTests).
+- empty: A 1 B 0 | log D1
+  A 78000000000000
+- zero1: A 1 B 0 | log D1
+  A 78000000000000
+- zero2: A 1 B 0 | log D1
+  A 78000000000000
+- zero4: A 1 B 0 | log D1
+  A 78000000000000
+- zero7: A 1 B 0 | log D1
+  A 78000000000000
+- zero64: A 1 B 0 | log D1
+  A 78000000000000
+- ff64: A 1 B 0 | log D1
+  A 78000000000000

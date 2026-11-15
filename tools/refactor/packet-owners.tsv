@@ -1,0 +1,2229 @@
+# packet-owners.tsv: the lane that owns each zone packet (base, sub, direction) of the server rework
+# (rewrite step W0.8; docs/refactor-plan.md "The lanes"). The owner writes the model and its handler; another
+# lane that sends or reads it converts its own sites once the model exists, or the Phase 5 sweep W3.1 does.
+# Written first by tools/refactor/lane_owners.py (its header says how an owner is chosen); checked by
+# tools/refactor/lane_check.py. Lanes never edit this file; the orchestrator does.
+#
+# Columns:
+#   base      the family base (u16, 0x10C = wire bytes 0C 01)
+#   family    the family name (ZoneBase, else the server enum name without Base)
+#   sub       the sub-opcode; "*" = the family row (its own lane: the [ZoneFamily] class, the legacy handler
+#             and SubRequest retirement), "-" = a family without sub-opcodes or a client class without one
+#   name      the server enum name or the generated <Family>Sub constant name of the sub
+#   dir       C>S (the client sends it), S>C (the server sends it), "-" (id table only), "*" (family row)
+#   owner     L1a..L12, L13 (Command 0x1E, Phase 5), TrackD, or core (no Phase 4 lane: a core or tail step)
+#   source    client (the 0.695 sub table, Tests/Data/client-subs-695.tsv), server (only the server names
+#             it), family (the family row)
+#   files     the product files that send, read or name it (for a family row: its base-level sites)
+base	family	sub	name	dir	owner	source	files
+0x1	Notifications	*		*	L1b	family	LandmarkEmulator.WorldServer/Network/Handlers/Social/NotificationsHandler.cs
+0x1	Notifications	0x1		C>S	L1b	client	
+0x1	Notifications	0x2		C>S	L1b	client	
+0x1	Notifications	0x3		C>S	L1b	client	
+0x3	PreferencePacket	*		*	L10	family	LandmarkEmulator.Protocol/Zone/Messages/PreferencePacket/PreferencePacketClientXml.cs,LandmarkEmulator.WorldServer/Game/Characters/Preferences.cs,LandmarkEmulator.WorldServer/Network/Handlers/Characters/PreferencePacketHandler.cs
+0x3	PreferencePacket	0x0		S>C	L10	client	
+0x3	PreferencePacket	0x1		C>S	L10	client	
+0xD	ClientFinishedLoading	*		*	L12	family	LandmarkEmulator.Protocol/Zone/Messages/ClientFinishedLoading/ClientFinishedLoading.cs,LandmarkEmulator.WorldServer/Game/Sessions/ZoneIn.cs,LandmarkEmulator.WorldServer/Network/Handlers/Core/ZoneInHandler.cs
+0xD	ClientFinishedLoading	-	ClientFinishedLoading	C>S	L12	client	
+0xF	SendSelfToClient	*		*	core	family	LandmarkEmulator.Parser/CaptureEnrichment.cs,LandmarkEmulator.Parser/CaptureReading.cs,LandmarkEmulator.Parser/CaptureSessionParser.cs,LandmarkEmulator.Parser/Parser.cs,LandmarkEmulator.Parser/ZoneTimelineMarkdown.cs,LandmarkEmulator.Protocol/Zone/Messages/PlayerUpdate/PlayerUpdateAddLightweightPc.cs,LandmarkEmulator.Protocol/Zone/Messages/SendSelfToClient/SendSelfToClient.cs,LandmarkEmulator.WorldServer/Game/Combat/Grief.cs,LandmarkEmulator.WorldServer/Game/Entities/Player.ActionBar.cs,LandmarkEmulator.WorldServer/Game/Entities/Player.SelfPacket.cs,LandmarkEmulator.WorldServer/Game/Items/InventoryFilters.cs,LandmarkEmulator.WorldServer/Game/Production/CraftingStations.cs,LandmarkEmulator.WorldServer/Game/Progression/Titles.cs,LandmarkEmulator.WorldServer/Game/Social/Trades.cs,LandmarkEmulator.WorldServer/Network/WorldSession.Network.cs
+0xF	SendSelfToClient	0x0		S>C	core	client	
+0x10	ClientIsReady	*		*	L12	family	LandmarkEmulator.Parser/CaptureSessionParser.cs,LandmarkEmulator.Parser/ZoneTimelineMarkdown.cs,LandmarkEmulator.Protocol/Zone/Messages/ClientIsReady/ClientIsReady.cs,LandmarkEmulator.WorldServer/Game/Sessions/ZoneIn.cs,LandmarkEmulator.WorldServer/Network/Handlers/Core/ZoneInHandler.cs,LandmarkEmulator.WorldServer/Network/WorldSession.Network.cs
+0x10	ClientIsReady	-	ClientIsReady	C>S	L12	client	LandmarkEmulator.Protocol/Zone/Messages/ClientIsReady/ClientIsReady.cs
+0x11	ZoneDoneSendingInitialData	*		*	L12	family	LandmarkEmulator.Protocol/Zone/Messages/ZoneDoneSendingInitialData/ZoneDoneSendingInitiailData.cs,LandmarkEmulator.WorldServer/Game/Sessions/ZoneIn.cs,LandmarkEmulator.WorldServer/Network/WorldSession.Network.cs
+0x12	ZoneCoordinateInfo	*		*	L12	family	LandmarkEmulator.WorldServer/Game/Sessions/ZoneIn.cs
+0x12	ZoneCoordinateInfo	0x0		S>C	L12	client	
+0x13	Chat	*		*	L1b	family	LandmarkEmulator.WorldServer/Game/Characters/Emotes.cs,LandmarkEmulator.WorldServer/Game/Social/Chat.cs,LandmarkEmulator.WorldServer/Game/Social/ChatRooms.cs,LandmarkEmulator.WorldServer/Network/Handlers/Social/ChatHandler.cs
+0x13	Chat	0x1		S>C	L1b	client	
+0x13	Chat	0x2		S>C	L1b	client	
+0x13	Chat	0x3		S>C	L1b	client	
+0x13	Chat	0x4		S>C	L1b	client	
+0x13	Chat	0x5		S>C	L1b	client	LandmarkEmulator.WorldServer/Game/Social/Chat.cs
+0x13	Chat	0x7		S>C	L1b	client	
+0x13	Chat	0x8		S>C	L1b	client	
+0x13	Chat	0x9		S>C	L1b	client	
+0x13	Chat	0xA		C>S	L1b	client	
+0x13	Chat	0xB		S>C	L1b	client	
+0x13	Chat	0xC		C>S	L1b	client	
+0x13	Chat	0xD		S>C	L1b	client	
+0x13	Chat	0xF		S>C	L1b	client	
+0x13	Chat	0x11		S>C	L1b	client	
+0x13	Chat	0x13		S>C	L1b	client	
+0x13	Chat	0x14		S>C	L1b	client	
+0x14	ClientLogout	*		*	L12	family	LandmarkEmulator.Protocol/Zone/Messages/ClientLogout/ClientLogout.cs,LandmarkEmulator.WorldServer/Network/Handlers/Sessions/CharacterSelectHandler.cs
+0x14	ClientLogout	-		C>S	L12	client	
+0x14	ClientLogout	0x3		C>S	L12	client	
+0x1A	TargetClientNotOnline	*		*	L1b	family	LandmarkEmulator.WorldServer/Game/Social/TargetNotOnline.cs
+0x1A	TargetClientNotOnline	-	TargetClientNotOnline	S>C	L1b	client	
+0x1B	WorldToClientWrapped	*		*	core	family	
+0x1B	WorldToClientWrapped	0x1		S>C	core	client	
+0x1E	Command	*		*	L13	family	LandmarkEmulator.Definitions/Captures/CapturedDumps.cs,LandmarkEmulator.Protocol/Zone/Messages/Command/CommandIgnoreRequest.cs,LandmarkEmulator.SocialServer/IgnoreService.cs,LandmarkEmulator.WorldServer/Game/Characters/Emotes.cs,LandmarkEmulator.WorldServer/Game/ClientUi/ClientLua.cs,LandmarkEmulator.WorldServer/Game/Inventory/ItemDefinitionManager.cs,LandmarkEmulator.WorldServer/Game/Items/Vaults.cs,LandmarkEmulator.WorldServer/Game/Operations/AdminCommands.cs,LandmarkEmulator.WorldServer/Game/Operations/DevCommands.Items.cs,LandmarkEmulator.WorldServer/Game/Operations/DynamicCommands.cs,LandmarkEmulator.WorldServer/Game/Sessions/PlayerPositions.cs,LandmarkEmulator.WorldServer/Game/Sites/Claims.Placement.cs,LandmarkEmulator.WorldServer/Game/Social/ChatBubbleColor.cs,LandmarkEmulator.WorldServer/Game/Social/Friends.cs,LandmarkEmulator.WorldServer/Game/Social/ISocialService.cs,LandmarkEmulator.WorldServer/Game/Social/LocalSocialService.cs,LandmarkEmulator.WorldServer/Game/Social/RandomRoll.cs,LandmarkEmulator.WorldServer/Game/Social/RemoteSocialService.cs,LandmarkEmulator.WorldServer/Game/Social/Who.cs,LandmarkEmulator.WorldServer/Network/Handlers/Core/CommandHandler.cs,LandmarkEmulator.WorldServer/Network/Handlers/Social/CommandHandler.Social.cs
+0x1E	Command	0x1	WhoRequest	-	L13	client	
+0x1E	Command	0x2	WhoReply	S>C	L13	client	LandmarkEmulator.WorldServer/Game/Social/Who.cs
+0x1E	Command	0x3	ShowDialog	S>C	L13	client	
+0x1E	Command	0x4	EndDialog	C>S	L13	client	
+0x1E	Command	0x5	StartDialog	-	L13	client	
+0x1E	Command	0x6	PlayerPlaySpeech	C>S	L13	client	
+0x1E	Command	0x7	DialogResponse	C>S	L13	client	
+0x1E	Command	0x8	PlaySoundAtLocation	S>C	L13	client	
+0x1E	Command	0x9	InteractRequest	C>S	L13	client	
+0x1E	Command	0xA	InteractCancel	C>S	L13	client	
+0x1E	Command	0xB	InteractionList	-	L13	client	
+0x1E	Command	0xC	InteractionSelect	C>S	L13	client	
+0x1E	Command	0xD	InteractionStartWheel	-	L13	client	
+0x1E	Command	0xE	StartFlashGame	S>C	L13	client	
+0x1E	Command	0xF	SetProfile	C>S	L13	client	
+0x1E	Command	0x10	AddFriendRequest	C>S	L13	client	LandmarkEmulator.WorldServer/Game/Social/Friends.cs,LandmarkEmulator.WorldServer/Game/Social/ISocialService.cs
+0x1E	Command	0x11	AddSteamFriendRequest	C>S	L13	client	
+0x1E	Command	0x12	RemoveFriendRequest	C>S	L13	client	LandmarkEmulator.WorldServer/Game/Social/ISocialService.cs
+0x1E	Command	0x13	ConfirmFriendRequest	S>C	L1a	client	LandmarkEmulator.Protocol/Zone/Records/NameBlock.cs
+0x1E	Command	0x14	ConfirmFriendResponse	C>S	L13	client	LandmarkEmulator.WorldServer/Game/Social/Friends.cs,LandmarkEmulator.WorldServer/Game/Social/ISocialService.cs
+0x1E	Command	0x15	SetChatBubbleColor	C>S	L13	client	LandmarkEmulator.WorldServer/Game/Entities/Player.Profile.cs,LandmarkEmulator.WorldServer/Game/Social/ChatBubbleColor.cs,LandmarkEmulator.WorldServer/Network/Handlers/Core/CommandHandler.cs
+0x1E	Command	0x16	PlayerSelect	C>S	L13	client	
+0x1E	Command	0x17	FreeInteractionNpc	-	L13	client	
+0x1E	Command	0x18	FriendsPositionRequest	C>S	L13	client	LandmarkEmulator.WorldServer/Game/Social/FriendPositions.cs,LandmarkEmulator.WorldServer/Network/Handlers/Core/CommandHandler.cs
+0x1E	Command	0x19	MoveAndInteract	S>C	L13	client	
+0x1E	Command	0x1A	QuestAbandon_0x1A	C>S	L13	client	
+0x1E	Command	0x1B	ShowRecipeWindow	-	L13	client	
+0x1E	Command	0x1C	ActivateProfileFailed	C>S	L13	client	
+0x1E	Command	0x1D	ProfileDefineSlot	C>S	L13	client	
+0x1E	Command	0x1E	PlayDialogEffect	S>C	L13	client	
+0x1E	Command	0x1F	ForceClearDialog	-	L13	client	
+0x1E	Command	0x20	IgnoreRequest	C>S	L1a	client	LandmarkEmulator.Protocol/Zone/Messages/Command/CommandIgnoreRequest.cs,LandmarkEmulator.Protocol/Zone/Records/NameBlock.cs,LandmarkEmulator.SocialServer/IgnoreService.cs,LandmarkEmulator.WorldServer/Game/Social/ISocialService.cs,LandmarkEmulator.WorldServer/Game/Social/Ignores.cs,LandmarkEmulator.WorldServer/Game/Social/LocalSocialService.cs,LandmarkEmulator.WorldServer/Game/Social/RemoteSocialService.cs,LandmarkEmulator.WorldServer/Network/Handlers/Social/CommandHandler.Social.cs
+0x1E	Command	0x21	SetActiveVehicleGuid	C>S	L13	client	
+0x1E	Command	0x22	ChatChannelOn	C>S	L13	client	LandmarkEmulator.WorldServer/Game/Social/PublicChannels.cs,LandmarkEmulator.WorldServer/Game/Social/RemoteSocialService.cs
+0x1E	Command	0x23	ChatChannelOff	C>S	L13	client	
+0x1E	Command	0x24	RequestPlayerPositions	C>S	L13	client	LandmarkEmulator.WorldServer/Game/Sessions/PlayerPositions.cs,LandmarkEmulator.WorldServer/Network/Handlers/Core/CommandHandler.cs
+0x1E	Command	0x25	RequestPlayerPositionsReply	S>C	L13	client	LandmarkEmulator.WorldServer/Game/Sessions/PlayerPositions.cs
+0x1E	Command	0x26	SetProfileByItemDefinitionId	-	L13	client	
+0x1E	Command	0x27	RequestRewardPreviewUpdate	C>S	L13	client	
+0x1E	Command	0x28	RequestRewardPreviewUpdateReply	S>C	L13	client	
+0x1E	Command	0x29	PlaySoundIdOnTarget	S>C	L13	client	
+0x1E	Command	0x2A	RequestPlayIntroEncounter	C>S	L13	client	
+0x1E	Command	0x2B	SpotPlayer	C>S	L13	client	
+0x1E	Command	0x2C	SpotPlayerReply	S>C	L13	client	
+0x1E	Command	0x2D	SpotPrimaryTarget	C>S	L13	client	
+0x1E	Command	0x2E	InteractionString	C>S	L13	client	
+0x1E	Command	0x2F	FindRequest	-	L13	client	
+0x1E	Command	0x30	FindReply	S>C	L13	client	
+0x1E	Command	0x31	GiveCurrency	-	L13	client	
+0x1E	Command	0x32	HoldBreath	-	L13	client	
+0x1E	Command	0x33	ChargeCollision	C>S	L13	client	
+0x1E	Command	0x34	HexPermissions_0x34	C>S	L13	client	LandmarkEmulator.WorldServer/Network/Handlers/Core/CommandHandler.cs
+0x1E	Command	0x35	DebrisLaunch	-	L13	client	
+0x1E	Command	0x36	Suicide	-	L13	client	
+0x1E	Command	0x37	RequestHelp	C>S	L13	client	
+0x1E	Command	0x38	OfferHelp	C>S	L13	client	
+0x1E	Command	0x39	Redeploy	C>S	L13	client	
+0x1E	Command	0x3A	PlayersInRadius	S>C	L13	client	
+0x1E	Command	0x3B	AFK	C>S	L13	client	
+0x1E	Command	0x3C	ReportPlayerReply	-	L13	client	
+0x1E	Command	0x3D	ReportPlayerCheckNameRequest	-	L13	client	
+0x1E	Command	0x3E	ReportPlayerCheckNameReply	-	L13	client	
+0x1E	Command	0x3F	ReportRendererDump	C>S	L13	client	LandmarkEmulator.WorldServer/Game/Operations/Telemetry.cs,LandmarkEmulator.WorldServer/Network/Handlers/Core/CommandHandler.cs
+0x1E	Command	0x40	ChangeName	C>S	L13	client	
+0x1E	Command	0x41	NameValidation	C>S	L13	client	
+0x1E	Command	0x42	GoHome	C>S	L13	client	
+0x1E	Command	0x43	StringCommand	C>S	L13	client	LandmarkEmulator.WorldServer/Game/Characters/Emotes.cs
+0x1E	Command	0x44	CommandList	S>C	L13	client	LandmarkEmulator.Internal/WorldChannel/EncounterMessages.cs,LandmarkEmulator.WorldServer/Game/Characters/Emotes.cs
+0x1E	Command	0x45	AddWorldCommand	S>C	L13	client	
+0x1E	Command	0x46	AddZoneCommand	S>C	L13	client	
+0x1E	Command	0x47	ExecuteCommand	C>S	L13	client	
+0x1E	Command	0x48	ZoneExecuteCommand	-	L13	client	
+0x1E	Command	0x49	ItemDefinitionRequest	C>S	L13	client	LandmarkEmulator.WorldServer/Game/Inventory/ItemDefinitionManager.cs
+0x1E	Command	0x4A	ItemDefinitionReply	S>C	L13	client	
+0x1E	Command	0x4B	ItemDefinitions	S>C	L13	client	LandmarkEmulator.Definitions/Captures/CapturedDumps.cs,LandmarkEmulator.Definitions/Captures/DefinitionPackets.cs,LandmarkEmulator.Definitions/ItemAppearances.cs,LandmarkEmulator.Definitions/Kinds/Inventory/ItemKinds.cs,LandmarkEmulator.Protocol/Zone/Records/Definitions/Items/ItemDefinitionList.cs,LandmarkEmulator.Protocol/Zone/Records/Definitions/Items/ItemDefinitionRecord.cs,LandmarkEmulator.WorldServer/Game/Content/Defs.cs,LandmarkEmulator.WorldServer/Game/Inventory/ItemDefinitionManager.cs
+0x1E	Command	0x4C		C>S	L13	client	
+0x1E	Command	0x4F	InteractionTool	S>C	L13	client	
+0x1E	Command	0x50	InteractionVault	-	L13	client	LandmarkEmulator.WorldServer/Game/Items/Vaults.cs,LandmarkEmulator.WorldServer/Game/Operations/DevCommands.Items.cs
+0x1E	Command	0x51	TeleportToLocation	C>S	L13	client	LandmarkEmulator.WorldServer/Game/World/TeleportRequests.cs
+0x1E	Command	0x52	TeleportToLocationEx	C>S	L13	client	
+0x1E	Command	0x53	InteractionRunClientLua	S>C	L13	client	LandmarkEmulator.WorldServer/Game/ClientUi/ClientLua.cs
+0x1E	Command	0x54	TeleportToClaim	-	L13	client	
+0x1E	Command	0x55	TeleportToFriend	-	L13	client	
+0x1E	Command	0x56	CheckItemsMissingStage1	-	L13	client	
+0x1E	Command	0x57	CheckItemsMissingStage2	-	L13	client	
+0x1E	Command	0x58	CheckItemsMissingStage3	-	L13	client	
+0x1E	Command	0x59	CheckItemsMissingStage4	-	L13	client	
+0x1E	Command	0x5A		C>S	L13	client	LandmarkEmulator.WorldServer/Game/Construction/BuildModeHolster.cs,LandmarkEmulator.WorldServer/Game/Fixtures/Props.MenuName.cs
+0x1E	Command	0x5B	Random_0x5B	C>S	L13	client	LandmarkEmulator.WorldServer/Game/Social/RandomRoll.cs,LandmarkEmulator.WorldServer/Network/Handlers/Core/CommandHandler.cs
+0x1E	Command	0x5C	TeleportToCave	-	L13	client	
+0x1E	Command	0x3EA		C>S	L13	client	LandmarkEmulator.WorldServer/Game/Operations/AdminCommands.Items.cs,LandmarkEmulator.WorldServer/Network/Handlers/Core/CommandHandler.cs
+0x1E	Command	0x3EB	DeleteItem	C>S	L13	client	LandmarkEmulator.WorldServer/Game/Operations/AdminCommands.Items.cs,LandmarkEmulator.WorldServer/Network/Handlers/Core/CommandHandler.cs
+0x1E	Command	0x3EC	ProfileBase	C>S	L13	client	LandmarkEmulator.WorldServer/Game/Operations/AdminCommands.cs,LandmarkEmulator.WorldServer/Network/Handlers/Core/CommandHandler.cs
+0x1E	Command	0x3ED	ServerInformation	-	L13	client	
+0x1E	Command	0x3EE	SpawnNpcRequest	-	L13	client	
+0x1E	Command	0x3EF	NpcSpawn	-	L13	client	
+0x1E	Command	0x3F0	NpcList	-	L13	client	
+0x1E	Command	0x3F1	NpcDespawn	-	L13	client	
+0x1E	Command	0x3F2	NpcCreateSpawn	-	L13	client	
+0x1E	Command	0x3F3	NpcInfoRequest	-	L13	client	
+0x1E	Command	0x3F4	ZoneRequest	-	L13	client	
+0x1E	Command	0x3F5	ZonePacketLogging	-	L13	client	
+0x1E	Command	0x3F6	TeleportManagedToLocation	C>S	L13	client	
+0x1E	Command	0x3F7	CollectionStart	-	L13	client	
+0x1E	Command	0x3F8	CollectionClear	-	L13	client	
+0x1E	Command	0x3F9	CollectionRemove	-	L13	client	
+0x1E	Command	0x3FA	CollectionAddEntry	-	L13	client	
+0x1E	Command	0x3FB	CollectionRemoveEntry	-	L13	client	
+0x1E	Command	0x3FC	CollectionRefresh	-	L13	client	
+0x1E	Command	0x3FD	CollectionFill	-	L13	client	
+0x1E	Command	0x3FE	ReloadData	-	L13	client	
+0x1E	Command	0x3FF	OnlineStatusRequest	-	L13	client	
+0x1E	Command	0x400	OnlineStatusReply	-	L13	client	
+0x1E	Command	0x401	MovePlayerToWorldLocation	-	L13	client	
+0x1E	Command	0x402	MovePlayerToTargetPlayer	-	L13	client	
+0x1E	Command	0x403	LaunchAbilityId	-	L13	client	
+0x1E	Command	0x404	Kill	-	L13	client	
+0x1E	Command	0x405	FindEnemy	-	L13	client	
+0x1E	Command	0x406	FindEnemyReply	-	L13	client	
+0x1E	Command	0x407	FollowPlayer	-	L13	client	
+0x1E	Command	0x408	SetClientDebugFlag	-	L13	client	
+0x1E	Command	0x409	RunZoneScript	-	L13	client	
+0x1E	Command	0x40A	RequestAggroDist	-	L13	client	
+0x1E	Command	0x40B	AggroDist	-	L13	client	
+0x1E	Command	0x40C	TestRequirement	-	L13	client	
+0x1E	Command	0x40D	UITest	S>C	L13	client	
+0x1E	Command	0x40E	EncounterComplete	-	L13	client	
+0x1E	Command	0x40F	AddRewardBonus	-	L13	client	
+0x1E	Command	0x410	SetClientBehaviorFlag	-	L13	client	
+0x1E	Command	0x411	SetVipRank	-	L13	client	
+0x1E	Command	0x412	ToggleDebugNpc	-	L13	client	
+0x1E	Command	0x413	QuestStart	-	L13	client	
+0x1E	Command	0x414	SummonRequest	-	L13	client	
+0x1E	Command	0x415	QuestList	-	L13	client	
+0x1E	Command	0x416	EncounterStart	-	L13	client	
+0x1E	Command	0x417	RewardSetGive	-	L13	client	
+0x1E	Command	0x418	RewardSetList	-	L13	client	
+0x1E	Command	0x419	RewardSetFind	-	L13	client	
+0x1E	Command	0x41A	QuestComplete	-	L13	client	
+0x1E	Command	0x41B	QuestStatus	-	L13	client	
+0x1E	Command	0x41C	CoinsSet	-	L13	client	
+0x1E	Command	0x41D	CoinsAdd	-	L13	client	
+0x1E	Command	0x41E	CoinsGet	-	L13	client	
+0x1E	Command	0x41F	AddCurrency	S>C	L13	client	
+0x1E	Command	0x420	SetCurrency	S>C	L13	client	
+0x1E	Command	0x421	ClearCurrency	S>C	L13	client	
+0x1E	Command	0x422	RewardCurrency	-	L13	client	
+0x1E	Command	0x423	ListCurrencyRequest	S>C	L13	client	
+0x1E	Command	0x424	ListCurrencyReply	-	L13	client	
+0x1E	Command	0x425	RewardSetGiveRadius	-	L13	client	
+0x1E	Command	0x426	InGamePurchaseRequest	-	L13	client	
+0x1E	Command	0x427	InGamePurchaseReply	-	L13	client	
+0x1E	Command	0x428	TestNpcRelevance	-	L13	client	
+0x1E	Command	0x429	GameTime	C>S	L13	client	LandmarkEmulator.WorldServer/Game/Operations/AdminCommands.cs,LandmarkEmulator.WorldServer/Network/Handlers/Core/CommandHandler.cs
+0x1E	Command	0x42A	ClientTime	C>S	L13	client	LandmarkEmulator.WorldServer/Game/Operations/AdminCommands.cs,LandmarkEmulator.WorldServer/Network/Handlers/Core/CommandHandler.cs
+0x1E	Command	0x42B	QuestObjectiveComplete	-	L13	client	
+0x1E	Command	0x42C	QuestObjectiveIncrement	-	L13	client	
+0x1E	Command	0x42D	EncounterStatus	-	L13	client	
+0x1E	Command	0x42E	GotoRequest	C>S	L13	client	LandmarkEmulator.WorldServer/Game/Operations/AdminCommands.cs,LandmarkEmulator.WorldServer/Network/Handlers/Core/CommandHandler.cs
+0x1E	Command	0x42F	GotoReply	-	L13	client	
+0x1E	Command	0x430	GotoWapointRequest	C>S	L13	client	LandmarkEmulator.WorldServer/Network/Handlers/Core/CommandHandler.cs
+0x1E	Command	0x431	ServerVersion	-	L13	client	
+0x1E	Command	0x432	ServerUptime	-	L13	client	
+0x1E	Command	0x433	DeleteItemById	C>S	L13	client	LandmarkEmulator.WorldServer/Game/Operations/AdminCommands.Items.cs,LandmarkEmulator.WorldServer/Network/Handlers/Core/CommandHandler.cs
+0x1E	Command	0x434	GetItemList	C>S	L13	client	LandmarkEmulator.WorldServer/Game/Operations/AdminCommands.Items.cs,LandmarkEmulator.WorldServer/Network/Handlers/Core/CommandHandler.cs
+0x1E	Command	0x435	GetItemListReply	-	L13	client	
+0x1E	Command	0x436	QuestHistory	-	L13	client	
+0x1E	Command	0x437	QuestHistoryClear	-	L13	client	
+0x1E	Command	0x438	TradeStatus	-	L13	client	
+0x1E	Command	0x439	SummonReply	-	L13	client	
+0x1E	Command	0x43A	WorldKickRequest	-	L13	client	
+0x1E	Command	0x43B	WorldKickReply	-	L13	client	
+0x1E	Command	0x43C	Broadcast	-	L13	client	
+0x1E	Command	0x43D	BroadcastZone	-	L13	client	
+0x1E	Command	0x43E	BroadcastWorld	-	L13	client	
+0x1E	Command	0x43F	ListPets	-	L13	client	
+0x1E	Command	0x440	PetSetUtility	-	L13	client	
+0x1E	Command	0x441	PetTrick	-	L13	client	
+0x1E	Command	0x442	RecipeAction	-	L13	client	
+0x1E	Command	0x443	WorldKick	-	L13	client	
+0x1E	Command	0x444	EncounterRunTimerDisable	-	L13	client	
+0x1E	Command	0x445	ZoneFlags	S>C	L13	client	
+0x1E	Command	0x446	ReloadPermissions	-	L13	client	
+0x1E	Command	0x447	CharacterFlags	-	L13	client	
+0x1E	Command	0x448	SetEncounterPartySizeOverride	-	L13	client	
+0x1E	Command	0x449	BuildTime	-	L13	client	
+0x1E	Command	0x44A	SelectiveSpawnEnable	-	L13	client	
+0x1E	Command	0x44B	SelectiveSpawnAdd	-	L13	client	
+0x1E	Command	0x44C	SelectiveSpawnAddById	-	L13	client	
+0x1E	Command	0x44D	SelectiveSpawnClear	-	L13	client	
+0x1E	Command	0x44E	BecomeEnforcer	-	L13	client	
+0x1E	Command	0x44F	BecomeReferee	-	L13	client	
+0x1E	Command	0x450	Profiler	-	L13	client	
+0x1E	Command	0x451	WorldKickPending	-	L13	client	
+0x1E	Command	0x452	ActivateMembership	-	L13	client	
+0x1E	Command	0x453	JoinLobby	-	L13	client	
+0x1E	Command	0x454	LeaveLobby	-	L13	client	
+0x1E	Command	0x455	SetMOTD	-	L13	client	
+0x1E	Command	0x456	ZoneVars	-	L13	client	
+0x1E	Command	0x457	Snoop	-	L13	client	
+0x1E	Command	0x458	HideMe	C>S	L13	client	LandmarkEmulator.WorldServer/Game/Operations/AdminCommands.cs,LandmarkEmulator.WorldServer/Network/Handlers/Core/CommandHandler.cs
+0x1E	Command	0x459	JoinScheduledActivityRequest	-	L13	client	
+0x1E	Command	0x45A	JoinScheduledActivityReply	-	L13	client	
+0x1E	Command	0x45B	BecomeAmbassador	-	L13	client	
+0x1E	Command	0x45C	CollectionsShow	-	L13	client	
+0x1E	Command	0x45D	QuestAbandon_0x45D	-	L13	client	
+0x1E	Command	0x45E	SetVehicleDefault	-	L13	client	
+0x1E	Command	0x45F	Freeze	-	L13	client	
+0x1E	Command	0x460	ObjectiveAction	-	L13	client	
+0x1E	Command	0x461	EquipAdd	-	L13	client	
+0x1E	Command	0x462	Info	-	L13	client	
+0x1E	Command	0x463	Silence	-	L13	client	
+0x1E	Command	0x464	SpawnerStatus	-	L13	client	
+0x1E	Command	0x465	Behavior	-	L13	client	
+0x1E	Command	0x466	DebugFirstTimeEvents	-	L13	client	
+0x1E	Command	0x467	SetWorldWebEventAggregationPeriod	-	L13	client	
+0x1E	Command	0x468	ValidateDataForZoneOwnedTiles	-	L13	client	
+0x1E	Command	0x469	GivePet	-	L13	client	
+0x1E	Command	0x46A	WorldVars	-	L13	client	
+0x1E	Command	0x46B	NpcLocationRequest	-	L13	client	
+0x1E	Command	0x46C	BroadcastUniverse	-	L13	client	
+0x1E	Command	0x46D	TrackedEventLogToFile	-	L13	client	
+0x1E	Command	0x46E	TrackedEventEnable	-	L13	client	
+0x1E	Command	0x46F	TrackedEventEnableAll	-	L13	client	
+0x1E	Command	0x470	Event	-	L13	client	
+0x1E	Command	0x471	PerformAction	-	L13	client	
+0x1E	Command	0x472	CountrySet	-	L13	client	
+0x1E	Command	0x473	TrackedEventReloadConfig	-	L13	client	
+0x1E	Command	0x474	SummonNPC	-	L13	client	
+0x1E	Command	0x475	AchievementComplete	-	L13	client	
+0x1E	Command	0x476	AchievementList	-	L13	client	
+0x1E	Command	0x477	AchievementStatus	-	L13	client	
+0x1E	Command	0x478	AchievementObjectiveComplete	-	L13	client	
+0x1E	Command	0x479	AchievementObjectiveIncrement	-	L13	client	
+0x1E	Command	0x47A	AchievementEnable	-	L13	client	
+0x1E	Command	0x47B	AchievementReset	-	L13	client	
+0x1E	Command	0x47C	PlayerTitleUnlock	-	L13	client	
+0x1E	Command	0x47D	PlayerTitleLock	-	L13	client	
+0x1E	Command	0x47E	PlayerTitleUnlockAll	-	L13	client	
+0x1E	Command	0x47F	PlayerTitleLockAll	-	L13	client	
+0x1E	Command	0x480	SetAffiliate	-	L13	client	
+0x1E	Command	0x481	HousingInstanceEdit	-	L13	client	
+0x1E	Command	0x482	WorldRequest	-	L13	client	
+0x1E	Command	0x483	EnableNpcRelevanceBypass	-	L13	client	
+0x1E	Command	0x484	GrantPromotionalBundle	-	L13	client	
+0x1E	Command	0x485	ResetItemCooldowns	-	L13	client	
+0x1E	Command	0x486	MountAdd	-	L13	client	
+0x1E	Command	0x487	MountDelete	-	L13	client	
+0x1E	Command	0x488	MountList	-	L13	client	
+0x1E	Command	0x489	CoinWheelGrant	-	L13	client	
+0x1E	Command	0x48A	GetItemInfo	C>S	L13	client	LandmarkEmulator.WorldServer/Game/Operations/AdminCommands.Items.cs,LandmarkEmulator.WorldServer/Network/Handlers/Core/CommandHandler.cs
+0x1E	Command	0x48B	RequestZoneComprehensiveDataDump	-	L13	client	
+0x1E	Command	0x48C	RequestZoneComprehensiveDataDumpReply	-	L13	client	
+0x1E	Command	0x48D	NpcDamage	-	L13	client	
+0x1E	Command	0x48E	HousingAddTrophy	-	L13	client	
+0x1E	Command	0x48F	TargetOfTarget	-	L13	client	
+0x1E	Command	0x490	AddAbilityEntry	-	L13	client	
+0x1E	Command	0x491	RemoveAbilityEntry	-	L13	client	
+0x1E	Command	0x492	PhaseList	-	L13	client	
+0x1E	Command	0x493	PhaseAdd	-	L13	client	
+0x1E	Command	0x494	PhaseRemove	-	L13	client	
+0x1E	Command	0x495	AdventureAdd	-	L13	client	
+0x1E	Command	0x496	AdventureSetPhase	-	L13	client	
+0x1E	Command	0x497	CaptureRegion	-	L13	client	
+0x1E	Command	0x498	SetFactionId	-	L13	client	
+0x1E	Command	0x499	AddAmmo	C>S	L13	client	LandmarkEmulator.WorldServer/Game/Operations/AdminCommands.cs,LandmarkEmulator.WorldServer/Network/Handlers/Core/CommandHandler.cs
+0x1E	Command	0x49A	SkillBase	C>S	L13	client	
+0x1E	Command	0x49A	SkillBase	S>C	L13	client	
+0x1E	Command	0x49B	VehicleBase	-	L13	client	
+0x1E	Command	0x49C	SpawnVehicle	C>S	L13	client	LandmarkEmulator.WorldServer/Game/Operations/AdminCommands.cs,LandmarkEmulator.WorldServer/Network/Handlers/Core/CommandHandler.cs
+0x1E	Command	0x49D	SpawnVehicleReply	-	L13	client	
+0x1E	Command	0x49E	DespawnVehicle	-	L13	client	
+0x1E	Command	0x49F	WeaponStat	-	L13	client	
+0x1E	Command	0x4A0	GuildBase	-	L13	client	
+0x1E	Command	0x4A1	VisualizePhysics	-	L13	client	
+0x1E	Command	0x4A2	VisualizePathing	-	L13	client	
+0x1E	Command	0x4A3	FreezeNavMeshState	-	L13	client	
+0x1E	Command	0x4A4	SaveNavMeshState	-	L13	client	
+0x1E	Command	0x4A5	PathMetricsReset	-	L13	client	
+0x1E	Command	0x4A6	PathMetricsFlush	-	L13	client	
+0x1E	Command	0x4A7	DebugPathQueryRequest	C>S	L13	client	LandmarkEmulator.WorldServer/Game/Operations/AdminCommands.Monitor.cs,LandmarkEmulator.WorldServer/Network/Handlers/Core/CommandHandler.cs
+0x1E	Command	0x4A8	DebugPathQueryResponse	-	L13	client	
+0x1E	Command	0x4A9	PathingDataMonitorUpdateRequest	C>S	L13	client	LandmarkEmulator.WorldServer/Game/Operations/AdminCommands.Monitor.cs,LandmarkEmulator.WorldServer/Network/Handlers/Core/CommandHandler.cs
+0x1E	Command	0x4AA	PathingDataMonitorUpdateResponse	-	L13	client	
+0x1E	Command	0x4AB	EnvServerDataMonitorUpdateRequest	C>S	L13	client	
+0x1E	Command	0x4AC	EnvServerDataMonitorUpdateResponse	-	L13	client	
+0x1E	Command	0x4AD	CurrentZoneRequest	-	L13	client	
+0x1E	Command	0x4AE	CurrentZoneReply	-	L13	client	
+0x1E	Command	0x4AF	PlayerHealthSetRequest	-	L13	client	
+0x1E	Command	0x4B0	PlayerForceRespawnRequest	-	L13	client	
+0x1E	Command	0x4B1	RevivePlayerRequest	-	L13	client	
+0x1E	Command	0x4B2	ResourceRequest	-	L13	client	
+0x1E	Command	0x4B3	ZoneDebugMessage	-	L13	client	
+0x1E	Command	0x4B4	SetInvulnerability	-	L13	client	
+0x1E	Command	0x4B5	VerifyAdminTarget	C>S	L13	client	LandmarkEmulator.WorldServer/Game/Operations/AdminCommands.cs,LandmarkEmulator.WorldServer/Network/Handlers/Core/CommandHandler.cs
+0x1E	Command	0x4B6	MakeTemplateDefault	-	L13	client	
+0x1E	Command	0x4B7	DesignDataChanges	-	L13	client	
+0x1E	Command	0x4B8	GiveXp	-	L13	client	
+0x1E	Command	0x4B9	GiveRank	-	L13	client	
+0x1E	Command	0x4BA	PlayerExperienceRequest	-	L13	client	
+0x1E	Command	0x4BB	Noclip	-	L13	client	
+0x1E	Command	0x4BC	VerifyAdminPermission	-	L13	client	
+0x1E	Command	0x4BD	RegionRequest	-	L13	client	
+0x1E	Command	0x4BE	RegionReply	-	L13	client	
+0x1E	Command	0x4BF	RegionRewardsReply	-	L13	client	
+0x1E	Command	0x4C0	RegionFactionRewardsReply	-	L13	client	
+0x1E	Command	0x4C1	PingServer	-	L13	client	
+0x1E	Command	0x4C2	AnimDebug	-	L13	client	
+0x1E	Command	0x4C3	RemoteClientAnimDebugRequest	-	L13	client	
+0x1E	Command	0x4C4	RemoteClientAnimDebugReply	-	L13	client	
+0x1E	Command	0x4C5	RewardBuffManagerGiveReward	-	L13	client	
+0x1E	Command	0x4C6	RewardBuffManagerAddPlayers	-	L13	client	
+0x1E	Command	0x4C7	RewardBuffManagerRemovePlayers	-	L13	client	
+0x1E	Command	0x4C8	RewardBuffManagerClearAllPlayers	-	L13	client	
+0x1E	Command	0x4C9	RewardBuffManagerListAll	-	L13	client	
+0x1E	Command	0x4CA	QueryNpcRequest	-	L13	client	
+0x1E	Command	0x4CB	QueryNpcReply	-	L13	client	
+0x1E	Command	0x4CC	ZonePlayerCount	C>S	L13	client	LandmarkEmulator.WorldServer/Game/Operations/AdminCommands.Monitor.cs,LandmarkEmulator.WorldServer/Network/Handlers/Core/CommandHandler.cs
+0x1E	Command	0x4CD	GriefRequest	-	L13	client	
+0x1E	Command	0x4CE	TeleportToObjectTag	-	L13	client	
+0x1E	Command	0x4CF	ForceAddFriendRequest	C>S	L13	client	LandmarkEmulator.WorldServer/Game/Operations/AdminCommands.cs,LandmarkEmulator.WorldServer/Game/Social/ISocialService.cs,LandmarkEmulator.WorldServer/Network/Handlers/Core/CommandHandler.cs
+0x1E	Command	0x4D0	ForceRemoveFriendRequest	C>S	L13	client	LandmarkEmulator.WorldServer/Game/Operations/AdminCommands.cs,LandmarkEmulator.WorldServer/Network/Handlers/Core/CommandHandler.cs
+0x1E	Command	0x4D1	FriendsListRequest	S>C	L13	client	
+0x1E	Command	0x4D2	FriendsListReply	-	L13	client	
+0x1E	Command	0x4D3	DamagePlayer	-	L13	client	
+0x1E	Command	0x4D4	HexPermissions_0x4D4	-	L13	client	
+0x1E	Command	0x4D5	SpyRequest	-	L13	client	
+0x1E	Command	0x4D6	SpyReply	-	L13	client	
+0x1E	Command	0x4D7	GatewayProfilerRegistration	-	L13	client	
+0x1E	Command	0x4D8	RunSpeed	C>S	L13	client	LandmarkEmulator.WorldServer/Game/Operations/AdminCommands.cs,LandmarkEmulator.WorldServer/Network/Handlers/Core/CommandHandler.cs
+0x1E	Command	0x4D9	LocationRequest	-	L13	client	
+0x1E	Command	0x4DA	GriefBase	C>S	L13	client	LandmarkEmulator.WorldServer/Game/Operations/AdminCommands.Items.cs,LandmarkEmulator.WorldServer/Network/Handlers/Core/CommandHandler.cs
+0x1E	Command	0x4DB	PlayerRenameRequest	-	L13	client	
+0x1E	Command	0x4DC	EffectBase	-	L13	client	
+0x1E	Command	0x4DD	AbilityBase	-	L13	client	
+0x1E	Command	0x4DE	AcquireTimerBase	C>S	L13	client	
+0x1E	Command	0x4DF	ReserveNameRequest	-	L13	client	
+0x1E	Command	0x4E0	InternalConnectionBypass	-	L13	client	
+0x1E	Command	0x4E1	Queue	-	L13	client	
+0x1E	Command	0x4E2	CharacterStatQuery	-	L13	client	
+0x1E	Command	0x4E3	CharacterStatReply	-	L13	client	
+0x1E	Command	0x4E4	LockStatusQuery	-	L13	client	
+0x1E	Command	0x4E5	LockStatusReply	-	L13	client	
+0x1E	Command	0x4E6	StatTracker	-	L13	client	
+0x1E	Command	0x4E7	ItemBase	C>S	L13	client	
+0x1E	Command	0x4E8	CurrencyBase	C>S	L13	client	
+0x1E	Command	0x4E9	PropBase	-	L13	client	
+0x1E	Command	0x4EA	SpawnProp	C>S	L13	client	LandmarkEmulator.WorldServer/Network/Handlers/Core/CommandHandler.cs
+0x1E	Command	0x4EB	SpawnPropReply	-	L13	client	
+0x1E	Command	0x4EC	DespawnProp	-	L13	client	
+0x1E	Command	0x4ED	DeleteAllProps	C>S	L13	client	LandmarkEmulator.WorldServer/Game/Operations/AdminCommands.cs,LandmarkEmulator.WorldServer/Network/Handlers/Core/CommandHandler.cs
+0x1E	Command	0x4EE	WeaponSet	C>S	L13	client	LandmarkEmulator.WorldServer/Game/Operations/AdminCommands.cs,LandmarkEmulator.WorldServer/Network/Handlers/Core/CommandHandler.cs
+0x1E	Command	0x4EF	PlacedEffect	C>S	L13	client	LandmarkEmulator.WorldServer/Game/Operations/AdminCommands.cs,LandmarkEmulator.WorldServer/Network/Handlers/Core/CommandHandler.cs
+0x1E	Command	0x4F0	SetModel	C>S	L13	client	LandmarkEmulator.WorldServer/Game/Operations/AdminCommands.cs,LandmarkEmulator.WorldServer/Network/Handlers/Core/CommandHandler.cs
+0x1E	Command	0x4F1	FreeFlyHide	C>S	L13	client	LandmarkEmulator.WorldServer/Game/Operations/AdminCommands.cs,LandmarkEmulator.WorldServer/Network/Handlers/Core/CommandHandler.cs
+0x1E	Command	0x4F2	VaultItemById	C>S	L13	client	LandmarkEmulator.WorldServer/Game/Operations/AdminCommands.Items.cs,LandmarkEmulator.WorldServer/Network/Handlers/Core/CommandHandler.cs
+0x1E	Command	0x4F3	Random_0x4F3	C>S	L13	client	LandmarkEmulator.WorldServer/Game/Operations/AdminCommands.Items.cs,LandmarkEmulator.WorldServer/Network/Handlers/Core/CommandHandler.cs
+0x1E	Command	0x4F4	CollectionItemById	C>S	L13	client	LandmarkEmulator.WorldServer/Game/Operations/AdminCommands.Items.cs,LandmarkEmulator.WorldServer/Network/Handlers/Core/CommandHandler.cs
+0x1E	Command	0x4F5	RepopProps	-	L13	client	
+0x1E	Command	0x4F6	AdminBuilder	-	L13	client	
+0x1E	Command	0x4F7	TemplatizeAllClaims	-	L13	client	
+0x1E	Command	0x4F8	AttributeShow	-	L13	client	
+0x1E	Command	0x4F9	AttributeAdd	-	L13	client	
+0x1E	Command	0x4FA		C>S	L13	client	LandmarkEmulator.WorldServer/Game/Operations/AdminCommands.Items.cs,LandmarkEmulator.WorldServer/Network/Handlers/Core/CommandHandler.cs
+0x1E	Command	0x4FB	PlayerStudioRegistered	-	L13	client	
+0x1E	Command	0x4FC	StorybricksRequestDiagnostics	C>S	L13	client	LandmarkEmulator.WorldServer/Game/Operations/AdminCommands.Monitor.cs,LandmarkEmulator.WorldServer/Network/Handlers/Core/CommandHandler.cs
+0x1E	Command	0x4FD	StorybricksRequestDataErrors	C>S	L13	client	
+0x1E	Command	0x4FE	WipeInventory	S>C	L13	client	
+0x1E	Command	0x4FF	OverflowItemById	C>S	L13	client	LandmarkEmulator.WorldServer/Game/Operations/AdminCommands.Items.cs,LandmarkEmulator.WorldServer/Network/Handlers/Core/CommandHandler.cs
+0x1E	Command	0x500	BuybackItemById	C>S	L13	client	LandmarkEmulator.WorldServer/Game/Operations/AdminCommands.Items.cs,LandmarkEmulator.WorldServer/Network/Handlers/Core/CommandHandler.cs
+0x1E	Command	0x501	ClaimsDebugSimulateForeclosureRequest	-	L13	client	
+0x1E	Command	0x502	ClaimsDebugDisplayAutoPlaceGridRequest	-	L13	client	
+0x1E	Command	0x503	ClaimsDebugDisplayAutoPlaceGridResponse	-	L13	client	
+0x1E	Command	0x504	SetUpkeepTimerRequest	-	L13	client	
+0x1E	Command	0x505	AddUpkeepTime	-	L13	client	
+0x1E	Command	0x506	PlaceAllTemplatesAsInstances	-	L13	client	
+0x1E	Command	0x507	ItemFind	S>C	L13	client	
+0x1E	Command	0x508	ItemFindReply	-	L13	client	
+0x1E	Command	0x509	DebugAreaViewer	-	L13	client	
+0x1E	Command	0x50A	InstancedGame	-	L13	client	
+0x1E	Command	0x50B	WarpNetwork	-	L13	client	
+0x1E	Command	0x50C	Telemetry	-	L13	client	
+0x1E	Command	0x50D	DumpAiNpcs	-	L13	client	
+0x1E	Command	0x50E	DebugDumpTeleporters	-	L13	client	
+0x1E	Command	0x50F	RequestAnimTimingOverrides	-	L13	client	
+0x1F	Admin	*		*	L12	family	
+0x1F	Admin	0x1	WhoRequest	-	L12	client	
+0x1F	Admin	0x2	WhoReply	-	L12	client	
+0x1F	Admin	0x3	ShowDialog	-	L12	client	
+0x1F	Admin	0x4	EndDialog	-	L12	client	
+0x1F	Admin	0x5	StartDialog	-	L12	client	
+0x1F	Admin	0x6	PlayerPlaySpeech	-	L12	client	
+0x1F	Admin	0x7	DialogResponse	-	L12	client	
+0x1F	Admin	0x8	PlaySoundAtLocation	-	L12	client	
+0x1F	Admin	0x9	InteractRequest	-	L12	client	
+0x1F	Admin	0xA	InteractCancel	-	L12	client	
+0x1F	Admin	0xB	InteractionList	-	L12	client	
+0x1F	Admin	0xC	InteractionSelect	-	L12	client	
+0x1F	Admin	0xD	InteractionStartWheel	-	L12	client	
+0x1F	Admin	0xE	StartFlashGame	-	L12	client	
+0x1F	Admin	0xF	SetProfile	-	L12	client	
+0x1F	Admin	0x10	AddFriendRequest	-	L12	client	
+0x1F	Admin	0x11	AddSteamFriendRequest	-	L12	client	
+0x1F	Admin	0x12	RemoveFriendRequest	-	L12	client	
+0x1F	Admin	0x13	ConfirmFriendRequest	-	L12	client	
+0x1F	Admin	0x14	ConfirmFriendResponse	-	L12	client	
+0x1F	Admin	0x15	SetChatBubbleColor	-	L12	client	
+0x1F	Admin	0x16	PlayerSelect	-	L12	client	
+0x1F	Admin	0x17	FreeInteractionNpc	-	L12	client	
+0x1F	Admin	0x18	FriendsPositionRequest	-	L12	client	
+0x1F	Admin	0x19	MoveAndInteract	-	L12	client	
+0x1F	Admin	0x1A	QuestAbandon_0x1A	-	L12	client	
+0x1F	Admin	0x1B	ShowRecipeWindow	-	L12	client	
+0x1F	Admin	0x1C	ActivateProfileFailed	-	L12	client	
+0x1F	Admin	0x1D	ProfileDefineSlot	-	L12	client	
+0x1F	Admin	0x1E	PlayDialogEffect	-	L12	client	
+0x1F	Admin	0x1F	ForceClearDialog	-	L12	client	
+0x1F	Admin	0x20	IgnoreRequest	-	L12	client	
+0x1F	Admin	0x21	SetActiveVehicleGuid	-	L12	client	
+0x1F	Admin	0x22	ChatChannelOn	-	L12	client	
+0x1F	Admin	0x23	ChatChannelOff	-	L12	client	
+0x1F	Admin	0x24	RequestPlayerPositions	-	L12	client	
+0x1F	Admin	0x25	RequestPlayerPositionsReply	-	L12	client	
+0x1F	Admin	0x26	SetProfileByItemDefinitionId	-	L12	client	
+0x1F	Admin	0x27	RequestRewardPreviewUpdate	-	L12	client	
+0x1F	Admin	0x28	RequestRewardPreviewUpdateReply	-	L12	client	
+0x1F	Admin	0x29	PlaySoundIdOnTarget	-	L12	client	
+0x1F	Admin	0x2A	RequestPlayIntroEncounter	-	L12	client	
+0x1F	Admin	0x2B	SpotPlayer	-	L12	client	
+0x1F	Admin	0x2C	SpotPlayerReply	-	L12	client	
+0x1F	Admin	0x2D	SpotPrimaryTarget	-	L12	client	
+0x1F	Admin	0x2E	InteractionString	-	L12	client	
+0x1F	Admin	0x2F	FindRequest	-	L12	client	
+0x1F	Admin	0x30	FindReply	-	L12	client	
+0x1F	Admin	0x31	GiveCurrency	-	L12	client	
+0x1F	Admin	0x32	HoldBreath	-	L12	client	
+0x1F	Admin	0x33	ChargeCollision	-	L12	client	
+0x1F	Admin	0x34	HexPermissions_0x34	-	L12	client	
+0x1F	Admin	0x35	DebrisLaunch	-	L12	client	
+0x1F	Admin	0x36	Suicide	-	L12	client	
+0x1F	Admin	0x37	RequestHelp	-	L12	client	
+0x1F	Admin	0x38	OfferHelp	-	L12	client	
+0x1F	Admin	0x39	Redeploy	-	L12	client	
+0x1F	Admin	0x3A	PlayersInRadius	-	L12	client	
+0x1F	Admin	0x3B	AFK	-	L12	client	
+0x1F	Admin	0x3C	ReportPlayerReply	-	L12	client	
+0x1F	Admin	0x3D	ReportPlayerCheckNameRequest	-	L12	client	
+0x1F	Admin	0x3E	ReportPlayerCheckNameReply	-	L12	client	
+0x1F	Admin	0x3F	ReportRendererDump	-	L12	client	
+0x1F	Admin	0x40	ChangeName	-	L12	client	
+0x1F	Admin	0x41	NameValidation	-	L12	client	
+0x1F	Admin	0x42	GoHome	-	L12	client	
+0x1F	Admin	0x43	StringCommand	-	L12	client	
+0x1F	Admin	0x44	CommandList	-	L12	client	
+0x1F	Admin	0x45	AddWorldCommand	-	L12	client	
+0x1F	Admin	0x46	AddZoneCommand	-	L12	client	
+0x1F	Admin	0x47	ExecuteCommand	-	L12	client	
+0x1F	Admin	0x48	ZoneExecuteCommand	-	L12	client	
+0x1F	Admin	0x49	ItemDefinitionRequest	-	L12	client	
+0x1F	Admin	0x4A	ItemDefinitionReply	-	L12	client	
+0x1F	Admin	0x4B	ItemDefinitions	-	L12	client	
+0x1F	Admin	0x4F	InteractionTool	-	L12	client	
+0x1F	Admin	0x50	InteractionVault	-	L12	client	
+0x1F	Admin	0x51	TeleportToLocation	-	L12	client	
+0x1F	Admin	0x52	TeleportToLocationEx	-	L12	client	
+0x1F	Admin	0x53	InteractionRunClientLua	-	L12	client	
+0x1F	Admin	0x54	TeleportToClaim	-	L12	client	
+0x1F	Admin	0x55	TeleportToFriend	-	L12	client	
+0x1F	Admin	0x56	CheckItemsMissingStage1	-	L12	client	
+0x1F	Admin	0x57	CheckItemsMissingStage2	-	L12	client	
+0x1F	Admin	0x58	CheckItemsMissingStage3	-	L12	client	
+0x1F	Admin	0x59	CheckItemsMissingStage4	-	L12	client	
+0x1F	Admin	0x5B	Random_0x5B	-	L12	client	
+0x1F	Admin	0x5C	TeleportToCave	-	L12	client	
+0x1F	Admin	0x3EB	DeleteItem	-	L12	client	
+0x1F	Admin	0x3EC	ProfileBase	-	L12	client	
+0x1F	Admin	0x3ED	ServerInformation	-	L12	client	
+0x1F	Admin	0x3EE	SpawnNpcRequest	-	L12	client	
+0x1F	Admin	0x3EF	NpcSpawn	-	L12	client	
+0x1F	Admin	0x3F0	NpcList	-	L12	client	
+0x1F	Admin	0x3F1	NpcDespawn	-	L12	client	
+0x1F	Admin	0x3F2	NpcCreateSpawn	-	L12	client	
+0x1F	Admin	0x3F3	NpcInfoRequest	-	L12	client	
+0x1F	Admin	0x3F4	ZoneRequest	-	L12	client	
+0x1F	Admin	0x3F5	ZonePacketLogging	-	L12	client	
+0x1F	Admin	0x3F6	TeleportManagedToLocation	-	L12	client	
+0x1F	Admin	0x3F7	CollectionStart	-	L12	client	
+0x1F	Admin	0x3F8	CollectionClear	-	L12	client	
+0x1F	Admin	0x3F9	CollectionRemove	-	L12	client	
+0x1F	Admin	0x3FA	CollectionAddEntry	-	L12	client	
+0x1F	Admin	0x3FB	CollectionRemoveEntry	-	L12	client	
+0x1F	Admin	0x3FC	CollectionRefresh	-	L12	client	
+0x1F	Admin	0x3FD	CollectionFill	-	L12	client	
+0x1F	Admin	0x3FE	ReloadData	-	L12	client	
+0x1F	Admin	0x3FF	OnlineStatusRequest	-	L12	client	
+0x1F	Admin	0x400	OnlineStatusReply	-	L12	client	
+0x1F	Admin	0x401	MovePlayerToWorldLocation	-	L12	client	
+0x1F	Admin	0x402	MovePlayerToTargetPlayer	-	L12	client	
+0x1F	Admin	0x403	LaunchAbilityId	-	L12	client	
+0x1F	Admin	0x404	Kill	-	L12	client	
+0x1F	Admin	0x405	FindEnemy	-	L12	client	
+0x1F	Admin	0x406	FindEnemyReply	-	L12	client	
+0x1F	Admin	0x407	FollowPlayer	-	L12	client	
+0x1F	Admin	0x408	SetClientDebugFlag	-	L12	client	
+0x1F	Admin	0x409	RunZoneScript	-	L12	client	
+0x1F	Admin	0x40A	RequestAggroDist	-	L12	client	
+0x1F	Admin	0x40B	AggroDist	-	L12	client	
+0x1F	Admin	0x40C	TestRequirement	-	L12	client	
+0x1F	Admin	0x40D	UITest	-	L12	client	
+0x1F	Admin	0x40E	EncounterComplete	-	L12	client	
+0x1F	Admin	0x40F	AddRewardBonus	-	L12	client	
+0x1F	Admin	0x410	SetClientBehaviorFlag	-	L12	client	
+0x1F	Admin	0x411	SetVipRank	-	L12	client	
+0x1F	Admin	0x412	ToggleDebugNpc	-	L12	client	
+0x1F	Admin	0x413	QuestStart	-	L12	client	
+0x1F	Admin	0x414	SummonRequest	-	L12	client	
+0x1F	Admin	0x415	QuestList	-	L12	client	
+0x1F	Admin	0x416	EncounterStart	-	L12	client	
+0x1F	Admin	0x417	RewardSetGive	-	L12	client	
+0x1F	Admin	0x418	RewardSetList	-	L12	client	
+0x1F	Admin	0x419	RewardSetFind	-	L12	client	
+0x1F	Admin	0x41A	QuestComplete	-	L12	client	
+0x1F	Admin	0x41B	QuestStatus	-	L12	client	
+0x1F	Admin	0x41C	CoinsSet	-	L12	client	
+0x1F	Admin	0x41D	CoinsAdd	-	L12	client	
+0x1F	Admin	0x41E	CoinsGet	-	L12	client	
+0x1F	Admin	0x41F	AddCurrency	-	L12	client	
+0x1F	Admin	0x420	SetCurrency	-	L12	client	
+0x1F	Admin	0x421	ClearCurrency	-	L12	client	
+0x1F	Admin	0x422	RewardCurrency	-	L12	client	
+0x1F	Admin	0x423	ListCurrencyRequest	-	L12	client	
+0x1F	Admin	0x424	ListCurrencyReply	-	L12	client	
+0x1F	Admin	0x425	RewardSetGiveRadius	-	L12	client	
+0x1F	Admin	0x426	InGamePurchaseRequest	-	L12	client	
+0x1F	Admin	0x427	InGamePurchaseReply	-	L12	client	
+0x1F	Admin	0x428	TestNpcRelevance	-	L12	client	
+0x1F	Admin	0x429	GameTime	-	L12	client	
+0x1F	Admin	0x42A	ClientTime	-	L12	client	
+0x1F	Admin	0x42B	QuestObjectiveComplete	-	L12	client	
+0x1F	Admin	0x42C	QuestObjectiveIncrement	-	L12	client	
+0x1F	Admin	0x42D	EncounterStatus	-	L12	client	
+0x1F	Admin	0x42E	GotoRequest	-	L12	client	
+0x1F	Admin	0x42F	GotoReply	-	L12	client	
+0x1F	Admin	0x430	GotoWapointRequest	-	L12	client	
+0x1F	Admin	0x431	ServerVersion	-	L12	client	
+0x1F	Admin	0x432	ServerUptime	-	L12	client	
+0x1F	Admin	0x433	DeleteItemById	-	L12	client	
+0x1F	Admin	0x434	GetItemList	-	L12	client	
+0x1F	Admin	0x435	GetItemListReply	-	L12	client	
+0x1F	Admin	0x436	QuestHistory	-	L12	client	
+0x1F	Admin	0x437	QuestHistoryClear	-	L12	client	
+0x1F	Admin	0x438	TradeStatus	-	L12	client	
+0x1F	Admin	0x439	SummonReply	-	L12	client	
+0x1F	Admin	0x43A	WorldKickRequest	-	L12	client	
+0x1F	Admin	0x43B	WorldKickReply	-	L12	client	
+0x1F	Admin	0x43C	Broadcast	-	L12	client	
+0x1F	Admin	0x43D	BroadcastZone	-	L12	client	
+0x1F	Admin	0x43E	BroadcastWorld	-	L12	client	
+0x1F	Admin	0x43F	ListPets	-	L12	client	
+0x1F	Admin	0x440	PetSetUtility	-	L12	client	
+0x1F	Admin	0x441	PetTrick	-	L12	client	
+0x1F	Admin	0x442	RecipeAction	-	L12	client	
+0x1F	Admin	0x443	WorldKick	-	L12	client	
+0x1F	Admin	0x444	EncounterRunTimerDisable	-	L12	client	
+0x1F	Admin	0x445	ZoneFlags	-	L12	client	
+0x1F	Admin	0x446	ReloadPermissions	-	L12	client	
+0x1F	Admin	0x447	CharacterFlags	-	L12	client	
+0x1F	Admin	0x448	SetEncounterPartySizeOverride	-	L12	client	
+0x1F	Admin	0x449	BuildTime	-	L12	client	
+0x1F	Admin	0x44A	SelectiveSpawnEnable	-	L12	client	
+0x1F	Admin	0x44B	SelectiveSpawnAdd	-	L12	client	
+0x1F	Admin	0x44C	SelectiveSpawnAddById	-	L12	client	
+0x1F	Admin	0x44D	SelectiveSpawnClear	-	L12	client	
+0x1F	Admin	0x44E	BecomeEnforcer	-	L12	client	
+0x1F	Admin	0x44F	BecomeReferee	-	L12	client	
+0x1F	Admin	0x450	Profiler	-	L12	client	
+0x1F	Admin	0x451	WorldKickPending	-	L12	client	
+0x1F	Admin	0x452	ActivateMembership	-	L12	client	
+0x1F	Admin	0x453	JoinLobby	-	L12	client	
+0x1F	Admin	0x454	LeaveLobby	-	L12	client	
+0x1F	Admin	0x455	SetMOTD	-	L12	client	
+0x1F	Admin	0x456	ZoneVars	-	L12	client	
+0x1F	Admin	0x457	Snoop	-	L12	client	
+0x1F	Admin	0x458	HideMe	-	L12	client	
+0x1F	Admin	0x459	JoinScheduledActivityRequest	-	L12	client	
+0x1F	Admin	0x45A	JoinScheduledActivityReply	-	L12	client	
+0x1F	Admin	0x45B	BecomeAmbassador	-	L12	client	
+0x1F	Admin	0x45C	CollectionsShow	-	L12	client	
+0x1F	Admin	0x45D	QuestAbandon_0x45D	-	L12	client	
+0x1F	Admin	0x45E	SetVehicleDefault	-	L12	client	
+0x1F	Admin	0x45F	Freeze	-	L12	client	
+0x1F	Admin	0x460	ObjectiveAction	-	L12	client	
+0x1F	Admin	0x461	EquipAdd	-	L12	client	
+0x1F	Admin	0x462	Info	-	L12	client	
+0x1F	Admin	0x463	Silence	-	L12	client	
+0x1F	Admin	0x464	SpawnerStatus	-	L12	client	
+0x1F	Admin	0x465	Behavior	-	L12	client	
+0x1F	Admin	0x466	DebugFirstTimeEvents	-	L12	client	
+0x1F	Admin	0x467	SetWorldWebEventAggregationPeriod	-	L12	client	
+0x1F	Admin	0x468	ValidateDataForZoneOwnedTiles	-	L12	client	
+0x1F	Admin	0x469	GivePet	-	L12	client	
+0x1F	Admin	0x46A	WorldVars	-	L12	client	
+0x1F	Admin	0x46B	NpcLocationRequest	-	L12	client	
+0x1F	Admin	0x46C	BroadcastUniverse	-	L12	client	
+0x1F	Admin	0x46D	TrackedEventLogToFile	-	L12	client	
+0x1F	Admin	0x46E	TrackedEventEnable	-	L12	client	
+0x1F	Admin	0x46F	TrackedEventEnableAll	-	L12	client	
+0x1F	Admin	0x470	Event	-	L12	client	
+0x1F	Admin	0x471	PerformAction	-	L12	client	
+0x1F	Admin	0x472	CountrySet	-	L12	client	
+0x1F	Admin	0x473	TrackedEventReloadConfig	-	L12	client	
+0x1F	Admin	0x474	SummonNPC	-	L12	client	
+0x1F	Admin	0x475	AchievementComplete	-	L12	client	
+0x1F	Admin	0x476	AchievementList	-	L12	client	
+0x1F	Admin	0x477	AchievementStatus	-	L12	client	
+0x1F	Admin	0x478	AchievementObjectiveComplete	-	L12	client	
+0x1F	Admin	0x479	AchievementObjectiveIncrement	-	L12	client	
+0x1F	Admin	0x47A	AchievementEnable	-	L12	client	
+0x1F	Admin	0x47B	AchievementReset	-	L12	client	
+0x1F	Admin	0x47C	PlayerTitleUnlock	-	L12	client	
+0x1F	Admin	0x47D	PlayerTitleLock	-	L12	client	
+0x1F	Admin	0x47E	PlayerTitleUnlockAll	-	L12	client	
+0x1F	Admin	0x47F	PlayerTitleLockAll	-	L12	client	
+0x1F	Admin	0x480	SetAffiliate	-	L12	client	
+0x1F	Admin	0x481	HousingInstanceEdit	-	L12	client	
+0x1F	Admin	0x482	WorldRequest	-	L12	client	
+0x1F	Admin	0x483	EnableNpcRelevanceBypass	-	L12	client	
+0x1F	Admin	0x484	GrantPromotionalBundle	-	L12	client	
+0x1F	Admin	0x485	ResetItemCooldowns	-	L12	client	
+0x1F	Admin	0x486	MountAdd	-	L12	client	
+0x1F	Admin	0x487	MountDelete	-	L12	client	
+0x1F	Admin	0x488	MountList	-	L12	client	
+0x1F	Admin	0x489	CoinWheelGrant	-	L12	client	
+0x1F	Admin	0x48A	GetItemInfo	-	L12	client	
+0x1F	Admin	0x48B	RequestZoneComprehensiveDataDump	-	L12	client	
+0x1F	Admin	0x48C	RequestZoneComprehensiveDataDumpReply	-	L12	client	
+0x1F	Admin	0x48D	NpcDamage	-	L12	client	
+0x1F	Admin	0x48E	HousingAddTrophy	-	L12	client	
+0x1F	Admin	0x48F	TargetOfTarget	-	L12	client	
+0x1F	Admin	0x490	AddAbilityEntry	-	L12	client	
+0x1F	Admin	0x491	RemoveAbilityEntry	-	L12	client	
+0x1F	Admin	0x492	PhaseList	-	L12	client	
+0x1F	Admin	0x493	PhaseAdd	-	L12	client	
+0x1F	Admin	0x494	PhaseRemove	-	L12	client	
+0x1F	Admin	0x495	AdventureAdd	-	L12	client	
+0x1F	Admin	0x496	AdventureSetPhase	-	L12	client	
+0x1F	Admin	0x497	CaptureRegion	-	L12	client	
+0x1F	Admin	0x498	SetFactionId	-	L12	client	
+0x1F	Admin	0x499	AddAmmo	-	L12	client	
+0x1F	Admin	0x49A	SkillBase	-	L12	client	
+0x1F	Admin	0x49B	VehicleBase	-	L12	client	
+0x1F	Admin	0x49C	SpawnVehicle	-	L12	client	
+0x1F	Admin	0x49D	SpawnVehicleReply	-	L12	client	
+0x1F	Admin	0x49E	DespawnVehicle	-	L12	client	
+0x1F	Admin	0x49F	WeaponStat	-	L12	client	
+0x1F	Admin	0x4A0	GuildBase	-	L12	client	
+0x1F	Admin	0x4A1	VisualizePhysics	-	L12	client	
+0x1F	Admin	0x4A2	VisualizePathing	-	L12	client	
+0x1F	Admin	0x4A3	FreezeNavMeshState	-	L12	client	
+0x1F	Admin	0x4A4	SaveNavMeshState	-	L12	client	
+0x1F	Admin	0x4A5	PathMetricsReset	-	L12	client	
+0x1F	Admin	0x4A6	PathMetricsFlush	-	L12	client	
+0x1F	Admin	0x4A7	DebugPathQueryRequest	-	L12	client	
+0x1F	Admin	0x4A8	DebugPathQueryResponse	-	L12	client	
+0x1F	Admin	0x4A9	PathingDataMonitorUpdateRequest	-	L12	client	
+0x1F	Admin	0x4AA	PathingDataMonitorUpdateResponse	-	L12	client	
+0x1F	Admin	0x4AB	EnvServerDataMonitorUpdateRequest	-	L12	client	
+0x1F	Admin	0x4AC	EnvServerDataMonitorUpdateResponse	-	L12	client	
+0x1F	Admin	0x4AD	CurrentZoneRequest	-	L12	client	
+0x1F	Admin	0x4AE	CurrentZoneReply	-	L12	client	
+0x1F	Admin	0x4AF	PlayerHealthSetRequest	-	L12	client	
+0x1F	Admin	0x4B0	PlayerForceRespawnRequest	-	L12	client	
+0x1F	Admin	0x4B1	RevivePlayerRequest	-	L12	client	
+0x1F	Admin	0x4B2	ResourceRequest	-	L12	client	
+0x1F	Admin	0x4B3	ZoneDebugMessage	-	L12	client	
+0x1F	Admin	0x4B4	SetInvulnerability	-	L12	client	
+0x1F	Admin	0x4B5	VerifyAdminTarget	-	L12	client	
+0x1F	Admin	0x4B6	MakeTemplateDefault	-	L12	client	
+0x1F	Admin	0x4B7	DesignDataChanges	-	L12	client	
+0x1F	Admin	0x4B8	GiveXp	-	L12	client	
+0x1F	Admin	0x4B9	GiveRank	-	L12	client	
+0x1F	Admin	0x4BA	PlayerExperienceRequest	-	L12	client	
+0x1F	Admin	0x4BB	Noclip	-	L12	client	
+0x1F	Admin	0x4BC	VerifyAdminPermission	-	L12	client	
+0x1F	Admin	0x4BD	RegionRequest	-	L12	client	
+0x1F	Admin	0x4BE	RegionReply	-	L12	client	
+0x1F	Admin	0x4BF	RegionRewardsReply	-	L12	client	
+0x1F	Admin	0x4C0	RegionFactionRewardsReply	-	L12	client	
+0x1F	Admin	0x4C1	PingServer	-	L12	client	
+0x1F	Admin	0x4C2	AnimDebug	-	L12	client	
+0x1F	Admin	0x4C3	RemoteClientAnimDebugRequest	-	L12	client	
+0x1F	Admin	0x4C4	RemoteClientAnimDebugReply	-	L12	client	
+0x1F	Admin	0x4C5	RewardBuffManagerGiveReward	-	L12	client	
+0x1F	Admin	0x4C6	RewardBuffManagerAddPlayers	-	L12	client	
+0x1F	Admin	0x4C7	RewardBuffManagerRemovePlayers	-	L12	client	
+0x1F	Admin	0x4C8	RewardBuffManagerClearAllPlayers	-	L12	client	
+0x1F	Admin	0x4C9	RewardBuffManagerListAll	-	L12	client	
+0x1F	Admin	0x4CA	QueryNpcRequest	-	L12	client	
+0x1F	Admin	0x4CB	QueryNpcReply	-	L12	client	
+0x1F	Admin	0x4CC	ZonePlayerCount	-	L12	client	
+0x1F	Admin	0x4CD	GriefRequest	-	L12	client	
+0x1F	Admin	0x4CE	TeleportToObjectTag	-	L12	client	
+0x1F	Admin	0x4CF	ForceAddFriendRequest	-	L12	client	
+0x1F	Admin	0x4D0	ForceRemoveFriendRequest	-	L12	client	
+0x1F	Admin	0x4D1	FriendsListRequest	-	L12	client	
+0x1F	Admin	0x4D2	FriendsListReply	-	L12	client	
+0x1F	Admin	0x4D3	DamagePlayer	-	L12	client	
+0x1F	Admin	0x4D4	HexPermissions_0x4D4	-	L12	client	
+0x1F	Admin	0x4D5	SpyRequest	-	L12	client	
+0x1F	Admin	0x4D6	SpyReply	-	L12	client	
+0x1F	Admin	0x4D7	GatewayProfilerRegistration	-	L12	client	
+0x1F	Admin	0x4D8	RunSpeed	-	L12	client	
+0x1F	Admin	0x4D9	LocationRequest	-	L12	client	
+0x1F	Admin	0x4DA	GriefBase	-	L12	client	
+0x1F	Admin	0x4DB	PlayerRenameRequest	-	L12	client	
+0x1F	Admin	0x4DC	EffectBase	-	L12	client	
+0x1F	Admin	0x4DD	AbilityBase	-	L12	client	
+0x1F	Admin	0x4DE	AcquireTimerBase	-	L12	client	
+0x1F	Admin	0x4DF	ReserveNameRequest	-	L12	client	
+0x1F	Admin	0x4E0	InternalConnectionBypass	-	L12	client	
+0x1F	Admin	0x4E1	Queue	-	L12	client	
+0x1F	Admin	0x4E2	CharacterStatQuery	-	L12	client	
+0x1F	Admin	0x4E3	CharacterStatReply	-	L12	client	
+0x1F	Admin	0x4E4	LockStatusQuery	-	L12	client	
+0x1F	Admin	0x4E5	LockStatusReply	-	L12	client	
+0x1F	Admin	0x4E6	StatTracker	-	L12	client	
+0x1F	Admin	0x4E7	ItemBase	-	L12	client	
+0x1F	Admin	0x4E8	CurrencyBase	-	L12	client	
+0x1F	Admin	0x4E9	PropBase	-	L12	client	
+0x1F	Admin	0x4EA	SpawnProp	-	L12	client	
+0x1F	Admin	0x4EB	SpawnPropReply	-	L12	client	
+0x1F	Admin	0x4EC	DespawnProp	-	L12	client	
+0x1F	Admin	0x4ED	DeleteAllProps	-	L12	client	
+0x1F	Admin	0x4EE	WeaponSet	-	L12	client	
+0x1F	Admin	0x4EF	PlacedEffect	-	L12	client	
+0x1F	Admin	0x4F0	SetModel	-	L12	client	
+0x1F	Admin	0x4F1	FreeFlyHide	-	L12	client	
+0x1F	Admin	0x4F2	VaultItemById	-	L12	client	
+0x1F	Admin	0x4F3	Random_0x4F3	-	L12	client	
+0x1F	Admin	0x4F4	CollectionItemById	-	L12	client	
+0x1F	Admin	0x4F5	RepopProps	-	L12	client	
+0x1F	Admin	0x4F6	AdminBuilder	-	L12	client	
+0x1F	Admin	0x4F7	TemplatizeAllClaims	-	L12	client	
+0x1F	Admin	0x4F8	AttributeShow	-	L12	client	
+0x1F	Admin	0x4F9	AttributeAdd	-	L12	client	
+0x1F	Admin	0x4FB	PlayerStudioRegistered	-	L12	client	
+0x1F	Admin	0x4FC	StorybricksRequestDiagnostics	-	L12	client	
+0x1F	Admin	0x4FD	StorybricksRequestDataErrors	-	L12	client	
+0x1F	Admin	0x4FE	WipeInventory	-	L12	client	
+0x1F	Admin	0x4FF	OverflowItemById	-	L12	client	
+0x1F	Admin	0x500	BuybackItemById	-	L12	client	
+0x1F	Admin	0x501	ClaimsDebugSimulateForeclosureRequest	-	L12	client	
+0x1F	Admin	0x502	ClaimsDebugDisplayAutoPlaceGridRequest	-	L12	client	
+0x1F	Admin	0x503	ClaimsDebugDisplayAutoPlaceGridResponse	-	L12	client	
+0x1F	Admin	0x504	SetUpkeepTimerRequest	-	L12	client	
+0x1F	Admin	0x505	AddUpkeepTime	-	L12	client	
+0x1F	Admin	0x506	PlaceAllTemplatesAsInstances	-	L12	client	
+0x1F	Admin	0x507	ItemFind	-	L12	client	
+0x1F	Admin	0x508	ItemFindReply	-	L12	client	
+0x1F	Admin	0x509	DebugAreaViewer	-	L12	client	
+0x1F	Admin	0x50A	InstancedGame	-	L12	client	
+0x1F	Admin	0x50B	WarpNetwork	-	L12	client	
+0x1F	Admin	0x50C	Telemetry	-	L12	client	
+0x1F	Admin	0x50D	DumpAiNpcs	-	L12	client	
+0x1F	Admin	0x50E	DebugDumpTeleporters	-	L12	client	
+0x1F	Admin	0x50F	RequestAnimTimingOverrides	-	L12	client	
+0x23	ClientBeginZoning	*		*	L12	family	LandmarkEmulator.Protocol/Zone/Messages/ClientBeginZoning/ClientBeginZoning.cs,LandmarkEmulator.WorldServer/Game/World/Teleport.cs
+0x23	ClientBeginZoning	-	ClientBeginZoning	S>C	L12	client	
+0x24	Combat	*		*	L9	family	LandmarkEmulator.WorldServer/Game/Combat/Health.cs,LandmarkEmulator.WorldServer/Game/Npc/Creatures.Network.cs,LandmarkEmulator.WorldServer/Network/Handlers/Combat/CombatHandler.cs
+0x24	Combat	0x2		C>S	L9	client	
+0x24	Combat	0x3		C>S	L9	client	
+0x24	Combat	0x4		C>S	L9	client	
+0x24	Combat	0x5		S>C	L9	client	
+0x24	Combat	0x6		S>C	L9	client	
+0x24	Combat	0x7		S>C	L9	client	
+0x24	Combat	0x8		S>C	L9	client	
+0x24	Combat	0xA		S>C	L9	client	
+0x24	Combat	0xB		S>C	L9	client	
+0x24	Combat	0xC		S>C	L9	client	
+0x24	Combat	0xE		S>C	L9	client	
+0x26	PlayerUpdate	*		*	L10	family	LandmarkEmulator.Protocol/Zone/Messages/PlayerUpdate/DynamicInteractionFlagging.cs,LandmarkEmulator.Protocol/Zone/Messages/PlayerUpdate/PlayerUpdateInteractionInfoReply.cs,LandmarkEmulator.Protocol/Zone/Messages/PlayerUpdate/InteractionInfoRequest.cs,LandmarkEmulator.Protocol/Zone/Messages/PlayerUpdate/PlayerUpdateAddLightweightNpc.cs,LandmarkEmulator.Protocol/Zone/Messages/PlayerUpdate/PlayerUpdateAddLightweightPc.cs,LandmarkEmulator.Protocol/Zone/Messages/PlayerUpdate/PlayerUpdateAddLightweightProp.cs,LandmarkEmulator.Protocol/Zone/Messages/PlayerUpdate/PlayerUpdateBindingCustomization.cs,LandmarkEmulator.Protocol/Zone/Messages/PlayerUpdate/PlayerUpdateFullCharacterDataRequest.cs,LandmarkEmulator.Protocol/Zone/Messages/PlayerUpdate/PlayerUpdateLightweightToFullNpc.cs,LandmarkEmulator.Protocol/Zone/Messages/PlayerUpdate/PlayerUpdateLightweightToFullPc.cs,LandmarkEmulator.Protocol/Zone/Messages/PlayerUpdate/PlayerUpdateLightweightToFullProp.cs,LandmarkEmulator.Protocol/Zone/Messages/PlayerUpdate/PlayerUpdateLoading.cs,LandmarkEmulator.Protocol/Zone/Messages/PlayerUpdate/PlayerUpdateReadyToReviveResponse.cs,LandmarkEmulator.Protocol/Zone/Messages/PlayerUpdate/PlayerUpdateRemovePlayer.cs,LandmarkEmulator.Protocol/Zone/Messages/PlayerUpdate/PlayerUpdateRespawn.cs,LandmarkEmulator.Protocol/Zone/Messages/PlayerUpdate/PlayerUpdateSetDisposition.cs,LandmarkEmulator.Protocol/Zone/Messages/PlayerUpdate/PlayerUpdateSetPlayerBio.cs,LandmarkEmulator.WorldServer/Game/Characters/Barbershop.cs,LandmarkEmulator.WorldServer/Game/Characters/Emotes.cs,LandmarkEmulator.WorldServer/Game/Characters/TemporaryAppearance.cs,LandmarkEmulator.WorldServer/Game/Combat/BlockStance.cs,LandmarkEmulator.WorldServer/Game/Combat/DeadBodies.cs,LandmarkEmulator.WorldServer/Game/Combat/Health.cs,LandmarkEmulator.WorldServer/Game/Combat/HitEffects.cs,LandmarkEmulator.WorldServer/Game/Economy/StoreBundles.cs,LandmarkEmulator.WorldServer/Game/Entities/EntityPackets.cs,LandmarkEmulator.WorldServer/Game/Entities/Player.Appearance.cs,LandmarkEmulator.WorldServer/Game/Entities/Player.Items.cs,LandmarkEmulator.WorldServer/Game/Fixtures/LootChests.cs,LandmarkEmulator.WorldServer/Game/Fixtures/Props.Create.cs,LandmarkEmulator.WorldServer/Game/Fixtures/Props.Edit.cs,LandmarkEmulator.WorldServer/Game/Fixtures/Props.MenuName.cs,LandmarkEmulator.WorldServer/Game/Fixtures/Props.Network.cs,LandmarkEmulator.WorldServer/Game/Fixtures/Props.Persistence.cs,LandmarkEmulator.WorldServer/Game/Fixtures/Props.Platforms.cs,LandmarkEmulator.WorldServer/Game/Fixtures/Props.Text.cs,LandmarkEmulator.WorldServer/Game/Fixtures/Props.cs,LandmarkEmulator.WorldServer/Game/Games/StoryTools.Clicks.cs,LandmarkEmulator.WorldServer/Game/Npc/Creatures.Network.cs,LandmarkEmulator.WorldServer/Game/Npc/Creatures.Story.cs,LandmarkEmulator.WorldServer/Game/Npc/Creatures.Streaming.cs,LandmarkEmulator.WorldServer/Game/Npc/Pets.cs,LandmarkEmulator.WorldServer/Game/Npc/WorldNpcs.cs,LandmarkEmulator.WorldServer/Game/Operations/DevCommands.Character.cs,LandmarkEmulator.WorldServer/Game/Operations/DevCommands.Combat.cs,LandmarkEmulator.WorldServer/Game/Production/Gathering.Stream.cs,LandmarkEmulator.WorldServer/Game/Production/Gathering.TestSeams.cs,LandmarkEmulator.WorldServer/Game/Production/Gathering.cs,LandmarkEmulator.WorldServer/Game/Progression/Membership.cs,LandmarkEmulator.WorldServer/Game/Progression/Titles.cs,LandmarkEmulator.WorldServer/Game/Sessions/Afk.cs,LandmarkEmulator.WorldServer/Game/Sessions/PlayerManager.cs,LandmarkEmulator.WorldServer/Game/Sessions/ZoneIn.cs,LandmarkEmulator.WorldServer/Game/World/Graveyards.Landscape.cs,LandmarkEmulator.WorldServer/Game/World/LandmarksOfLandmark.cs,LandmarkEmulator.WorldServer/Game/World/Outposts.Interaction.cs,LandmarkEmulator.WorldServer/Game/World/Outposts.Placement.cs,LandmarkEmulator.WorldServer/Game/World/Outposts.Rotation.cs,LandmarkEmulator.WorldServer/Game/World/Outposts.Streaming.cs,LandmarkEmulator.WorldServer/Game/World/Outposts.cs,LandmarkEmulator.WorldServer/Game/World/SafeEject.cs,LandmarkEmulator.WorldServer/Game/World/Spire.cs,LandmarkEmulator.WorldServer/Game/World/WarpNetwork.cs,LandmarkEmulator.WorldServer/Network/Handlers/Characters/PlayerUpdateHandler.cs,LandmarkEmulator.WorldServer/Network/Handlers/Combat/PlayerUpdateHandler.Combat.cs,LandmarkEmulator.WorldServer/Network/Handlers/Fixtures/PlayerUpdateHandler.Fixtures.cs
+0x26	PlayerUpdate	0x1	PlayerUpdateRemovePlayerWire	S>C	L11	client	LandmarkEmulator.Protocol/Zone/Messages/PlayerUpdate/PlayerUpdateRemovePlayer.cs,LandmarkEmulator.WorldServer/Game/Entities/EntityPackets.cs,LandmarkEmulator.WorldServer/Game/Fixtures/LootChests.cs,LandmarkEmulator.WorldServer/Game/Fixtures/Props.Network.cs,LandmarkEmulator.WorldServer/Game/Npc/Creatures.Streaming.cs,LandmarkEmulator.WorldServer/Game/Npc/Pets.cs,LandmarkEmulator.WorldServer/Game/Production/Gathering.Stream.cs,LandmarkEmulator.WorldServer/Game/Production/Gathering.cs,LandmarkEmulator.WorldServer/Game/Sessions/PlayerManager.cs,LandmarkEmulator.WorldServer/Game/World/Graveyards.Landscape.cs,LandmarkEmulator.WorldServer/Game/World/LandmarksOfLandmark.cs,LandmarkEmulator.WorldServer/Game/World/Outposts.Interaction.cs,LandmarkEmulator.WorldServer/Game/World/Outposts.Rotation.cs,LandmarkEmulator.WorldServer/Game/World/Outposts.Streaming.cs
+0x26	PlayerUpdate	0x2	PlayerUpdateKnockback	S>C	L10	client	
+0x26	PlayerUpdate	0x3	PlayerUpdateUpdateHitpointsWire	S>C	L10	client	LandmarkEmulator.WorldServer/Game/Npc/Creatures.Network.cs,LandmarkEmulator.WorldServer/Game/Npc/Creatures.cs
+0x26	PlayerUpdate	0x4	PlayerUpdateSetAnimation	S>C	L10	client	
+0x26	PlayerUpdate	0x5	PlayerUpdateAddNotifications	S>C	L10	client	
+0x26	PlayerUpdate	0x6	PlayerUpdateRemoveNotifications	S>C	L10	client	
+0x26	PlayerUpdate	0x7	PlayerUpdateNpcRelevance	S>C	L10	client	
+0x26	PlayerUpdate	0x8	PlayerUpdateUpdateScaleWire	S>C	L10	client	
+0x26	PlayerUpdate	0x9	PlayerUpdateUpdateTemporaryAppearance	S>C	L10	client	LandmarkEmulator.WorldServer/Game/Characters/TemporaryAppearance.cs
+0x26	PlayerUpdate	0xA	PlayerUpdateRemoveTemporaryAppearanceWire	C>S	L10	client	LandmarkEmulator.WorldServer/Network/Handlers/Characters/PlayerUpdateHandler.cs
+0x26	PlayerUpdate	0xB	PlayerUpdatePlayCompositeEffectWire	S>C	L9	client	LandmarkEmulator.WorldServer/Game/Combat/HitEffects.cs
+0x26	PlayerUpdate	0xC	PlayerUpdateStopCompositeEffect	S>C	L10	client	
+0x26	PlayerUpdate	0xD	PlayerUpdateSetLookAt	S>C	L10	client	
+0x26	PlayerUpdate	0xE	PlayerUpdateRenamePlayer	S>C	L10	client	
+0x26	PlayerUpdate	0xF	PlayerUpdateUpdateCharacterState	S>C	L10	client	
+0x26	PlayerUpdate	0x10	PlayerUpdateQueueAnimation	S>C	L10	client	
+0x26	PlayerUpdate	0x11	PlayerUpdateExpectedSpeed	S>C	L10	client	
+0x26	PlayerUpdate	0x12	PlayerUpdateScriptedAnimation	S>C	L10	client	
+0x26	PlayerUpdate	0x13	PlayerUpdateThoughtBubble	S>C	L10	client	
+0x26	PlayerUpdate	0x14	PlayerUpdateSetDispositionWire	S>C	L10	client	LandmarkEmulator.Protocol/Zone/Messages/PlayerUpdate/PlayerUpdateSetDisposition.cs,LandmarkEmulator.WorldServer/Game/Npc/Creatures.Story.cs
+0x26	PlayerUpdate	0x15	PlayerUpdateLootEvent	S>C	L10	client	
+0x26	PlayerUpdate	0x16	PlayerUpdateSlotCompositeEffectOverride	S>C	L10	client	
+0x26	PlayerUpdate	0x17	PlayerUpdateFreeze	S>C	L10	client	
+0x26	PlayerUpdate	0x18	PlayerUpdateRequestStripEffectWire	C>S	L10	client	LandmarkEmulator.WorldServer/Network/Handlers/Characters/PlayerUpdateHandler.cs
+0x26	PlayerUpdate	0x19	PlayerUpdateEffectPackage	S>C	L10	client	
+0x26	PlayerUpdate	0x1A	PlayerUpdatePreferredLanguagesWire	C>S	L10	client	LandmarkEmulator.WorldServer/Game/Entities/Player.Profile.cs,LandmarkEmulator.WorldServer/Network/Handlers/Characters/PlayerUpdateHandler.cs
+0x26	PlayerUpdate	0x1B	PlayerUpdateCustomizationChange	S>C	L10	client	LandmarkEmulator.WorldServer/Game/Characters/Barbershop.cs
+0x26	PlayerUpdate	0x1C	PlayerUpdatePlayerTitleWire	S>C	L4	client	LandmarkEmulator.WorldServer/Game/Progression/Titles.cs,LandmarkEmulator.WorldServer/Game/Sessions/PlayerManager.cs
+0x26	PlayerUpdate	0x1D	PlayerUpdateAddEffectTagCompositeEffect	S>C	L10	client	
+0x26	PlayerUpdate	0x1E	PlayerUpdateRemoveEffectTagCompositeEffect	S>C	L10	client	
+0x26	PlayerUpdate	0x1F	PlayerUpdateEffectTagCompositeEffectsEnable	S>C	L12	client	LandmarkEmulator.WorldServer/Game/Sessions/ZoneIn.cs
+0x26	PlayerUpdate	0x20	PlayerUpdateSetSpawnAnimation	S>C	L10	client	
+0x26	PlayerUpdate	0x21	PlayerUpdateCustomizeNpc	S>C	L10	client	
+0x26	PlayerUpdate	0x22	PlayerUpdateSetSpawnerActivationEffect	S>C	L10	client	
+0x26	PlayerUpdate	0x23	PlayerUpdateSetComboState	S>C	L10	client	
+0x26	PlayerUpdate	0x24	PlayerUpdateSetSurpriseState	S>C	L10	client	
+0x26	PlayerUpdate	0x25	PlayerUpdateRemoveNpcCustomization	S>C	L10	client	
+0x26	PlayerUpdate	0x26	PlayerUpdateReplaceBaseModel	S>C	L10	client	
+0x26	PlayerUpdate	0x27	PlayerUpdateSetCollidable	S>C	L10	client	
+0x26	PlayerUpdate	0x28	PlayerUpdateUpdateOwner	S>C	L10	client	
+0x26	PlayerUpdate	0x29	PlayerUpdateUpdateTintAlias	S>C	L10	client	
+0x26	PlayerUpdate	0x2A	PlayerUpdateMoveOnRail	S>C	L10	client	
+0x26	PlayerUpdate	0x2B	PlayerUpdateClearMovementRail	S>C	L10	client	
+0x26	PlayerUpdate	0x2C	PlayerUpdateMoveOnRelativeRail	S>C	L10	client	
+0x26	PlayerUpdate	0x2D	PlayerUpdateDestroyed	S>C	L10	client	LandmarkEmulator.WorldServer/Game/Operations/DevCommands.World.cs
+0x26	PlayerUpdate	0x2E	PlayerUpdateSeekTarget	S>C	L10	client	
+0x26	PlayerUpdate	0x2F	PlayerUpdateSeekTargetUpdate	S>C	L10	client	
+0x26	PlayerUpdate	0x30	PlayerUpdateUpdateActiveWieldType	S>C	L10	client	
+0x26	PlayerUpdate	0x31	PlayerUpdateLaunchProjectile	S>C	L10	client	
+0x26	PlayerUpdate	0x32	PlayerUpdateSetSynchronizedAnimations	S>C	L10	client	
+0x26	PlayerUpdate	0x33	PlayerUpdateHudMessage	S>C	L10	client	
+0x26	PlayerUpdate	0x34	PlayerUpdateCustomizationData	S>C	L10	client	
+0x26	PlayerUpdate	0x35	PlayerUpdateMemberStatusWire	S>C	L4	client	LandmarkEmulator.WorldServer/Game/Progression/Membership.cs
+0x26	PlayerUpdate	0x36	PlayerUpdateSetCurrentAdventure	S>C	L10	client	LandmarkEmulator.Protocol/Zone/Messages/SendSelfToClient/SendSelfToClient.cs
+0x26	PlayerUpdate	0x37	PlayerUpdateStartHarvest	S>C	L10	client	
+0x26	PlayerUpdate	0x38	PlayerUpdateStopHarvest	S>C	L10	client	
+0x26	PlayerUpdate	0x39	PlayerUpdateKnockedOutWire	S>C	L9	client	LandmarkEmulator.WorldServer/Game/Combat/Health.cs
+0x26	PlayerUpdate	0x3A	PlayerUpdateKnockedOutDamageReport	S>C	L10	client	
+0x26	PlayerUpdate	0x3B	PlayerUpdateRespawnWire	C>S	L9	client	LandmarkEmulator.Protocol/Zone/Messages/ClientUpdate/ClientUpdateRespawnLocations.cs,LandmarkEmulator.Protocol/Zone/Messages/PlayerUpdate/PlayerUpdateRespawn.cs,LandmarkEmulator.WorldServer/Game/Combat/Health.cs,LandmarkEmulator.WorldServer/Game/World/Graveyards.cs,LandmarkEmulator.WorldServer/Network/Handlers/Combat/PlayerUpdateHandler.Combat.cs
+0x26	PlayerUpdate	0x3C	PlayerUpdateRespawnReply	S>C	L10	client	
+0x26	PlayerUpdate	0x3D	PlayerUpdateReadyToReviveResponseWire	C>S	L10	client	LandmarkEmulator.Protocol/Zone/Messages/PlayerUpdate/PlayerUpdateAddLightweightPc.cs,LandmarkEmulator.Protocol/Zone/Messages/PlayerUpdate/PlayerUpdateReadyToReviveResponse.cs,LandmarkEmulator.WorldServer/Network/Handlers/Characters/PlayerUpdateHandler.cs
+0x26	PlayerUpdate	0x3E	PlayerUpdateActivateProfile	S>C	L10	client	
+0x26	PlayerUpdate	0x3F	PlayerUpdateSetSpotted	S>C	L10	client	
+0x26	PlayerUpdate	0x40	PlayerUpdateJet	S>C	L10	client	
+0x26	PlayerUpdate	0x41	PlayerUpdateTurbo	S>C	L10	client	
+0x26	PlayerUpdate	0x42	PlayerUpdateStartReviveWire	S>C	L9	client	LandmarkEmulator.WorldServer/Game/Combat/Health.cs
+0x26	PlayerUpdate	0x43	PlayerUpdateStopReviveWire	S>C	L9	client	LandmarkEmulator.WorldServer/Game/Combat/Health.cs
+0x26	PlayerUpdate	0x44	PlayerUpdateReadyToReviveWire	S>C	L9	client	LandmarkEmulator.WorldServer/Game/Combat/Health.cs
+0x26	PlayerUpdate	0x45	PlayerUpdateSetFaction	S>C	L10	client	
+0x26	PlayerUpdate	0x46	PlayerUpdateSetBattleRank	S>C	L10	client	
+0x26	PlayerUpdate	0x47	PlayerUpdateStartHeal	S>C	L10	client	
+0x26	PlayerUpdate	0x48	PlayerUpdateStopHeal	S>C	L10	client	
+0x26	PlayerUpdate	0x49	PlayerUpdateCurrencyChangeWire	S>C	L10	client	LandmarkEmulator.Protocol/Zone/Messages/PlayerUpdate/PlayerUpdateCurrencyChange.cs,LandmarkEmulator.WorldServer/Game/Entities/Player.Items.cs
+0x26	PlayerUpdate	0x4A	PlayerRewardCurrency	S>C	L10	client	
+0x26	PlayerUpdate	0x4B	PlayerUpdateInGamePurchaseResultWire	S>C	L8	client	LandmarkEmulator.WorldServer/Game/Economy/StoreBundles.cs
+0x26	PlayerUpdate	0x4C	PlayerUpdateSafeEjectWire	C>S	L10	client	LandmarkEmulator.WorldServer/Network/Handlers/Characters/PlayerUpdateHandler.cs
+0x26	PlayerUpdate	0x4D	PlayerUpdateManagedObject	S>C	L3	client	LandmarkEmulator.WorldServer/Game/Fixtures/Props.Platforms.cs
+0x26	PlayerUpdate	0x4E	PlayerUpdateMaterialTypeOverride	S>C	L10	client	
+0x26	PlayerUpdate	0x4F	PlayerUpdateDebrisLaunchPacket	S>C	L10	client	
+0x26	PlayerUpdate	0x50	PlayerUpdateHideCorpse	S>C	L10	client	
+0x26	PlayerUpdate	0x51	PlayerUpdateUpdateCharacterStateDeltaWire	S>C	L9	client	LandmarkEmulator.WorldServer/Game/Combat/BlockStance.cs,LandmarkEmulator.WorldServer/Game/Combat/DeadBodies.cs,LandmarkEmulator.WorldServer/Game/Operations/DevCommands.Character.cs,LandmarkEmulator.WorldServer/Game/World/SafeEject.cs
+0x26	PlayerUpdate	0x52	PlayerUpdateUpdateMissionRespawnTimer	S>C	L10	client	
+0x26	PlayerUpdate	0x53	PlayerUpdateUpdateStatWire	S>C	L10	client	
+0x26	PlayerUpdate	0x54	PlayerUpdateAnimationRequest	S>C	L10	client	
+0x26	PlayerUpdate	0x55	PlayerUpdateNonPriorityCharacters	S>C	L10	client	
+0x26	PlayerUpdate	0x56	PlayerUpdatePlayWorldCompositeEffect	S>C	L10	client	
+0x26	PlayerUpdate	0x57	PlayerUpdateAFKWire	S>C	L10	client	LandmarkEmulator.WorldServer/Game/Sessions/Afk.cs
+0x26	PlayerUpdate	0x58	PlayerUpdateAddLightweightPcWire	S>C	L10	client	LandmarkEmulator.Protocol/Zone/Messages/PlayerUpdate/PlayerUpdateAddLightweightPc.cs,LandmarkEmulator.WorldServer/Game/Entities/Player.Appearance.cs
+0x26	PlayerUpdate	0x59	PlayerUpdateAddLightweightNpcWire	S>C	L10	client	LandmarkEmulator.Protocol/Zone/Messages/PlayerUpdate/PlayerUpdateAddLightweightNpc.cs,LandmarkEmulator.WorldServer/Game/Npc/Creatures.Streaming.cs,LandmarkEmulator.WorldServer/Game/Npc/Creatures.cs,LandmarkEmulator.WorldServer/Game/Npc/Pets.cs,LandmarkEmulator.WorldServer/Game/Operations/DevCommands.Combat.cs
+0x26	PlayerUpdate	0x5A	PlayerUpdateAddLightweightVehicle	S>C	L10	client	
+0x26	PlayerUpdate	0x5B	PlayerUpdateLightweightToFullPcWire	S>C	L10	client	LandmarkEmulator.Protocol/Zone/Messages/PlayerUpdate/PlayerUpdateLightweightToFullPc.cs,LandmarkEmulator.WorldServer/Game/Entities/Player.Appearance.cs
+0x26	PlayerUpdate	0x5C	PlayerUpdateLightweightToFullNpcWire	S>C	L10	client	LandmarkEmulator.Protocol/Zone/Messages/PlayerUpdate/PlayerUpdateLightweightToFullNpc.cs,LandmarkEmulator.WorldServer/Game/Npc/Creatures.Network.cs
+0x26	PlayerUpdate	0x5D	PlayerUpdateLightweightToFullVehicle	S>C	L10	client	
+0x26	PlayerUpdate	0x5E	PlayerUpdateFullCharacterDataRequestWire	C>S	L10	client	LandmarkEmulator.Protocol/Zone/Messages/PlayerUpdate/PlayerUpdateFullCharacterDataRequest.cs,LandmarkEmulator.WorldServer/Network/Handlers/Characters/PlayerUpdateHandler.cs
+0x26	PlayerUpdate	0x5F	PlayerInitiateNameChange	S>C	L10	client	
+0x26	PlayerUpdate	0x60	PlayerNameChangeResult	S>C	L10	client	
+0x26	PlayerUpdate	0x61	PlayerNameValidationResult	C>S	L10	client	
+0x26	PlayerUpdate	0x62	PlayerUpdateAddLightweightPropWire	S>C	L11	client	LandmarkEmulator.Protocol/Zone/Messages/PlayerUpdate/PlayerUpdateAddLightweightProp.cs,LandmarkEmulator.WorldServer/Game/Fixtures/LootChests.cs,LandmarkEmulator.WorldServer/Game/Fixtures/Props.Create.cs,LandmarkEmulator.WorldServer/Game/Fixtures/Props.Persistence.cs,LandmarkEmulator.WorldServer/Game/Fixtures/Props.cs,LandmarkEmulator.WorldServer/Game/Production/Gathering.Stream.cs,LandmarkEmulator.WorldServer/Game/Production/Gathering.TestSeams.cs,LandmarkEmulator.WorldServer/Game/Production/Gathering.cs,LandmarkEmulator.WorldServer/Game/World/Graveyards.Landscape.cs,LandmarkEmulator.WorldServer/Game/World/LandmarksOfLandmark.cs,LandmarkEmulator.WorldServer/Game/World/Outposts.Interaction.cs,LandmarkEmulator.WorldServer/Game/World/Outposts.Placement.cs,LandmarkEmulator.WorldServer/Game/World/Outposts.Streaming.cs,LandmarkEmulator.WorldServer/Game/World/Outposts.cs,LandmarkEmulator.WorldServer/Game/World/Spire.cs,LandmarkEmulator.WorldServer/Game/World/WarpNetwork.cs
+0x26	PlayerUpdate	0x63	PlayerUpdateLightweightToFullPropWire	S>C	L11	client	LandmarkEmulator.Protocol/Zone/Messages/PlayerUpdate/PlayerUpdateLightweightToFullProp.cs,LandmarkEmulator.WorldServer/Game/Fixtures/LootChests.cs,LandmarkEmulator.WorldServer/Game/Fixtures/Props.Network.cs,LandmarkEmulator.WorldServer/Game/Production/Gathering.cs,LandmarkEmulator.WorldServer/Game/World/Graveyards.Landscape.cs,LandmarkEmulator.WorldServer/Game/World/LandmarksOfLandmark.cs,LandmarkEmulator.WorldServer/Game/World/Outposts.Interaction.cs,LandmarkEmulator.WorldServer/Game/World/Spire.cs,LandmarkEmulator.WorldServer/Game/World/WarpNetwork.cs
+0x26	PlayerUpdate	0x64	PlayerUpdateSourceGeometryOffset	S>C	L10	client	
+0x26	PlayerUpdate	0x65	PlayerUpdateRequestAnimationSelectionWire	S>C	L10	client	LandmarkEmulator.WorldServer/Game/Characters/Emotes.cs,LandmarkEmulator.WorldServer/Game/Npc/Creatures.Network.cs
+0x26	PlayerUpdate	0x66	NpcCharacterPersistStateUpdate	S>C	L10	client	
+0x26	PlayerUpdate	0x67	PlayerUpdateCombatResourceEventWire	S>C	L10	client	LandmarkEmulator.WorldServer/Game/Npc/Creatures.Network.cs
+0x26	PlayerUpdate	0x68	PlayerUpdateUpdateSteamInfo	C>S	L10	client	
+0x26	PlayerUpdate	0x69	PlayerUpdateInteractionInfoRequestWire	C>S	L10	client	LandmarkEmulator.Protocol/Zone/Messages/PlayerUpdate/InteractionInfoRequest.cs,LandmarkEmulator.WorldServer/Network/Handlers/Characters/PlayerUpdateHandler.cs
+0x26	PlayerUpdate	0x6A	PlayerUpdateInteractionInfoReplyWire	S>C	L3	client	LandmarkEmulator.Protocol/Zone/Messages/PlayerUpdate/PlayerUpdateInteractionInfoReply.cs,LandmarkEmulator.WorldServer/Game/Fixtures/Props.Network.cs
+0x26	PlayerUpdate	0x6B	PlayerUpdateDynamicInteractionFlaggingWire	S>C	L10	client	LandmarkEmulator.Protocol/Zone/Messages/PlayerUpdate/DynamicInteractionFlagging.cs,LandmarkEmulator.WorldServer/Game/Fixtures/LootChests.cs,LandmarkEmulator.WorldServer/Game/Fixtures/Props.Network.cs,LandmarkEmulator.WorldServer/Game/Fixtures/Props.Text.cs,LandmarkEmulator.WorldServer/Game/Games/StoryTools.Clicks.cs,LandmarkEmulator.WorldServer/Game/Npc/Creatures.Story.cs,LandmarkEmulator.WorldServer/Game/Npc/Creatures.Streaming.cs,LandmarkEmulator.WorldServer/Game/Npc/WorldNpcs.cs,LandmarkEmulator.WorldServer/Game/World/Outposts.Streaming.cs,LandmarkEmulator.WorldServer/Game/World/Spire.cs,LandmarkEmulator.WorldServer/Game/World/WarpNetwork.cs
+0x26	PlayerUpdate	0x6C	PlayerUpdateLoading	C>S	L10	client	LandmarkEmulator.Protocol/Zone/Messages/PlayerUpdate/PlayerUpdateLoading.cs,LandmarkEmulator.WorldServer/Network/Handlers/Characters/PlayerUpdateHandler.cs
+0x26	PlayerUpdate	0x6D	PlayerUpdateAddProxiedObject	C>S	L10	client	
+0x26	PlayerUpdate	0x6E	PlayerUpdateUpdateNetworkObjectComponents	-	L10	client	
+0x26	PlayerUpdate	0x6F	PlayerUpdateDeploy	C>S	L10	client	
+0x26	PlayerUpdate	0x70	PlayerUpdateSetNpcGuildDecal	C>S	L10	client	
+0x26	PlayerUpdate	0x71	PlayerUpdateBindingCustomization	C>S	L10	client	LandmarkEmulator.Protocol/Zone/Messages/PlayerUpdate/PlayerUpdateBindingCustomization.cs,LandmarkEmulator.WorldServer/Network/Handlers/Characters/PlayerUpdateHandler.cs
+0x26	PlayerUpdate	0x72	PlayerUpdateMobMovement	S>C	L10	client	
+0x26	PlayerUpdate	0x73	PlayerUpdateSetEnabledWire	C>S	L3	client	LandmarkEmulator.WorldServer/Network/Handlers/Fixtures/PlayerUpdateHandler.Fixtures.cs
+0x26	PlayerUpdate	0x74	PlayerUpdateAddFeatherweightObject	S>C	L10	client	
+0x26	PlayerUpdate	0x75	PlayerUpdateRemoveFeatherweightObject	S>C	L10	client	
+0x26	PlayerUpdate	0x76	PlayerUpdateFlashTemplateInformation	S>C	L10	client	
+0x26	PlayerUpdate	0x77	PlayerUpdateEmoteStringByIdWire	C>S	L10	client	LandmarkEmulator.WorldServer/Game/Characters/Emotes.cs,LandmarkEmulator.WorldServer/Network/Handlers/Characters/PlayerUpdateHandler.cs
+0x26	PlayerUpdate	0x78	PlayerUpdateDoCombatNotification	S>C	L10	client	
+0x26	PlayerUpdate	0x79	PlayerUpdateDisplayPropText	S>C	L3	client	LandmarkEmulator.WorldServer/Game/Fixtures/Props.Text.cs
+0x26	PlayerUpdate	0x7A	PlayerUpdateSetPropTint	S>C	L10	client	LandmarkEmulator.AuthServer/Network/Message/Model/TunnelData/ArtData.cs,LandmarkEmulator.WorldServer/Game/Characters/ArtTints.cs,LandmarkEmulator.WorldServer/Game/Fixtures/Props.Edit.cs
+0x26	PlayerUpdate	0x7B	PlayerUpdateUpdatePropText	C>S	L10	client	
+0x26	PlayerUpdate	0x7C	PlayerUpdateUpdatePropName	S>C	L3	client	LandmarkEmulator.WorldServer/Game/Fixtures/Props.Create.cs,LandmarkEmulator.WorldServer/Game/Fixtures/Props.Edit.cs,LandmarkEmulator.WorldServer/Game/Fixtures/Props.MenuName.cs,LandmarkEmulator.WorldServer/Game/Fixtures/Props.Network.cs,LandmarkEmulator.WorldServer/WorldServerConfiguration.cs
+0x26	PlayerUpdate	0x7D	PlayerUpdateUpdateEditProperties	S>C	L10	client	
+0x26	PlayerUpdate	0x7E	PlayerUpdateDebugAILineOfSight	S>C	L10	client	
+0x26	PlayerUpdate	0x7F	PlayerUpdateDebugAILineOfSightDisable	S>C	L10	client	
+0x26	PlayerUpdate	0x80	PlayerUpdateSetPlayerBioWire	C>S	L10	client	LandmarkEmulator.Protocol/Zone/Messages/PlayerUpdate/PlayerUpdateSetPlayerBio.cs,LandmarkEmulator.WorldServer/Network/Handlers/Characters/PlayerUpdateHandler.cs
+0x26	PlayerUpdate	0x80	PlayerUpdateSetPlayerBioWire	S>C	L10	client	LandmarkEmulator.Protocol/Zone/Messages/PlayerUpdate/PlayerUpdateSetPlayerBio.cs
+0x27	Ability	*		*	L9	family	LandmarkEmulator.Protocol/Zone/Messages/Ability/AbilityCasterInfoRequest.cs,LandmarkEmulator.Protocol/Zone/Messages/Ability/AbilityCollisionReport.cs,LandmarkEmulator.Protocol/Zone/Messages/Ability/AbilityDefaultInfoRequest.cs,LandmarkEmulator.Protocol/Zone/Messages/Ability/AbilityDelayedTargetInfo.cs,LandmarkEmulator.Protocol/Zone/Messages/Ability/AbilityEffectUpdatesRequest.cs,LandmarkEmulator.Protocol/Zone/Messages/Ability/AbilityLanding.cs,LandmarkEmulator.Protocol/Zone/Messages/Ability/AbilityMessage.cs,LandmarkEmulator.Protocol/Zone/Messages/Ability/AbilityRequestCancelEffect.cs,LandmarkEmulator.WorldServer/Game/Characters/Emotes.cs,LandmarkEmulator.WorldServer/Game/Combat/Abilities.Casts.cs,LandmarkEmulator.WorldServer/Game/Combat/Abilities.Network.cs,LandmarkEmulator.WorldServer/Game/Combat/Abilities.Travel.cs,LandmarkEmulator.WorldServer/Game/Combat/BlockStance.cs,LandmarkEmulator.WorldServer/Game/Combat/Buffs.cs,LandmarkEmulator.WorldServer/Game/Combat/CasterInfo.cs,LandmarkEmulator.WorldServer/Game/Combat/MovementEffects.cs,LandmarkEmulator.WorldServer/Game/Combat/WeaponCombat.CasterInfo.cs,LandmarkEmulator.WorldServer/Game/Combat/WeaponCombat.Channels.cs,LandmarkEmulator.WorldServer/Game/Combat/WeaponCombat.ChargedAttacks.cs,LandmarkEmulator.WorldServer/Game/Combat/WeaponCombat.Swings.cs,LandmarkEmulator.WorldServer/Game/Combat/WeaponCombat.Targeters.cs,LandmarkEmulator.WorldServer/Game/Fixtures/Props.PlayModeVisibility.cs,LandmarkEmulator.WorldServer/Game/Npc/Creatures.Story.cs,LandmarkEmulator.WorldServer/Game/Production/Gathering.cs,LandmarkEmulator.WorldServer/Network/Handlers/Combat/AbilityHandler.cs
+0x27	Ability	0x0		S>C	L9	client	
+0x27	Ability	0x1	AbilityCastAttempt	C>S	L9	client	LandmarkEmulator.Protocol/Zone/Messages/Ability/AbilityCastAttempt.cs,LandmarkEmulator.WorldServer/Game/Combat/Abilities.Casts.cs,LandmarkEmulator.WorldServer/Game/Combat/Abilities.Network.cs,LandmarkEmulator.WorldServer/Game/Combat/Abilities.Travel.cs,LandmarkEmulator.WorldServer/Game/Combat/MovementEffects.cs,LandmarkEmulator.WorldServer/Game/Combat/WeaponCombat.Channels.cs,LandmarkEmulator.WorldServer/Game/Combat/WeaponCombat.ChargedAttacks.cs,LandmarkEmulator.WorldServer/Game/Combat/WeaponCombat.Swings.cs,LandmarkEmulator.WorldServer/Game/Combat/WeaponCombat.Targeters.cs
+0x27	Ability	0x1	AbilityCastAttempt	S>C	L9	client	LandmarkEmulator.Protocol/Zone/Messages/Ability/AbilityCastAttempt.cs,LandmarkEmulator.WorldServer/Game/Combat/Abilities.Casts.cs,LandmarkEmulator.WorldServer/Game/Combat/Abilities.Network.cs,LandmarkEmulator.WorldServer/Game/Combat/Abilities.Travel.cs,LandmarkEmulator.WorldServer/Game/Combat/MovementEffects.cs,LandmarkEmulator.WorldServer/Game/Combat/WeaponCombat.Channels.cs,LandmarkEmulator.WorldServer/Game/Combat/WeaponCombat.ChargedAttacks.cs,LandmarkEmulator.WorldServer/Game/Combat/WeaponCombat.Swings.cs,LandmarkEmulator.WorldServer/Game/Combat/WeaponCombat.Targeters.cs
+0x27	Ability	0x2	AbilityCasterInfoRequest	C>S	L9	client	LandmarkEmulator.Protocol/Zone/Messages/Ability/AbilityCasterInfoRequest.cs,LandmarkEmulator.WorldServer/Game/Combat/CasterInfo.cs,LandmarkEmulator.WorldServer/Network/Handlers/Combat/AbilityHandler.cs
+0x27	Ability	0x3	AbilityCasterInfoReply	S>C	L9	client	LandmarkEmulator.Protocol/Zone/Messages/Ability/AbilityCasterInfoReply.cs,LandmarkEmulator.WorldServer/Game/Combat/Abilities.Network.cs,LandmarkEmulator.WorldServer/Game/Combat/CasterInfo.cs,LandmarkEmulator.WorldServer/Game/Combat/MovementEffects.cs,LandmarkEmulator.WorldServer/Game/Combat/WeaponCombat.CasterInfo.cs
+0x27	Ability	0x4	AbilityAbilityStart	S>C	L9	client	
+0x27	Ability	0x5	AbilityAbilityEnd	S>C	L9	client	LandmarkEmulator.WorldServer/Game/Combat/Abilities.Network.cs
+0x27	Ability	0x6	AbilityCastFail	S>C	L9	client	LandmarkEmulator.Protocol/Zone/Messages/Ability/AbilityCastFail.cs,LandmarkEmulator.WorldServer/Game/Combat/Abilities.Network.cs
+0x27	Ability	0x7	AbilityCastSuccess	S>C	L9	client	LandmarkEmulator.Protocol/Zone/Messages/Ability/AbilityCastSuccess.cs,LandmarkEmulator.WorldServer/Game/Combat/Abilities.Network.cs,LandmarkEmulator.WorldServer/Game/Combat/MovementEffects.cs,LandmarkEmulator.WorldServer/Game/Combat/WeaponCombat.Channels.cs
+0x27	Ability	0x8	AbilityCastContinue	S>C	L9	client	LandmarkEmulator.Protocol/Zone/Messages/Ability/AbilityCastContinue.cs,LandmarkEmulator.WorldServer/Game/Combat/MovementEffects.cs,LandmarkEmulator.WorldServer/Game/Combat/WeaponCombat.Channels.cs
+0x27	Ability	0x9	AbilityTargeterStart	S>C	L9	client	
+0x27	Ability	0xA	AbilityTargeterUpdate	S>C	L9	client	
+0x27	Ability	0xB	AbilityTargeterEnd	S>C	L9	client	
+0x27	Ability	0xC	AbilityEffectStart	S>C	L9	client	LandmarkEmulator.WorldServer/Game/Combat/BlockStance.cs,LandmarkEmulator.WorldServer/Game/Combat/Buffs.cs
+0x27	Ability	0xD	AbilityEffectEnd	S>C	L9	client	LandmarkEmulator.WorldServer/Game/Combat/BlockStance.cs,LandmarkEmulator.WorldServer/Game/Combat/Buffs.cs,LandmarkEmulator.WorldServer/Game/Production/Gathering.cs
+0x27	Ability	0xE	AbilityFinishChargedCast	C>S	L9	client	LandmarkEmulator.Protocol/Zone/Messages/Ability/AbilityFinishChargedCast.cs,LandmarkEmulator.WorldServer/Game/Combat/MovementEffects.cs,LandmarkEmulator.WorldServer/Game/Combat/WeaponCombat.ChargedAttacks.cs,LandmarkEmulator.WorldServer/Network/Handlers/Combat/AbilityHandler.cs
+0x27	Ability	0xF	AbilityCancelCast	C>S	L9	client	LandmarkEmulator.Protocol/Zone/Messages/Ability/AbilityCancelCast.cs,LandmarkEmulator.WorldServer/Network/Handlers/Combat/AbilityHandler.cs
+0x27	Ability	0x10	AbilityAbilityStartFailed	S>C	L9	client	
+0x27	Ability	0x11	AbilityAbilityStartCanceled	S>C	L9	client	
+0x27	Ability	0x12	AbilityPlayAnim	S>C	L9	client	LandmarkEmulator.Protocol/Zone/Messages/Ability/AbilityPlayAnim.cs,LandmarkEmulator.WorldServer/Game/Characters/Emotes.cs,LandmarkEmulator.WorldServer/Game/Fixtures/Props.PlayModeVisibility.cs,LandmarkEmulator.WorldServer/Game/Npc/Creatures.Story.cs
+0x27	Ability	0x13	AbilityDefaultInfoRequest	C>S	L9	client	LandmarkEmulator.Protocol/Zone/Messages/Ability/AbilityDefaultInfoRequest.cs,LandmarkEmulator.WorldServer/Network/Handlers/Combat/AbilityHandler.cs
+0x27	Ability	0x14	AbilityDefaultInfoReply	S>C	L9	client	LandmarkEmulator.WorldServer/Network/Handlers/Combat/AbilityHandler.cs
+0x27	Ability	0x15	AbilityRequestCancel	-	L9	client	
+0x27	Ability	0x16	AbilityEffectUpdatesRequest	C>S	L9	client	LandmarkEmulator.Protocol/Zone/Messages/Ability/AbilityEffectUpdatesRequest.cs,LandmarkEmulator.WorldServer/Network/Handlers/Combat/AbilityHandler.cs
+0x27	Ability	0x17	AbilityDelayedTargetInfo	C>S	L9	client	LandmarkEmulator.Protocol/Zone/Messages/Ability/AbilityDelayedTargetInfo.cs,LandmarkEmulator.WorldServer/Network/Handlers/Combat/AbilityHandler.cs
+0x27	Ability	0x18	AbilityCollisionReport	C>S	L9	client	LandmarkEmulator.Protocol/Zone/Messages/Ability/AbilityCollisionReport.cs,LandmarkEmulator.WorldServer/Network/Handlers/Combat/AbilityHandler.cs
+0x27	Ability	0x19	AbilityPlayVfx	S>C	L9	client	
+0x27	Ability	0x1A	AbilityUpdateEffect	S>C	L9	client	
+0x27	Ability	0x1B	AbilityLowerCurrentCooldown	S>C	L9	client	
+0x27	Ability	0x1C	AbilityEffectInitialized	S>C	L9	client	LandmarkEmulator.WorldServer/Game/Combat/Buffs.cs
+0x27	Ability	0x1D	AbilityAbilityLanding	C>S	L9	client	LandmarkEmulator.Protocol/Zone/Messages/Ability/AbilityLanding.cs,LandmarkEmulator.WorldServer/Network/Handlers/Combat/AbilityHandler.cs
+0x27	Ability	0x1E	AbilityRequestCancelEffect	C>S	L9	client	LandmarkEmulator.Protocol/Zone/Messages/Ability/AbilityRequestCancelEffect.cs,LandmarkEmulator.WorldServer/Network/Handlers/Combat/AbilityHandler.cs
+0x27	Ability	0x1F	AbilityClearCurrentCooldown	S>C	L9	client	
+0x27	Ability	0x20	AbilityClearAllCooldowns	-	L9	client	
+0x27	Ability	0x21	AbilityShapeStart	S>C	L9	client	
+0x27	Ability	0x22	AbilityShapeEnd	S>C	L9	client	
+0x27	Ability	0x23	AbilityClientTargeterEnd	C>S	L9	client	LandmarkEmulator.Protocol/Zone/Messages/Ability/AbilityClientTargeterEnd.cs,LandmarkEmulator.WorldServer/Game/Combat/WeaponCombat.Targeters.cs,LandmarkEmulator.WorldServer/Network/Handlers/Combat/AbilityHandler.cs
+0x27	Ability	0x24	AbilityClientTargeterFindTarget	C>S	L9	client	LandmarkEmulator.Protocol/Zone/Messages/Ability/AbilityClientTargeterFindTarget.cs,LandmarkEmulator.WorldServer/Game/Combat/WeaponCombat.Targeters.cs,LandmarkEmulator.WorldServer/Network/Handlers/Combat/AbilityHandler.cs
+0x29	ClientUpdate	*		*	L9	family	LandmarkEmulator.Protocol/Zone/Messages/ClientUpdate/ClientUpdateDoneSendingPreloadCharacters.cs,LandmarkEmulator.Protocol/Zone/Messages/ClientUpdate/ClientUpdateItemAdd.cs,LandmarkEmulator.Protocol/Zone/Messages/ClientUpdate/ClientUpdateItemDelete.cs,LandmarkEmulator.Protocol/Zone/Messages/ClientUpdate/ClientUpdateItemUpdate.cs,LandmarkEmulator.Protocol/Zone/Messages/ClientUpdate/ClientUpdateRespawnLocations.cs,LandmarkEmulator.Protocol/Zone/Messages/ClientUpdate/ClientUpdateUpdateCalculatedStats.cs,LandmarkEmulator.Protocol/Zone/Messages/ClientUpdate/ClientUpdateUpdateStat.cs,LandmarkEmulator.Protocol/Zone/Messages/ClientUpdate/ClientUpdateZonePopulation.cs,LandmarkEmulator.WorldServer/Game/Combat/CharacterStats.cs,LandmarkEmulator.WorldServer/Game/Combat/GearStats.cs,LandmarkEmulator.WorldServer/Game/Combat/Health.cs,LandmarkEmulator.WorldServer/Game/Entities/Player.Appearance.cs,LandmarkEmulator.WorldServer/Game/Entities/Player.Items.cs,LandmarkEmulator.WorldServer/Game/Fixtures/Props.Placement.cs,LandmarkEmulator.WorldServer/Game/Inventory/ItemTransfers.cs,LandmarkEmulator.WorldServer/Game/Items/OverflowExpiry.cs,LandmarkEmulator.WorldServer/Game/Operations/DevCommands.Debug.cs,LandmarkEmulator.WorldServer/Game/Sessions/ZoneIn.cs,LandmarkEmulator.WorldServer/Game/World/Teleport.cs,LandmarkEmulator.WorldServer/Network/Handlers/Inventory/InventoryHandler.cs
+0x29	ClientUpdate	0x1	ClientUpdateHitpoints	S>C	L9	client	LandmarkEmulator.WorldServer/Game/Combat/Health.cs
+0x29	ClientUpdate	0x2	ClientUpdateItemAdd	S>C	L9	client	LandmarkEmulator.Protocol/Zone/Messages/ClientUpdate/ClientUpdateItemAdd.cs,LandmarkEmulator.WorldServer/Game/Entities/Player.Items.cs
+0x29	ClientUpdate	0x3	ClientUpdateItemUpdate	S>C	L9	client	LandmarkEmulator.Protocol/Zone/Messages/ClientUpdate/ClientUpdateItemUpdate.cs,LandmarkEmulator.WorldServer/Game/Entities/Player.Items.cs,LandmarkEmulator.WorldServer/Game/Operations/DevCommands.Debug.cs
+0x29	ClientUpdate	0x4	ClientUpdateItemDelete	S>C	L5	client	LandmarkEmulator.Protocol/Zone/Messages/ClientUpdate/ClientUpdateItemDelete.cs,LandmarkEmulator.WorldServer/Game/Entities/Player.Items.cs,LandmarkEmulator.WorldServer/Game/Fixtures/Props.Placement.cs,LandmarkEmulator.WorldServer/Game/Inventory/ItemTransfers.cs,LandmarkEmulator.WorldServer/Game/Items/OverflowExpiry.cs,LandmarkEmulator.WorldServer/Network/Handlers/Inventory/InventoryHandler.cs
+0x29	ClientUpdate	0x5	ClientUpdateItemDeleteFailed	S>C	L9	client	
+0x29	ClientUpdate	0x6	ClientUpdateUpdateStat	S>C	L9	client	LandmarkEmulator.Protocol/Zone/Messages/ClientUpdate/ClientUpdateUpdateStat.cs,LandmarkEmulator.WorldServer/Game/Combat/CharacterStats.cs
+0x29	ClientUpdate	0x7	ClientUpdateCollectionStart	S>C	L9	client	
+0x29	ClientUpdate	0x8	ClientUpdateCollectionRemove	S>C	L9	client	
+0x29	ClientUpdate	0x9	ClientUpdateCollectionAddEntry	S>C	L9	client	
+0x29	ClientUpdate	0xA	ClientUpdateCollectionRemoveEntry	S>C	L9	client	
+0x29	ClientUpdate	0xB	ClientUpdateUpdateLocation	S>C	L9	client	
+0x29	ClientUpdate	0xC	ClientUpdateTeleportToLocation	S>C	L11	client	LandmarkEmulator.WorldServer/Game/Operations/DevCommands.Travel.cs,LandmarkEmulator.WorldServer/Game/World/Teleport.cs
+0x29	ClientUpdate	0xD	ClientUpdateMana	S>C	L9	client	
+0x29	ClientUpdate	0xE	ClientUpdateUpdateProfileExperience	-	L9	client	
+0x29	ClientUpdate	0xF	ClientUpdateAddProfileAbilitySetApl	S>C	L5	client	LandmarkEmulator.WorldServer/Game/Inventory/Inventory.cs
+0x29	ClientUpdate	0x10	ClientUpdateAddEffectTag	S>C	L9	client	
+0x29	ClientUpdate	0x11	ClientUpdateRemoveEffectTag	S>C	L9	client	
+0x29	ClientUpdate	0x12	ClientUpdateUpdateProfileRank	-	L9	client	
+0x29	ClientUpdate	0x13	ClientUpdateCoinCount	S>C	L9	client	LandmarkEmulator.WorldServer/Game/Entities/Player.Items.cs
+0x29	ClientUpdate	0x14	ClientUpdateDeleteProfile	S>C	L9	client	
+0x29	ClientUpdate	0x15	ClientUpdateActivateProfile	S>C	L9	client	
+0x29	ClientUpdate	0x16	ClientUpdateAddAbility	S>C	L9	client	
+0x29	ClientUpdate	0x17	ClientUpdateNotifyPlayer	S>C	L9	client	
+0x29	ClientUpdate	0x18	ClientUpdateUpdateProfileAbilitySetApl	S>C	L9	client	
+0x29	ClientUpdate	0x19	ClientUpdateRemoveActionBars	-	L9	client	
+0x29	ClientUpdate	0x1A	ClientUpdateUpdateActionBarSlot	-	L9	client	
+0x29	ClientUpdate	0x1B	ClientUpdateDoneSendingPreloadCharacters	S>C	L12	client	LandmarkEmulator.Protocol/Zone/Messages/ClientUpdate/ClientUpdateDoneSendingPreloadCharacters.cs,LandmarkEmulator.WorldServer/Game/Sessions/ZoneIn.cs
+0x29	ClientUpdate	0x1C	ClientUpdateUpdateActionBarSlotUsed	-	L9	client	
+0x29	ClientUpdate	0x1D	ClientUpdatePhaseChange	S>C	L9	client	
+0x29	ClientUpdate	0x1E	ClientUpdateDamageInfo	S>C	L9	client	
+0x29	ClientUpdate	0x1F	ClientUpdateZonePopulation	S>C	L12	client	LandmarkEmulator.Protocol/Zone/Messages/ClientUpdate/ClientUpdateZonePopulation.cs,LandmarkEmulator.WorldServer/Game/Sessions/ZoneIn.cs
+0x29	ClientUpdate	0x20	ClientUpdateRespawnLocations	S>C	L9	client	LandmarkEmulator.Protocol/Zone/Messages/ClientUpdate/ClientUpdateRespawnLocations.cs,LandmarkEmulator.WorldServer/Game/Combat/Health.cs
+0x29	ClientUpdate	0x21	ClientUpdateModifyMovementSpeed	S>C	L9	client	
+0x29	ClientUpdate	0x22	ClientUpdateModifyTurnRate	S>C	L9	client	
+0x29	ClientUpdate	0x23	ClientUpdateModifyStrafeSpeed	S>C	L9	client	
+0x29	ClientUpdate	0x24	ClientUpdateUpdateManagedLocation	S>C	L9	client	
+0x29	ClientUpdate	0x25	ClientUpdatePacketScreenEffect	S>C	L9	client	
+0x29	ClientUpdate	0x26	ClientUpdateMovementVersion	S>C	L12	client	LandmarkEmulator.WorldServer/Game/Sessions/ZoneIn.cs
+0x29	ClientUpdate	0x27	ClientUpdateManagedMovementVersion	S>C	L9	client	
+0x29	ClientUpdate	0x28	ClientUpdateUpdateWeaponAddClips	S>C	L9	client	
+0x29	ClientUpdate	0x29	ClientUpdateVaultItem	-	L9	client	
+0x29	ClientUpdate	0x2A	ClientUpdateContainerItem	-	L9	client	
+0x29	ClientUpdate	0x2B	ClientUpdateLoyaltyPoints	S>C	L9	client	
+0x29	ClientUpdate	0x2C	ClientUpdateUpdateCalculatedStats	S>C	L9	client	LandmarkEmulator.Protocol/Zone/Messages/ClientUpdate/ClientUpdateUpdateCalculatedStats.cs,LandmarkEmulator.WorldServer/Game/Combat/GearStats.cs,LandmarkEmulator.WorldServer/Game/Entities/Player.Appearance.cs
+0x29	ClientUpdate	0x2D	ClientUpdateCollectionItem	-	L9	client	
+0x29	ClientUpdate	0x2E		S>C	L9	client	
+0x2A	MiniGame	*		*	core	family	
+0x2A	MiniGame	-	MiniGameBase	S>C	core	client	
+0x2A	MiniGame	0x1		C>S	core	client	
+0x2A	MiniGame	0x1		S>C	core	client	
+0x2A	MiniGame	0xC		C>S	core	client	
+0x2A	MiniGame	0xE		S>C	core	client	
+0x2A	MiniGame	0x14		S>C	core	client	
+0x2B	Groups	*		*	L1a	family	LandmarkEmulator.WorldServer/Game/Social/Groups.cs,LandmarkEmulator.WorldServer/Network/Handlers/Social/GroupsHandler.cs
+0x2B	Groups	0x1		C>S	L1a	client	
+0x2B	Groups	0x1		S>C	L1a	client	
+0x2B	Groups	0x2		C>S	L1a	client	
+0x2B	Groups	0x2		S>C	L1a	client	
+0x2C	Encounter	*		*	L9	family	LandmarkEmulator.WorldServer/Game/Combat/Encounters.cs,LandmarkEmulator.WorldServer/Game/WorldChannel/IWorldChannelService.cs,LandmarkEmulator.WorldServer/Game/WorldChannel/LocalWorldChannelService.cs,LandmarkEmulator.WorldServer/Network/Handlers/Combat/EncounterHandler.cs
+0x2C	Encounter	0x0		S>C	L9	client	
+0x2C	Encounter	0x3		S>C	L9	client	
+0x2C	Encounter	0x67		C>S	L9	client	
+0x2C	Encounter	0x69		C>S	L9	client	
+0x2C	Encounter	0x6C		C>S	L9	client	
+0x2C	Encounter	0x6D		C>S	L9	client	
+0x2C	Encounter	0x72		S>C	L9	client	
+0x2C	Encounter	0x7C		C>S	L9	client	
+0x2D	Inventory	*		*	L5	family	LandmarkEmulator.Protocol/Zone/Messages/Inventory/InventoryRequest.cs,LandmarkEmulator.WorldServer/Game/Inventory/ItemTooltips.cs,LandmarkEmulator.WorldServer/Game/Items/ItemUses.cs,LandmarkEmulator.WorldServer/Game/Npc/LootPinatas.cs,LandmarkEmulator.WorldServer/Game/Sessions/ZoneIn.cs,LandmarkEmulator.WorldServer/Network/Handlers/Inventory/InventoryHandler.cs
+0x2D	Inventory	0x2		C>S	L5	client	
+0x2D	Inventory	0x3		C>S	L5	client	
+0x2D	Inventory	0x6		C>S	L5	client	
+0x2D	Inventory	0x8		C>S	L5	client	
+0x2D	Inventory	0xA		C>S	L5	client	
+0x2D	Inventory	0xB		C>S	L5	client	
+0x2D	Inventory	0xC		C>S	L5	client	
+0x2D	Inventory	0xD		C>S	L5	client	LandmarkEmulator.Database.Character/Migrations/20261104091500_ItemAutoResupply.cs,LandmarkEmulator.Database.Character/Model/CharacterItemModel.cs,LandmarkEmulator.Protocol/Zone/Records/InventoryItem.cs,LandmarkEmulator.WorldServer/Game/Fixtures/Chests.cs,LandmarkEmulator.WorldServer/Game/Inventory/Inventory.cs,LandmarkEmulator.WorldServer/Game/Inventory/ItemState.cs,LandmarkEmulator.WorldServer/Network/Handlers/Inventory/InventoryHandler.cs,LandmarkEmulator.WorldServer/WorldServerConfiguration.cs
+0x2D	Inventory	0xE		C>S	L5	client	
+0x2D	Inventory	0xF		C>S	L5	client	
+0x2D	Inventory	0x10		C>S	L5	client	
+0x2D	Inventory	0x11		C>S	L5	client	
+0x2D	Inventory	0x12		S>C	L5	client	LandmarkEmulator.Protocol/Zone/Messages/Inventory/InventoryTooltipReply.cs,LandmarkEmulator.WorldServer/Game/Inventory/ItemTooltips.cs
+0x2D	Inventory	0x13		C>S	L5	client	
+0x2D	Inventory	0x14		S>C	L5	client	
+0x2D	Inventory	0x15		C>S	L5	client	LandmarkEmulator.WorldServer/Game/Fixtures/Fireworks.cs,LandmarkEmulator.WorldServer/Game/Items/ItemUses.cs,LandmarkEmulator.WorldServer/Game/Items/Unlockers.cs,LandmarkEmulator.WorldServer/Game/Npc/Pets.cs
+0x2D	Inventory	0x16		C>S	L5	client	
+0x2D	Inventory	0x17		S>C	L5	client	
+0x2D	Inventory	0x18		S>C	L5	server	LandmarkEmulator.WorldServer/Game/Sessions/ZoneIn.cs
+0x2D	Inventory	0x19		S>C	L5	client	
+0x2D	Inventory	0x1A	LootNotification	S>C	L5	client	LandmarkEmulator.Protocol/Zone/Messages/Inventory/InventoryLootNotification.cs,LandmarkEmulator.WorldServer/Game/Npc/LootPinatas.cs
+0x2D	Inventory	0x1B		S>C	L5	client	
+0x2D	Inventory	0x1C		C>S	L5	client	LandmarkEmulator.WorldServer/Game/Inventory/Inventory.cs
+0x2D	Inventory	0x1D		S>C	L5	client	
+0x2D	Inventory	0x1E		S>C	L5	client	LandmarkEmulator.WorldServer/Game/Items/ItemUses.cs
+0x2E	SendZoneDetails	*		*	L11	family	LandmarkEmulator.Protocol/Zone/Messages/SendZoneDetails/SendZoneDetails.cs,LandmarkEmulator.WorldServer/Game/Sessions/WorldEntry.cs,LandmarkEmulator.WorldServer/Game/Sessions/ZoneIn.cs,LandmarkEmulator.WorldServer/Game/World/Landscapes.cs,LandmarkEmulator.WorldServer/Game/World/Teleport.cs
+0x2E	SendZoneDetails	-	SendZoneDetails	S>C	L11	client	
+0x2F	ReferenceData	*		*	core	family	LandmarkEmulator.Definitions/Captures/CapturedDumps.cs,LandmarkEmulator.Protocol/Zone/Messages/ReferenceData/ReferenceDataItemCategoryDefinitions.cs,LandmarkEmulator.Protocol/Zone/Messages/ReferenceData/ReferenceDataItemCategoryDefinitionsLegacyRead.cs,LandmarkEmulator.Protocol/Zone/Messages/ReferenceData/ReferenceDataItemClassDefinitions.cs,LandmarkEmulator.Protocol/Zone/Messages/ReferenceData/ReferenceDataItemClassDefinitionsLegacyRead.cs,LandmarkEmulator.Protocol/Zone/Messages/ReferenceData/ReferenceDataProfileDefinitions.cs,LandmarkEmulator.Protocol/Zone/Messages/ReferenceData/ReferenceDataSub.cs,LandmarkEmulator.WorldServer/Game/Sessions/WorldEntry.cs
+0x2F	ReferenceData	0x1	ReferenceDataItemClassDefinitions	S>C	core	client	LandmarkEmulator.Definitions/Captures/CapturedDumps.cs,LandmarkEmulator.Protocol/Zone/Messages/ReferenceData/ReferenceDataItemClassDefinitions.cs,LandmarkEmulator.WorldServer/Game/Sessions/WorldEntry.cs
+0x2F	ReferenceData	0x2	ReferenceDataItemCategoryDefinitions	S>C	core	client	LandmarkEmulator.Definitions/Captures/CapturedDumps.cs,LandmarkEmulator.Protocol/Zone/Messages/ReferenceData/ReferenceDataItemCategoryDefinitions.cs,LandmarkEmulator.WorldServer/Game/Sessions/WorldEntry.cs
+0x2F	ReferenceData	0x3	ReferenceDataProfileDefinitions	S>C	core	server	LandmarkEmulator.Definitions/Captures/CapturedDumps.cs,LandmarkEmulator.Protocol/Zone/Messages/ReferenceData/ReferenceDataProfileDefinitions.cs,LandmarkEmulator.WorldServer/Game/Sessions/WorldEntry.cs
+0x30	Objective	*		*	core	family	
+0x30	Objective	0x1		S>C	core	client	
+0x30	Objective	0x2		S>C	core	client	
+0x30	Objective	0x3		S>C	core	client	
+0x30	Objective	0x4		S>C	core	client	
+0x30	Objective	0x5		S>C	core	client	
+0x30	Objective	0x6		S>C	core	client	
+0x30	Objective	0x7		C>S	core	client	
+0x30	Objective	0x8		S>C	core	client	
+0x30	Objective	0x9		S>C	core	client	
+0x30	Objective	0xA		S>C	core	client	
+0x32	Ui	*		*	L12	family	LandmarkEmulator.WorldServer/Network/Handlers/ClientUi/UiHandler.cs
+0x32	Ui	0x1		S>C	L12	client	
+0x32	Ui	0x2		S>C	L12	client	
+0x32	Ui	0x3		S>C	L12	client	
+0x32	Ui	0x4		S>C	L12	client	
+0x32	Ui	0x6		C>S	L12	client	
+0x32	Ui	0x7		S>C	L12	client	
+0x32	Ui	0x8		S>C	L12	client	
+0x32	Ui	0x9		S>C	L12	client	
+0x32	Ui	0xB		C>S	L12	client	
+0x32	Ui	0xC		C>S	L12	client	
+0x32	Ui	0xD		S>C	L12	client	
+0x32	Ui	0xE		S>C	L12	client	
+0x32	Ui	0xF		S>C	L12	client	
+0x32	Ui	0x10		S>C	L12	client	
+0x32	Ui	0x11		S>C	L12	client	
+0x32	Ui	0x12		C>S	L12	client	
+0x32	Ui	0x13		S>C	L12	client	
+0x32	Ui	0x14		S>C	L12	client	
+0x32	Ui	0x15		S>C	L12	client	
+0x32	Ui	0x17		C>S	L12	client	LandmarkEmulator.WorldServer/Game/Progression/Achievements.Hooks.cs,LandmarkEmulator.WorldServer/Game/Progression/Achievements.Tutorial.cs
+0x34	Quest	*		*	core	family	
+0x34	Quest	0x1		S>C	core	client	
+0x34	Quest	0x2		C>S	core	client	
+0x34	Quest	0x3		S>C	core	client	
+0x34	Quest	0x4		S>C	core	client	
+0x34	Quest	0x5		S>C	core	client	
+0x34	Quest	0x6		S>C	core	client	
+0x34	Quest	0x7		S>C	core	client	
+0x34	Quest	0x8		S>C	core	client	
+0x34	Quest	0x9		S>C	core	client	
+0x34	Quest	0xA		S>C	core	client	
+0x34	Quest	0xB		S>C	core	client	
+0x34	Quest	0xC		S>C	core	client	
+0x34	Quest	0xD		S>C	core	client	
+0x34	Quest	0xE		C>S	core	client	
+0x34	Quest	0xF		S>C	core	client	
+0x35	Reward	*		*	core	family	
+0x35	Reward	0x0		S>C	core	client	
+0x35	Reward	0x1		S>C	core	client	
+0x37	GameTimeSync	*		*	L12	family	LandmarkEmulator.Protocol/Zone/Messages/GameTimeSync/GameTimeSync.cs,LandmarkEmulator.WorldServer/Game/Operations/AdminCommands.cs,LandmarkEmulator.WorldServer/Game/Operations/DevCommands.World.cs,LandmarkEmulator.WorldServer/Game/Sessions/ClientClock.cs,LandmarkEmulator.WorldServer/Network/Handlers/Core/ZoneInHandler.cs
+0x37	GameTimeSync	-	GameTimeSync	C>S	L12	client	
+0x38	DelayWrappedPacket	*		*	core	family	
+0x38	DelayWrappedPacket	0x0		S>C	core	client	
+0x3D	PointOfInterestDefinitionReply	*		*	core	family	
+0x3E	Trade	*		*	L1b	family	LandmarkEmulator.WorldServer/Game/Social/Trades.cs,LandmarkEmulator.WorldServer/Game/WorldChannel/IWorldChannelService.cs,LandmarkEmulator.WorldServer/Game/WorldChannel/LocalWorldChannelService.cs,LandmarkEmulator.WorldServer/Network/Handlers/Social/TradeHandler.cs
+0x3E	Trade	0x1		C>S	L1b	client	
+0x3E	Trade	0x2		S>C	L1b	client	
+0x3E	Trade	0x3		C>S	L1b	client	
+0x3E	Trade	0x4		S>C	L1b	client	
+0x3E	Trade	0x5		S>C	L1b	client	
+0x3E	Trade	0x6		C>S	L1b	client	
+0x3E	Trade	0x7		C>S	L1b	client	
+0x3E	Trade	0x8		C>S	L1b	client	
+0x3E	Trade	0x9		C>S	L1b	client	
+0x3E	Trade	0xA		S>C	L1b	client	
+0x3E	Trade	0xB		S>C	L1b	client	
+0x3E	Trade	0xC		S>C	L1b	client	
+0x3E	Trade	0xD		S>C	L1b	client	
+0x3E	Trade	0xE		S>C	L1b	client	
+0x3E	Trade	0xF		S>C	L1b	client	
+0x41	UpdateEncounterDataCommon	*		*	core	family	
+0x42	Recipe	*		*	L5	family	LandmarkEmulator.WorldServer/Game/Items/Durability.cs,LandmarkEmulator.WorldServer/Game/Items/Salvaging.cs,LandmarkEmulator.WorldServer/Game/Production/Crafting.cs,LandmarkEmulator.WorldServer/Game/Production/CraftingStations.cs,LandmarkEmulator.WorldServer/Game/Production/RecipeBook.cs,LandmarkEmulator.WorldServer/Network/Handlers/Production/RecipeHandler.cs
+0x42	Recipe	0x1		C>S	L5	client	LandmarkEmulator.WorldServer/Network/Handlers/Production/RecipeHandler.cs
+0x42	Recipe	0x3		C>S	L5	client	LandmarkEmulator.WorldServer/Network/Handlers/Production/RecipeHandler.cs
+0x42	Recipe	0x6		C>S	L5	client	LandmarkEmulator.WorldServer/Network/Handlers/Production/RecipeHandler.cs
+0x42	Recipe	0x7		S>C	L5	client	
+0x42	Recipe	0x8		S>C	L5	client	
+0x42	Recipe	0xA		C>S	L5	client	
+0x42	Recipe	0xB		S>C	L5	client	
+0x42	Recipe	0xC		C>S	L5	client	
+0x42	Recipe	0xD		S>C	L5	client	
+0x42	Recipe	0xE		C>S	L5	client	
+0x42	Recipe	0x10		S>C	L5	client	
+0x42	Recipe	0x11		C>S	L5	client	
+0x42	Recipe	0x12		C>S	L5	client	
+0x42	Recipe	0x13		S>C	L5	client	
+0x42	Recipe	0x14		C>S	L5	client	
+0x42	Recipe	0x16		C>S	L5	client	LandmarkEmulator.Protocol/Zone/Records/Definitions/Achievements/AchievementRewardEntry.cs
+0x42	Recipe	0x17		C>S	L5	client	
+0x42	Recipe	0x18		C>S	L5	client	
+0x42	Recipe	0x19		C>S	L5	client	
+0x42	Recipe	0x1A		S>C	L5	client	
+0x42	Recipe	0x1C		C>S	L5	client	LandmarkEmulator.WorldServer/Network/Handlers/Production/RecipeHandler.cs
+0x42	Recipe	0x1D		S>C	L5	client	
+0x42	Recipe	0x1E		S>C	L5	client	LandmarkEmulator.Protocol/Zone/Messages/SendSelfToClient/SendSelfToClient.cs
+0x42	Recipe	0x1F		S>C	L5	client	LandmarkEmulator.Protocol/Zone/Messages/SendSelfToClient/SendSelfToClient.cs,LandmarkEmulator.WorldServer/Game/Production/RecipeBook.cs
+0x42	Recipe	0x20		S>C	L5	client	
+0x42	Recipe	0x21		C>S	L5	client	LandmarkEmulator.WorldServer/Game/Items/Durability.cs
+0x42	Recipe	0x22		S>C	L5	client	
+0x42	Recipe	0x23		C>S	L5	client	LandmarkEmulator.WorldServer/Game/Production/Crafting.cs,LandmarkEmulator.WorldServer/Network/Handlers/Production/RecipeHandler.cs
+0x42	Recipe	0x24		S>C	L5	client	LandmarkEmulator.WorldServer/Game/Production/Crafting.cs
+0x45	InGamePurchase	*		*	L8	family	LandmarkEmulator.WorldServer/Game/Economy/Commerce.Network.cs,LandmarkEmulator.WorldServer/Game/Economy/Commerce.Wallet.cs,LandmarkEmulator.WorldServer/Game/Economy/StoreBundles.cs,LandmarkEmulator.WorldServer/Game/Sites/SiteScreenshots.cs,LandmarkEmulator.WorldServer/Game/WorldChannel/ICommerceService.cs,LandmarkEmulator.WorldServer/Game/WorldChannel/LocalCommerceService.cs,LandmarkEmulator.WorldServer/Game/WorldChannel/RemoteCommerceService.cs,LandmarkEmulator.WorldServer/Network/Handlers/Economy/InGamePurchaseHandler.cs
+0x45	InGamePurchase	0x0		C>S	L8	client	
+0x45	InGamePurchase	0x0		S>C	L8	client	
+0x45	InGamePurchase	0x1	IdPreviewOrderRequest	-	L8	client	
+0x45	InGamePurchase	0x2	IdPreviewOrderResponse	S>C	L8	client	
+0x45	InGamePurchase	0x3	IdPlaceOrderRequest	-	L8	client	
+0x45	InGamePurchase	0x4	IdPlaceOrderResponse	S>C	L8	client	
+0x45	InGamePurchase	0x5	IdStoreBundlesBase_0x5	S>C	L8	client	
+0x45	InGamePurchase	0x6	IdStoreBundleCategoryGroups	-	L8	client	
+0x45	InGamePurchase	0x7	IdStoreBundleCategories	-	L8	client	
+0x45	InGamePurchase	0x9	IdExclusivePartnerStoreBundles	-	L8	client	
+0x45	InGamePurchase	0xA	IdStoreBundleGroups	-	L8	client	
+0x45	InGamePurchase	0xB	IdWalletInfoRequest	C>S	L8	client	
+0x45	InGamePurchase	0xC	IdWalletInfoResponse	S>C	L8	client	
+0x45	InGamePurchase	0xD	IdServerStatusRequest	C>S	L8	client	
+0x45	InGamePurchase	0xE	IdServerStatusResponse	S>C	L8	client	
+0x45	InGamePurchase	0xF	IdStationCashProductsRequest	C>S	L8	client	
+0x45	InGamePurchase	0x10	IdStationCashProductsResponse	S>C	L8	client	
+0x45	InGamePurchase	0x11	IdCurrencyCodesRequest	-	L8	client	
+0x45	InGamePurchase	0x12	IdCurrencyCodesResponse	-	L8	client	
+0x45	InGamePurchase	0x13	IdStateCodesRequest	-	L8	client	
+0x45	InGamePurchase	0x14	IdStateCodesResponse	S>C	L8	client	
+0x45	InGamePurchase	0x15	IdCountryCodesRequest	C>S	L8	client	
+0x45	InGamePurchase	0x16	IdCountryCodesResponse	S>C	L8	client	
+0x45	InGamePurchase	0x17	IdSubscriptionProductsRequest	C>S	L8	client	
+0x45	InGamePurchase	0x18	IdSubscriptionProductsResponse	S>C	L8	client	
+0x45	InGamePurchase	0x19	IdEnableMarketplace	-	L8	client	
+0x45	InGamePurchase	0x1A	IdAcccountInfoRequest	C>S	L8	client	
+0x45	InGamePurchase	0x1B	IdAcccountInfoResponse	S>C	L8	client	
+0x45	InGamePurchase	0x1C	IdStoreBundleContentRequest	C>S	L8	client	
+0x45	InGamePurchase	0x1D	IdStoreBundleContentResponse	-	L8	client	
+0x45	InGamePurchase	0x1E	IdClientStatistics	-	L8	client	
+0x45	InGamePurchase	0x1F	IdSendMannequinStoreBundlesToClient	-	L8	client	
+0x45	InGamePurchase	0x20	IdDisplayMannequinStoreBundles	S>C	L8	client	
+0x45	InGamePurchase	0x21	IdItemOfTheDay	-	L8	client	
+0x45	InGamePurchase	0x22	IdEnablePaymentSources	S>C	L8	client	
+0x45	InGamePurchase	0x23	IdWishListAddBundle	-	L8	client	
+0x45	InGamePurchase	0x24	IdWishListRemoveBundle	-	L8	client	
+0x45	InGamePurchase	0x25	IdPlaceOrderRequestClientTicket	-	L8	client	
+0x45	InGamePurchase	0x26	IdGiftOrderNotification	-	L8	client	
+0x45	InGamePurchase	0x27	IdActiveSchedules	S>C	L8	client	
+0x45	InGamePurchase	0x28	IdLoyaltyInfoAndStoreRequest	C>S	L8	client	
+0x45	InGamePurchase	0x29	IdNudgeOfferNotification	-	L8	client	
+0x45	InGamePurchase	0x2A	IdSpiceWebAuthUrlRequest	C>S	L12	client	LandmarkEmulator.WorldServer/Game/Operations/Telemetry.cs
+0x45	InGamePurchase	0x2B	IdSpiceWebAuthUrlResponse	S>C	L8	client	
+0x45	InGamePurchase	0x2C	IdBundlePriceUpdate	S>C	L8	client	
+0x45	InGamePurchase	0x2E		S>C	L8	client	LandmarkEmulator.WorldServer/Game/Economy/Commerce.Wallet.cs
+0x45	InGamePurchase	0x2F	ProductCreate	C>S	L8	server	LandmarkEmulator.WorldServer/Game/Economy/Commerce.cs
+0x45	InGamePurchase	0x30		C>S	L8	client	
+0x45	InGamePurchase	0x31		S>C	L8	client	
+0x45	InGamePurchase	0x32		C>S	L8	client	
+0x45	InGamePurchase	0x34		C>S	L8	client	
+0x45	InGamePurchase	0x35		C>S	L8	client	
+0x45	InGamePurchase	0x36		C>S	L8	client	
+0x45	InGamePurchase	0x37		C>S	L8	client	
+0x45	InGamePurchase	0x38		C>S	L8	client	
+0x45	InGamePurchase	0x39		S>C	L8	client	
+0x45	InGamePurchase	0x3A		S>C	L8	client	
+0x45	InGamePurchase	0x3B		S>C	L8	client	
+0x45	InGamePurchase	0x3D		S>C	L8	client	
+0x45	InGamePurchase	0x3E		C>S	L8	client	
+0x45	InGamePurchase	0x3F		S>C	L8	client	
+0x45	InGamePurchase	0x40		C>S	L8	client	
+0x45	InGamePurchase	0x41		S>C	L8	client	
+0x45	InGamePurchase	0x42	IdCommerceGetProductForAdminReviewResponse	S>C	L8	client	
+0x45	InGamePurchase	0x43		C>S	L8	client	
+0x45	InGamePurchase	0x44	SubmitProductReviewResponse	S>C	L8	server	LandmarkEmulator.WorldServer/Game/Economy/Commerce.cs
+0x45	InGamePurchase	0x46	IdCommerceModifyScreenShotsResponse	S>C	L8	client	
+0x45	InGamePurchase	0x47	IdPointOfNeedRequest	C>S	L2	client	LandmarkEmulator.WorldServer/Game/Sites/Claims.Upkeep.cs,LandmarkEmulator.WorldServer/Network/Handlers/Economy/InGamePurchaseHandler.cs
+0x45	InGamePurchase	0x48	IdPointOfNeedPromptRequest	S>C	L8	client	
+0x45	InGamePurchase	0x49	IdPointOfNeedResponse	-	L8	client	
+0x45	InGamePurchase	0x4A	IdModifyScreenshots	C>S	L2	client	LandmarkEmulator.WorldServer/Game/Sites/SiteScreenshots.cs
+0x45	InGamePurchase	0x4B	IdUpdateInstancedGame	-	L8	client	
+0x45	InGamePurchase	0x4C	IdPointOfNeedInfoResponse	S>C	L8	client	
+0x45	InGamePurchase	0x4D	IdCommerceAreSubTemplatesValidRequest	C>S	L8	client	
+0x45	InGamePurchase	0x4E	IdCommerceAreSubTemplatesValidResponse	S>C	L8	client	
+0x45	InGamePurchase	0x10005	IdStoreBundlesBase_0x10005	-	L8	client	
+0x45	InGamePurchase	0x20005	IdStoreBundlesBase_0x20005	-	L8	client	
+0x46	QuickChat	*		*	L12	family	LandmarkEmulator.WorldServer/Game/Sessions/ZoneIn.cs
+0x46	QuickChat	0x0		S>C	L12	client	
+0x47	Report	*		*	core	family	
+0x47	Report	0x1		C>S	core	client	
+0x48	LiveGamer	*		*	core	family	
+0x48	LiveGamer	0x1		C>S	core	client	
+0x4B	Acquaintance	*		*	core	family	
+0x4B	Acquaintance	0x1		S>C	core	client	
+0x4B	Acquaintance	0x2		S>C	core	client	
+0x4B	Acquaintance	0x3		S>C	core	client	
+0x4C	ClientServerShuttingDown	*		*	core	family	
+0x4D	Friend	*		*	L1a	family	LandmarkEmulator.WorldServer/Game/Social/FriendPositions.cs,LandmarkEmulator.WorldServer/Game/Social/Friends.cs,LandmarkEmulator.WorldServer/Network/Handlers/Social/FriendHandler.cs
+0x4D	Friend	0x0		S>C	L1a	client	
+0x4D	Friend	0x1		S>C	L1a	client	
+0x4D	Friend	0x2		S>C	L1a	client	
+0x4D	Friend	0x3		S>C	L1a	client	
+0x4D	Friend	0x4		S>C	L1a	client	
+0x4D	Friend	0x5		S>C	L1a	client	LandmarkEmulator.WorldServer/Game/Social/FriendPositions.cs
+0x4D	Friend	0x6		S>C	L1a	client	
+0x4D	Friend	0x7		S>C	L1a	client	
+0x4D	Friend	0x9		S>C	L1a	client	
+0x4D	Friend	0xA		S>C	L1a	client	
+0x4D	Friend	0xB		C>S	L1a	client	
+0x4D	Friend	0x18		-	L1a	server	LandmarkEmulator.WorldServer/Game/Social/FriendPositions.cs
+0x4F	Broadcast	*		*	L12	family	LandmarkEmulator.WorldServer/Game/Operations/Broadcasts.cs
+0x4F	Broadcast	0x0		S>C	L12	client	
+0x53	ClientKickedFromServer	*		*	L12	family	LandmarkEmulator.WorldServer/Game/Operations/Kicks.cs
+0x53	ClientKickedFromServer	-	ClientKickedFromServer	S>C	L12	client	
+0x54	UpdateClientSessionData	*		*	core	family	
+0x54	UpdateClientSessionData	-	UpdateClientSessionData	S>C	core	client	
+0x55	BugSubmission	*		*	L2	family	LandmarkEmulator.WorldServer/Game/Operations/Reports.cs,LandmarkEmulator.WorldServer/Network/Handlers/Operations/BugSubmissionHandler.cs
+0x55	BugSubmission	0x1		C>S	L2	client	
+0x56	ClaimReportSubmission	*		*	L2	family	LandmarkEmulator.WorldServer/Game/Operations/Reports.cs,LandmarkEmulator.WorldServer/Network/Handlers/Operations/ClaimReportSubmissionHandler.cs
+0x56	ClaimReportSubmission	0x1		C>S	L2	client	
+0x59	WorldDisplayInfo	*		*	L12	family	LandmarkEmulator.WorldServer/Game/Sessions/ZoneIn.cs
+0x59	WorldDisplayInfo	0x0		S>C	L12	client	
+0x5A	MOTD	*		*	L12	family	LandmarkEmulator.WorldServer/Game/Sessions/PlayerManager.cs
+0x5A	MOTD	-	MOTD	S>C	L12	client	
+0x5B	SetLocale	*		*	L12	family	LandmarkEmulator.Protocol/Zone/Messages/SetLocale/SetLocale.cs,LandmarkEmulator.WorldServer/Game/WorldChannel/IWorldChannelService.cs,LandmarkEmulator.WorldServer/Game/WorldChannel/LocalWorldChannelService.cs,LandmarkEmulator.WorldServer/Network/Handlers/Core/ClientStateHandler.cs
+0x5B	SetLocale	-	SetLocale	C>S	L12	client	LandmarkEmulator.WorldServer/Network/Handlers/Core/ClientStateHandler.cs
+0x5C	SetClientArea	*		*	core	family	
+0x5C	SetClientArea	0x0		S>C	core	client	
+0x5F	WorldShutdownNotice	*		*	L12	family	LandmarkEmulator.WorldServer/Game/Operations/Shutdown.cs
+0x5F	WorldShutdownNotice	-	WorldShutdownNotice	S>C	L12	client	
+0x62	AdminMiniGame	*		*	core	family	
+0x62	AdminMiniGame	0x1A		C>S	core	client	
+0x62	AdminMiniGame	0x2F		C>S	core	client	
+0x63	KeepAlive	*		*	L12	family	LandmarkEmulator.Protocol/Zone/Messages/KeepAlive/KeepAlive.cs,LandmarkEmulator.WorldServer/Network/Handlers/Core/ClientStateHandler.cs
+0x63	KeepAlive	-	KeepAlive	C>S	L12	client	
+0x64	ClientExitLaunchUri	*		*	core	family	
+0x64	ClientExitLaunchUri	-	ClientExitLaunchUri	S>C	core	client	
+0x65	ClientPendingKickFromServer	*		*	L12	family	LandmarkEmulator.WorldServer/Game/Operations/Kicks.cs
+0x65	ClientPendingKickFromServer	-	ClientPendingKickFromServer	S>C	L12	client	
+0x66	ClientMembershipActivation	*		*	L4	family	LandmarkEmulator.WorldServer/Game/Progression/Membership.cs
+0x66	ClientMembershipActivation	0x0		S>C	L4	client	
+0x67	Lobby	*		*	core	family	
+0x67	Lobby	0x1		C>S	core	client	
+0x67	Lobby	0x2		C>S	core	client	
+0x67	Lobby	0x3		C>S	core	client	
+0x67	Lobby	0x5		C>S	core	client	
+0x67	Lobby	0x9		C>S	core	client	
+0x67	Lobby	0xB		S>C	core	client	
+0x67	Lobby	0xC		S>C	core	client	
+0x68	LobbyGameDefinition	*		*	core	family	
+0x68	LobbyGameDefinition	-	LobbyGameDefinitionBase	S>C	core	client	
+0x69	ShowSystemMessage	*		*	L12	family	LandmarkEmulator.Protocol/Zone/Messages/ShowSystemMessage/ShowSystemMessage.cs,LandmarkEmulator.SocialServer/ClientPackets.cs,LandmarkEmulator.WorldServer/Game/ClientUi/SystemMessages.cs
+0x69	ShowSystemMessage	0x0		S>C	L12	client	
+0x6A	POIChangeMessage	*		*	core	family	
+0x6A	POIChangeMessage	0x0		S>C	core	client	
+0x6B	ClientMetrics	*		*	L12	family	LandmarkEmulator.Protocol/Zone/Messages/ClientMetrics/ClientMetrics.cs,LandmarkEmulator.WorldServer/Network/Handlers/Core/ClientStateHandler.cs
+0x6B	ClientMetrics	-	ClientMetrics	C>S	L12	client	
+0x6D	FirstTimeEvent	*		*	L4	family	LandmarkEmulator.WorldServer/Game/ClientUi/ClientLua.cs,LandmarkEmulator.WorldServer/Game/Progression/FirstTimeEvents.cs,LandmarkEmulator.WorldServer/Network/Handlers/Progression/FirstTimeEventHandler.cs
+0x6D	FirstTimeEvent	-	FirstTimeEventBase	S>C	L4	client	
+0x6D	FirstTimeEvent	0x1		C>S	L4	client	
+0x6D	FirstTimeEvent	0x3		C>S	L4	client	
+0x6D	FirstTimeEvent	0x4		C>S	L4	client	
+0x6E	Requisition	*		*	core	family	
+0x6E	Requisition	0x1		C>S	core	client	
+0x6E	Requisition	0x2		S>C	core	client	
+0x6E	Requisition	0x3		C>S	core	client	
+0x6E	Requisition	0x4		S>C	core	client	
+0x6E	Requisition	0x5		C>S	core	client	
+0x6E	Requisition	0x6		S>C	core	client	
+0x6F	ClientLog	*		*	L12	family	LandmarkEmulator.Parser/ZoneTimelineMarkdown.cs,LandmarkEmulator.Protocol/Zone/Messages/ClientLog/ClientLog.cs,LandmarkEmulator.WorldServer/Network/Handlers/Core/ClientStateHandler.cs
+0x6F	ClientLog	-	ClientLog	C>S	L12	client	
+0x72	Ignore	*		*	L1a	family	LandmarkEmulator.Protocol/Zone/Messages/Ignore/IgnoreAdd.cs,LandmarkEmulator.Protocol/Zone/Messages/Ignore/IgnoreList.cs,LandmarkEmulator.Protocol/Zone/Messages/Ignore/IgnoreRemove.cs,LandmarkEmulator.SocialServer/IgnoreService.cs,LandmarkEmulator.WorldServer/Game/Social/Ignores.cs
+0x72	Ignore	0x1	List	S>C	L1a	server	LandmarkEmulator.Protocol/Zone/Messages/Ignore/IgnoreList.cs,LandmarkEmulator.SocialServer/IgnoreService.cs,LandmarkEmulator.WorldServer/Game/Social/Ignores.cs
+0x72	Ignore	0x2	Add	S>C	L1a	client	LandmarkEmulator.Protocol/Zone/Messages/Ignore/IgnoreAdd.cs,LandmarkEmulator.SocialServer/IgnoreService.cs,LandmarkEmulator.WorldServer/Game/Social/Ignores.cs
+0x72	Ignore	0x3	Remove	S>C	L1a	server	LandmarkEmulator.Protocol/Zone/Messages/Ignore/IgnoreRemove.cs,LandmarkEmulator.SocialServer/IgnoreService.cs,LandmarkEmulator.WorldServer/Game/Social/Ignores.cs
+0x74	Promotional	*		*	core	family	
+0x74	Promotional	0x1		S>C	core	client	
+0x75	AddClientPortraitCrc	*		*	L8	family	LandmarkEmulator.Protocol/Zone/Messages/AddClientPortraitCrc/AddClientPortraitCrc.cs,LandmarkEmulator.WorldServer/Network/Handlers/Economy/AddClientPortraitCrcHandler.cs
+0x75	AddClientPortraitCrc	-	AddClientPortraitCrc	C>S	L8	client	
+0x77	CommerceSessionRequest	*		*	L8	family	LandmarkEmulator.WorldServer/Game/Operations/Telemetry.cs,LandmarkEmulator.WorldServer/Network/Handlers/Core/TelemetryHandler.cs
+0x77	CommerceSessionRequest	-	CommerceSessionRequest	C>S	L8	client	
+0x78	CommerceSessionResponse	*		*	L8	family	LandmarkEmulator.Protocol/Zone/Messages/CommerceSessionResponse/CommerceSessionResponse.cs,LandmarkEmulator.WorldServer/Network/Handlers/Core/TelemetryHandler.cs
+0x78	CommerceSessionResponse	0x0		S>C	L8	client	
+0x7A	ClientLoginFailed	*		*	core	family	
+0x7C	ZoneSafeTeleportRequest	*		*	L11	family	LandmarkEmulator.Protocol/Zone/Messages/ZoneSafeTeleportRequest/ZoneSafeTeleportRequest.cs,LandmarkEmulator.WorldServer/Network/Handlers/World/ZoneSafeTeleportHandler.cs
+0x7C	ZoneSafeTeleportRequest	-	ZoneSafeTeleportRequest	C>S	L11	client	
+0x7F	PlayerUpdatePosition	*		*	core	family	LandmarkEmulator.Protocol/Zone/Messages/PlayerUpdate/PlayerUpdatePosition.cs,LandmarkEmulator.WorldServer/Game/World/Spire.cs,LandmarkEmulator.WorldServer/Network/MovementFanout.cs,LandmarkEmulator.WorldServer/Network/WorldSession.Network.cs
+0x7F	PlayerUpdatePosition	0x0		S>C	core	client	
+0x83	Guild	*		*	L1b	family	LandmarkEmulator.WorldServer/Game/Social/Guilds.Lifecycle.cs,LandmarkEmulator.WorldServer/Game/Social/Guilds.Membership.cs,LandmarkEmulator.WorldServer/Game/Social/Guilds.Network.cs,LandmarkEmulator.WorldServer/Network/Handlers/Social/GuildHandler.cs
+0x83	Guild	0x1		C>S	L1b	client	
+0x83	Guild	0x2		C>S	L1b	client	
+0x83	Guild	0x3		C>S	L1b	client	
+0x83	Guild	0x4		C>S	L1b	client	
+0x83	Guild	0x5		C>S	L1b	client	
+0x83	Guild	0x6		C>S	L1b	client	
+0x83	Guild	0x7		C>S	L1b	client	
+0x83	Guild	0x8		C>S	L1b	client	
+0x83	Guild	0x9		C>S	L1b	client	
+0x83	Guild	0xA		C>S	L1b	client	LandmarkEmulator.Internal/Social/GuildRankChanges.cs
+0x83	Guild	0xB		C>S	L1b	client	
+0x83	Guild	0xC		C>S	L1b	client	LandmarkEmulator.Internal/Social/GuildKicks.cs
+0x83	Guild	0xD		C>S	L1b	client	
+0x83	Guild	0xE		C>S	L1b	client	
+0x83	Guild	0xF		C>S	L1b	client	
+0x83	Guild	0x10		C>S	L1b	client	
+0x83	Guild	0x11		C>S	L1b	client	
+0x83	Guild	0x12		S>C	L1b	client	
+0x83	Guild	0x13		S>C	L1b	client	
+0x83	Guild	0x14		S>C	L1b	client	
+0x83	Guild	0x15		S>C	L1b	client	
+0x83	Guild	0x16		S>C	L1b	client	
+0x83	Guild	0x17		S>C	L1b	client	
+0x83	Guild	0x18		S>C	L1b	client	LandmarkEmulator.WorldServer/Game/Social/ISocialService.cs
+0x83	Guild	0x19		S>C	L1b	client	LandmarkEmulator.WorldServer/Game/Social/Guilds.Network.cs
+0x83	Guild	0x1A		S>C	L1b	client	
+0x83	Guild	0x1B		S>C	L1b	client	
+0x83	Guild	0x1C		S>C	L1b	client	
+0x84	AdminGuild	*		*	core	family	
+0x8A	EncounterMatchmaking	*		*	core	family	
+0x8A	EncounterMatchmaking	-	EncounterMatchmakingBase	S>C	core	client	
+0x8A	EncounterMatchmaking	0x2		S>C	core	client	
+0x8A	EncounterMatchmaking	0x4		S>C	core	client	
+0x8A	EncounterMatchmaking	0x5		S>C	core	client	
+0x8A	EncounterMatchmaking	0x9		S>C	core	client	
+0x8A	EncounterMatchmaking	0xA		C>S	core	client	
+0x8A	EncounterMatchmaking	0xC		S>C	core	client	
+0x8A	EncounterMatchmaking	0xE		S>C	core	client	
+0x8B	ClientLuaMetrics	*		*	L12	family	LandmarkEmulator.WorldServer/Game/Operations/Telemetry.cs
+0x8B	ClientLuaMetrics	-	ClientLuaMetrics	C>S	L12	client	
+0x8D	RepeatingActivity	*		*	core	family	
+0x8D	RepeatingActivity	0x1		S>C	core	client	
+0x8D	RepeatingActivity	0x2		S>C	core	client	
+0x8D	RepeatingActivity	0x3		S>C	core	client	
+0x8D	RepeatingActivity	0x4		C>S	core	client	
+0x8D	RepeatingActivity	0x5		C>S	core	client	
+0x8D	RepeatingActivity	0x6		C>S	core	client	
+0x8D	RepeatingActivity	0x7		S>C	core	client	
+0x8D	RepeatingActivity	0x8		C>S	core	client	
+0x8D	RepeatingActivity	0x9		C>S	core	client	
+0x8D	RepeatingActivity	0xA		S>C	core	client	
+0x8E	ClientGameSettings	*		*	core	family	LandmarkEmulator.Protocol/Zone/Messages/ClientGameSettings/ClientGameSettings.cs,LandmarkEmulator.WorldServer/Game/Sessions/WorldEntry.cs
+0x8E	ClientGameSettings	0x0		S>C	core	client	
+0x8F	ActivityManager	*		*	L12	family	LandmarkEmulator.WorldServer/Game/Sessions/ZoneIn.cs
+0x8F	ActivityManager	0x1	ProfileActivityList	S>C	L12	client	
+0x8F	ActivityManager	0x2	JoinErrorString	-	L12	client	
+0x8F	ActivityManager	0x3	DisplayNotification	-	L12	client	
+0x91	Inspect	*		*	L10	family	LandmarkEmulator.WorldServer/Game/Characters/Inspect.cs,LandmarkEmulator.WorldServer/Network/Handlers/Characters/InspectHandler.cs
+0x91	Inspect	0x0		S>C	L10	client	
+0x91	Inspect	0x1		S>C	L10	client	
+0x91	Inspect	0x2		C>S	L10	client	
+0x91	Inspect	0x3		C>S	L10	client	
+0x92	Achievement	*		*	L4	family	LandmarkEmulator.Definitions/Captures/CapturedDumps.cs,LandmarkEmulator.WorldServer/Game/Progression/Achievements.Network.cs,LandmarkEmulator.WorldServer/Game/Progression/Achievements.NpcQuests.cs,LandmarkEmulator.WorldServer/Game/Progression/Achievements.Progress.cs,LandmarkEmulator.WorldServer/Game/Progression/Achievements.Tracker.cs,LandmarkEmulator.WorldServer/Game/Progression/Achievements.Tutorial.cs,LandmarkEmulator.WorldServer/Network/Handlers/Progression/AchievementHandler.cs
+0x92	Achievement	0x2		S>C	L4	client	
+0x92	Achievement	0x3		S>C	L4	client	
+0x92	Achievement	0x4		S>C	L4	client	
+0x92	Achievement	0x5		S>C	L4	client	
+0x92	Achievement	0x6		S>C	L4	client	
+0x92	Achievement	0x7		S>C	L4	client	
+0x92	Achievement	0x8		S>C	L4	client	
+0x92	Achievement	0xC		C>S	L4	client	
+0x92	Achievement	0xE		S>C	L4	client	
+0x92	Achievement	0xF		S>C	L4	client	LandmarkEmulator.WorldServer/Game/Progression/Achievements.Network.cs
+0x94	PlayerTitle	*		*	L4	family	LandmarkEmulator.WorldServer/Game/Progression/Titles.cs,LandmarkEmulator.WorldServer/Network/Handlers/Progression/PlayerTitleHandler.cs
+0x94	PlayerTitle	-	PlayerTitleBase	S>C	L4	client	
+0x94	PlayerTitle	0x3		S>C	L4	client	
+0x94	PlayerTitle	0x4		C>S	L4	client	
+0x97	JobCustimzation	*		*	core	family	
+0x97	JobCustimzation	0x1		S>C	core	client	
+0x98	Fotomat	*		*	L8	family	LandmarkEmulator.WorldServer/Game/Characters/Portraits.cs,LandmarkEmulator.WorldServer/Network/Handlers/Economy/FotomatHandler.cs
+0x98	Fotomat	0x1		C>S	L8	client	
+0x98	Fotomat	0x2		C>S	L8	client	
+0x98	Fotomat	0x3		S>C	L8	client	
+0x98	Fotomat	0x4		C>S	L8	client	
+0x9A	ActionManager	*		*	L5	family	LandmarkEmulator.Protocol/Zone/Messages/ActionManager/ActionManagerUpdateSlot.cs,LandmarkEmulator.WorldServer/Game/Entities/Player.ActionBar.cs,LandmarkEmulator.WorldServer/Network/Handlers/Inventory/ActionManagerHandler.cs
+0x9A	ActionManager	-	ActionManagerBase	S>C	L5	client	
+0x9A	ActionManager	0x1		C>S	L5	client	
+0x9A	ActionManager	0x2		C>S	L5	client	
+0x9A	ActionManager	0x3		C>S	L5	client	
+0x9A	ActionManager	0x4		C>S	L5	client	
+0x9A	ActionManager	0x5	ActionManagerUpdateSlotWire	S>C	L5	server	LandmarkEmulator.Protocol/Zone/Messages/ActionManager/ActionManagerUpdateSlot.cs,LandmarkEmulator.WorldServer/Game/Entities/Player.ActionBar.cs
+0x9B	AdminSocialProfile	*		*	core	family	
+0x9C	SocialProfile	*		*	core	family	
+0x9C	SocialProfile	0x1		S>C	core	client	
+0x9C	SocialProfile	0x3		C>S	core	client	
+0x9C	SocialProfile	0x4		C>S	core	client	
+0x9C	SocialProfile	0x5		C>S	core	client	
+0x9C	SocialProfile	0x6		S>C	core	client	
+0x9C	SocialProfile	0x7		C>S	core	client	
+0x9C	SocialProfile	0x8		C>S	core	client	
+0x9C	SocialProfile	0x9		C>S	core	client	
+0x9C	SocialProfile	0xD		S>C	core	client	
+0x9C	SocialProfile	0xE		C>S	core	client	
+0x9C	SocialProfile	0xF		C>S	core	client	
+0x9C	SocialProfile	0x13		C>S	core	client	
+0x9C	SocialProfile	0x15		C>S	core	client	
+0x9C	SocialProfile	0x18		C>S	core	client	
+0x9C	SocialProfile	0x19		S>C	core	client	
+0x9C	SocialProfile	0x1A		S>C	core	client	
+0x9E	CoinStore	*		*	core	family	
+0x9E	CoinStore	0x2		C>S	core	client	
+0x9E	CoinStore	0x3		S>C	core	client	
+0x9E	CoinStore	0x4		S>C	core	client	
+0x9E	CoinStore	0x5		C>S	core	client	
+0x9E	CoinStore	0x6		S>C	core	client	
+0x9E	CoinStore	0x7		S>C	core	client	
+0x9E	CoinStore	0x8		C>S	core	client	
+0x9E	CoinStore	0xC		C>S	core	client	
+0x9E	CoinStore	0xD		S>C	core	client	
+0x9E	CoinStore	0xE		C>S	core	client	
+0x9E	CoinStore	0x11		S>C	core	client	
+0x9E	CoinStore	0x12		S>C	core	client	
+0x9F	InitializationParameters	*		*	core	family	LandmarkEmulator.Protocol/Zone/Messages/InitializationParameters/InitializationParameters.cs,LandmarkEmulator.Protocol/Zone/Messages/InitializationParameters/InitializationParametersLegacyRead.cs,LandmarkEmulator.WorldServer/Game/Sessions/WorldEntry.cs
+0x9F	InitializationParameters	-	InitializationParameters	S>C	core	client	
+0xA0	Activity	*		*	L12	family	LandmarkEmulator.WorldServer/Game/Sessions/ZoneIn.cs,LandmarkEmulator.WorldServer/Network/Handlers/Sessions/ActivityHandler.cs,LandmarkEmulator.WorldServer/Network/WorldSession.Network.cs
+0xA0	Activity	0x1		C>S	L12	client	
+0xA0	Activity	0x1		S>C	L12	client	
+0xA0	Activity	0x2		S>C	L12	client	
+0xA1	Mount	*		*	L10	family	LandmarkEmulator.WorldServer/Network/Handlers/Characters/MountHandler.cs
+0xA1	Mount	0x0		S>C	L10	client	
+0xA1	Mount	0x1	MountRequest	C>S	L10	client	
+0xA1	Mount	0x2	MountResponse	S>C	L10	client	
+0xA1	Mount	0x3	DismountRequest	C>S	L10	client	
+0xA1	Mount	0x4	DismountResponse	S>C	L10	client	
+0xA1	Mount	0x5	MountList	S>C	L10	client	
+0xA1	Mount	0x6	MountSpawn	C>S	L10	client	
+0xA1	Mount	0x7	MountDespawn	-	L10	client	
+0xA1	Mount	0x8	MountSpawnByItemDefinitionId	C>S	L10	client	
+0xA1	Mount	0x9	MountOfferUpsell	-	L10	client	
+0xA1	Mount	0xA	SeatChangeRequest	C>S	L10	client	
+0xA1	Mount	0xB	SeatChangeResponse	S>C	L10	client	
+0xA1	Mount	0xC	SeatSwapRequest	S>C	L10	client	
+0xA1	Mount	0xD	SeatSwapResponse	C>S	L10	client	
+0xA1	Mount	0xE	TypeCount	-	L10	client	
+0xA2	ClientInitializationDetails	*		*	L12	family	LandmarkEmulator.Protocol/Zone/Messages/ClientInitializationDetails/ClientInitializationDetails.cs,LandmarkEmulator.WorldServer/Network/Handlers/Core/ClientStateHandler.cs
+0xA2	ClientInitializationDetails	-	ClientInitializationDetails	C>S	L12	client	
+0xA4	ClientNotifyCoinSpinAvailable	*		*	core	family	
+0xA4	ClientNotifyCoinSpinAvailable	0x0		S>C	core	client	
+0xA5	ClientAreaTimer	*		*	core	family	
+0xA5	ClientAreaTimer	0x0		C>S	core	client	
+0xA6	LoyaltyReward	*		*	core	family	
+0xA6	LoyaltyReward	0x1	IdGiveLoyaltyReward	-	core	client	
+0xA7	Rating	*		*	L8	family	LandmarkEmulator.WorldServer/Game/Economy/Contests.cs,LandmarkEmulator.WorldServer/Game/Economy/Ratings.cs,LandmarkEmulator.WorldServer/Game/WorldChannel/LocalCommerceService.cs,LandmarkEmulator.WorldServer/Network/Handlers/Economy/RatingHandler.cs
+0xA7	Rating	-	RatingBase	S>C	L8	client	
+0xA7	Rating	0x8		C>S	L8	client	
+0xA7	Rating	0x12		S>C	L8	client	
+0xA7	Rating	0x18		C>S	L8	client	LandmarkEmulator.WorldServer/Game/Economy/Ratings.cs
+0xA7	Rating	0x19		S>C	L8	client	
+0xA7	Rating	0x1B		S>C	L8	client	
+0xA7	Rating	0x1D		C>S	L8	client	LandmarkEmulator.CommerceServer/ContestService.cs,LandmarkEmulator.WorldServer/Game/Economy/Contests.cs,LandmarkEmulator.WorldServer/Game/WorldChannel/ICommerceService.cs
+0xA7	Rating	0x1E		S>C	L8	client	
+0xA8	ClientActivityLaunch	*		*	core	family	
+0xA8	ClientActivityLaunch	0xD		S>C	core	client	
+0xA8	ClientActivityLaunch	0x11		S>C	core	client	
+0xA8	ClientActivityLaunch	0x12		S>C	core	client	
+0xA8	ClientActivityLaunch	0x13		S>C	core	client	
+0xA8	ClientActivityLaunch	0x14		S>C	core	client	
+0xA8	ClientActivityLaunch	0x15		S>C	core	client	
+0xA8	ClientActivityLaunch	0x16		S>C	core	client	
+0xA8	ClientActivityLaunch	0x17		S>C	core	client	
+0xAA	ClientFlashTimer	*		*	core	family	
+0xAA	ClientFlashTimer	-	ClientFlashTimer	S>C	core	client	
+0xAD	InviteAndStartMiniGame	*		*	core	family	
+0xAD	InviteAndStartMiniGame	0x0		S>C	core	client	
+0xAD	InviteAndStartMiniGame	0x1		C>S	core	client	
+0xAD	InviteAndStartMiniGame	0x3		C>S	core	client	
+0xAE	PlayerUpdateFlourish	*		*	core	family	
+0xAE	PlayerUpdateFlourish	-	PlayerUpdateFlourish	C>S	core	client	
+0xAF	Quiz	*		*	core	family	
+0xAF	Quiz	0x1		C>S	core	client	
+0xAF	Quiz	0x2		S>C	core	client	
+0xAF	Quiz	0x3		C>S	core	client	
+0xB3	ClientMembershipVipInfo	*		*	core	family	
+0xB3	ClientMembershipVipInfo	-	ClientMembershipVipInfo	S>C	core	client	
+0xB5	Target	*		*	L9	family	LandmarkEmulator.WorldServer/Game/Combat/Targeting.cs,LandmarkEmulator.WorldServer/Game/Production/Gathering.Health.cs,LandmarkEmulator.WorldServer/Network/Handlers/Combat/TargetHandler.cs
+0xB5	Target	0x1		C>S	L9	client	
+0xB5	Target	0x2		C>S	L10	client	LandmarkEmulator.WorldServer/Game/Characters/Emotes.cs
+0xB5	Target	0x3		C>S	L9	client	
+0xB5	Target	0x4		C>S	L9	client	
+0xB5	Target	0x5		S>C	L9	client	
+0xB5	Target	0x6		S>C	L9	client	
+0xB5	Target	0x7		S>C	L9	client	
+0xB6	Combo	*		*	core	family	
+0xB7	GuideStone	*		*	core	family	
+0xB7	GuideStone	0x2		S>C	core	client	
+0xB8	Raids	*		*	core	family	
+0xB8	Raids	0x1		C>S	core	client	
+0xB8	Raids	0x2		S>C	core	client	
+0xB9	Voice	*		*	L1b	family	LandmarkEmulator.WorldServer/Network/Handlers/Social/VoiceHandler.cs
+0xB9	Voice	0x1		S>C	L1b	client	
+0xB9	Voice	0x6		C>S	L1b	client	
+0xBA	Weapon	*		*	core	family	
+0xBA	Weapon	0x0		C>S	core	client	
+0xBA	Weapon	0x1		S>C	core	client	
+0xBA	Weapon	0x2		S>C	core	client	
+0xBA	Weapon	0x3		S>C	core	client	
+0xBA	Weapon	0x5		S>C	core	client	
+0xBA	Weapon	0x7		C>S	core	client	
+0xBA	Weapon	0x9		S>C	core	client	
+0xBA	Weapon	0xA		S>C	core	client	
+0xBA	Weapon	0xB		C>S	core	client	
+0xBA	Weapon	0xC		C>S	core	client	
+0xBA	Weapon	0xD		C>S	core	client	
+0xBA	Weapon	0xE		C>S	core	client	
+0xBA	Weapon	0xF		C>S	core	client	
+0xBA	Weapon	0x10		C>S	core	client	
+0xBA	Weapon	0x11		S>C	core	client	
+0xBA	Weapon	0x13		S>C	core	client	
+0xBA	Weapon	0x14		S>C	core	client	
+0xBA	Weapon	0x16		S>C	core	client	
+0xBA	Weapon	0x17		C>S	core	client	
+0xBA	Weapon	0x18		C>S	core	client	
+0xBA	Weapon	0x1A		C>S	core	client	
+0xBA	Weapon	0x1C		C>S	core	client	
+0xBA	Weapon	0x1D		C>S	core	client	
+0xBA	Weapon	0x1E		S>C	core	client	
+0xBA	Weapon	0x1F		S>C	core	client	
+0xBA	Weapon	0x20		S>C	core	client	
+0xBA	Weapon	0x21		C>S	core	client	
+0xBA	Weapon	0x22		S>C	core	client	
+0xBB	PunkBuster	*		*	core	family	
+0xBB	PunkBuster	-	PunkBuster	C>S	core	client	
+0xBC	Skill	*		*	L12	family	LandmarkEmulator.Protocol/Zone/Messages/Skill/SkillLoadSkillDefinitionManager.cs,LandmarkEmulator.WorldServer/Game/Sessions/WorldEntry.cs
+0xBC	Skill	0x1	SkillEcho	C>S	L12	client	
+0xBC	Skill	0x1	SkillEcho	S>C	L12	client	
+0xBC	Skill	0x2	SkillSelectSkillSet	-	L12	client	
+0xBC	Skill	0x3	SkillSelectSkill	-	L12	client	
+0xBC	Skill	0x4	SkillGetSkillPointManager	-	L12	client	
+0xBC	Skill	0x5	SkillLoadSkillDefinitionManager	-	L12	client	
+0xBC	Skill	0x5	SkillLoadSkillDefinitionManager	S>C	L12	server	LandmarkEmulator.Protocol/Zone/Messages/Skill/SkillLoadSkillDefinitionManager.cs,LandmarkEmulator.WorldServer/Game/Sessions/WorldEntry.cs
+0xBC	Skill	0x6	SkillSetSkillPointManager	-	L12	client	
+0xBC	Skill	0x7	SkillAddSkill	-	L12	client	
+0xBC	Skill	0x8	SkillReportSkillGrant	-	L12	client	
+0xBC	Skill	0x9	SkillSpendClassPoints	-	L12	client	
+0xBC	Skill	0xA	SkillUpdateClassPoints	-	L12	client	
+0xBD	Loadouts	*		*	L12	family	LandmarkEmulator.WorldServer/Game/Sessions/ZoneIn.cs
+0xBD	Loadouts	0x1		C>S	L12	client	
+0xBD	Loadouts	0x2		S>C	L12	client	
+0xBE	Experience	*		*	L12	family	LandmarkEmulator.WorldServer/Game/Sessions/ZoneIn.cs
+0xBE	Experience	0x0		S>C	L12	client	
+0xBE	Experience	0x1	SetExperience	S>C	L12	client	
+0xBE	Experience	0x2	SetExperienceRanks	S>C	L12	client	
+0xBE	Experience	0x3	SetExperienceRateTier	-	L12	client	
+0xBF	Vehicle	*		*	core	family	
+0xBF	Vehicle	0x0		S>C	core	client	
+0xBF	Vehicle	0x1	VehicleOwner	S>C	core	client	
+0xBF	Vehicle	0x2	VehicleOccupy	S>C	core	client	
+0xBF	Vehicle	0x3	VehicleStateData	C>S	core	client	
+0xBF	Vehicle	0x4	VehicleStateDamage	S>C	core	client	
+0xBF	Vehicle	0x5	VehiclePlayerManager	-	core	client	
+0xBF	Vehicle	0x6	VehicleSpawn	C>S	core	client	
+0xBF	Vehicle	0x7	VehicleTint	S>C	core	client	
+0xBF	Vehicle	0x8	VehicleLoadVehicleTerminalDefinitionManager	S>C	core	client	
+0xBF	Vehicle	0x9	VehicleActiveWeapon	C>S	core	client	
+0xBF	Vehicle	0xA	VehicleStats	S>C	core	client	
+0xBF	Vehicle	0xB	VehicleDamageInfo	S>C	core	client	
+0xBF	Vehicle	0xC	VehicleStatUpdate	S>C	core	client	
+0xBF	Vehicle	0xD	VehicleUpdateWeapon	S>C	core	client	
+0xBF	Vehicle	0xE	VehicleRemovedFromQueue	S>C	core	client	
+0xBF	Vehicle	0xF	VehicleUpdateQueuePosition	S>C	core	client	
+0xBF	Vehicle	0x10	VehiclePadDestroyNotify	S>C	core	client	
+0xBF	Vehicle	0x11	VehicleSetAutoDrive	C>S	core	client	
+0xBF	Vehicle	0x12	VehicleLockOnState	S>C	core	client	
+0xBF	Vehicle	0x13	VehicleTrackingState	S>C	core	client	
+0xBF	Vehicle	0x14	VehicleCounterMeasureState	S>C	core	client	
+0xBF	Vehicle	0x15	VehicleLoadVehicleDefinitionManager	-	core	client	
+0xBF	Vehicle	0x16	VehicleAcquireState	S>C	core	client	
+0xBF	Vehicle	0x17	VehicleDismiss	C>S	core	client	
+0xBF	Vehicle	0x18	VehicleAutoMount	C>S	core	client	
+0xBF	Vehicle	0x19	VehicleWeaponSlots	-	core	client	
+0xBF	Vehicle	0x1A	VehicleDeploy	C>S	core	client	
+0xBF	Vehicle	0x1B	VehicleHeadLight	C>S	core	client	
+0xBF	Vehicle	0x1C	VehicleAccessType	C>S	core	client	
+0xBF	Vehicle	0x1D	VehicleKickPlayer	C>S	core	client	
+0xBF	Vehicle	0x1E	VehicleHealthUpdateOwner	S>C	core	client	
+0xBF	Vehicle	0x1F	VehicleOwnerPassengerList	-	core	client	
+0xBF	Vehicle	0x20	__0x20	-	core	client	
+0xBF	Vehicle	0x21	__0x21	S>C	core	client	
+0xBF	Vehicle	0x22	__0x22	-	core	client	
+0xBF	Vehicle	0x23	__0x23	S>C	core	client	
+0xBF	Vehicle	0x24	__0x24	C>S	core	client	
+0xBF	Vehicle	0x25	VehicleExitPoints	C>S	core	client	
+0xBF	Vehicle	0x26	VehicleControllerLogOut	S>C	core	client	
+0xC0	Grief	*		*	L9	family	LandmarkEmulator.WorldServer/Game/Combat/Grief.cs
+0xC2	Factions	*		*	core	family	
+0xC2	Factions	0x1		S>C	core	client	
+0xC3	Synchronization	*		*	L12	family	LandmarkEmulator.Protocol/Zone/Messages/Synchronization/Sychronization.cs,LandmarkEmulator.WorldServer/Network/Handlers/Core/ZoneInHandler.cs
+0xC3	Synchronization	0x0	Synchronization	-	L12	client	LandmarkEmulator.Protocol/Zone/Messages/Synchronization/Sychronization.cs
+0xC4	Resources	*		*	L10	family	LandmarkEmulator.WorldServer/Game/Characters/CharacterResources.cs
+0xC4	Resources	0x1	SetCharacterResources	-	L10	client	
+0xC4	Resources	0x2	SetCharacterResource	-	L10	client	
+0xC4	Resources	0x3	UpdateCharacterResource	-	L10	client	
+0xC5	Collision	*		*	core	family	
+0xC5	Collision	0x1	Damage	-	core	client	
+0xC6	Leaderboard	*		*	core	family	
+0xC6	Leaderboard	0x1		C>S	core	client	
+0xC6	Leaderboard	0x2		C>S	core	client	
+0xC6	Leaderboard	0x4		C>S	core	client	
+0xC7	PlayerUpdateManagedPosition	*		*	L12	family	LandmarkEmulator.Protocol/Zone/Messages/PlayerUpdateManagedPosition/PlayerUpdateManagedPosition.cs,LandmarkEmulator.WorldServer/Network/Handlers/Core/PlayerUpdateManagedPositionHandler.cs
+0xC7	PlayerUpdateManagedPosition	-	PlayerUpdateManagedPosition	C>S	L12	client	
+0xC9	PlayerUpdateVehicleWeapon	*		*	core	family	
+0xC9	PlayerUpdateVehicleWeapon	-	PlayerUpdateVehicleWeapon	C>S	core	client	
+0xCA	ProfileStats	*		*	core	family	
+0xCA	ProfileStats	0x0	GetPlayerProfileStats	-	core	client	
+0xCA	ProfileStats	0x1	GetZonePlayerProfileStats	-	core	client	
+0xCA	ProfileStats	0x2	PlayerProfileStats	-	core	client	
+0xCA	ProfileStats	0x3	ZonePlayerProfileStats	-	core	client	
+0xCA	ProfileStats	0x4	UpdatePlayerLeaderboards	-	core	client	
+0xCA	ProfileStats	0x5	UpdatePlayerLeaderboardsReply	-	core	client	
+0xCA	ProfileStats	0x6	GetLeaderboard	C>S	core	client	
+0xCA	ProfileStats	0x7	Leaderboard	-	core	client	
+0xCA	ProfileStats	0x8	GetPlayerLeaderboardRow	C>S	core	client	
+0xCA	ProfileStats	0x9	PlayerLeaderboardRow	-	core	client	
+0xCA	ProfileStats	0xA	GetZoneCharacterStats	-	core	client	
+0xCA	ProfileStats	0xB	ZoneCharacterStats	-	core	client	
+0xCB	Equipment	*		*	L10	family	LandmarkEmulator.Protocol/Zone/Messages/Equipment/EquipmentSlotMessages.cs,LandmarkEmulator.WorldServer/Game/Entities/Player.Appearance.cs,LandmarkEmulator.WorldServer/Game/Npc/CreatureWeapons.cs
+0xCB	Equipment	0x0		S>C	L10	client	
+0xCB	Equipment	0x1	SetCharacterEquipment	-	L10	client	
+0xCB	Equipment	0x2	EquipmentSetCharacterEquipmentSlotWire	S>C	L10	client	LandmarkEmulator.Protocol/Zone/Messages/Equipment/EquipmentSlotMessages.cs,LandmarkEmulator.WorldServer/Game/Entities/Player.Appearance.cs,LandmarkEmulator.WorldServer/Game/Npc/CreatureWeapons.cs
+0xCB	Equipment	0x3	EquipmentUnsetCharacterEquipmentSlotWire	S>C	L10	client	LandmarkEmulator.Protocol/Zone/Messages/Equipment/EquipmentSlotMessages.cs,LandmarkEmulator.WorldServer/Game/Entities/Player.Appearance.cs
+0xCB	Equipment	0x4	SetCharacterEquipmentSlots	-	L10	client	
+0xCC	DefinitionFilters	*		*	core	family	
+0xCD	GetRespawnLocations	*		*	core	family	
+0xCD	GetRespawnLocations	-	GetRespawnLocations	C>S	core	client	
+0xCE	WallOfData	*		*	L12	family	LandmarkEmulator.WorldServer/Game/Operations/Telemetry.cs
+0xCE	WallOfData	0x0	Invalid	-	L12	client	
+0xCE	WallOfData	0x1	Generic	-	L12	client	
+0xCE	WallOfData	0x2	PlayerKeyboard	C>S	L12	client	
+0xCE	WallOfData	0x3	ClickMove	-	L12	client	
+0xCE	WallOfData	0x4	UIEvent	C>S	L12	client	
+0xCE	WallOfData	0x5	ClientSystemInfo	-	L12	client	
+0xCE	WallOfData	0x6	VoiceChatEvent	C>S	L12	client	
+0xCE	WallOfData	0x7	MarketingStatistics	-	L12	client	
+0xCE	WallOfData	0x8	MarketplaceEvent	C>S	L12	client	
+0xCE	WallOfData	0x9	RetrievePurchaseHistoryRequest	-	L12	client	
+0xCE	WallOfData	0xA	RetrievePurchaseHistoryReply	-	L12	client	
+0xCF	ThrustPad	*		*	core	family	
+0xCF	ThrustPad	0x3		C>S	core	client	
+0xD0	ClientInGamePurchase	*		*	L8	family	LandmarkEmulator.Protocol/Zone/Messages/ClientInGamePurchase/ClientInGamePurchase.cs,LandmarkEmulator.WorldServer/Network/Handlers/Economy/ClientInGamePurchaseHandler.cs
+0xD0	ClientInGamePurchase	-	InGamePurchase	C>S	L8	client	
+0xD1	Missions	*		*	core	family	
+0xD1	Missions	0x0		S>C	core	client	
+0xD1	Missions	0x1		C>S	core	client	
+0xD2	Effects	*		*	core	family	
+0xD3	RewardBuffs	*		*	core	family	
+0xD3	RewardBuffs	0x1	RewardBuffs	-	core	client	
+0xD3	RewardBuffs	0x2	WorldToZoneRewardBuffs	-	core	client	
+0xD3	RewardBuffs	0x3	AddBonus	-	core	client	
+0xD3	RewardBuffs	0x4	RemoveBonus	-	core	client	
+0xD3	RewardBuffs	0x5	IdGiveRewardToPlayer	-	core	client	
+0xD5	Deployable	*		*	core	family	
+0xD5	Deployable	0x1	DeployablePlace	-	core	client	
+0xD5	Deployable	0x2	DeployableRemove	-	core	client	
+0xD5	Deployable	0x3	DeployablePickup	-	core	client	
+0xD5	Deployable	0x4	DeployableActionResponse	-	core	client	
+0xD6	Security	*		*	core	family	
+0xD6	Security	-	Security	S>C	core	client	
+0xDC	HudManager	*		*	L12	family	LandmarkEmulator.WorldServer/Game/ClientUi/RightClickMenus.cs,LandmarkEmulator.WorldServer/Network/Handlers/ClientUi/HudManagerHandler.cs
+0xDC	HudManager	0x1		C>S	L12	client	
+0xDC	HudManager	0x2		S>C	L12	client	LandmarkEmulator.WorldServer/Game/ClientUi/RightClickMenus.cs
+0xDD	ClientPcData	*		*	L12	family	LandmarkEmulator.Protocol/Zone/Messages/ClientPcData/PlayerFilterUpdate.cs,LandmarkEmulator.WorldServer/Network/Handlers/ClientUi/ClientPcDataHandler.cs
+0xDD	ClientPcData	0x1		C>S	L12	client	
+0xDD	ClientPcData	0x2		C>S	L12	client	
+0xDD	ClientPcData	0x4	PlayerFilterUpdate	C>S	L12	client	LandmarkEmulator.Protocol/Zone/Messages/ClientPcData/PlayerFilterUpdate.cs
+0xDE	AcquireTimers	*		*	core	family	
+0xDE	AcquireTimers	0x0		S>C	core	client	
+0xDF	UpdateGuildTag	*		*	L1b	family	LandmarkEmulator.WorldServer/Game/Social/GuildTags.cs
+0xDF	UpdateGuildTag	-	UpdateGuildTag	S>C	L1b	client	
+0xE0	LoginQueueStatus	*		*	L11	family	LandmarkEmulator.WorldServer/Game/World/TravelQueue.cs
+0xE0	LoginQueueStatus	0x0		S>C	L11	client	
+0xE1	ServerPopulationInfo	*		*	core	family	
+0xE1	ServerPopulationInfo	-	ServerPopulationInfo	S>C	core	client	
+0xE3	PlayerUpdateVehicleCollision	*		*	core	family	
+0xE3	PlayerUpdateVehicleCollision	-	PlayerUpdateVehicleCollision	C>S	core	client	
+0xE4	PlayerStop	*		*	core	family	
+0xE4	PlayerStop	-	PlayerStop	S>C	core	client	
+0xE5	Currency	*		*	core	family	
+0xE5	Currency	0x0		S>C	core	client	
+0xE5	Currency	0x1	SetCurrencyDiscount	-	core	client	
+0xE5	Currency	0x2	SetCurrencyRateTier	-	core	client	
+0xE6	Items	*		*	core	family	
+0xE6	Items	0x0		C>S	core	client	
+0xE6	Items	0x0		S>C	core	client	
+0xE6	Items	0x1	SetItemTimerManager	C>S	core	client	
+0xE6	Items	0x2	SetItemLockTimer	-	core	client	
+0xE6	Items	0x3	SetItemLineTimers	-	core	client	
+0xE6	Items	0x4	SetItemTrialLockTimer	-	core	client	
+0xE6	Items	0x5	SetItemLineTrialTimers	-	core	client	
+0xE6	Items	0x6	AddItemLineTimer	-	core	client	
+0xE6	Items	0x7	RequestTrialItemLine	-	core	client	
+0xE7	PlayerUpdateAttachObject	*		*	core	family	
+0xE7	PlayerUpdateAttachObject	-	PlayerUpdateAttachObject	C>S	core	client	
+0xE8	PlayerUpdateDetachObject	*		*	core	family	
+0xE8	PlayerUpdateDetachObject	-	PlayerUpdateDetachObject	C>S	core	client	
+0xE9	ClientSettings	*		*	L12	family	LandmarkEmulator.WorldServer/Game/Sessions/ZoneIn.cs
+0xE9	ClientSettings	-	ClientSettings	S>C	L12	client	
+0xEA	AreaDefinition	*		*	L6	family	LandmarkEmulator.WorldServer/Game/Games/AreaDefinitions.cs,LandmarkEmulator.WorldServer/Network/Handlers/Games/AreaDefinitionHandler.cs
+0xEA	AreaDefinition	0x1	AreaDefinitionSetDefinitions	S>C	L6	client	LandmarkEmulator.WorldServer/Game/Games/AreaDefinitions.cs
+0xEA	AreaDefinition	0x2	AreaDefinitionTransferShape	C>S	L6	client	LandmarkEmulator.WorldServer/Game/Games/AreaDefinitions.cs,LandmarkEmulator.WorldServer/Network/Handlers/Games/AreaDefinitionHandler.cs
+0xEA	AreaDefinition	0x3	AreaDefinitionUpdateDefinition	C>S	L6	client	LandmarkEmulator.WorldServer/Game/Games/AreaDefinitions.cs,LandmarkEmulator.WorldServer/Network/Handlers/Games/AreaDefinitionHandler.cs
+0xEA	AreaDefinition	0x4	AreaDefinitionRemoveDefinition	C>S	L6	client	LandmarkEmulator.WorldServer/Game/Games/AreaDefinitions.cs,LandmarkEmulator.WorldServer/Network/Handlers/Games/AreaDefinitionHandler.cs
+0xEA	AreaDefinition	0x5	AreaDefinitionSaveUndoDetails	-	L6	client	
+0xEA	AreaDefinition	0x6	AreaDefinitionRequestResponse	S>C	L6	client	LandmarkEmulator.WorldServer/Game/Games/AreaDefinitions.cs
+0xEA	AreaDefinition	0x7	AreaDefinitionCreateTriggerAreaRequest	C>S	L6	client	LandmarkEmulator.WorldServer/Game/Games/AreaDefinitions.cs,LandmarkEmulator.WorldServer/Network/Handlers/Games/AreaDefinitionHandler.cs
+0xEA	AreaDefinition	0x7	AreaDefinitionCreateTriggerAreaRequest	S>C	L6	client	LandmarkEmulator.WorldServer/Game/Games/AreaDefinitions.cs
+0xEA	AreaDefinition	0x8	AreaDefinitionCreateTriggerAreaResponse	S>C	L6	client	LandmarkEmulator.WorldServer/Game/Games/AreaDefinitions.cs
+0xEC	TerrainCell	*		*	L7	family	LandmarkEmulator.Parser/CaptureSessionParser.cs,LandmarkEmulator.Protocol/Zone/Messages/TerrainCell/TerrainCellClientCellRequest.cs,LandmarkEmulator.Protocol/Zone/Messages/TerrainCell/TerrainCellPendingRequestTimeout.cs,LandmarkEmulator.Protocol/Zone/Messages/TerrainCell/TerrainCellUpToDateCells.cs,LandmarkEmulator.WorldServer/Game/Construction/Building.cs,LandmarkEmulator.WorldServer/Game/Operations/DevCommands.Debug.cs,LandmarkEmulator.WorldServer/Game/Terrain/VeinOverlay.cs,LandmarkEmulator.WorldServer/Game/Terrain/ZoneTerrain.cs,LandmarkEmulator.WorldServer/Network/Handlers/Terrain/TerrainHandler.cs,LandmarkEmulator.WorldServer/Network/WorldSession.Network.cs
+0xEC	TerrainCell	0x0	None	-	L7	client	
+0xEC	TerrainCell	0x1	TerrainCellClientCellRequest	C>S	L7	client	LandmarkEmulator.Protocol/Zone/Messages/TerrainCell/TerrainCellClientCellRequest.cs,LandmarkEmulator.WorldServer/Network/Handlers/Terrain/TerrainHandler.cs
+0xEC	TerrainCell	0x1	TerrainCellClientCellRequest	S>C	L7	client	LandmarkEmulator.Protocol/Zone/Messages/TerrainCell/TerrainCellClientCellRequest.cs
+0xEC	TerrainCell	0x2	TerrainCellPendingRequestTimeout	C>S	L7	client	LandmarkEmulator.Protocol/Zone/Messages/TerrainCell/TerrainCellPendingRequestTimeout.cs,LandmarkEmulator.WorldServer/Network/Handlers/Terrain/TerrainHandler.cs
+0xEC	TerrainCell	0x3	TerrainCellClientCellUpdateResponse	S>C	L7	client	LandmarkEmulator.WorldServer/Game/Construction/Building.cs
+0xEC	TerrainCell	0x4	TerrainCellUpToDateCells	S>C	L7	client	LandmarkEmulator.Protocol/Zone/Messages/TerrainCell/TerrainCellUpToDateCells.cs,LandmarkEmulator.WorldServer/Network/Handlers/Terrain/TerrainHandler.cs
+0xEC	TerrainCell	0x5	TerrainCellCellsUpdate	S>C	L7	client	LandmarkEmulator.WorldServer/Game/Operations/DevCommands.Debug.cs,LandmarkEmulator.WorldServer/Game/Terrain/ZoneTerrain.cs,LandmarkEmulator.WorldServer/Network/Handlers/Terrain/TerrainHandler.cs
+0xEC	TerrainCell	0x6	TerrainCellMaterialChangeInfo	S>C	L7	client	
+0xEC	TerrainCell	0x7	TerrainCellCellBlockDamage	S>C	L7	client	LandmarkEmulator.WorldServer/Game/Operations/DevCommands.Debug.cs
+0xEC	TerrainCell	0x8	TerrainCellResetAllCells	C>S	L7	client	
+0xEC	TerrainCell	0x9	TerrainCellResetTemporaryCells	C>S	L7	client	
+0xEC	TerrainCell	0xA	TerrainCellModifiedCellManifest	S>C	L7	client	LandmarkEmulator.EnvServer.Core/Terrain/IEnvironmentServer.cs,LandmarkEmulator.EnvServer.Core/Terrain/TerrainStore.cs,LandmarkEmulator.Parser/CaptureSessionParser.cs,LandmarkEmulator.WorldServer/Game/Sessions/ZoneIn.cs,LandmarkEmulator.WorldServer/Game/Terrain/ZoneTerrain.cs,LandmarkEmulator.WorldServer/Network/WorldSession.Network.cs
+0xEC	TerrainCell	0xB	TerrainCellModifiedCellManifestUpdate	S>C	L7	client	LandmarkEmulator.WorldServer/Game/Terrain/ZoneTerrain.cs
+0xEC	TerrainCell	0xC	TerrainCellZoneProcessingComplete	S>C	L7	client	LandmarkEmulator.EnvServer.Core/Terrain/TerrainStore.cs,LandmarkEmulator.WorldServer/Game/Operations/DevCommands.Debug.cs
+0xEC	TerrainCell	0xD	TerrainCellAdminSetBotValues	-	L7	client	
+0xEC	TerrainCell	0xE	TerrainCellAdminEnableMaterialVeins	-	L7	client	
+0xEC	TerrainCell	0xF	TerrainCellAdminResetMaterialVeins	-	L7	client	
+0xEC	TerrainCell	0x10	TerrainCellDetectVeins	S>C	L7	client	LandmarkEmulator.WorldServer/Game/Terrain/VeinOverlay.cs
+0xEC	TerrainCell	0x11	TerrainCellEndDetectVeins	S>C	L7	client	LandmarkEmulator.WorldServer/Game/Terrain/VeinOverlay.cs
+0xED	Prop	*		*	L3	family	LandmarkEmulator.Definitions/Captures/CapturedDumps.cs,LandmarkEmulator.WorldServer/Game/Fixtures/PropSettings.cs,LandmarkEmulator.WorldServer/Game/Fixtures/Props.Create.cs,LandmarkEmulator.WorldServer/Game/Fixtures/Props.Network.cs,LandmarkEmulator.WorldServer/Game/Fixtures/Props.Permissions.cs,LandmarkEmulator.WorldServer/Game/Fixtures/Props.Placement.cs,LandmarkEmulator.WorldServer/Game/Fixtures/Props.Removal.cs,LandmarkEmulator.WorldServer/Game/Fixtures/Props.Text.cs,LandmarkEmulator.WorldServer/Game/Sessions/ZoneIn.cs,LandmarkEmulator.WorldServer/Network/Handlers/Fixtures/PropHandler.cs
+0xED	Prop	0x0		S>C	L3	client	
+0xED	Prop	0x1	Access	C>S	L3	client	LandmarkEmulator.WorldServer/Network/Handlers/Fixtures/PropHandler.cs
+0xED	Prop	0x2	AccessReply	S>C	L3	client	
+0xED	Prop	0x3	Save	C>S	L3	client	LandmarkEmulator.WorldServer/Network/Handlers/Fixtures/PropHandler.cs
+0xED	Prop	0x4	SaveReply	S>C	L3	client	
+0xED	Prop	0x5	PickUp	C>S	L3	client	LandmarkEmulator.WorldServer/Game/Fixtures/Props.Removal.cs,LandmarkEmulator.WorldServer/Network/Handlers/Fixtures/PropHandler.cs
+0xED	Prop	0x6	PickUpReply	S>C	L3	client	
+0xED	Prop	0x7	Delete	C>S	L3	client	LandmarkEmulator.WorldServer/Game/Fixtures/Props.Removal.cs,LandmarkEmulator.WorldServer/Network/Handlers/Fixtures/PropHandler.cs
+0xED	Prop	0x8	DeleteReply	S>C	L3	client	
+0xED	Prop	0x9	RequestList	C>S	L3	client	LandmarkEmulator.Protocol/Zone/Records/Definitions/Props/PropBaseList.cs,LandmarkEmulator.WorldServer/Network/Handlers/Fixtures/PropHandler.cs
+0xED	Prop	0xA	ListReply	S>C	L3	client	LandmarkEmulator.Definitions/Captures/CapturedDumps.cs,LandmarkEmulator.Definitions/Captures/DefinitionPackets.cs,LandmarkEmulator.Definitions/Kinds/Fixtures/PropKinds.cs,LandmarkEmulator.Protocol/Zone/Records/Definitions/Props/PropBaseEntry.cs,LandmarkEmulator.Protocol/Zone/Records/Definitions/Props/PropBaseList.cs,LandmarkEmulator.WorldServer/Game/Content/Defs.cs,LandmarkEmulator.WorldServer/Game/Fixtures/Props.cs,LandmarkEmulator.WorldServer/Game/Sessions/ZoneIn.cs
+0xED	Prop	0xB	VolumeListReply	S>C	L3	client	
+0xED	Prop	0xC	PropProcessorStateNotification	C>S	L3	client	LandmarkEmulator.WorldServer/Network/Handlers/Fixtures/PropHandler.cs
+0xED	Prop	0xD	PropProcessorStateReplication	S>C	L3	client	
+0xED	Prop	0xE	BulkCreate	-	L3	client	
+0xED	Prop	0xF	Duplicate	C>S	L3	client	LandmarkEmulator.WorldServer/Game/Fixtures/Props.Create.cs,LandmarkEmulator.WorldServer/Game/Fixtures/Props.cs,LandmarkEmulator.WorldServer/Network/Handlers/Fixtures/PropHandler.cs
+0xED	Prop	0x10	UndoRedoNotification	S>C	L3	client	LandmarkEmulator.WorldServer/Game/Construction/Building.cs,LandmarkEmulator.WorldServer/Game/Fixtures/Props.Create.cs
+0xED	Prop	0x11	MultiPropPlacementPreview	-	L3	client	
+0xED	Prop	0x12	PlacePropById	C>S	L3	client	LandmarkEmulator.WorldServer/Game/Fixtures/Props.Placement.cs,LandmarkEmulator.WorldServer/Network/Handlers/Fixtures/PropHandler.cs
+0xED	Prop	0x13	UpdatePropTextRequest	C>S	L3	client	LandmarkEmulator.WorldServer/Game/Fixtures/Props.Text.cs,LandmarkEmulator.WorldServer/Game/Fixtures/Props.cs,LandmarkEmulator.WorldServer/Game/Games/StoryTools.cs,LandmarkEmulator.WorldServer/Network/Handlers/Fixtures/PropHandler.cs
+0xED	Prop	0x14	EditPropTextRequest	C>S	L3	client	LandmarkEmulator.WorldServer/Game/Fixtures/Props.Text.cs,LandmarkEmulator.WorldServer/Network/Handlers/Fixtures/PropHandler.cs
+0xED	Prop	0x15	EditPropTextReply	S>C	L3	client	
+0xED	Prop	0x16	SetTintRequest	C>S	L3	client	LandmarkEmulator.WorldServer/Game/Fixtures/Props.Edit.cs,LandmarkEmulator.WorldServer/Network/Handlers/Fixtures/PropHandler.cs
+0xED	Prop	0x17	AvailableTintsReply	S>C	L3	client	LandmarkEmulator.Definitions/Captures/CapturedDumps.cs,LandmarkEmulator.Definitions/Captures/DefinitionPackets.cs,LandmarkEmulator.Definitions/Kinds/Fixtures/PropKinds.cs,LandmarkEmulator.Protocol/Zone/Records/Definitions/Props/PropTintGroup.cs,LandmarkEmulator.Protocol/Zone/Records/Definitions/Props/PropTintPalette.cs,LandmarkEmulator.Protocol/Zone/Records/Definitions/Props/PropTintValue.cs,LandmarkEmulator.WorldServer/Game/Content/Defs.cs,LandmarkEmulator.WorldServer/Game/Fixtures/Props.cs
+0xED	Prop	0x18	AvailableTintsRequest	C>S	L3	client	LandmarkEmulator.WorldServer/Network/Handlers/Fixtures/PropHandler.cs
+0xED	Prop	0x19	SetPropName	C>S	L3	client	LandmarkEmulator.WorldServer/Game/Fixtures/Props.Edit.cs,LandmarkEmulator.WorldServer/Game/Fixtures/Props.cs,LandmarkEmulator.WorldServer/Game/Games/StoryTools.cs,LandmarkEmulator.WorldServer/Game/Operations/DevCommands.Building.cs,LandmarkEmulator.WorldServer/Network/Handlers/Fixtures/PropHandler.cs
+0xED	Prop	0x1A	SetPropEnable	C>S	L3	client	LandmarkEmulator.WorldServer/Game/Fixtures/Props.Edit.cs,LandmarkEmulator.WorldServer/Game/Fixtures/Props.cs,LandmarkEmulator.WorldServer/Network/Handlers/Fixtures/PropHandler.cs
+0xED	Prop	0x1B	EditSettingsRequest	C>S	L3	client	LandmarkEmulator.WorldServer/Game/Fixtures/PropSettings.cs,LandmarkEmulator.WorldServer/Game/Games/InstancedGames.Editor.cs,LandmarkEmulator.WorldServer/Network/Handlers/Fixtures/PropHandler.cs
+0xED	Prop	0x1C	EditSettingsReply	S>C	L3	client	
+0xED	Prop	0x1D	NpcDialogResponse	C>S	L3	client	LandmarkEmulator.WorldServer/Game/Fixtures/Interactions.cs,LandmarkEmulator.WorldServer/Network/Handlers/Fixtures/PropHandler.cs
+0xEE	Projectile	*		*	L9	family	LandmarkEmulator.WorldServer/Game/Combat/Projectiles.cs
+0xEE	Projectile	-	ProjectileBase	S>C	L9	client	
+0xEE	Projectile	0x1		S>C	L9	client	
+0xEE	Projectile	0x2		S>C	L9	client	
+0xEE	Projectile	0x3		S>C	L9	client	
+0xEF	PlacedEffect	*		*	core	family	
+0xEF	PlacedEffect	0x1		S>C	core	client	
+0xEF	PlacedEffect	0x2		S>C	core	client	
+0xEF	PlacedEffect	0x3		S>C	core	client	
+0xF0	Template	*		*	L7	family	LandmarkEmulator.WorldServer/Game/Construction/DesignMaterials.cs,LandmarkEmulator.WorldServer/Game/Construction/TemplateInstances.cs,LandmarkEmulator.WorldServer/Game/Construction/Templates.cs,LandmarkEmulator.WorldServer/Network/Handlers/Construction/TemplateHandler.cs
+0xF0	Template	0x1		C>S	L7	client	
+0xF0	Template	0x3		S>C	L7	client	
+0xF0	Template	0x4		C>S	L7	client	
+0xF0	Template	0x5		S>C	L7	client	
+0xF0	Template	0x6		C>S	L7	client	
+0xF0	Template	0x7		S>C	L7	client	
+0xF0	Template	0xA		C>S	L7	client	
+0xF0	Template	0xB		S>C	L7	client	
+0xF0	Template	0xC		S>C	L7	client	
+0xF0	Template	0x11		S>C	L7	client	
+0xF0	Template	0x12		C>S	L7	client	
+0xF0	Template	0x13		S>C	L7	client	
+0xF0	Template	0x1B		C>S	L7	client	LandmarkEmulator.WorldServer/Game/Construction/DesignItems.cs,LandmarkEmulator.WorldServer/Game/Operations/DevCommands.Building.cs
+0xF0	Template	0x1D		C>S	L7	client	LandmarkEmulator.WorldServer/Game/Operations/DevCommands.Building.cs
+0xF0	Template	0x1E		S>C	L7	client	
+0xF0	Template	0x1F		C>S	L7	client	
+0xF1	ClientFacialAnim	*		*	core	family	
+0xF1	ClientFacialAnim	0x0		C>S	core	client	
+0xF2	ZoneProximityFacialAnim	*		*	core	family	
+0xF2	ZoneProximityFacialAnim	-	ZoneProximityFacialAnim	S>C	core	client	
+0xF3	ClientFacialAnimSettings	*		*	core	family	
+0xF3	ClientFacialAnimSettings	-	ClientFacialAnimSettings	C>S	core	client	
+0xF4	VoxelConstruction	*		*	L7	family	LandmarkEmulator.WorldServer/Game/Construction/Building.cs,LandmarkEmulator.WorldServer/Game/Construction/BuildingClipboard.cs,LandmarkEmulator.WorldServer/Game/Terrain/ZoneTerrain.cs,LandmarkEmulator.WorldServer/Network/Handlers/Construction/VoxelConstructionHandler.cs
+0xF4	VoxelConstruction	0x0	AddTemporaryBlockRequest	C>S	L7	client	
+0xF4	VoxelConstruction	0x1	ApplyDiffRequest	S>C	L7	client	
+0xF4	VoxelConstruction	0x2	ClientSelectionAreaRequest	S>C	L7	client	
+0xF4	VoxelConstruction	0x3	ClientUndoRedoRequest	C>S	L7	client	
+0xF4	VoxelConstruction	0x4	OwnershipRequest	C>S	L7	client	
+0xF4	VoxelConstruction	0x5	OffGridPasteClientRequest	S>C	L7	client	
+0xF4	VoxelConstruction	0x6	ClipboardData	S>C	L7	client	
+0xF4	VoxelConstruction	0x7	Response	S>C	L7	client	
+0xF4	VoxelConstruction	0x8	UnknownPropList	S>C	L7	client	
+0xF4	VoxelConstruction	0x9	MissingPropList	S>C	L7	client	
+0xF4	VoxelConstruction	0xA	ResponseObserved	S>C	L7	client	LandmarkEmulator.WorldServer/Game/Construction/Building.cs
+0xF4	VoxelConstruction	0xB	AdminForceInstancesSetting	-	L7	client	
+0xF4	VoxelConstruction	0xC	HealClaimRequest	-	L7	client	
+0xF4	VoxelConstruction	0xD	PasteClaimAreaRequest	-	L7	client	
+0xF4	VoxelConstruction	0xE	DeleteClaimAreaRequest	-	L7	client	
+0xF4	VoxelConstruction	0xF	ZoneSelectionAreaRequest	-	L7	client	
+0xF4	VoxelConstruction	0x10	UndoRedoRequest	-	L7	client	
+0xF4	VoxelConstruction	0x11	RemoveUndoById	-	L7	client	
+0xF4	VoxelConstruction	0x12	ZoneRequestFailedCellList	-	L7	client	
+0xF4	VoxelConstruction	0x13	OffGridPasteZoneRequest	-	L7	client	
+0xF4	VoxelConstruction	0x14	ExportContestClaimRequest	-	L7	client	
+0xF4	VoxelConstruction	0x15	EnvServerResponse	-	L7	client	
+0xF4	VoxelConstruction	0x16	OwnershipUpToDateResponse	S>C	L7	client	
+0xF4	VoxelConstruction	0x17	OwnershipDataResponse	S>C	L7	client	
+0xF4	VoxelConstruction	0x18	SpawnExportedTemplateRequest	-	L7	client	
+0xF4	VoxelConstruction	0x19	DespawnExportedTemplateRequest	-	L7	client	
+0xF4	VoxelConstruction	0x1A	ExportContestClaimResponse	-	L7	client	
+0xF4	VoxelConstruction	0x1B	DisplayMessage	S>C	L7	client	LandmarkEmulator.WorldServer/Game/Terrain/ZoneTerrain.cs
+0xF5	Palette	*		*	L7	family	LandmarkEmulator.WorldServer/Game/Construction/Palettes.cs,LandmarkEmulator.WorldServer/Network/Handlers/Construction/PaletteHandler.cs
+0xF5	Palette	0x1		C>S	L7	client	
+0xF5	Palette	0x2		C>S	L7	client	
+0xF5	Palette	0x3		C>S	L7	client	
+0xF5	Palette	0x4		C>S	L7	client	
+0xF5	Palette	0x7		C>S	L7	client	
+0xF6	CharacterSelectSessionRequest	*		*	L12	family	LandmarkEmulator.Protocol/Zone/Messages/CharacterSelectSession/CharacterSelectSession.cs,LandmarkEmulator.WorldServer/Network/Handlers/Sessions/CharacterSelectHandler.cs
+0xF6	CharacterSelectSessionRequest	-		C>S	L12	client	
+0xF6	CharacterSelectSessionRequest	0xFFFFFFFE		C>S	L12	client	
+0xF7	CharacterSelectSessionResponse	*		*	L12	family	LandmarkEmulator.Protocol/Zone/Messages/CharacterSelectSession/CharacterSelectSession.cs,LandmarkEmulator.WorldServer/Game/Operations/Shutdown.cs,LandmarkEmulator.WorldServer/Game/WorldChannel/LocalWorldChannelService.cs
+0xF7	CharacterSelectSessionResponse	-	CharacterSelectSessionResponse	S>C	L12	client	
+0xF8	Mail	*		*	L1b	family	LandmarkEmulator.WorldServer/Game/Operations/DevCommands.Debug.cs,LandmarkEmulator.WorldServer/Game/Social/ISocialService.cs,LandmarkEmulator.WorldServer/Game/Social/LocalSocialService.cs,LandmarkEmulator.WorldServer/Game/Social/Mail.cs,LandmarkEmulator.WorldServer/Game/Social/RemoteMail.cs,LandmarkEmulator.WorldServer/Game/Social/RemoteSocialService.cs,LandmarkEmulator.WorldServer/Network/Handlers/Social/MailHandler.cs
+0xF8	Mail	0x0	None	-	L1b	client	
+0xF8	Mail	0x1	ComposeRequest	C>S	L1b	client	
+0xF8	Mail	0x2	ComposeRequestStage2	-	L1b	client	
+0xF8	Mail	0x3	ComposeRequestStage3	-	L1b	client	
+0xF8	Mail	0x4	DeveloperMailPlayer	-	L1b	client	
+0xF8	Mail	0x5	ComposeResponse	S>C	L1b	client	
+0xF8	Mail	0x6	ComposeResponseReturnAttachments	-	L1b	client	
+0xF8	Mail	0x7	InboxListRequest	C>S	L1b	client	
+0xF8	Mail	0x8	InboxListResponse	S>C	L1b	client	
+0xF8	Mail	0x9	ReadMsgRequest	C>S	L1b	client	
+0xF8	Mail	0xA	ReadMsgResponse	S>C	L1b	client	
+0xF8	Mail	0xB	DeleteMsgRequest	C>S	L1b	client	
+0xF8	Mail	0xC	DeleteMsgResponse	S>C	L1b	client	
+0xF8	Mail	0xD	ClearInboxRequest	-	L1b	client	
+0xF8	Mail	0xE	ClearInboxResponse	S>C	L1b	client	
+0xF8	Mail	0xF	NewMailInboxNotification	S>C	L1b	client	
+0xF8	Mail	0x10	ConsumeAttachmentRequest	C>S	L1b	client	
+0xF8	Mail	0x11	ConsumeAttachmentResponse	S>C	L1b	client	
+0xF8	Mail	0x12	ConsumeAttachmentZoneRequest	-	L1b	client	
+0xF8	Mail	0x13	ConsumeAttachmentZoneResponse	-	L1b	client	
+0xF8	Mail	0x14	EnableWindow	S>C	L1b	client	
+0xF8	Mail	0x15	AttachItemToComposeRequest	C>S	L1b	client	
+0xF8	Mail	0x16	AttachItemToComposeResponse	S>C	L1b	client	
+0xF8	Mail	0x17	System	-	L1b	client	
+0xF9	Claims	*		*	L2	family	LandmarkEmulator.WorldServer/Game/Economy/Contests.cs,LandmarkEmulator.WorldServer/Game/Fixtures/PropLimits.cs,LandmarkEmulator.WorldServer/Game/Sites/ClaimInventory.cs,LandmarkEmulator.WorldServer/Game/Sites/Claims.Adventure.cs,LandmarkEmulator.WorldServer/Game/Sites/Claims.Lifecycle.cs,LandmarkEmulator.WorldServer/Game/Sites/Claims.Network.cs,LandmarkEmulator.WorldServer/Game/Sites/Claims.Permissions.cs,LandmarkEmulator.WorldServer/Game/Sites/Claims.Placement.cs,LandmarkEmulator.WorldServer/Game/Sites/Claims.Settings.cs,LandmarkEmulator.WorldServer/Game/Sites/Claims.Upkeep.cs,LandmarkEmulator.WorldServer/Game/WorldChannel/RemoteCommerceService.cs,LandmarkEmulator.WorldServer/Network/Handlers/Sites/ClaimsHandler.cs
+0xF9	Claims	-	ClaimsBase	C>S	L2	client	
+0xF9	Claims	0x1	SendAllClaimBasicInfo	S>C	L2	client	
+0xF9	Claims	0x2	UpdateClaimBasicInfo	S>C	L2	client	
+0xF9	Claims	0x3		S>C	L2	client	
+0xF9	Claims	0x4	UpdateClaimsAOI	S>C	L2	client	
+0xF9	Claims	0x5	UpdateClaimInfo	S>C	L2	client	
+0xF9	Claims	0x6	PlaceClaimResponse	S>C	L2	client	
+0xF9	Claims	0x7	PlaceClaimComplete	S>C	L2	client	
+0xF9	Claims	0x8	ClaimManagmentData	S>C	L2	client	
+0xF9	Claims	0x9	EditClaimItemData	S>C	L2	client	
+0xF9	Claims	0xA	UpkeepManagmentData	S>C	L2	client	
+0xF9	Claims	0xB	UpkeepReminder	-	L2	client	
+0xF9	Claims	0xC	UpkeepBankAddFundsResponse	S>C	L2	client	
+0xF9	Claims	0xD	SendInventoryDetails	S>C	L2	client	LandmarkEmulator.WorldServer/Game/Sites/ClaimInventory.cs
+0xF9	Claims	0xE	ClaimConfirmMoveItemToPlayer	-	L2	client	
+0xF9	Claims	0xF	SendClaimsByOwner	S>C	L2	client	
+0xF9	Claims	0x10		S>C	L2	client	LandmarkEmulator.WorldServer/Game/Sites/Claims.Permissions.cs
+0xF9	Claims	0x11	RecievePropExclusionArea	S>C	L2	client	
+0xF9	Claims	0x12	LostClaimServerConnection	S>C	L2	client	LandmarkEmulator.WorldServer/Game/Sites/Claims.Network.cs
+0xF9	Claims	0x13	SnapshotSaveConfirmRequest	S>C	L2	client	
+0xF9	Claims	0x14	SnapshotSaveResponse	S>C	L2	client	
+0xF9	Claims	0x15	SnapshotRestoreConfirmRequest	S>C	L2	client	
+0xF9	Claims	0x16	SnapshotRestoreResponse	S>C	L2	client	
+0xF9	Claims	0x17	InstancedGameUpdate	-	L2	client	
+0xF9	Claims	0x18	SubmitContestEntryResults	S>C	L2	client	
+0xF9	Claims	0x19	RequestAllClaimBasicInfo	C>S	L2	client	
+0xF9	Claims	0x1A	PlaceClaimRequest	C>S	L2	client	
+0xF9	Claims	0x1B	PlaceClaimConfirm	C>S	L2	client	
+0xF9	Claims	0x1C	RequestClaimManagmentData	C>S	L2	client	
+0xF9	Claims	0x1E	RequestEditClaimItemData	C>S	L2	client	
+0xF9	Claims	0x1F	SubmitEditClaimItemData	-	L2	client	
+0xF9	Claims	0x20	RequestUpkeepManagmentData	C>S	L2	client	LandmarkEmulator.WorldServer/Network/Handlers/Sites/ClaimsHandler.cs
+0xF9	Claims	0x21	SubmitUpkeepManagmentData	-	L2	client	
+0xF9	Claims	0x22	UpkeepBankAddFundsRequest	C>S	L2	client	
+0xF9	Claims	0x23	ClaimRequestMoveItemToPlayer	C>S	L2	client	LandmarkEmulator.WorldServer/Game/Sites/ClaimInventory.cs
+0xF9	Claims	0x24	CreateGroup	C>S	L2	client	
+0xF9	Claims	0x25	MoveItemToGroup	C>S	L2	client	
+0xF9	Claims	0x26	Ungroup	-	L2	client	
+0xF9	Claims	0x27	RequestClaimsByOwner	C>S	L2	client	
+0xF9	Claims	0x28	SubmitBasicPermissionsData	-	L2	client	
+0xF9	Claims	0x2A	SetItemName	C>S	L2	client	
+0xF9	Claims	0x2B	SetItemDescription	C>S	L2	client	
+0xF9	Claims	0x2C	SetTagString	C>S	L2	client	
+0xF9	Claims	0x2D	SetItemBasicPermissions	C>S	L2	client	
+0xF9	Claims	0x2E	SetItemIndividualPermission	C>S	L2	client	
+0xF9	Claims	0x2F	DeleteClaimItem	C>S	L2	client	
+0xF9	Claims	0x30	DeleteClaimItemReply	S>C	L2	client	
+0xF9	Claims	0x31	RecoverFlag	-	L2	client	
+0xF9	Claims	0x32	SellClaim	-	L2	client	
+0xF9	Claims	0x33	RevertTerrain	-	L2	client	
+0xF9	Claims	0x34	RevertAllTerrain	-	L2	client	
+0xF9	Claims	0x35	RequestPropExclusionArea	C>S	L2	client	
+0xF9	Claims	0x36	InventoryListDebugRequest	-	L2	client	
+0xF9	Claims	0x37	InventoryListDebugResponse	S>C	L2	client	
+0xF9	Claims	0x38	SnapshotSaveRequest	C>S	L2	client	
+0xF9	Claims	0x39	SnapshotSaveConfirmResponse	C>S	L2	client	
+0xF9	Claims	0x3A	SnapshotRestoreRequest	-	L2	client	
+0xF9	Claims	0x3B	SnapshotRestoreConfirmResponse	C>S	L2	client	
+0xF9	Claims	0x3C	SnapshotUpdateName	C>S	L2	client	
+0xF9	Claims	0x3D	SetAsAdminClaim	C>S	L2	client	
+0xF9	Claims	0x3E	SupplementalData	C>S	L2	client	
+0xF9	Claims	0x3F	FlagContestWinnerRequest	-	L2	client	
+0xF9	Claims	0x40	SetClaimTime	C>S	L2	client	
+0xF9	Claims	0x41	SubmitContestEntry	C>S	L8	client	LandmarkEmulator.CommerceServer/ContestService.cs,LandmarkEmulator.Internal/Commerce/CommerceMessages.cs,LandmarkEmulator.WorldServer/Game/Economy/Contests.cs,LandmarkEmulator.WorldServer/Game/WorldChannel/ICommerceService.cs,LandmarkEmulator.WorldServer/Game/WorldChannel/RemoteCommerceService.cs
+0xF9	Claims	0x42	SetMusicOverrideId	C>S	L2	client	
+0xF9	Claims	0x43	SetAdvetureMode	C>S	L6	client	LandmarkEmulator.WorldServer/Game/Games/StoryTools.cs
+0xF9	Claims	0x44	OnClientRateClaim	C>S	L2	client	
+0xF9	Claims	0x45	UpdateAdventureFlags	C>S	L2	client	
+0xF9	Claims	0x46	StartClaimPlacement	C>S	L2	client	
+0xF9	Claims	0x47	ClaimMoveItemToPlayerOnZone	-	L2	client	
+0xF9	Claims	0x48	ResetTemporaryTerrainDamage	-	L2	client	
+0xF9	Claims	0x49	ClearAllProceduralProps	-	L2	client	
+0xF9	Claims	0x4A	ZoneAddClaim	-	L2	client	
+0xF9	Claims	0x4B	ZoneRemoveClaim	-	L2	client	
+0xF9	Claims	0x4C	ZoneAddAllClaimsRequest	-	L2	client	
+0xF9	Claims	0x4D	ZoneAddAllClaims	-	L2	client	
+0xF9	Claims	0x4E	SendPlayerUpkeepInfo	-	L2	client	
+0xF9	Claims	0x4F	SendPlayerUpkeepUpdatePayment	-	L2	client	
+0xF9	Claims	0x50	SendPlayerUpkeepUpdateReminder	-	L2	client	
+0xF9	Claims	0x51	SaveBasicInfo	-	L2	client	
+0xF9	Claims	0x52	CopyClaimScreenshotsRequest	-	L2	client	
+0xF9	Claims	0x53	RequestPlayerUpkeepInfo	-	L2	client	
+0xF9	Claims	0x54	RequestClaimPurchase	-	L2	client	
+0xF9	Claims	0x55	RequestClaimRemoved	-	L2	client	
+0xF9	Claims	0x56	NameToGuidRequest	-	L2	client	
+0xF9	Claims	0x57	NameToGuidResponse	-	L2	client	
+0xF9	Claims	0x58	GuidToNameRequest	-	L2	client	
+0xF9	Claims	0x59	GuidToNameResponse	-	L2	client	
+0xF9	Claims	0x5A	UpdateClaimBasicServerInfo	-	L2	client	
+0xF9	Claims	0x5B	BlockVeins	-	L2	client	
+0xF9	Claims	0x5C	StatusChange	-	L2	client	
+0xF9	Claims	0x5D	DebugPlaceClaim	-	L2	client	
+0xF9	Claims	0x5E	DebugListClaims	-	L2	client	
+0xF9	Claims	0x5F	DebugPackClaims	-	L2	client	
+0xF9	Claims	0x60	DebugAddItemClaim	C>S	L2	client	LandmarkEmulator.WorldServer/Game/Sites/ClaimInventory.cs
+0xF9	Claims	0x61	UpdatePropLimits	S>C	L3	client	LandmarkEmulator.WorldServer/Game/Fixtures/PropLimits.cs
+0xF9	Claims	0x62	PlayerDeleted	-	L2	client	
+0xF9	Claims	0x63	PlayerEnteredClaim	C>S	L2	client	
+0xFA	BusinessEnvironments	*		*	core	family	
+0xFB	LootPinata	*		*	L3	family	LandmarkEmulator.WorldServer/Game/Npc/LootPinatas.cs,LandmarkEmulator.WorldServer/Network/Handlers/Npc/LootPinataHandler.cs
+0xFB	LootPinata	0x0	None	S>C	L3	client	
+0xFB	LootPinata	0x1	SpawnLoot	S>C	L3	client	
+0xFB	LootPinata	0x2	RemoveLoot	S>C	L3	client	
+0xFB	LootPinata	0x3	PickupLootResponse	S>C	L3	client	
+0xFB	LootPinata	0x4	NotifyOwnerlessLootClaimed	S>C	L3	client	
+0xFB	LootPinata	0x5	PickupLoot	C>S	L3	client	
+0xFB	LootPinata	0x5	PickupLoot	S>C	L3	client	
+0xFB	LootPinata	0x6	IDRequestByItem	-	L3	client	
+0xFB	LootPinata	0x7	RequestClaimOwnerlessLoot	C>S	L3	client	
+0xFC	Teleport	*		*	L11	family	LandmarkEmulator.Protocol/Zone/Messages/Teleport/TeleportRequest.cs,LandmarkEmulator.WorldServer/Game/World/Landscapes.cs,LandmarkEmulator.WorldServer/Game/World/Outposts.Trips.cs,LandmarkEmulator.WorldServer/Game/World/Travel.cs,LandmarkEmulator.WorldServer/Game/World/TravelQueue.cs,LandmarkEmulator.WorldServer/Game/World/WarpNetwork.cs,LandmarkEmulator.WorldServer/Network/Handlers/World/TeleportHandler.cs
+0xFC	Teleport	0x2		C>S	L11	client	
+0xFC	Teleport	0x3		S>C	L11	client	
+0xFC	Teleport	0x4		C>S	L11	client	
+0xFC	Teleport	0x5		S>C	L11	client	
+0xFC	Teleport	0x6		C>S	L11	client	
+0xFC	Teleport	0x7		C>S	L11	client	
+0xFC	Teleport	0x8		C>S	L11	client	
+0xFC	Teleport	0x9		C>S	L11	client	
+0xFC	Teleport	0xA		C>S	L11	client	
+0xFC	Teleport	0xB		C>S	L11	client	LandmarkEmulator.WorldServer/Game/World/Caves.cs
+0xFC	Teleport	0xD		C>S	L11	client	LandmarkEmulator.WorldServer/Game/World/Travel.cs
+0xFD	UpdatePropInteractionState	*		*	L3	family	LandmarkEmulator.Protocol/Zone/Messages/UpdatePropInteractionState/UpdatePropInteractionStateRequest.cs,LandmarkEmulator.WorldServer/Game/Fixtures/PropAnimations.cs,LandmarkEmulator.WorldServer/Game/Fixtures/PropEffects.cs,LandmarkEmulator.WorldServer/Game/Fixtures/PropSettings.cs,LandmarkEmulator.WorldServer/Game/Games/StoryTools.PropState.cs,LandmarkEmulator.WorldServer/Network/Handlers/Fixtures/UpdatePropInteractionStateHandler.cs
+0xFD	UpdatePropInteractionState	-	UpdatePropInteractionState	C>S	L3	client	
+0xFE	PlayerStudioRegistered	*		*	L8	family	LandmarkEmulator.WorldServer/Game/WorldChannel/LocalCommerceService.cs
+0xFE	PlayerStudioRegistered	0x0		S>C	L8	client	
+0xFF	Chest	*		*	L3	family	LandmarkEmulator.WorldServer/Game/Fixtures/Chests.cs,LandmarkEmulator.WorldServer/Network/Handlers/Fixtures/ChestHandler.cs
+0xFF	Chest	-	ChestBase	S>C	L3	client	
+0xFF	Chest	0x0	None	-	L3	client	
+0xFF	Chest	0x1	EnableWindow	S>C	L3	client	
+0xFF	Chest	0x2	StopObservingChest	C>S	L3	client	
+0xFF	Chest	0x3	InventoryListRequest	C>S	L3	client	
+0xFF	Chest	0x4	InventoryListResponse	S>C	L3	client	
+0xFF	Chest	0x5	ItemAdd	S>C	L3	client	
+0xFF	Chest	0x6	ItemDelete	S>C	L3	client	
+0xFF	Chest	0x7	ItemUpdate	-	L3	client	
+0x100	DebugDraw	*		*	core	family	
+0x100	DebugDraw	0x0	None	-	core	client	
+0x100	DebugDraw	0x1	Sphere	S>C	core	client	LandmarkEmulator.Protocol/Zone/ZoneOpcodeCodec.cs
+0x100	DebugDraw	0x2	Box	S>C	core	client	
+0x100	DebugDraw	0x3	Line	S>C	core	client	
+0x100	DebugDraw	0x4	TerrainFieldSphere	S>C	core	client	
+0x100	DebugDraw	0x5	Text	S>C	core	client	
+0x102	FogOfWarZoneDataRequest	*		*	core	family	
+0x102	FogOfWarZoneDataRequest	-	FogOfWarZoneDataRequest	C>S	core	client	
+0x103	FogOfWarZoneDataReply	*		*	core	family	
+0x103	FogOfWarZoneDataReply	0xFFFFFFFF		S>C	core	client	
+0x104	SocialShare	*		*	L12	family	LandmarkEmulator.WorldServer/Game/Operations/Telemetry.cs
+0x104	SocialShare	0x0	Invalid	S>C	L12	client	
+0x104	SocialShare	0x1	GetProviderStatusRequest	C>S	L12	client	
+0x104	SocialShare	0x2	GetProviderStatusResponse	S>C	L12	client	
+0x104	SocialShare	0x3	PublishRequest	C>S	L12	client	
+0x104	SocialShare	0x4	PublishResponse	S>C	L12	client	
+0x105	HeroicMovement	*		*	L9	family	LandmarkEmulator.WorldServer/Game/Combat/HeroicMovement.cs,LandmarkEmulator.WorldServer/Network/Handlers/Combat/HeroicMovementHandler.cs
+0x105	HeroicMovement	0x0	TypeNone	-	L9	client	
+0x105	HeroicMovement	0x1	TypeFireGrapplingHook	C>S	L9	client	
+0x105	HeroicMovement	0x2	TypeSetHeroicMovement	C>S	L9	client	
+0x105	HeroicMovement	0x3	TypeSwimmingUpdate	C>S	L9	client	
+0x105	HeroicMovement	0x4	TypeTerminateGrappleHookEffects	C>S	L9	client	
+0x105	HeroicMovement	0x5	TypeHeroicMovement	C>S	L9	client	
+0x107	MarketplaceImage	*		*	L7	family	LandmarkEmulator.WorldServer/Game/Construction/Templates.cs,LandmarkEmulator.WorldServer/Network/Handlers/Construction/MarketplaceImageHandler.cs
+0x107	MarketplaceImage	0x1		C>S	L7	client	
+0x109	ProceduralDataMonitorUpdateRequest	*		*	L12	family	LandmarkEmulator.Protocol/Zone/Messages/ProceduralDataMonitorUpdateRequest/ProceduralDataMonitorUpdateRequest.cs,LandmarkEmulator.WorldServer/Game/Operations/AdminMonitor.cs,LandmarkEmulator.WorldServer/Network/Handlers/Operations/ProceduralDataMonitorHandler.cs
+0x109	ProceduralDataMonitorUpdateRequest	-	ProceduralDataMonitorUpdateRequest	C>S	L12	client	
+0x10A	ProceduralDataMonitorUpdateResponse	*		*	L12	family	LandmarkEmulator.WorldServer/Game/Operations/AdminMonitor.cs
+0x10A	ProceduralDataMonitorUpdateResponse	-	ProceduralDataMonitorUpdateResponse	S>C	L12	client	
+0x10B	ItemReview	*		*	L12	family	LandmarkEmulator.WorldServer/Game/Operations/Telemetry.cs
+0x10B	ItemReview	-	ItemReviewBase	C>S	L12	client	
+0x10C	WorldEditing	*		*	L7	family	
+0x10C	WorldEditing	0x1		C>S	L7	client	
+0x10C	WorldEditing	0x2		C>S	L7	client	
+0x10C	WorldEditing	0x3		C>S	L7	client	
+0x10C	WorldEditing	0x4		C>S	L7	client	
+0x10C	WorldEditing	0x5		C>S	L7	client	
+0x10C	WorldEditing	0x6		C>S	L7	client	
+0x10C	WorldEditing	0x7		C>S	L7	client	
+0x10C	WorldEditing	0x8		S>C	L7	client	
+0x10D	InstancedGame	*		*	L6	family	LandmarkEmulator.Protocol/Zone/Messages/InstancedGame/InstancedGameRequest.cs,LandmarkEmulator.WorldServer/Game/Games/InstancedGames.ControlPoints.cs,LandmarkEmulator.WorldServer/Game/Games/InstancedGames.Editor.cs,LandmarkEmulator.WorldServer/Game/Games/InstancedGames.Finder.cs,LandmarkEmulator.WorldServer/Game/Games/InstancedGames.Hud.cs,LandmarkEmulator.WorldServer/Game/Games/InstancedGames.Network.cs,LandmarkEmulator.WorldServer/Game/Games/InstancedGames.Players.cs,LandmarkEmulator.WorldServer/Game/Games/InstancedGames.Queue.cs,LandmarkEmulator.WorldServer/Game/Games/InstancedGames.Rework.cs,LandmarkEmulator.WorldServer/Game/Games/InstancedGames.Scoreboard.cs,LandmarkEmulator.WorldServer/Game/Operations/AdminMonitor.cs,LandmarkEmulator.WorldServer/Network/Handlers/Games/InstancedGameHandler.cs
+0x10D	InstancedGame	0x0		S>C	L6	client	
+0x10D	InstancedGame	0x2		S>C	L6	client	
+0x10D	InstancedGame	0x3		S>C	L6	client	
+0x10D	InstancedGame	0x4		S>C	L6	client	
+0x10D	InstancedGame	0x5		C>S	L6	client	
+0x10D	InstancedGame	0x6		S>C	L6	client	
+0x10D	InstancedGame	0x7		S>C	L6	client	
+0x10D	InstancedGame	0x8		C>S	L6	client	
+0x10D	InstancedGame	0x9		S>C	L6	client	
+0x10D	InstancedGame	0xA		C>S	L6	client	
+0x10D	InstancedGame	0xB		C>S	L6	client	
+0x10D	InstancedGame	0xD		C>S	L6	client	
+0x10D	InstancedGame	0xE		S>C	L6	client	
+0x10D	InstancedGame	0xF		C>S	L6	client	
+0x10D	InstancedGame	0x10		C>S	L6	client	
+0x10D	InstancedGame	0x11		C>S	L6	client	
+0x10D	InstancedGame	0x12		S>C	L6	client	LandmarkEmulator.WorldServer/Game/Games/InstancedGames.Hud.cs
+0x10D	InstancedGame	0x13		S>C	L6	client	LandmarkEmulator.WorldServer/Game/Games/InstancedGames.Hud.cs
+0x10D	InstancedGame	0x14		S>C	L6	client	
+0x10D	InstancedGame	0x15		S>C	L6	client	
+0x10D	InstancedGame	0x16		C>S	L6	client	
+0x10D	InstancedGame	0x17		S>C	L6	client	
+0x10D	InstancedGame	0x18		C>S	L6	client	
+0x10D	InstancedGame	0x19		C>S	L6	client	
+0x10D	InstancedGame	0x1A		S>C	L6	client	
+0x10E	CombatStateManager	*		*	core	family	
+0x111	GameScripting	*		*	L6	family	LandmarkEmulator.WorldServer/Game/Games/StoryTools.Network.cs,LandmarkEmulator.WorldServer/Game/Games/StoryTools.cs,LandmarkEmulator.WorldServer/Network/Handlers/Games/GameScriptingHandler.cs
+0x111	GameScripting	0x1		S>C	L6	client	
+0x111	GameScripting	0x2		S>C	L6	client	
+0x111	GameScripting	0x3		S>C	L6	client	
+0x111	GameScripting	0x4		S>C	L6	client	
+0x111	GameScripting	0x5		S>C	L6	client	
+0x111	GameScripting	0x6		S>C	L6	client	
+0x111	GameScripting	0x7		S>C	L6	client	
+0x111	GameScripting	0x8		S>C	L6	client	
+0x111	GameScripting	0x9		S>C	L6	client	
+0x111	GameScripting	0xA		S>C	L6	client	
+0x111	GameScripting	0xB		S>C	L6	client	
+0x111	GameScripting	0xC		C>S	L6	client	LandmarkEmulator.WorldServer/Game/Games/StoryTools.cs
+0x111	GameScripting	0xD		C>S	L6	client	LandmarkEmulator.WorldServer/Game/Games/StoryTools.cs
+0x111	GameScripting	0xE		C>S	L6	client	LandmarkEmulator.WorldServer/Game/Games/StoryTools.cs
+0x111	GameScripting	0xF		C>S	L6	client	LandmarkEmulator.WorldServer/Game/Games/StoryTools.cs
+0x111	GameScripting	0x10		C>S	L6	client	LandmarkEmulator.WorldServer/Game/Games/StoryTools.cs
+0x111	GameScripting	0x11		C>S	L6	client	LandmarkEmulator.WorldServer/Game/Games/StoryTools.cs
+0x111	GameScripting	0x12		C>S	L6	client	LandmarkEmulator.WorldServer/Game/Games/StoryTools.cs
+0x111	GameScripting	0x13		C>S	L6	client	LandmarkEmulator.WorldServer/Game/Games/StoryTools.cs
+0x111	GameScripting	0x14		C>S	L6	client	LandmarkEmulator.WorldServer/Game/Games/StoryTools.cs
+0x111	GameScripting	0x15		C>S	L6	client	LandmarkEmulator.WorldServer/Game/Games/StoryTools.cs
+0x111	GameScripting	0x16		C>S	L6	client	LandmarkEmulator.WorldServer/Game/Games/StoryTools.cs
+0x112	ClaimVendor	*		*	L8	family	LandmarkEmulator.WorldServer/Game/Economy/Vendors.cs,LandmarkEmulator.WorldServer/Network/Handlers/Economy/ClaimVendorHandler.cs
+0x112	ClaimVendor	0x1		S>C	L8	client	
+0x112	ClaimVendor	0x2		C>S	L8	client	
+0x112	ClaimVendor	0x3		S>C	L8	client	
+0x112	ClaimVendor	0x4		C>S	L8	client	
+0x112	ClaimVendor	0x5		S>C	L8	client	
+0x112	ClaimVendor	0x6		C>S	L8	client	
+0x112	ClaimVendor	0x7		C>S	L8	client	
+0x112	ClaimVendor	0x8		S>C	L8	client	
+0x113	WarpNetwork	*		*	L11	family	LandmarkEmulator.WorldServer/Game/World/WarpNetwork.cs,LandmarkEmulator.WorldServer/Network/Handlers/World/WarpNetworkHandler.cs
+0x113	WarpNetwork	0x2		S>C	L11	client	
+0x113	WarpNetwork	0x4		C>S	L11	client	
+0x114	CorrectNpcHeights	*		*	L10	family	LandmarkEmulator.Protocol/Zone/Messages/CorrectNpcHeights/CorrectNpcHeights.cs,LandmarkEmulator.WorldServer/Network/Handlers/Npc/CorrectNpcHeightsHandler.cs
+0x114	CorrectNpcHeights	-	CorrectNpcHeights	S>C	L10	client	
+0x115	KnownProp	*		*	L5	family	LandmarkEmulator.WorldServer/Game/Production/RecipeBook.cs
+0x115	KnownProp	0x1	KnownPropAddPropResponse	S>C	L5	client	LandmarkEmulator.WorldServer/Game/Production/RecipeBook.cs
+0x115	KnownProp	0x2	KnownPropCreatePropItemRequest	C>S	L5	client	
+0x116	ArtDataTintDefinitionManagerData	*		*	L12	family	LandmarkEmulator.AuthServer/Network/Message/Model/TunnelData/ArtData.cs,LandmarkEmulator.Protocol/Zone/Messages/ArtDataTintDefinitionManagerData/ArtDataTintDefinitionManagerData.cs,LandmarkEmulator.WorldServer/Game/Characters/ArtTints.cs,LandmarkEmulator.WorldServer/Game/Sessions/ZoneIn.cs
+0x116	ArtDataTintDefinitionManagerData	-	ArtDataTintDefinitionManagerData	S>C	L12	server	
+0x116	ArtDataTintDefinitionManagerData	0x1		S>C	L12	client	
+0x117	Tool	*		*	L7	family	LandmarkEmulator.WorldServer/Game/Construction/Building.Tools.cs,LandmarkEmulator.WorldServer/Game/Construction/Building.cs,LandmarkEmulator.WorldServer/Network/Handlers/Construction/ToolHandler.cs
+0x117	Tool	-	ToolBase	S>C	L7	client	
+0x117	Tool	0x1	ToolActivate	C>S	L7	client	LandmarkEmulator.WorldServer/Game/Construction/Building.Tools.cs
+0x117	Tool	0x2	ToolUndoStackChange	S>C	L7	client	
+0x118	Content	*		*	core	family	
+0x118	Content	0x1B		C>S	core	client	
+0x118	Content	0x1D		S>C	core	client	
+0x118	Content	0x1E		S>C	core	client	
+0x119	DebugAnimation	*		*	core	family	
+0x119	DebugAnimation	0x0	TypeNone	-	core	client	
+0x119	DebugAnimation	0x1	TypeCastDetails	-	core	client	
+0x119	DebugAnimation	0x2	TypeTargeterDetails	-	core	client	
+0x11A	DesignBasedStateMachine	*		*	core	family	
+0x11A	DesignBasedStateMachine	0x0	PacketNone	S>C	core	client	
+0x11A	DesignBasedStateMachine	0x1	HandleTransitionAction	-	core	client	
+0x11B	Interaction	*		*	core	family	
+0x11B	Interaction	0x0		S>C	core	client	
+0x11B	Interaction	0x1	Start	S>C	core	client	
+0x11B	Interaction	0x2	CancelClient	-	core	client	
+0x11B	Interaction	0x3	CancelZone	S>C	core	client	
+0x11B	Interaction	0x4	End	S>C	core	client	
+0x11C	CharacterCustomization	*		*	L10	family	LandmarkEmulator.WorldServer/Game/Characters/Barbershop.cs,LandmarkEmulator.WorldServer/Game/Items/Unlockers.cs,LandmarkEmulator.WorldServer/Network/Handlers/Characters/CharacterCustomizationHandler.cs
+0x11C	CharacterCustomization	0x1		C>S	L10	client	
+0x11C	CharacterCustomization	0x2		S>C	L5	client	LandmarkEmulator.WorldServer/Game/Items/Unlockers.cs
+0x11C	CharacterCustomization	0x3		C>S	L10	client	
+0x11C	CharacterCustomization	0x4		S>C	L10	client	

@@ -1,9 +1,5 @@
 using LandmarkEmulator.Database.Configuration;
-using LandmarkEmulator.Database.Social.Model;
-using Microsoft.EntityFrameworkCore;
 using NLog;
-using System;
-using System.Collections.Generic;
 using System.Linq;
 
 namespace LandmarkEmulator.Database.Social
@@ -12,31 +8,14 @@ namespace LandmarkEmulator.Database.Social
     /// <see cref="ISocialStore"/> on MySQL / MariaDB (`lmemu_social`, <see cref="SocialContext"/>). One short context per
     /// call, like the other databases of the solution. Called from the social service's single work loop.
     /// </summary>
-    public class SocialDatabase : ISocialStore
+    public class SocialDatabase : LandmarkDatabase<SocialContext>, ISocialStore
     {
-        private static readonly ILogger log = LogManager.GetCurrentClassLogger();
-
-        private readonly IDatabaseConfig config;
-
         public SocialDatabase(IDatabaseConfig config)
+            : base(config, DatabaseType.Social, "social")
         {
-            this.config = config;
         }
 
-        public SocialContext NewContext() => new SocialContext(config);
-
-        /// <summary>Creates the database when missing and applies pending migrations (at every start).</summary>
-        public void Migrate()
-        {
-            using var context = NewContext();
-            List<string> migrations = context.Database.GetPendingMigrations().ToList();
-            if (migrations.Count == 0)
-                return;
-            log.Info($"Applying {migrations.Count} social database migration(s)...");
-            foreach (string migration in migrations)
-                log.Info(migration);
-            context.Database.Migrate();
-        }
+        protected override SocialContext CreateContext() => new SocialContext(config);
 
         public SocialCharacterModel GetCharacter(ulong guid)
         {

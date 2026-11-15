@@ -1,0 +1,34 @@
+# Zone handler and message table of the world server, one file per family: key (family, sub, direction) | legacy opcode | handler or message | attribute | declaring member (HandlerTableGoldenTests).
+Inventory 0x2D | - | handler ZoneSubFallback() | LandmarkEmulator.WorldServer.Network.Handlers.InventoryHandler.Unknown(WorldSession, SubMessage)
+Inventory 0x2D | - | message ZoneFamily(Family=Inventory) | InventoryHandler
+Inventory 0x2D sub 0x2 ToServer | - | handler ZoneMessageHandler() | LandmarkEmulator.WorldServer.Network.Handlers.InventoryHandler.EquippedRemove(WorldSession, InventoryEquippedRemove)
+Inventory 0x2D sub 0x2 ToServer | - | message ZoneMessage(Direction=ToServer, Family=Inventory, Sub=2) | InventoryEquippedRemove : IReadable, IWritable
+Inventory 0x2D sub 0x3 ToServer | - | handler ZoneMessageHandler() | LandmarkEmulator.WorldServer.Network.Handlers.InventoryHandler.EquipByGuid(WorldSession, InventoryEquipByGuid)
+Inventory 0x2D sub 0x3 ToServer | - | message ZoneMessage(Direction=ToServer, Family=Inventory, Sub=3) | InventoryEquipByGuid : IReadable, IWritable
+Inventory 0x2D sub 0x8 ToServer | - | handler ZoneMessageHandler() | LandmarkEmulator.WorldServer.Network.Handlers.InventoryHandler.EquipByItemRecord(WorldSession, InventoryEquipByItemRecord)
+Inventory 0x2D sub 0x8 ToServer | - | message ZoneMessage(Direction=ToServer, Family=Inventory, Sub=8) | InventoryEquipByItemRecord : IReadable, IWritable
+Inventory 0x2D sub 0xB ToServer | - | handler ZoneMessageHandler() | LandmarkEmulator.WorldServer.Network.Handlers.InventoryHandler.RequestDeleteItem(WorldSession, InventoryRequestDeleteItem)
+Inventory 0x2D sub 0xB ToServer | - | message ZoneMessage(Direction=ToServer, Family=Inventory, Sub=11) | InventoryRequestDeleteItem : IReadable, IWritable
+Inventory 0x2D sub 0xD ToServer | - | handler ZoneMessageHandler() | LandmarkEmulator.WorldServer.Network.Handlers.InventoryHandler.ToggleAutoResupply(WorldSession, InventoryToggleAutoResupply)
+Inventory 0x2D sub 0xD ToServer | - | message ZoneMessage(Direction=ToServer, Family=Inventory, Sub=13) | InventoryToggleAutoResupply : IReadable, IWritable
+Inventory 0x2D sub 0xE ToServer | - | handler ZoneMessageHandler() | LandmarkEmulator.WorldServer.Network.Handlers.InventoryHandler.RearrangeItemSlots(WorldSession, InventoryRearrangeItemSlots)
+Inventory 0x2D sub 0xE ToServer | - | message ZoneMessage(Direction=ToServer, Family=Inventory, Sub=14) | InventoryRearrangeItemSlots : IReadable, IWritable
+Inventory 0x2D sub 0xF ToServer | - | handler ZoneMessageHandler() | LandmarkEmulator.WorldServer.Network.Handlers.InventoryHandler.ItemInstanceTooltipRequest(WorldSession, InventoryItemInstanceTooltipRequest)
+Inventory 0x2D sub 0xF ToServer | - | message ZoneMessage(Direction=ToServer, Family=Inventory, Sub=15) | InventoryItemInstanceTooltipRequest : IReadable, IWritable
+Inventory 0x2D sub 0x10 ToServer | - | handler ZoneMessageHandler() | LandmarkEmulator.WorldServer.Network.Handlers.InventoryHandler.ItemInstanceFullTooltipRequest(WorldSession, InventoryItemInstanceFullTooltipRequest)
+Inventory 0x2D sub 0x10 ToServer | - | message ZoneMessage(Direction=ToServer, Family=Inventory, Sub=16) | InventoryItemInstanceFullTooltipRequest : IReadable, IWritable
+Inventory 0x2D sub 0x11 ToServer | - | handler ZoneMessageHandler() | LandmarkEmulator.WorldServer.Network.Handlers.InventoryHandler.ItemDefinitionTooltipRequest(WorldSession, InventoryItemDefinitionTooltipRequest)
+Inventory 0x2D sub 0x11 ToServer | - | message ZoneMessage(Direction=ToServer, Family=Inventory, Sub=17) | InventoryItemDefinitionTooltipRequest : IReadable, IWritable
+Inventory 0x2D sub 0x12 ToClient | - | message ZoneMessage(Direction=ToClient, Family=Inventory, Sub=18) | InventoryTooltipReply : IReadable, IWritable
+Inventory 0x2D sub 0x15 ToServer | - | handler ZoneMessageHandler() | LandmarkEmulator.WorldServer.Network.Handlers.InventoryHandler.ActivateItem(WorldSession, InventoryActivateItem)
+Inventory 0x2D sub 0x15 ToServer | - | message ZoneMessage(Direction=ToServer, Family=Inventory, Sub=21) | InventoryActivateItem : IReadable, IWritable
+Inventory 0x2D sub 0x16 ToServer | - | handler ZoneMessageHandler() | LandmarkEmulator.WorldServer.Network.Handlers.InventoryHandler.RequestTransferItem(WorldSession, InventoryRequestTransferItem)
+Inventory 0x2D sub 0x16 ToServer | - | message ZoneMessage(Direction=ToServer, Family=Inventory, Sub=22) | InventoryRequestTransferItem : IReadable, IWritable
+Inventory 0x2D sub 0x17 ToClient | - | message ZoneMessage(Direction=ToClient, Family=Inventory, Sub=23) | InventorySetSize : IReadable, IWritable
+Inventory 0x2D sub 0x18 ToClient | - | message ZoneMessage(Direction=ToClient, Family=Inventory, Sub=24) | InventoryGrapplingHookEquipped : IReadable, IWritable
+Inventory 0x2D sub 0x19 ToClient | - | message ZoneMessage(Direction=ToClient, Family=Inventory, Sub=25) | InventoryTransferItemResponse : IReadable, IWritable
+Inventory 0x2D sub 0x1A ToClient | - | message ZoneMessage(Direction=ToClient, Family=Inventory, Sub=26) | InventoryLootNotification : IReadable, IWritable
+Inventory 0x2D sub 0x1C ToServer | - | handler ZoneMessageHandler() | LandmarkEmulator.WorldServer.Network.Handlers.InventoryHandler.RequestOverflowAbsorb(WorldSession, InventoryRequestOverflowAbsorb)
+Inventory 0x2D sub 0x1C ToServer | - | message ZoneMessage(Direction=ToServer, Family=Inventory, Sub=28) | InventoryRequestOverflowAbsorb : IReadable, IWritable
+Inventory 0x2D sub 0x1D ToClient | - | message ZoneMessage(Direction=ToClient, Family=Inventory, Sub=29) | InventorySetVoxelStorage : IReadable, IWritable
+Inventory 0x2D sub 0x1E ToClient | - | message ZoneMessage(Direction=ToClient, Family=Inventory, Sub=30) | InventoryShowActivationFailure : IReadable, IWritable

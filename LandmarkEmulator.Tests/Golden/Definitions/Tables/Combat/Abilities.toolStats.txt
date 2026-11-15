@@ -1,0 +1,33 @@
+# LandmarkEmulator.WorldServer.Game.Combat.Abilities.toolStats: the hard-coded table as recorded (Support/DefinitionsDump.cs explains the format)
+shape: dictionary, key: UInt32, comparer: default
+count: 28
+{
+  "3253": {"Radius":10,"Speed":50},
+  "3254": {"Radius":12,"Speed":50},
+  "3255": {"Radius":15,"Speed":40},
+  "3256": {"Radius":11,"Speed":80},
+  "3257": {"Radius":13,"Speed":50},
+  "1919": {"Radius":11,"Speed":55},
+  "1920": {"Radius":12,"Speed":55},
+  "2569": {"Radius":12,"Speed":60},
+  "1921": {"Radius":13,"Speed":60},
+  "2570": {"Radius":13,"Speed":65},
+  "1922": {"Radius":14,"Speed":65},
+  "2568": {"Radius":11,"Speed":55},
+  "212": {"Radius":18,"Speed":50},
+  "214": {"Radius":22,"Speed":55},
+  "216": {"Radius":28,"Speed":60},
+  "218": {"Radius":34,"Speed":65},
+  "3702": {"Radius":14,"Speed":60},
+  "3704": {"Radius":14,"Speed":60},
+  "3703": {"Radius":14,"Speed":60},
+  "3705": {"Radius":14,"Speed":60},
+  "3259": {"Radius":10,"Speed":50},
+  "1925": {"Radius":10,"Speed":55},
+  "1927": {"Radius":10,"Speed":60},
+  "1926": {"Radius":10,"Speed":65},
+  "1928": {"Radius":10,"Speed":70},
+  "3263": {"Radius":10,"Speed":80},
+  "3261": {"Radius":10,"Speed":40},
+  "3260": {"Radius":10,"Speed":50}
+}

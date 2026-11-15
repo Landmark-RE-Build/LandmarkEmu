@@ -1,6 +1,4 @@
 using LandmarkEmulator.Database.Configuration;
-using LandmarkEmulator.Database.Social.Model;
-using Microsoft.EntityFrameworkCore;
 
 namespace LandmarkEmulator.Database.Social
 {

@@ -1,0 +1,53 @@
+{
+  "file": "LandmarkEmulator.WorldServer/Game/Combat/WeaponCombat.cs",
+  "class": "WeaponCombat",
+  "parts": {
+    "Weapons": [
+      "kits", "Kits", "BuildKits", "GenericKit", "AttackIcon", "AffinityOf", "KitOf", "TidalBurstHit", "IsMelee",
+      "ProjectileRow", "WeaponRows", "rowSpeeds", "ProjectileSpeed", "KeywordOf", "ItemKeywordsOf", "IsRangedModel"
+    ],
+    "Desperado": [
+      "DirtyFightingChance", "DiveLandingMs", "ShankRange", "parameterRows", "RowDamage", "Bleed", "DesperadoShank"
+    ],
+    "Swings": [
+      "Pace", "PaceOf", "Use", "AimPoint", "Boosted", "AreaViewers", "Resolve", "Finish", "FirstHit", "Pierce", "Strike",
+      "Property", "PropertyName", "WeakerItem", "PropertyOf", "Fly"
+    ],
+    "ChargedAttacks": [
+      "ChargedKind", "MaxChargeSeconds", "Charging", "AttackOf", "FullChargeOf", "IsCharged", "IsBlock", "BeginCharge",
+      "FinishCharge", "CancelCharge", "ExpireCharges"
+    ],
+    "Channels": [
+      "WeaponChannel", "IsChannel", "OpenChannel", "ChannelOpened", "ContinueChannel", "ChannelStillOpen", "Continue",
+      "ReleaseChannel", "EndChannel", "StanceEnded", "AnswerChannel", "ExpireChannels"
+    ],
+    "Dev": [
+      "DevFire", "DevChannel", "DevAttack", "DevStates"
+    ],
+    "Rules": [
+      "Defs", "Apply", "Burn", "Rot", "Condemn", "Grant", "Surge", "Chain", "SecondInARow", "Mark", "Recently",
+      "ExaltAllies", "Consecrate", "Area", "Field"
+    ],
+    "Defence": [
+      "Incoming", "MoltenRebukeName", "TryVengeance", "Facing", "ShieldBash", "Revenge", "Burst"
+    ],
+    "CasterInfo": [
+      "StatusChanged", "FirstPowerWhileExalted", "CostFactor", "Describe", "SendAttackInfo", "CheckWeapon"
+    ]
+  },
+  "headers": {
+    "Weapons": "The weapon kits: every launch weapon's affinity and named attacks with their rules, the generic kit of weapons without named attacks, a weapon's affinity, melee or ranged, the projectile row its shots draw (and that row's speed), and the keywords of item tooltips.",
+    "Desperado": "Desperado's Deadly Arsenal: attacks that hit for a client AbilityParameterDefinitions row, Dirty Fighting's wound and the shank hit after the dive.",
+    "Swings": "One use of an attack: the player's pace (combo runs, streaks, marks), the cast or dev entry, the aim, the attacker's damage boosts, finding and striking targets per shape, the shot drawn for a ranged swing, and the on-hit affinity properties (the weapon's and the accessories' weaker ones).",
+    "ChargedAttacks": "Charged attacks: the client's charged kind and charge times, which cast ids charge or block, the charge from the cast to FinishChargedCast or CancelCast, and charges nobody let go of.",
+    "Channels": "Held channels (Unload, Torrent, Dark Embrace, Consecrate, the Recon volley, the blocking stances): opening one, confirming it with CastContinue, the release and the server's own end, and channels nobody ended.",
+    "Dev": "Dev helpers: the fire and attack commands and the description of a player's channel and combat states.",
+    "Rules": "Rule helpers the attacks use: opponent states and states on the attacker (scaled by strength), Surge, chain damage, streak and mark checks, Exalt and Consecrate for allies, and lingering areas (Blizzard, molten field, cyclone, ice storm).",
+    "Defence": "Taking hits: a creature attack on a player before it lands (Immune, blocks and the shield bash, Consecrate, Harden, Bulwark, the armour effects, shields), Plate of Unrelenting Vengeance, the player's facing, revenge damage and bursts.",
+    "CasterInfo": "States that change the attacks' caster info (Frenzy, Supercharge, Energize, Exalt, Flow, Block), the Energy cost factor, filling a weapon attack's caster info, and sending it again when the held weapon or a state changes."
+  },
+  "allowFieldMoves": [
+    "kits", "Kits", "rowSpeeds", "DirtyFightingChance", "DiveLandingMs", "ShankRange", "ShankArc", "parameterRows",
+    "ChargedKind", "MaxChargeSeconds", "MinChargeSeconds", "MoltenRebukeName"
+  ]
+}

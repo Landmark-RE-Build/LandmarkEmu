@@ -1,0 +1,5 @@
+# AchievementBase 0x92 sub 0x0F GlobalAnnounce, to another player online (AchievementGoldenTests).
+## packet 0: AchievementBase (opcode bytes 9200), 47 bytes
+00000000  92 00 0F D7 01 00 00 E8 CD 08 00 00 00 00 00 00
+00000010  00 00 00 00 00 00 00 08 00 00 00 43 68 61 6D 70
+00000020  69 6F 6E 00 00 00 00 01 00 63 7D 00 00 00 00

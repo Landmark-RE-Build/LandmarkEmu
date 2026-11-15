@@ -1,10 +1,3 @@
-using LandmarkEmulator.WorldServer.Game.Terrain;
-using NLog;
-using System;
-using System.Collections.Generic;
-using System.IO;
-using System.Linq;
-
 namespace LandmarkEmulator.EnvServer
 {
     /// <summary>
@@ -15,7 +8,7 @@ namespace LandmarkEmulator.EnvServer
     /// ruin-layers.tsv (layer, desired, last id, failed).
     /// <para>
     /// [I] What a ruin layer is on live is not found yet (L76): here one layer per landscape, every stamp of a ruin template
-    /// (ruin_*, cavern_ruins_*; the 0.695 outposts, Game/Outposts.cs) is one instance of it. Placement stays in the zone
+    /// (ruin_*, cavern_ruins_*; the 0.695 outposts, Game/World/Outposts.cs) is one instance of it. Placement stays in the zone
     /// (Outposts.ChooseSlots / FillCaverns) until it moves into the service (L127), so Failed stays 0 here — the zone
     /// knows the caverns it could not fill — and an instance the zone reverts is not taken out of ruins.tsv.
     /// </para>

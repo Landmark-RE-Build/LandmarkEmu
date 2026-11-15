@@ -1,0 +1,17 @@
+# Dev command terminal (usage: terminal <hub|c<index>|hex node> [open 0|1]): per line '> line: replies, A <packets to the admin> B <packets to the other player> | thrown | other log levels | closed', then replies, the dev commands' log lines and the packets (DevCommandGoldenTests).
+> terminal: replies 1, A 1, B 0
+  reply usage: terminal <hub|c<index>|hex node> [open 0|1]
+  log W Dev command (DevAlpha (golden)): usage: terminal <hub|c<index>|hex node> [open 0|1]
+  A 69005A8608000000000001000000070000006D6573736167653200000075736167653A207465726D696E616C203C6875627C633C696E6465783E7C686578206E6F64653E205B6F70656E20307C315D000000000000000000000000
+> terminal hub: replies 0, A 1, B 1 | thrown ArgumentNullException x1 | log E1
+  log I terminal hub = node 0 (landscape 406)
+  log I terminal hub = node 0 (landscape 406)
+  log I Dev command run for 2 player(s): terminal hub
+  A FC0001000000000000000000
+  B FC0001000000000000000000
+> terminal c0 1: replies 0, A 1, B 1
+  log I terminal c0 = node 0 (landscape 406)
+  log I terminal c0 = node 0 (landscape 406)
+  log I Dev command run for 2 player(s): terminal c0 1
+  A FC0001010000000000000000
+  B FC0001010000000000000000

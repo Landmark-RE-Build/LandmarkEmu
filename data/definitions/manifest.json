@@ -1,0 +1,438 @@
+{
+  "formatVersion": 1,
+  "baselineVersion": "2026-11-14.1",
+  "kinds": {
+    "achievements": {
+      "schemaVersion": 1,
+      "files": [
+        "achievements/captured.json",
+        "achievements/dailies.json",
+        "achievements/tiers.json",
+        "achievements/tutorial.json",
+        "achievements/npc-quests.json"
+      ],
+      "count": 960,
+      "sha256": "a92f6ee857cf494551cc159d04a5ef71be06f57c4f5c40625317a580961c4e98"
+    },
+    "barren-recipes": {
+      "schemaVersion": 1,
+      "files": [
+        "production/barren-recipes.json"
+      ],
+      "count": 12,
+      "sha256": "d977e50a1e3dc89ebd889f6908b2c581a3e0607fc32e122329f15fec77591dc3"
+    },
+    "biome-plants": {
+      "schemaVersion": 1,
+      "files": [
+        "production/biome-plants.json"
+      ],
+      "count": 5,
+      "sha256": "3277acf08d29469f34b0d48e8235611c367cfd9a4a3ccfe55beaf7eb9ef3e789"
+    },
+    "biome-trees": {
+      "schemaVersion": 1,
+      "files": [
+        "production/biome-trees.json"
+      ],
+      "count": 3,
+      "sha256": "dded2ed172ee00f23fad3b6942aa34169229c765cb941933df66e51e90099b31"
+    },
+    "creature-ability-sets": {
+      "schemaVersion": 1,
+      "files": [
+        "combat/creature-ability-sets.json"
+      ],
+      "count": 50,
+      "sha256": "84683e14924cd67282324993abb115800e928348b316c9a99be668b06015ac35"
+    },
+    "creature-dev-kinds": {
+      "schemaVersion": 1,
+      "files": [
+        "npc/creature-dev-kinds.json"
+      ],
+      "count": 6,
+      "sha256": "14472c8bb0400839b61a66f903559a98f8172f644e96ca4390335bf220a5116e"
+    },
+    "creature-kinds": {
+      "schemaVersion": 1,
+      "files": [
+        "npc/creature-kinds.json"
+      ],
+      "count": 8,
+      "sha256": "a61f6535422df52ed4f290aa047e7916f6ddaf66eda004d5950a1ef434a9b5b7"
+    },
+    "creature-weapons": {
+      "schemaVersion": 1,
+      "files": [
+        "npc/creature-weapons.json"
+      ],
+      "count": 107,
+      "sha256": "cae2b8ec357ff716d2cf95b38bac09aac7a92c822b09d41ed19a1e3475ef4fe9"
+    },
+    "daily-goals": {
+      "schemaVersion": 1,
+      "files": [
+        "progression/daily-goals.json"
+      ],
+      "count": 21,
+      "sha256": "d890880750bc8e2a21d78b897a14572177d76e8e194a797621e5059e49e60244"
+    },
+    "design-aliases": {
+      "schemaVersion": 1,
+      "files": [
+        "item-uses/design-aliases.json"
+      ],
+      "count": 25,
+      "sha256": "a5034381955fd8457ace6249a2f8a2ad169aee4aec1a1e2b60799e33904649b9"
+    },
+    "drink-abilities": {
+      "schemaVersion": 1,
+      "files": [
+        "item-uses/drink-abilities.json"
+      ],
+      "count": 6,
+      "sha256": "0709a836792d2e5386bb8928b03e05dc2eac4b1339146814c9b773ff988a00ef"
+    },
+    "emote-lines": {
+      "schemaVersion": 1,
+      "files": [
+        "characters/emote-lines.json"
+      ],
+      "count": 40,
+      "sha256": "261b8ad097b2296b7f0b477c8483845fe4395c9c613acd550245afff4d97dbaf"
+    },
+    "fireworks-kinds": {
+      "schemaVersion": 1,
+      "files": [
+        "fixtures/fireworks-kinds.json"
+      ],
+      "count": 22,
+      "sha256": "fa209708ceef8233942310d9e96dbf018e97f178f0713aa4a4120d2e06459455"
+    },
+    "first-time-help-pages": {
+      "schemaVersion": 1,
+      "files": [
+        "progression/first-time-help-pages.json"
+      ],
+      "count": 35,
+      "sha256": "91343988ea9815ca268d0aa2818a057f0389f3943bd16fa78c2eb0d8c6d47a10"
+    },
+    "gathering-tools": {
+      "schemaVersion": 1,
+      "files": [
+        "production/gathering-tools.json"
+      ],
+      "count": 4,
+      "sha256": "234d2e1cbcaa07e1a3f37b3183d080514fb80d92a65f46840693cae2592fe326"
+    },
+    "goal-tiers": {
+      "schemaVersion": 1,
+      "files": [
+        "progression/goal-tiers.json"
+      ],
+      "count": 38,
+      "sha256": "c6cd964f38aa884a04da4ab137735118ce902eb9c8a27f18821f597facc838a4"
+    },
+    "item-categories": {
+      "schemaVersion": 1,
+      "files": [
+        "reference/item-categories.json"
+      ],
+      "count": 158,
+      "sha256": "9a3f6aa93280693fa785c434dc6bc8dfadbfd2ead15af88bc5d7282370c4bad4"
+    },
+    "item-category-group-links": {
+      "schemaVersion": 1,
+      "files": [
+        "reference/item-category-group-links.json"
+      ],
+      "count": 158,
+      "sha256": "a4c52ea570c41052d5bb87f0aa6f914b83ab072b1842e5f45ca7097eb947758d"
+    },
+    "item-category-groups": {
+      "schemaVersion": 1,
+      "files": [
+        "reference/item-category-groups.json"
+      ],
+      "count": 52,
+      "sha256": "9429f3bd3dc70fa3d6ac6514938fbdee31add0d6f47739c476e66539625d0cda"
+    },
+    "item-classes": {
+      "schemaVersion": 1,
+      "files": [
+        "reference/item-classes.json"
+      ],
+      "count": 0,
+      "sha256": "2ac5fb298454f0c6b36589498a4ae02f61dab3a7d8b0394fbd418b277d003657"
+    },
+    "item-cooldowns": {
+      "schemaVersion": 1,
+      "files": [
+        "item-uses/item-cooldowns.json"
+      ],
+      "count": 3,
+      "sha256": "b568903159df7fbc2a402885afd9b1b42467b800dbf0541602b00438261d7265"
+    },
+    "items": {
+      "schemaVersion": 1,
+      "files": [
+        "items/captured.json",
+        "items/server.json",
+        "items/fireworks.json",
+        "items/cosmetics.json",
+        "items/barren-recipes.json"
+      ],
+      "count": 2964,
+      "sha256": "1ef280e0be4fae3de6f199a473a2bec3a59cccaf5d09bc369ab7232559fa10af"
+    },
+    "landmarks-of-landmark": {
+      "schemaVersion": 1,
+      "files": [
+        "world/landmarks-of-landmark.json"
+      ],
+      "count": 145,
+      "sha256": "d55d5112f4fc216192f9d6208ec77c57a42e892f70fde59e637cb39c17005bd8"
+    },
+    "loot-cavern-resources": {
+      "schemaVersion": 1,
+      "files": [
+        "loot/cavern-resources.json"
+      ],
+      "count": 1,
+      "sha256": "48ca037a6ccee6773b56d4d8396c38aa237f354a5519db17fc82881ccf9c9643"
+    },
+    "loot-chests": {
+      "schemaVersion": 1,
+      "files": [
+        "loot/chests.json"
+      ],
+      "count": 2,
+      "sha256": "26e6151d26a38b9aab78313521820d1e2586f0100289b0237cd610f5566da5f2"
+    },
+    "loot-creature-kills": {
+      "schemaVersion": 1,
+      "files": [
+        "loot/creature-kills.json"
+      ],
+      "count": 15,
+      "sha256": "46da8c20e755ebf22a676e9d22304b5c94d464e71b7884901eaa1b57ca7b616e"
+    },
+    "loot-kill-extras": {
+      "schemaVersion": 1,
+      "files": [
+        "loot/kill-extras.json"
+      ],
+      "count": 1,
+      "sha256": "0fb1e8f01115d1258028fdd88dfdc76e982e09debde154bce29430548745f3b1"
+    },
+    "loot-lost-crystal": {
+      "schemaVersion": 1,
+      "files": [
+        "loot/lost-crystal.json"
+      ],
+      "count": 1,
+      "sha256": "8d11998e122317a4337b428a4bbfc4a4b4afd2a4b18129e23bdbbd711b1b72fd"
+    },
+    "marketplace-products": {
+      "schemaVersion": 1,
+      "files": [
+        "economy/marketplace-products.json"
+      ],
+      "count": 10,
+      "sha256": "e5db22bc73dd1c0e9f1b558aed9e60a96b8c1737e4700411ac656ec60e807c75"
+    },
+    "moving-platform-packs": {
+      "schemaVersion": 1,
+      "files": [
+        "fixtures/moving-platform-packs.json"
+      ],
+      "count": 3,
+      "sha256": "5b33ab77aa8bde649940e61d49bd46004a22264b1108a3a50f62ee162130c6da"
+    },
+    "moving-platform-props": {
+      "schemaVersion": 1,
+      "files": [
+        "fixtures/moving-platform-props.json"
+      ],
+      "count": 4,
+      "sha256": "d3223af6a3a5ddb010f5cf206797ab89f4bbe4d42fefe71a58ac472d1b2fb029"
+    },
+    "npc-quest-goals": {
+      "schemaVersion": 1,
+      "files": [
+        "progression/npc-quest-goals.json"
+      ],
+      "count": 2,
+      "sha256": "129851bdbd2752e413ec590e3cd674f8762b6e6994b734c92585ed21fb92a1e9"
+    },
+    "outpost-ruin-credits": {
+      "schemaVersion": 1,
+      "files": [
+        "world/outpost-ruin-credits.json"
+      ],
+      "count": 35,
+      "sha256": "d56d2d2cc6ae08a1db83ba529e93015ede99095c4c9c4754678508700f5d24a5"
+    },
+    "pets": {
+      "schemaVersion": 1,
+      "files": [
+        "npc/pets.json"
+      ],
+      "count": 7,
+      "sha256": "e0c303b9db8c62bab832528c324aa4539f77e8b10d40289eff6d708197a8ccbb"
+    },
+    "profile-definitions": {
+      "schemaVersion": 1,
+      "files": [
+        "reference/profiles.json"
+      ],
+      "count": 1,
+      "sha256": "55a11688e04a48d2da1f9dc66c5598f3b69e62ae49f7a3611da2036b13e4cb1d"
+    },
+    "prop-base": {
+      "schemaVersion": 1,
+      "files": [
+        "props/prop-base.json"
+      ],
+      "count": 1982,
+      "sha256": "94c8c14e261ff92baf07fe8a26cef56dd76a9c70772549b76eb100f00a4115ac"
+    },
+    "prop-setting-drop-downs": {
+      "schemaVersion": 1,
+      "files": [
+        "fixtures/prop-setting-drop-downs.json"
+      ],
+      "count": 11,
+      "sha256": "1f2574bbbb8a87507c245105d1fa56d6ec206e593f9e0da5b98fe22719d1a6fd"
+    },
+    "prop-setting-rows": {
+      "schemaVersion": 1,
+      "files": [
+        "fixtures/prop-setting-rows.json"
+      ],
+      "count": 29,
+      "sha256": "0e5d807ab97b5f63d37ee42cb5768983465f66394ead0d0f8e0164bf7f617399"
+    },
+    "prop-tint-groups": {
+      "schemaVersion": 1,
+      "files": [
+        "props/prop-tint-groups.json"
+      ],
+      "count": 1,
+      "sha256": "2410ec44a44f9225d92217bd70a4c1ca788aa2904bf5c0f9f6d0ad7d7d3bf975"
+    },
+    "prop-tints": {
+      "schemaVersion": 1,
+      "files": [
+        "props/prop-tints.json"
+      ],
+      "count": 59,
+      "sha256": "b0e1f15ee076ad45a39486e46fbfa4a63d3496774efa99164cf3e1e554035c26"
+    },
+    "prospector-finds": {
+      "schemaVersion": 1,
+      "files": [
+        "item-uses/prospector-finds.json"
+      ],
+      "count": 14,
+      "sha256": "9cf2cfcf57eea288ceec73ed974c01af73f2e24192c8442f2c47095391cb4a85"
+    },
+    "ruin-spawner-weapons": {
+      "schemaVersion": 1,
+      "files": [
+        "npc/ruin-spawner-weapons.json"
+      ],
+      "count": 27,
+      "sha256": "c3286755eb3a2e477835c9a27b9b0d26ed29561b9ccd8361c3736f3b1dbb724a"
+    },
+    "sifted-bags": {
+      "schemaVersion": 1,
+      "files": [
+        "item-uses/sifted-bags.json"
+      ],
+      "count": 3,
+      "sha256": "29096d99eff848b8d47c3a589250a813d2440186aab81cd354cb1111b0ae981d"
+    },
+    "starter-castle-pieces": {
+      "schemaVersion": 1,
+      "files": [
+        "construction/starter-castle-pieces.json"
+      ],
+      "count": 27,
+      "sha256": "135a426b3375cc09f6c6563932dfdbcccc60f5a477f4c0e16bb6f509018c7955"
+    },
+    "station-prop-overrides": {
+      "schemaVersion": 1,
+      "files": [
+        "production/station-prop-overrides.json"
+      ],
+      "count": 1,
+      "sha256": "9d201d5bd5418ee6fc8ddd658878406379b1fde2b38f31f82625a2f1de91fa92"
+    },
+    "statuses": {
+      "schemaVersion": 1,
+      "files": [
+        "combat/statuses.json"
+      ],
+      "count": 28,
+      "sha256": "25b13d6fca885b6758ba9c035371babc665c3ad54c5f800a5ce0f32605478825"
+    },
+    "storage-expansions": {
+      "schemaVersion": 1,
+      "files": [
+        "item-uses/storage-expansions.json"
+      ],
+      "count": 3,
+      "sha256": "1538911adb92ace2a8be8be9107b4b3c27c7ae33c947df1b4d97f8a6fb66dc83"
+    },
+    "tint-group-unlocks": {
+      "schemaVersion": 1,
+      "files": [
+        "item-uses/tint-group-unlocks.json"
+      ],
+      "count": 6,
+      "sha256": "8e0cd93dfd16b79a696c89bd9a2f7d8705b5467cf0ab3fad8a70a7c77b1bb7cb"
+    },
+    "tool-stats": {
+      "schemaVersion": 1,
+      "files": [
+        "combat/tool-stats.json"
+      ],
+      "count": 28,
+      "sha256": "30a866f6b7825f6316d87d5b881d9fe9f80a4325acc766436289127bcfa6f67f"
+    },
+    "tutorial-goals": {
+      "schemaVersion": 1,
+      "files": [
+        "progression/tutorial-goals.json"
+      ],
+      "count": 3,
+      "sha256": "c64601b38d13235a59eab1d126bac36169714fed6726572068dc56eb48a9b0b8"
+    },
+    "ui-crafting-stations": {
+      "schemaVersion": 1,
+      "files": [
+        "production/ui-crafting-stations.json"
+      ],
+      "count": 1,
+      "sha256": "f5853b89117cb275739bc0e8e20778fc0c061d493329e39393a995e1f39dc2d4"
+    },
+    "vault-props": {
+      "schemaVersion": 1,
+      "files": [
+        "item-uses/vault-props.json"
+      ],
+      "count": 3,
+      "sha256": "1e65adfdc54a5341a9c19bb0d38bf9e772ebce53b61464159416d1e8b31ab9c0"
+    },
+    "vein-seers": {
+      "schemaVersion": 1,
+      "files": [
+        "item-uses/vein-seers.json"
+      ],
+      "count": 2,
+      "sha256": "c9b3fda840c133c237acdb40b40848ad1090e6a1a32f4c16befa62e5574cdb9c"
+    }
+  }
+}

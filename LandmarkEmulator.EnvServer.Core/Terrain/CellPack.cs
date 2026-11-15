@@ -1,9 +1,4 @@
-using NLog;
-using System;
-using System.Collections.Generic;
-using System.IO;
-
-namespace LandmarkEmulator.WorldServer.Game.Terrain
+namespace LandmarkEmulator.EnvServer.Terrain
 {
     /// <summary>
     /// One landscape's edited cells in a single append-only file, <c>cells.pack</c>, beside (or instead of) the old one

@@ -1,7 +1,3 @@
-using System;
-using System.Diagnostics;
-using System.Threading;
-
 namespace LandmarkEmulator.Shared.Network
 {
     /// <summary>
@@ -53,7 +49,7 @@ namespace LandmarkEmulator.Shared.Network
         public static double Sanitise(double seconds)
             => seconds <= 0d || double.IsNaN(seconds) ? 0d : Math.Max(seconds, ClientKeepAliveSeconds + 1d);
 
-        private static readonly Func<double> WallClock = () => Stopwatch.GetTimestamp() / (double)Stopwatch.Frequency;
+        private static readonly Func<double> WallClock = () => GameClock.GetTimestamp() / (double)Stopwatch.Frequency;
 
         private readonly Func<double> clock;
         private readonly double? ownTimeout;

@@ -1,0 +1,7 @@
+# Dev command proptext (usage: proptext <prop hex> [text]): per line '> line: replies, A <packets to the admin> B <packets to the other player> | thrown | other log levels | closed', then replies, the dev commands' log lines and the packets (DevCommandGoldenTests).
+> proptext: replies 1, A 1, B 0
+  reply usage: proptext <prop hex> [text]
+  log W Dev command (DevAlpha (golden)): usage: proptext <prop hex> [text]
+  A 69005A8608000000000001000000070000006D6573736167652100000075736167653A2070726F7074657874203C70726F70206865783E205B746578745D000000000000000000000000
+> proptext 1A Hello: replies 0, A 0, B 0
+  log I Dev command run for 2 player(s): proptext 1A Hello

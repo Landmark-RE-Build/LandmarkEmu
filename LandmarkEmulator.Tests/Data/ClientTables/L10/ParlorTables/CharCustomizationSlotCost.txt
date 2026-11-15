@@ -1,0 +1,7 @@
+#*ID^DESCRIPTION^RACE_ID^SLOT_ID^MODEL_COST^TINT_COST^
+1^race 1 slot 1^1^1^10^5^
+2^a row too short for TINT_COST^1^2^10
+3^no trailing caret^2^1^20^7
+# a comment line
+
+4^a spaced cell^ 2^2^30^8^

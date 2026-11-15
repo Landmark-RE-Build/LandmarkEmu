@@ -1,6 +1,4 @@
-﻿using System;
-
-namespace LandmarkEmulator.Shared.Network.Message
+﻿namespace LandmarkEmulator.Shared.Network.Message
 {
     [Flags]
     public enum ProtocolVersion

@@ -1,0 +1,4 @@
+# Resources 0xC4 sends of Game/Characters/CharacterResources.cs: what the player is sent (ResourcesGoldenTests).
+## packet 0: ResourcesBase (opcode bytes C400), 19 bytes
+00000000  C4 00 40 42 0F F0 01 CC 0D 80 7D 00 00 00 00 00
+00000010  00 00 00

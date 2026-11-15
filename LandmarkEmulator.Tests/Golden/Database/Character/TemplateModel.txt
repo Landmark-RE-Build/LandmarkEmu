@@ -1,0 +1,63 @@
+# EF Core model of CharacterContext entity TemplateModel (table template): IEntityType.ToDebugString(LongDefault) of the design-time model, MySQL provider, MariaDB 11.4. Tests/Database/ModelTests.cs.
+EntityType: TemplateModel
+  Properties: 
+    Id (ulong) Required PK AfterSave:Throw ValueGenerated.OnAdd
+      Annotations: 
+        MySql:ValueGenerationStrategy: IdentityColumn
+        Relational:ColumnName: id
+        Relational:ColumnType: bigint(20) unsigned
+    AuthorName (string) Required ValueGenerated.OnAdd
+      Annotations: 
+        Relational:ColumnName: authorName
+        Relational:ColumnType: varchar(64)
+        Relational:DefaultValue: 
+    Blocks (byte[]) Required
+      Annotations: 
+        Relational:ColumnName: blocks
+        Relational:ColumnType: longblob
+    CreatedAt (DateTime) Required
+      Annotations: 
+        Relational:ColumnName: createdAt
+        Relational:ColumnType: datetime
+    Materials (string) Required ValueGenerated.OnAdd
+      Annotations: 
+        Relational:ColumnName: materials
+        Relational:ColumnType: varchar(1024)
+        Relational:DefaultValue: 
+    Name (string) Required ValueGenerated.OnAdd
+      Annotations: 
+        Relational:ColumnName: name
+        Relational:ColumnType: varchar(128)
+        Relational:DefaultValue: 
+    OwnerGuid (ulong) Required Index
+      Annotations: 
+        Relational:ColumnName: ownerGuid
+        Relational:ColumnType: bigint(20) unsigned
+    SizeX (uint) Required
+      Annotations: 
+        Relational:ColumnName: sizeX
+        Relational:ColumnType: int(10) unsigned
+    SizeY (uint) Required
+      Annotations: 
+        Relational:ColumnName: sizeY
+        Relational:ColumnType: int(10) unsigned
+    SizeZ (uint) Required
+      Annotations: 
+        Relational:ColumnName: sizeZ
+        Relational:ColumnType: int(10) unsigned
+    Tags (string) Required ValueGenerated.OnAdd
+      Annotations: 
+        Relational:ColumnName: tags
+        Relational:ColumnType: varchar(512)
+        Relational:DefaultValue: 
+  Keys: 
+    Id PK
+      Annotations: 
+        Relational:Name: PRIMARY
+  Indexes: 
+    OwnerGuid
+      Annotations: 
+        Relational:Name: ownerGuid
+  Annotations: 
+    Relational:Schema: 
+    Relational:TableName: template

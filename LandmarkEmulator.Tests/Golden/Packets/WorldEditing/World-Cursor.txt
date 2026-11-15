@@ -1,0 +1,28 @@
+# What each player is sent of a builder's WorldEditingBase 0x10C cursor: relays and the server's Clear (WorldEditingGoldenTests).
+Box:
+  Builder: 0 packet(s)
+  Viewer: 2 packet(s)
+    0C010100000004030201000000000000803F000000400000803F000080400000A0400000C0400000803F030000006162630190747D00000000
+    69000100000006000000717565756564000000000000000000000000
+  Far: 0 packet(s)
+SameBoxAgain:
+  Builder: 0 packet(s)
+  Viewer: 0 packet(s)
+  Far: 0 packet(s)
+ViewerLeaves:
+  Builder: 0 packet(s)
+  Viewer: 2 packet(s)
+    0C010000000004030201000190747D00000000
+    69000100000006000000717565756564000000000000000000000000
+  Far: 0 packet(s)
+FarComesNear:
+  Builder: 0 packet(s)
+  Viewer: 0 packet(s)
+  Far: 1 packet(s)
+    0C010100000004030201000000000000803F000000400000803F000080400000A0400000C0400000803F030000006162630190747D00000000
+BuilderLeaves:
+  Builder: 0 packet(s)
+  Viewer: 0 packet(s)
+  Far: 2 packet(s)
+    0C010000000004030201000190747D00000000
+    69000100000006000000717565756564000000000000000000000000

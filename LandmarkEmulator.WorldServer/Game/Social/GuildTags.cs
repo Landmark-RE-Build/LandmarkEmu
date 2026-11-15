@@ -1,9 +1,3 @@
-using LandmarkEmulator.Shared.Network;
-using LandmarkEmulator.WorldServer.Network;
-using LandmarkEmulator.WorldServer.Network.Message;
-using NLog;
-using System.Collections.Generic;
-
 namespace LandmarkEmulator.WorldServer.Game.Social
 {
     /// <summary>
@@ -33,7 +27,7 @@ namespace LandmarkEmulator.WorldServer.Game.Social
     /// </para>
     /// <para>
     /// <b>Ours.</b> The tag is the player's guild name (<see cref="TagOf"/>): the guild core's alias (Guilds.BuildData and
-    /// the social service's), the full character's third string (WorldSession.BuildLightweightToFullPc), and 0xDF to the
+    /// the social service's), the full character's third string (Player.BuildLightweightToFullPc), and 0xDF to the
     /// player's landscape (the player included) whenever their guild changes (<see cref="Changed"/>: create, join, leave,
     /// kick, disband in-process; a changed SocialStateForZone with the social service). Bandwidth: one packet per player on
     /// the landscape per membership change; nothing at introductions (the full character carries it).
@@ -51,31 +45,19 @@ namespace LandmarkEmulator.WorldServer.Game.Social
             return guild == 0 ? "" : guilds.GuildName(guild) ?? "";
         }
 
-        /// <summary>The 0xDF body after the opcode: u64 character, string tag (u32 length + bytes).</summary>
-        public static byte[] Body(ulong character, string tag)
-        {
-            var output = new List<byte>(12 + (tag?.Length ?? 0));
-            var w = new GamePacketWriter(output);
-            w.Write(character);
-            w.Write(tag ?? "");
-            return output.ToArray();
-        }
-
         /// <summary>
         /// The character's guild changed: everyone on its landscape (the player too, whose own nameplate also follows the
         /// GuildData alias) is sent the new tag. Nothing when the character is not online here.
         /// </summary>
         public static void Changed(ulong character)
         {
-            if (PlayerManager.FindByGuid(character) is not WorldSession player)
+            if (PlayerManager.FindByGuid(character) is not Player player)
                 return;
             string tag = TagOf(character);
-            byte[] body = Body(character, tag);
-            List<WorldSession> viewers = PlayerManager.InZone(player.ZoneId);
+            List<Player> viewers = PlayerManager.InZone(player.ZoneId);
             if (!viewers.Contains(player))
                 viewers.Add(player);
-            foreach (WorldSession viewer in viewers)
-                viewer.EnqueueMessage(ZoneMessageOpcode.UpdateGuildTag, body);
+            viewers.SendToAll(new PlayerUpdateGuildTag { Character = character, Tag = tag });
             log.Debug($"{player.CharacterName}: guild tag \"{tag}\" to {viewers.Count} client(s).");
         }
     }

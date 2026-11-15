@@ -1,0 +1,3 @@
+# RecipeBase 0x42 send, case StartOk (RecipeGoldenTests).
+## packet 0: RecipeBase (opcode bytes 4200), 11 bytes
+00000000  42 00 02 00 00 00 01 00 00 00 00

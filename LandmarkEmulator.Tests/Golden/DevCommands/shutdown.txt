@@ -1,0 +1,13 @@
+# Dev command shutdown (usage: shutdown <seconds> [message] | shutdown cancel): per line '> line: replies, A <packets to the admin> B <packets to the other player> | thrown | other log levels | closed', then replies, the dev commands' log lines and the packets (DevCommandGoldenTests).
+> shutdown: replies 1, A 1, B 0
+  reply usage: shutdown <seconds> [message] | shutdown cancel
+  log W Dev command (DevAlpha (golden)): usage: shutdown <seconds> [message] | shutdown cancel
+  A 69005A8608000000000001000000070000006D6573736167653500000075736167653A2073687574646F776E203C7365636F6E64733E205B6D6573736167655D207C2073687574646F776E2063616E63656C000000000000000000000000
+> shutdown 60 Golden: replies 0, A 1, B 1 | log W1
+  log I Dev command run for 2 player(s): shutdown 60 Golden
+  A 5F003C00000006000000476F6C64656E00000000
+  B 5F003C00000006000000476F6C64656E00000000
+> shutdown cancel: replies 0, A 1, B 1 | log W1
+  log I Dev command run for 2 player(s): shutdown cancel
+  A 69005A8608000000000001000000070000006D65737361676527000000546865207365727665722073687574646F776E20686173206265656E2063616E63656C6C65642E000000000000000000000000
+  B 69005A8608000000000001000000070000006D65737361676527000000546865207365727665722073687574646F776E20686173206265656E2063616E63656C6C65642E000000000000000000000000

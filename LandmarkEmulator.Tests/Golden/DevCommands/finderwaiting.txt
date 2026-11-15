@@ -1,0 +1,7 @@
+# Dev command finderwaiting (usage: finderwaiting [table guid hex [off]|off]): per line '> line: replies, A <packets to the admin> B <packets to the other player> | thrown | other log levels | closed', then replies, the dev commands' log lines and the packets (DevCommandGoldenTests).
+> finderwaiting: replies 0, A 0, B 0 | thrown ArgumentNullException x1
+  log E Dev command failed (DevAlpha (golden)): finderwaiting
+> finderwaiting 1A: replies 0, A 0, B 0 | thrown ArgumentNullException x1
+  log E Dev command failed (DevAlpha (golden)): finderwaiting 1A
+> finderwaiting off: replies 0, A 0, B 0 | thrown ArgumentNullException x1
+  log E Dev command failed (DevAlpha (golden)): finderwaiting off

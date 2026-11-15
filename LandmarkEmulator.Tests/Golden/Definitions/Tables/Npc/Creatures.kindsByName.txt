@@ -1,0 +1,13 @@
+# LandmarkEmulator.WorldServer.Game.Npc.Creatures.kindsByName: the hard-coded table as recorded (Support/DefinitionsDump.cs explains the format)
+shape: dictionary, key: String, comparer: OrdinalIgnoreCase
+count: 8
+{
+  "kobold": {"Damage":40,"Healer":false,"LootKey":"kobold_melee","MaxHealth":500,"Mine":false,"Model":1569,"Name":"Kobold","Projectile":0,"Prop":0,"Style":"Melee"},
+  "runt": {"Damage":25,"Healer":false,"LootKey":"kobold_runt","MaxHealth":300,"Mine":false,"Model":1573,"Name":"Kobold Runt","Projectile":0,"Prop":0,"Style":"Melee"},
+  "shaman": {"Damage":50,"Healer":false,"LootKey":"kobold_caster","MaxHealth":400,"Mine":false,"Model":1571,"Name":"Kobold Shaman","Projectile":0,"Prop":0,"Style":"Melee"},
+  "skeleton": {"Damage":45,"Healer":false,"LootKey":"skeleton","MaxHealth":450,"Mine":false,"Model":1457,"Name":"Skeleton","Projectile":0,"Prop":0,"Style":"Melee"},
+  "slaug": {"Damage":55,"Healer":false,"LootKey":"slaug","MaxHealth":550,"Mine":false,"Model":1241,"Name":"Slaug","Projectile":0,"Prop":0,"Style":"Melee"},
+  "ogre": {"Damage":90,"Healer":false,"LootKey":"ogre","MaxHealth":1200,"Mine":false,"Model":1456,"Name":"Ogre","Projectile":0,"Prop":0,"Style":"Melee"},
+  "wolf": {"Damage":35,"Healer":false,"LootKey":"spirit_wolf","MaxHealth":400,"Mine":false,"Model":1463,"Name":"Spirit Wolf","Projectile":0,"Prop":0,"Style":"Melee"},
+  "deer": {"Damage":0,"Healer":false,"LootKey":"deer","MaxHealth":200,"Mine":false,"Model":1462,"Name":"Deer","Projectile":0,"Prop":0,"Style":"Melee"}
+}

@@ -1,0 +1,3 @@
+# UpdateGuildTag 0xDF from GuildTags.Changed: the packets this player was sent (UpdateGuildTagGoldenTests).
+## packet 0: UpdateGuildTag (opcode bytes DF00), 14 bytes
+00000000  DF 00 F1 0D 80 7D 00 00 00 00 00 00 00 00

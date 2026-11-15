@@ -1,0 +1,5 @@
+# Trade 0x3E fed through the receive path: the packets the invited player was sent (TradeGoldenTests).
+## packet 0: TradeBase (opcode bytes 3E00), 33 bytes
+00000000  3E 00 02 00 00 00 00 00 00 00 00 00 00 00 00 06
+00000010  00 00 00 54 72 61 64 65 72 00 00 00 00 01 00 00
+00000020  00

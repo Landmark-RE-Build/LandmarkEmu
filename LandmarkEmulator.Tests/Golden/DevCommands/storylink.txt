@@ -1,0 +1,9 @@
+# Dev command storylink (usage: storylink <source hex> <event> <target hex> <action>): per line '> line: replies, A <packets to the admin> B <packets to the other player> | thrown | other log levels | closed', then replies, the dev commands' log lines and the packets (DevCommandGoldenTests).
+> storylink: replies 1, A 1, B 0
+  reply usage: storylink <source hex> <event> <target hex> <action>
+  log W Dev command (DevAlpha (golden)): usage: storylink <source hex> <event> <target hex> <action>
+  A 69005A8608000000000001000000070000006D6573736167653B00000075736167653A2073746F72796C696E6B203C736F75726365206865783E203C6576656E743E203C746172676574206865783E203C616374696F6E3E000000000000000000000000
+> storylink 1A 1 2B 3: replies 0, A 0, B 0 | log I2
+  log I storylink result 1
+  log I storylink result 1
+  log I Dev command run for 2 player(s): storylink 1A 1 2B 3

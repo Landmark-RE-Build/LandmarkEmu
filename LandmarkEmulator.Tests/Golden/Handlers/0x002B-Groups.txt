@@ -1,0 +1,44 @@
+# Zone handler and message table of the world server, one file per family: key (family, sub, direction) | legacy opcode | handler or message | attribute | declaring member (HandlerTableGoldenTests).
+Groups 0x2B | - | handler ZoneSubFallback() | LandmarkEmulator.WorldServer.Network.Handlers.GroupsHandler.Other(WorldSession, SubMessage)
+Groups 0x2B | - | message ZoneFamily(Family=Groups) | GroupsHandler
+Groups 0x2B sub 0x1 ToServer | - | handler ZoneMessageHandler() | LandmarkEmulator.WorldServer.Network.Handlers.GroupsHandler.Invite(WorldSession, GroupInviteRequest)
+Groups 0x2B sub 0x1 ToServer | - | message ZoneMessage(Direction=ToServer, Family=Groups, Sub=1) | GroupInviteRequest : IReadable, IWritable
+Groups 0x2B sub 0x1 ToClient | - | message ZoneMessage(Direction=ToClient, Family=Groups, Sub=1) | GroupInvite : IReadable, IWritable
+Groups 0x2B sub 0x2 ToServer | - | handler ZoneMessageHandler() | LandmarkEmulator.WorldServer.Network.Handlers.GroupsHandler.Join(WorldSession, GroupJoinRequest)
+Groups 0x2B sub 0x2 ToServer | - | message ZoneMessage(Direction=ToServer, Family=Groups, Sub=2) | GroupJoinRequest : IReadable, IWritable
+Groups 0x2B sub 0x2 ToClient | - | message ZoneMessage(Direction=ToClient, Family=Groups, Sub=2) | GroupJoin : IReadable, IWritable
+Groups 0x2B sub 0x3 ToServer | - | handler ZoneMessageHandler() | LandmarkEmulator.WorldServer.Network.Handlers.GroupsHandler.AutoGroup(WorldSession, GroupAutoGroupRequest)
+Groups 0x2B sub 0x3 ToServer | - | message ZoneMessage(Direction=ToServer, Family=Groups, Sub=3) | GroupAutoGroupRequest : IReadable, IWritable
+Groups 0x2B sub 0x3 ToClient | - | message ZoneMessage(Direction=ToClient, Family=Groups, Sub=3) | GroupAutoGroup : IReadable, IWritable
+Groups 0x2B sub 0x4 ToServer | - | handler ZoneMessageHandler() | LandmarkEmulator.WorldServer.Network.Handlers.GroupsHandler.Leave(WorldSession, GroupLeave)
+Groups 0x2B sub 0x4 ToServer | - | message ZoneMessage(Direction=ToServer, Family=Groups, Sub=4) | GroupLeave : IReadable, IWritable
+Groups 0x2B sub 0x5 ToServer | - | handler ZoneMessageHandler() | LandmarkEmulator.WorldServer.Network.Handlers.GroupsHandler.Kick(WorldSession, GroupKick)
+Groups 0x2B sub 0x5 ToServer | - | message ZoneMessage(Direction=ToServer, Family=Groups, Sub=5) | GroupKick : IReadable, IWritable
+Groups 0x2B sub 0x6 ToServer | - | handler ZoneMessageHandler() | LandmarkEmulator.WorldServer.Network.Handlers.GroupsHandler.Disband(WorldSession, GroupDisband)
+Groups 0x2B sub 0x6 ToServer | - | message ZoneMessage(Direction=ToServer, Family=Groups, Sub=6) | GroupDisband : IReadable, IWritable
+Groups 0x2B sub 0x7 ToServer | - | handler ZoneMessageHandler() | LandmarkEmulator.WorldServer.Network.Handlers.GroupsHandler.SetFlags(WorldSession, GroupSetGroupFlagsRequest)
+Groups 0x2B sub 0x7 ToServer | - | message ZoneMessage(Direction=ToServer, Family=Groups, Sub=7) | GroupSetGroupFlagsRequest : IReadable, IWritable
+Groups 0x2B sub 0x7 ToClient | - | message ZoneMessage(Direction=ToClient, Family=Groups, Sub=7) | GroupSetGroupFlags : IReadable, IWritable
+Groups 0x2B sub 0x8 ToServer | - | handler ZoneMessageHandler() | LandmarkEmulator.WorldServer.Network.Handlers.GroupsHandler.SetOwner(WorldSession, GroupSetGroupOwnerRequest)
+Groups 0x2B sub 0x8 ToServer | - | message ZoneMessage(Direction=ToServer, Family=Groups, Sub=8) | GroupSetGroupOwnerRequest : IReadable, IWritable
+Groups 0x2B sub 0x8 ToClient | - | message ZoneMessage(Direction=ToClient, Family=Groups, Sub=8) | GroupSetGroupOwner : IReadable, IWritable
+Groups 0x2B sub 0x9 ToServer | - | handler ZoneMessageHandler() | LandmarkEmulator.WorldServer.Network.Handlers.GroupsHandler.SetDescription(WorldSession, GroupSetGroupDescriptionRequest)
+Groups 0x2B sub 0x9 ToServer | - | message ZoneMessage(Direction=ToServer, Family=Groups, Sub=9) | GroupSetGroupDescriptionRequest : IReadable, IWritable
+Groups 0x2B sub 0x9 ToClient | - | message ZoneMessage(Direction=ToClient, Family=Groups, Sub=9) | GroupSetGroupDescription : IReadable, IWritable
+Groups 0x2B sub 0xD ToServer | - | handler ZoneMessageHandler() | LandmarkEmulator.WorldServer.Network.Handlers.GroupsHandler.FindLookingForMore(WorldSession, GroupFindLookingForMoreGroup)
+Groups 0x2B sub 0xD ToServer | - | message ZoneMessage(Direction=ToServer, Family=Groups, Sub=13) | GroupFindLookingForMoreGroup : IReadable, IWritable
+Groups 0x2B sub 0xE ToServer | - | handler ZoneMessageHandler() | LandmarkEmulator.WorldServer.Network.Handlers.GroupsHandler.GetGroupInfo(WorldSession, GroupGetGroupInfoRequest)
+Groups 0x2B sub 0xE ToServer | - | message ZoneMessage(Direction=ToServer, Family=Groups, Sub=14) | GroupGetGroupInfoRequest : IReadable, IWritable
+Groups 0x2B sub 0xE ToClient | - | message ZoneMessage(Direction=ToClient, Family=Groups, Sub=14) | GroupGetGroupInfo : IReadable, IWritable
+Groups 0x2B sub 0x10 ToServer | - | handler ZoneMessageHandler() | LandmarkEmulator.WorldServer.Network.Handlers.GroupsHandler.JoinLookingForMore(WorldSession, GroupJoinLookingForMoreRequest)
+Groups 0x2B sub 0x10 ToServer | - | message ZoneMessage(Direction=ToServer, Family=Groups, Sub=16) | GroupJoinLookingForMoreRequest : IReadable, IWritable
+Groups 0x2B sub 0x10 ToClient | - | message ZoneMessage(Direction=ToClient, Family=Groups, Sub=16) | GroupJoinLookingForMore : IReadable, IWritable
+Groups 0x2B sub 0x11 ToClient | - | message ZoneMessage(Direction=ToClient, Family=Groups, Sub=17) | GroupAddGroup : IReadable, IWritable
+Groups 0x2B sub 0x12 ToClient | - | message ZoneMessage(Direction=ToClient, Family=Groups, Sub=18) | GroupAddMember : IReadable, IWritable
+Groups 0x2B sub 0x13 ToClient | - | message ZoneMessage(Direction=ToClient, Family=Groups, Sub=19) | GroupUpdateMember : IReadable, IWritable
+Groups 0x2B sub 0x15 ToClient | - | message ZoneMessage(Direction=ToClient, Family=Groups, Sub=21) | GroupRemoveGroup : IReadable, IWritable
+Groups 0x2B sub 0x16 ToClient | - | message ZoneMessage(Direction=ToClient, Family=Groups, Sub=22) | GroupRemoveMember : IReadable, IWritable
+Groups 0x2B sub 0x17 ToClient | - | message ZoneMessage(Direction=ToClient, Family=Groups, Sub=23) | GroupRemoveInvitation : IReadable, IWritable
+Groups 0x2B sub 0x24 ToClient | - | message ZoneMessage(Direction=ToClient, Family=Groups, Sub=36) | GroupInviteToGroupContent : IReadable, IWritable
+Groups 0x2B sub 0x26 ToServer | - | handler ZoneMessageHandler() | LandmarkEmulator.WorldServer.Network.Handlers.GroupsHandler.AcceptTeleport(WorldSession, GroupAcceptTeleport)
+Groups 0x2B sub 0x26 ToServer | - | message ZoneMessage(Direction=ToServer, Family=Groups, Sub=38) | GroupAcceptTeleport : IReadable, IWritable

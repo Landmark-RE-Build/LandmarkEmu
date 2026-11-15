@@ -1,0 +1,17 @@
+# Dev command sysmsg (usage: sysmsg id <text id> [name=value ...] | sysmsg key <key or text> | sysmsg chan7 <text>): per line '> line: replies, A <packets to the admin> B <packets to the other player> | thrown | other log levels | closed', then replies, the dev commands' log lines and the packets (DevCommandGoldenTests).
+> sysmsg: replies 1, A 1, B 0
+  reply usage: sysmsg id <text id> [name=value ...] | sysmsg key <key or text> | sysmsg chan7 <text>
+  log W Dev command (DevAlpha (golden)): usage: sysmsg id <text id> [name=value ...] | sysmsg key <key or text> | sysmsg chan7 <text>
+  A 69005A8608000000000001000000070000006D6573736167655C00000075736167653A207379736D7367206964203C746578742069643E205B6E616D653D76616C7565202E2E2E5D207C207379736D7367206B6579203C6B6579206F7220746578743E207C207379736D7367206368616E37203C746578743E000000000000000000000000
+> sysmsg id 1 name=x: replies 0, A 1, B 1
+  log I sysmsg id 1 name=x sent to DevAlpha.
+  log I sysmsg id 1 name=x sent to DevBravo.
+  log I Dev command run for 2 player(s): sysmsg id 1 name=x
+  A 6900010000000000000001000000040000006E616D650100000078000000000000000000000000
+  B 6900010000000000000001000000040000006E616D650100000078000000000000000000000000
+> sysmsg chan7 Hello: replies 0, A 1, B 1
+  log I sysmsg chan7 Hello sent to DevAlpha.
+  log I sysmsg chan7 Hello sent to DevBravo.
+  log I Dev command run for 2 player(s): sysmsg chan7 Hello
+  A 130001000000070000000000000000000100307D00000000000000000000000000000000060000005365727665720000000000000000000000000000000000000000000000000500000048656C6C6F0000000000000000000000000000803F00000000000000000000000000000000FFFFFFFF0000
+  B 130001000000070000000000000000000200307D00000000000000000000000000000000060000005365727665720000000000000000000000000000000000000000000000000500000048656C6C6F0000000000000000000000000000803F00000000000000000000000000000000FFFFFFFF0000

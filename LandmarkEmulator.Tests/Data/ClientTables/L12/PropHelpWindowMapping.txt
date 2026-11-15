@@ -1,0 +1,17 @@
+#*ID^DESCRIPTION^WINDOW_ID^PROP_ID^
+1^Mapping one^1^2899^
+2^Mapping to window two^2^1001^
+3^Unknown window^5^1002^
+4^Zero prop^1^0^
+5^Unreadable prop^2^abc^
+6^Short row^1
+7^Spaced window^ 7^1003^
+8^Window nine (short row)^9^1004^
+9^Repeated prop^2^2899^
+10^Window twelve^12^1005^
+# 11^Commented^1^1006^
+
+12^Unreadable window^x^1007^
+13^Negative window^-3^1008^
+14^Big prop^1^4294967295^
+15^Too big prop^1^4294967296^

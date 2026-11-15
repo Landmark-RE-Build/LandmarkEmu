@@ -1,5 +1,3 @@
-using Microsoft.EntityFrameworkCore;
-
 namespace LandmarkEmulator.WorldServer.Storage
 {
     /// <summary>

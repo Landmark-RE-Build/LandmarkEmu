@@ -1,0 +1,5 @@
+# Dev command lastmove (usage: lastmove): per line '> line: replies, A <packets to the admin> B <packets to the other player> | thrown | other log levels | closed', then replies, the dev commands' log lines and the packets (DevCommandGoldenTests).
+> lastmove: replies 0, A 0, B 0
+  log I last full movement: 
+  log I last full movement: 
+  log I Dev command run for 2 player(s): lastmove

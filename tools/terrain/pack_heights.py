@@ -1,5 +1,5 @@
 # Packs heightbake/heights.f32 + mats.u16 (from run_heightbake.py) into <gameData>/TerrainHeights<continent>.bin
-# for the world server (Game/Terrain/TerrainHeights.cs). Usage: python pack_heights.py <gameData dir> <continent>
+# for the world server (EnvServer.Core/Terrain/TerrainHeights.cs). Usage: python pack_heights.py <gameData dir> <continent>
 import numpy as np, struct, zlib, sys
 N, STEP = 4000, 2.0
 h = np.fromfile("heightbake/heights.f32", np.float32).reshape(N, N)

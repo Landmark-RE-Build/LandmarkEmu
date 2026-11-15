@@ -1,0 +1,3 @@
+# Zone handler and message table of the world server, one file per family: key (family, sub, direction) | legacy opcode | handler or message | attribute | declaring member (HandlerTableGoldenTests).
+WorldEditing 0x10C sub 0x0 ToClient | - | message ZoneMessage(Direction=ToClient, Family=WorldEditing, Sub=0) | WorldEditingClear : IReadable, IWritable
+WorldEditing 0x10C sub 0x8 ToClient | - | message ZoneMessage(Direction=ToClient, Family=WorldEditing, Sub=8) | WorldEditingPlayEffect : IReadable, IWritable

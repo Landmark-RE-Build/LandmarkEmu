@@ -1,15 +1,3 @@
-using LandmarkEmulator.Database.Character.Model;
-using LandmarkEmulator.Tests.Support;
-using LandmarkEmulator.WorldServer.Game;
-using LandmarkEmulator.WorldServer.Game.Inventory;
-using LandmarkEmulator.WorldServer.Network;
-using LandmarkEmulator.WorldServer.Network.Message;
-using System;
-using System.Collections;
-using System.Linq;
-using System.Reflection;
-using Xunit;
-
 namespace LandmarkEmulator.Tests.Rules
 {
     /// <summary>
@@ -48,8 +36,8 @@ namespace LandmarkEmulator.Tests.Rules
             CharacterItemModel waiting = Overflow(Plank, 5, 1, DateTime.UtcNow.AddHours(3));
             CharacterItemModel untimed = Overflow(Plank, 5, 2, null);
             WorldSession s = Player(FakeWorld.Item(Pick), expired, waiting, untimed);
-            Assert.Null(s.Inventory.Get(expired.Id));
-            Assert.NotNull(s.Inventory.Get(waiting.Id));
+            Assert.Null(s.Player.Inventory.Get(expired.Id));
+            Assert.NotNull(s.Player.Inventory.Get(waiting.Id));
             Assert.InRange(untimed.ExpiresAt!.Value, DateTime.UtcNow.AddHours(23.9), DateTime.UtcNow.AddHours(24.1));
         }
 
@@ -59,22 +47,22 @@ namespace LandmarkEmulator.Tests.Rules
             world.Config.OverflowExpiryHours = 0;
             CharacterItemModel expired = Overflow(Plank, 5, 0, DateTime.UtcNow.AddMinutes(-1));
             WorldSession s = Player(FakeWorld.Item(Pick), expired);
-            Assert.NotNull(s.Inventory.Get(expired.Id));
-            Assert.Empty(s.Inventory.ExpireOverflow());
+            Assert.NotNull(s.Player.Inventory.Get(expired.Id));
+            Assert.Empty(s.Player.Inventory.ExpireOverflow());
         }
 
         [Fact]
         public void FullBag_SpillsIntoOverflow_WithItsTime_ArrivalsWithinAMinuteShareAStack()
         {
             WorldSession s = Player(FakeWorld.Item(Pick));
-            uint bag = s.Inventory.BagSize;
-            s.Inventory.Add(Pick, bag);                   // fills the bag (one slot taken already: one spills)
-            var spilled = s.Inventory.Items.Where(i => i.Container == Inventory.OverflowContainer).ToList();
+            uint bag = s.Player.Inventory.BagSize;
+            s.Player.Inventory.Add(Pick, bag);                   // fills the bag (one slot taken already: one spills)
+            var spilled = s.Player.Inventory.Items.Where(i => i.Container == Inventory.OverflowContainer).ToList();
             Assert.Single(spilled);
             Assert.InRange(spilled[0].ExpiresAt!.Value, DateTime.UtcNow.AddHours(23.9), DateTime.UtcNow.AddHours(24.1));
-            s.Inventory.Add(Plank, 10);
-            s.Inventory.Add(Plank, 10);
-            var planks = s.Inventory.Items.Where(i => i.Container == Inventory.OverflowContainer && i.ItemDefinitionId == Plank).ToList();
+            s.Player.Inventory.Add(Plank, 10);
+            s.Player.Inventory.Add(Plank, 10);
+            var planks = s.Player.Inventory.Items.Where(i => i.Container == Inventory.OverflowContainer && i.ItemDefinitionId == Plank).ToList();
             Assert.Equal(20u, Assert.Single(planks).Count);   // the same minute: one stack, one countdown (review 2026-10-18b #14)
         }
 
@@ -84,9 +72,9 @@ namespace LandmarkEmulator.Tests.Rules
             // A stack that arrived more than SameArrivalWindow ago keeps its own (earlier) end; the new items get theirs.
             CharacterItemModel older = Overflow(Plank, 5, 0, DateTime.UtcNow.AddHours(24) - Inventory.SameArrivalWindow - TimeSpan.FromSeconds(30));
             WorldSession s = Player(FakeWorld.Item(Pick), older);
-            s.Inventory.Add(Pick, s.Inventory.BagSize);
-            s.Inventory.Add(Plank, 10);
-            var planks = s.Inventory.Items.Where(i => i.Container == Inventory.OverflowContainer && i.ItemDefinitionId == Plank)
+            s.Player.Inventory.Add(Pick, s.Player.Inventory.BagSize);
+            s.Player.Inventory.Add(Plank, 10);
+            var planks = s.Player.Inventory.Items.Where(i => i.Container == Inventory.OverflowContainer && i.ItemDefinitionId == Plank)
                 .OrderBy(i => i.Slot).ToList();
             Assert.Equal(2, planks.Count);
             Assert.Equal(5u, planks[0].Count);
@@ -98,10 +86,10 @@ namespace LandmarkEmulator.Tests.Rules
         {
             // Looting one item at a time with a full bag: arrivals in the same minute stack instead of taking a slot each.
             WorldSession s = Player(FakeWorld.Item(Pick));
-            s.Inventory.Add(Pick, s.Inventory.BagSize);
+            s.Player.Inventory.Add(Pick, s.Player.Inventory.BagSize);
             for (int i = 0; i < 600; i++)
-                s.Inventory.Add(Plank, 1);
-            var planks = s.Inventory.Items.Where(i => i.Container == Inventory.OverflowContainer && i.ItemDefinitionId == Plank).ToList();
+                s.Player.Inventory.Add(Plank, 1);
+            var planks = s.Player.Inventory.Items.Where(i => i.Container == Inventory.OverflowContainer && i.ItemDefinitionId == Plank).ToList();
             Assert.Equal(600u, (uint)planks.Sum(p => p.Count));
             Assert.Equal(6, planks.Count);   // MaxStack 100
         }
@@ -111,10 +99,10 @@ namespace LandmarkEmulator.Tests.Rules
         {
             world.Config.OverflowExpiryHours = 0;
             WorldSession s = Player(FakeWorld.Item(Pick));
-            s.Inventory.Add(Pick, s.Inventory.BagSize);
-            s.Inventory.Add(Plank, 10);
-            s.Inventory.Add(Plank, 10);
-            var planks = s.Inventory.Items.Where(i => i.Container == Inventory.OverflowContainer && i.ItemDefinitionId == Plank).ToList();
+            s.Player.Inventory.Add(Pick, s.Player.Inventory.BagSize);
+            s.Player.Inventory.Add(Plank, 10);
+            s.Player.Inventory.Add(Plank, 10);
+            var planks = s.Player.Inventory.Items.Where(i => i.Container == Inventory.OverflowContainer && i.ItemDefinitionId == Plank).ToList();
             Assert.Equal(20u, Assert.Single(planks).Count);
             Assert.Null(planks[0].ExpiresAt);
         }
@@ -124,7 +112,7 @@ namespace LandmarkEmulator.Tests.Rules
         {
             CharacterItemModel waiting = Overflow(Plank, 5, 0, DateTime.UtcNow.AddHours(3));
             WorldSession s = Player(FakeWorld.Item(Pick), waiting);
-            s.Inventory.AbsorbOverflow();
+            s.Player.Inventory.AbsorbOverflow();
             Assert.Equal(Inventory.BagContainer, waiting.Container);
             Assert.Null(waiting.ExpiresAt);
         }
@@ -148,11 +136,11 @@ namespace LandmarkEmulator.Tests.Rules
         {
             CharacterItemModel plain = FakeWorld.Item(Plank, 10, slot: 1);
             WorldSession s = Player(FakeWorld.Item(Pick), plain);
-            s.Inventory.Add(Plank, 5, new ItemState(Wear: 3f));
-            s.Inventory.Add(Plank, 5, new ItemState(TradeableAfter: DateTime.UtcNow.AddHours(1)));
+            s.Player.Inventory.Add(Plank, 5, new ItemState(Wear: 3f));
+            s.Player.Inventory.Add(Plank, 5, new ItemState(TradeableAfter: DateTime.UtcNow.AddHours(1)));
             Assert.Equal(10u, plain.Count);
-            Assert.Equal(3, s.Inventory.Items.Count(i => i.ItemDefinitionId == Plank));
-            s.Inventory.Add(Plank, 5);
+            Assert.Equal(3, s.Player.Inventory.Items.Count(i => i.ItemDefinitionId == Plank));
+            s.Player.Inventory.Add(Plank, 5);
             Assert.Equal(15u, plain.Count);
         }
 
@@ -179,7 +167,7 @@ namespace LandmarkEmulator.Tests.Rules
             DateTime after = DateTime.UtcNow.AddHours(2);
             CharacterItemModel stack = FakeWorld.Item(Plank, 10, slot: 1, tradeableAfter: after);
             WorldSession s = Player(FakeWorld.Item(Pick), stack);
-            var changed = s.Inventory.MoveCount(stack, Inventory.BagContainer, 5, 4);
+            var changed = s.Player.Inventory.MoveCount(stack, Inventory.BagContainer, 5, 4);
             CharacterItemModel part = changed.Select(c => c.Item).Single(i => i != stack);
             Assert.Equal(4u, part.Count);
             Assert.Equal(after, part.TradeableAfter);
@@ -192,7 +180,7 @@ namespace LandmarkEmulator.Tests.Rules
             CharacterItemModel target = FakeWorld.Item(Plank, 10, slot: 1);
             CharacterItemModel bought = FakeWorld.Item(Plank, 3, slot: 2, tradeableAfter: after);
             WorldSession s = Player(FakeWorld.Item(Pick), target, bought);
-            s.Inventory.MoveCount(bought, Inventory.BagContainer, 1, 3);
+            s.Player.Inventory.MoveCount(bought, Inventory.BagContainer, 1, 3);
             Assert.Equal(13u, target.Count);
             Assert.Equal(after, target.TradeableAfter);
         }
@@ -256,14 +244,14 @@ namespace LandmarkEmulator.Tests.Rules
                 CharacterItemModel chest = FakeWorld.Item(Armour, 1, Inventory.EquippedContainer, 3);
                 WorldSession s = Player(FakeWorld.Item(Pick), chest);
                 FakeWorld.Outgoing(s);
-                Durability.Damaged(s, 100, died: false);           // 0.9 points: 100 % to 99 %, shown
+                Durability.Damaged(s.Player, 100, died: false);           // 0.9 points: 100 % to 99 %, shown
                 Assert.Equal(0.9f, chest.Wear, 0.0001f);
                 Assert.Equal(99, Durability.Condition(chest));
                 Assert.Contains(ZoneMessageOpcode.ClientUpdateItemUpdate, FakeWorld.Outgoing(s).Select(p => p.Opcode));
-                Durability.Damaged(s, 100, died: false);           // 1.8 points: still 99 %, nothing sent
+                Durability.Damaged(s.Player, 100, died: false);           // 1.8 points: still 99 %, nothing sent
                 Assert.Equal(99, Durability.Condition(chest));
                 Assert.Empty(FakeWorld.Outgoing(s));
-                Durability.Damaged(s, 0, died: true);              // a death: 984 points, 10 %
+                Durability.Damaged(s.Player, 0, died: true);              // a death: 984 points, 10 %
                 Assert.Equal(985.8f, chest.Wear, 0.01f);
                 Assert.Equal(89, Durability.Condition(chest));
                 Assert.NotEmpty(FakeWorld.Outgoing(s));

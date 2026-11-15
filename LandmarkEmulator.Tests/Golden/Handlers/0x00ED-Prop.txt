@@ -1,0 +1,44 @@
+# Zone handler and message table of the world server, one file per family: key (family, sub, direction) | legacy opcode | handler or message | attribute | declaring member (HandlerTableGoldenTests).
+Prop 0xED | - | handler ZoneSubFallback() | LandmarkEmulator.WorldServer.Network.Handlers.PropHandler.Other(WorldSession, SubMessage)
+Prop 0xED | - | message ZoneFamily(Family=Prop) | PropHandler
+Prop 0xED sub 0x1 ToServer | - | handler ZoneMessageHandler() | LandmarkEmulator.WorldServer.Network.Handlers.PropHandler.Access(WorldSession, PropAccess)
+Prop 0xED sub 0x1 ToServer | - | message ZoneMessage(Direction=ToServer, Family=Prop, Sub=1) | PropAccess : IReadable, IWritable
+Prop 0xED sub 0x2 ToClient | - | message ZoneMessage(Direction=ToClient, Family=Prop, Sub=2) | PropAccessReply : IReadable, IWritable
+Prop 0xED sub 0x3 ToServer | - | handler ZoneMessageHandler() | LandmarkEmulator.WorldServer.Network.Handlers.PropHandler.Save(WorldSession, PropSave)
+Prop 0xED sub 0x3 ToServer | - | message ZoneMessage(Direction=ToServer, Family=Prop, Sub=3) | PropSave : IReadable, IWritable
+Prop 0xED sub 0x4 ToClient | - | message ZoneMessage(Direction=ToClient, Family=Prop, Sub=4) | PropSaveReply : IReadable, IWritable
+Prop 0xED sub 0x5 ToServer | - | handler ZoneMessageHandler() | LandmarkEmulator.WorldServer.Network.Handlers.PropHandler.PickUp(WorldSession, PropPickUp)
+Prop 0xED sub 0x5 ToServer | - | message ZoneMessage(Direction=ToServer, Family=Prop, Sub=5) | PropPickUp : IReadable, IWritable
+Prop 0xED sub 0x6 ToClient | - | message ZoneMessage(Direction=ToClient, Family=Prop, Sub=6) | PropPickUpReply : IReadable, IWritable
+Prop 0xED sub 0x7 ToServer | - | handler ZoneMessageHandler() | LandmarkEmulator.WorldServer.Network.Handlers.PropHandler.Delete(WorldSession, PropDelete)
+Prop 0xED sub 0x7 ToServer | - | message ZoneMessage(Direction=ToServer, Family=Prop, Sub=7) | PropDelete : IReadable, IWritable
+Prop 0xED sub 0x8 ToClient | - | message ZoneMessage(Direction=ToClient, Family=Prop, Sub=8) | PropDeleteReply : IReadable, IWritable
+Prop 0xED sub 0x9 ToServer | - | handler ZoneMessageHandler() | LandmarkEmulator.WorldServer.Network.Handlers.PropHandler.RequestList(WorldSession, PropRequestList)
+Prop 0xED sub 0x9 ToServer | - | message ZoneMessage(Direction=ToServer, Family=Prop, Sub=9) | PropRequestList : IReadable, IWritable
+Prop 0xED sub 0xA ToClient | - | message ZoneMessage(Direction=ToClient, Family=Prop, Sub=10) | PropListReply : IReadable, IWritable
+Prop 0xED sub 0xC ToServer | - | handler ZoneMessageHandler() | LandmarkEmulator.WorldServer.Network.Handlers.PropHandler.PropProcessorStateNotification(WorldSession, PropProcessorStateNotification)
+Prop 0xED sub 0xC ToServer | - | message ZoneMessage(Direction=ToServer, Family=Prop, Sub=12) | PropProcessorStateNotification : IReadable, IWritable
+Prop 0xED sub 0xF ToServer | - | handler ZoneMessageHandler() | LandmarkEmulator.WorldServer.Network.Handlers.PropHandler.Duplicate(WorldSession, PropDuplicate)
+Prop 0xED sub 0xF ToServer | - | message ZoneMessage(Direction=ToServer, Family=Prop, Sub=15) | PropDuplicate : IReadable, IWritable
+Prop 0xED sub 0x10 ToClient | - | message ZoneMessage(Direction=ToClient, Family=Prop, Sub=16) | PropUndoRedoNotification : IReadable, IWritable
+Prop 0xED sub 0x12 ToServer | - | handler ZoneMessageHandler() | LandmarkEmulator.WorldServer.Network.Handlers.PropHandler.PlacePropById(WorldSession, PropPlacePropById)
+Prop 0xED sub 0x12 ToServer | - | message ZoneMessage(Direction=ToServer, Family=Prop, Sub=18) | PropPlacePropById : IReadable, IWritable
+Prop 0xED sub 0x13 ToServer | - | handler ZoneMessageHandler() | LandmarkEmulator.WorldServer.Network.Handlers.PropHandler.UpdatePropText(WorldSession, PropUpdatePropTextRequest)
+Prop 0xED sub 0x13 ToServer | - | message ZoneMessage(Direction=ToServer, Family=Prop, Sub=19) | PropUpdatePropTextRequest : IReadable, IWritable
+Prop 0xED sub 0x14 ToServer | - | handler ZoneMessageHandler() | LandmarkEmulator.WorldServer.Network.Handlers.PropHandler.EditPropText(WorldSession, PropEditPropTextRequest)
+Prop 0xED sub 0x14 ToServer | - | message ZoneMessage(Direction=ToServer, Family=Prop, Sub=20) | PropEditPropTextRequest : IReadable, IWritable
+Prop 0xED sub 0x15 ToClient | - | message ZoneMessage(Direction=ToClient, Family=Prop, Sub=21) | PropEditPropTextReply : IReadable, IWritable
+Prop 0xED sub 0x16 ToServer | - | handler ZoneMessageHandler() | LandmarkEmulator.WorldServer.Network.Handlers.PropHandler.SetTint(WorldSession, PropSetTintRequest)
+Prop 0xED sub 0x16 ToServer | - | message ZoneMessage(Direction=ToServer, Family=Prop, Sub=22) | PropSetTintRequest : IReadable, IWritable
+Prop 0xED sub 0x17 ToClient | - | message ZoneMessage(Direction=ToClient, Family=Prop, Sub=23) | PropAvailableTintsReply : IReadable, IWritable
+Prop 0xED sub 0x18 ToServer | - | handler ZoneMessageHandler() | LandmarkEmulator.WorldServer.Network.Handlers.PropHandler.AvailableTints(WorldSession, PropAvailableTintsRequest)
+Prop 0xED sub 0x18 ToServer | - | message ZoneMessage(Direction=ToServer, Family=Prop, Sub=24) | PropAvailableTintsRequest : IReadable, IWritable
+Prop 0xED sub 0x19 ToServer | - | handler ZoneMessageHandler() | LandmarkEmulator.WorldServer.Network.Handlers.PropHandler.SetPropName(WorldSession, PropSetPropName)
+Prop 0xED sub 0x19 ToServer | - | message ZoneMessage(Direction=ToServer, Family=Prop, Sub=25) | PropSetPropName : IReadable, IWritable
+Prop 0xED sub 0x1A ToServer | - | handler ZoneMessageHandler() | LandmarkEmulator.WorldServer.Network.Handlers.PropHandler.SetPropEnable(WorldSession, PropSetPropEnable)
+Prop 0xED sub 0x1A ToServer | - | message ZoneMessage(Direction=ToServer, Family=Prop, Sub=26) | PropSetPropEnable : IReadable, IWritable
+Prop 0xED sub 0x1B ToServer | - | handler ZoneMessageHandler() | LandmarkEmulator.WorldServer.Network.Handlers.PropHandler.EditSettings(WorldSession, PropEditSettingsRequest)
+Prop 0xED sub 0x1B ToServer | - | message ZoneMessage(Direction=ToServer, Family=Prop, Sub=27) | PropEditSettingsRequest : IReadable, IWritable
+Prop 0xED sub 0x1C ToClient | - | message ZoneMessage(Direction=ToClient, Family=Prop, Sub=28) | PropEditSettingsReply : IReadable, IWritable
+Prop 0xED sub 0x1D ToServer | - | handler ZoneMessageHandler() | LandmarkEmulator.WorldServer.Network.Handlers.PropHandler.NpcDialogResponse(WorldSession, PropNpcDialogResponse)
+Prop 0xED sub 0x1D ToServer | - | message ZoneMessage(Direction=ToServer, Family=Prop, Sub=29) | PropNpcDialogResponse : IReadable, IWritable

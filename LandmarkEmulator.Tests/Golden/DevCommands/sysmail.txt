@@ -1,0 +1,9 @@
+# Dev command sysmail (usage: sysmail [subject]): per line '> line: replies, A <packets to the admin> B <packets to the other player> | thrown | other log levels | closed', then replies, the dev commands' log lines and the packets (DevCommandGoldenTests).
+> sysmail: replies 0, A 1, B 1 | thrown NullReferenceException x6 | log I2 E2
+  log I Dev command run for 2 player(s): sysmail
+  A F8000F0000000100
+  B F8000F0000000100
+> sysmail Hello: replies 0, A 1, B 1 | thrown NullReferenceException x6 | log I2 E2
+  log I Dev command run for 2 player(s): sysmail Hello
+  A F8000F0000000100
+  B F8000F0000000100

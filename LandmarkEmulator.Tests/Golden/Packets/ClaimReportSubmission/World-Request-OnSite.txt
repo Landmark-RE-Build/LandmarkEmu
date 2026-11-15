@@ -1,0 +1,9 @@
+# ClaimReportSubmission 0x56 from the client, case OnSite: the report files kept, then the packets sent (ReportsGoldenTests).
+files: 1
+file *_Reporter.xml
+<!-- sites report, <date>
+     character: Reporter (0x7DC00001), landscape 9950, position <1000, 1010, 1000>
+     build site: 2110062593 "Reported Site" owned by 0x7DC00002
+-->
+<ClaimReport ReportDescription="Rude words"/>
+

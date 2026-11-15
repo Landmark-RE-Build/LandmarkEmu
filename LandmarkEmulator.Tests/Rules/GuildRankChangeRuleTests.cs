@@ -1,6 +1,3 @@
-using LandmarkEmulator.Internal.Social;
-using Xunit;
-
 namespace LandmarkEmulator.Tests.Rules
 {
     /// <summary>

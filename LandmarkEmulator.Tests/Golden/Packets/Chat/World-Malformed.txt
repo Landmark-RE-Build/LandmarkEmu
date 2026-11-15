@@ -1,0 +1,13 @@
+# Chat 0x13 fed through the receive path (the world's chat and rooms, the in-process social service): each step, then the packets each player was sent; A Talker at 0 m, B Neighbour at 50 m, C Faraway at 300 m on one landscape, D Elsewhere on another (ChatGoldenTests).
+line: empty body:
+line: kind and channel only:
+line: huge message length:
+line: name block cut:
+join: empty body:
+join: password length huge:
+leave: empty body:
+leave: name cut:
+sub 2 (server to client only):
+sub 0x0B (server to client only):
+sub 0x7FFF:
+sub cut to one byte:

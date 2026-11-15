@@ -1,8 +1,4 @@
-﻿using LandmarkEmulator.AuthServer.Network.Message.Static;
-using LandmarkEmulator.Shared.Network;
-using System.Collections.Generic;
-
-namespace LandmarkEmulator.AuthServer.Network.Message.Model.TunnelData
+﻿namespace LandmarkEmulator.AuthServer.Network.Message.Model.TunnelData
 {
     /// <summary>
     /// Login tunnel type 9: the account's build sites per world, for the server list's "Claims" column.

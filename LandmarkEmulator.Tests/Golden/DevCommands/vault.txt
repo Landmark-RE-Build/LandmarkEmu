@@ -1,0 +1,9 @@
+# Dev command vault (usage: vault [a]): per line '> line: replies, A <packets to the admin> B <packets to the other player> | thrown | other log levels | closed', then replies, the dev commands' log lines and the packets (DevCommandGoldenTests).
+> vault: replies 0, A 1, B 1
+  log I Dev command run for 2 player(s): vault
+  A 1E00500000000100307D00000000
+  B 1E00500000000200307D00000000
+> vault a: replies 0, A 1, B 1
+  log I Dev command run for 2 player(s): vault a
+  A 1E0050000100307D00000000
+  B 1E0050000200307D00000000

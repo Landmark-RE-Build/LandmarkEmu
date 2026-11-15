@@ -1,5 +1,3 @@
-using System.IO.Compression;
-using System.Text.Json;
 using static LandmarkEmulator.PatchPacks.Patching;
 
 namespace LandmarkEmulator.PatchPacks

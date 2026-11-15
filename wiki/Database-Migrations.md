@@ -1,16 +1,24 @@
 # Database Migrations
 
-Every change to a table in the EF Core databases (`lmemu_auth`, `lmemu_character` and the world databases,
-`lmemu_social`) is an EF Core migration. The servers apply pending migrations themselves when they start, so a server
+Every change to a table in the EF Core databases (`lmemu_auth`, `lmemu_character`, the world databases
+`lmemu_world_<WORLD_ID>` and `lmemu_social`) is an EF Core migration. The servers apply pending migrations themselves when they start, so a server
 owner never runs anything by hand: after an update, `docker compose up -d --build` is enough.
 
 | Context | Project | Migrations folder | Applied by |
 |---|---|---|---|
 | `AuthContext` | `LandmarkEmulator.Database.Auth` | `Migrations/` | the auth server and each world server at start-up |
-| `CharacterContext` | `LandmarkEmulator.Database.Character` | `Migrations/` | the auth server and each world server at start-up (a world also applies them to its own `lmemu_world_<key>` database) |
+| `CharacterContext` | `LandmarkEmulator.Database.Character` | `Migrations/` | the auth server and each world server at start-up |
+| `WorldContext` | `LandmarkEmulator.Database.World` | `Migrations/` | each world server at start-up, on its own database, after the auth and character migrations |
 | `SocialContext` | `LandmarkEmulator.Database.Social` | `Migrations/` | the social service at start-up |
 
-The start-up log lists each migration it applies ("Applying 2 character database migration(s)...").
+The start-up log lists each migration it applies ("Applying 2 character database migration(s)..."). Each context
+migrates under a database lock, so two servers starting at once never apply the same migration twice.
+
+A world database made before the database split (when the world tables were part of the character context) is not
+rebuilt: at start the world adopts it (in place, or moved over from the database named by `WORLD_KEY`, or a bare
+install's world rows copied once from the character database), writes the world baseline into its history and then
+runs the world migrations. Nothing is dropped: tables that leave a context are renamed to `legacy_<table>` by a
+migration of the context they leave.
 
 The commerce and world-channel services keep their own small databases without EF Core: a new table there is a
 `CREATE TABLE IF NOT EXISTS` in their store class, and a new column needs an `ALTER TABLE` that is safe to run again.
@@ -61,6 +69,8 @@ The design-time factories are in the startup projects:
   a reachable MariaDB, because EF asks the server for its version.
 - `LandmarkEmulator.SocialServer/Design/` (social context, `--startup-project LandmarkEmulator.SocialServer`) uses a
   fixed MariaDB 11.4 version and needs no running database.
+- `LandmarkEmulator.WorldServer/Design/` (world context, `--project LandmarkEmulator.Database.World --startup-project
+  LandmarkEmulator.WorldServer --context WorldContext`) uses a fixed MariaDB 11.4 version too.
 
 Check the generated code against the conventions before committing: explicit column types and names, `PRIMARY` keys.
 
@@ -72,3 +82,6 @@ Check the generated code against the conventions before committing: explicit col
 - New text columns are `NOT NULL` with a default (`''`) unless "no value" means something; mark them `.IsRequired()`
   in the model.
 - One migration per subject, named for that subject.
+- **A table that moves to another database** is a migration in both contexts: the one it leaves renames it to
+  `legacy_<table>` (never drops it), the one it joins creates it, and the world adoption copies the rows once (with a
+  marker row in the history so the copy never runs twice).

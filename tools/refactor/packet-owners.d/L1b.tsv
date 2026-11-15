@@ -1,0 +1,11 @@
+# L1b.tsv: the packet-owner rows lane L1b added itself (Phase 4; tools/refactor/README.md "Lane ownership").
+# Same columns as tools/refactor/packet-owners.tsv. The lane edits this file; lane_check.py checks every row: its own
+# owner, no family row, a base the lane already owns a row of, one owner per (base, sub, direction) and one lane per
+# (base, sub) across packet-owners.tsv and every file here. PacketChat (0x13 sub 1) is one model for both directions;
+# Guild subs 2, 0xA, 0xB and 0xE are the client's request classes the server also sends (one model per direction).
+base	family	sub	name	dir	owner	source	files
+0x13	Chat	0x1	PacketChat	-	L1b	client	LandmarkEmulator.WorldServer/Game/Social/Chat.cs,LandmarkEmulator.SocialServer/ChatService.cs
+0x83	Guild	0x2	GuildDisband	S>C	L1b	server	LandmarkEmulator.WorldServer/Game/Social/Guilds.Network.cs,LandmarkEmulator.SocialServer/GuildService.Network.cs
+0x83	Guild	0xA	GuildChangeMemberRank	S>C	L1b	server	LandmarkEmulator.WorldServer/Game/Social/Guilds.Network.cs,LandmarkEmulator.SocialServer/GuildService.Network.cs
+0x83	Guild	0xB	GuildMotdUpdate	S>C	L1b	server	LandmarkEmulator.WorldServer/Game/Social/Guilds.Network.cs,LandmarkEmulator.SocialServer/GuildService.Network.cs
+0x83	Guild	0xE	GuildUpdateRank	S>C	L1b	server	LandmarkEmulator.WorldServer/Game/Social/Guilds.Network.cs,LandmarkEmulator.SocialServer/GuildService.Network.cs

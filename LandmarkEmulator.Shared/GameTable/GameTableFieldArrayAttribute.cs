@@ -1,6 +1,4 @@
-﻿using System;
-
-namespace LandmarkEmulator.Shared.GameTable
+﻿namespace LandmarkEmulator.Shared.GameTable
 {
     [AttributeUsage(AttributeTargets.Field)]
     public class GameTableFieldArrayAttribute : Attribute

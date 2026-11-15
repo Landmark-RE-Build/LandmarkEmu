@@ -1,0 +1,31 @@
+{
+  "$schema": "../../schemas/fireworks-kinds.schema.json",
+  "kind": "fireworks-kinds",
+  "schemaVersion": 1,
+  "meta": {"notes":"The 22 firework consumables in the order the server indexes them (the Pack of Unstable Fireworks gives a random variety by position; Fireworks.Kinds). Their item records are items/fireworks.json. The S0 golden Golden/Definitions/Tables/Fixtures/Fireworks.Kinds.txt pins the loaded rows.","provenance":"[I] itemId: a candidate only, unproven (lead L24): the 22-id gap 4421-4442 between 4420 and the Unstable pack 4443, in the client's text order (577366-577408), which is mostly but not strictly id order. [I] abilityId: ours (1215-1236, unused in the live dump, just below 4443's 1237); live's ids are unknown (L25). [I] composite: the emitter composite of the same name (ActorCompositeEffectDefinitions.xml 12836-12857 = InteractableCompositeEffectSet 129-150; matched by name, the client has no other firework composite; the streamers are 12854-12857). [P] itemName, nameId, descriptionId, imageSetId: the client's names, descriptions and icons, in the spec section 2.2 order (= candidate id order). Text quirks, proven from text_695: for Purple, Green and Blue, Purple and Pink the description string comes before the name (577370 / 577375 / 577377), and the Gold and White description is the later 577438 (577375 right after its name is Green and Blue's). Red and Orange: ImageSets has two Standard01_Redorange rows (21696 / 21697); the first is used. Blue Triple Fan uses the Triplefan_Green art 21703, as its emitter does (21725). Gold Fireworks' icon is props_Fireworks_Standard01_Gold.","source":"server-made: the firework consumables (until rewrite step S6 the Kinds table of Game/Fixtures/Fireworks.cs)"},
+  "envelope": {},
+  "entries": [
+    {"itemId":4421,"itemName":"Gold Fireworks","nameId":577366,"descriptionId":577367,"imageSetId":21692,"abilityId":1215,"composite":12836},
+    {"itemId":4422,"itemName":"Green Fireworks","nameId":577368,"descriptionId":577369,"imageSetId":21693,"abilityId":1216,"composite":12837},
+    {"itemId":4423,"itemName":"Purple Fireworks","nameId":577371,"descriptionId":577370,"imageSetId":21694,"abilityId":1217,"composite":12838},
+    {"itemId":4424,"itemName":"Red Fireworks","nameId":577372,"descriptionId":577373,"imageSetId":21695,"abilityId":1218,"composite":12839},
+    {"itemId":4425,"itemName":"Gold and White Fireworks","nameId":577374,"descriptionId":577438,"imageSetId":21698,"abilityId":1219,"composite":12840},
+    {"itemId":4426,"itemName":"Green and Blue Fireworks","nameId":577376,"descriptionId":577375,"imageSetId":21699,"abilityId":1220,"composite":12841},
+    {"itemId":4427,"itemName":"Purple and Pink Fireworks","nameId":577378,"descriptionId":577377,"imageSetId":21700,"abilityId":1221,"composite":12842},
+    {"itemId":4428,"itemName":"Red and Orange Fireworks","nameId":577379,"descriptionId":577380,"imageSetId":21696,"abilityId":1222,"composite":12843},
+    {"itemId":4429,"itemName":"Gold Curved Streamers","nameId":577381,"descriptionId":577382,"imageSetId":21689,"abilityId":1223,"composite":12855},
+    {"itemId":4430,"itemName":"Green Curved Streamers","nameId":577383,"descriptionId":577384,"imageSetId":21690,"abilityId":1224,"composite":12856},
+    {"itemId":4431,"itemName":"Red Curved Streamers","nameId":577385,"descriptionId":577386,"imageSetId":21691,"abilityId":1225,"composite":12857},
+    {"itemId":4432,"itemName":"Gold Straight Streamers","nameId":577387,"descriptionId":577388,"imageSetId":21701,"abilityId":1226,"composite":12854},
+    {"itemId":4433,"itemName":"Blue Triple Fan Fireworks","nameId":577389,"descriptionId":577390,"imageSetId":21703,"abilityId":1227,"composite":12844},
+    {"itemId":4434,"itemName":"Gold Triple Fan Fireworks","nameId":577391,"descriptionId":577392,"imageSetId":21702,"abilityId":1228,"composite":12845},
+    {"itemId":4435,"itemName":"Purple Triple Fan Fireworks","nameId":577393,"descriptionId":577394,"imageSetId":21704,"abilityId":1229,"composite":12846},
+    {"itemId":4436,"itemName":"Red Triple Fan Fireworks","nameId":577395,"descriptionId":577396,"imageSetId":21705,"abilityId":1230,"composite":12847},
+    {"itemId":4437,"itemName":"Gold Twinkle Fireworks","nameId":577397,"descriptionId":577398,"imageSetId":21706,"abilityId":1231,"composite":12848},
+    {"itemId":4438,"itemName":"Green Twinkle Fireworks","nameId":577399,"descriptionId":577400,"imageSetId":21707,"abilityId":1232,"composite":12849},
+    {"itemId":4439,"itemName":"Purple Twinkle Fireworks","nameId":577401,"descriptionId":577402,"imageSetId":21708,"abilityId":1233,"composite":12850},
+    {"itemId":4440,"itemName":"Red Twinkle Fireworks","nameId":577403,"descriptionId":577404,"imageSetId":21709,"abilityId":1234,"composite":12851},
+    {"itemId":4441,"itemName":"Gold Whirly Fireworks","nameId":577405,"descriptionId":577406,"imageSetId":21710,"abilityId":1235,"composite":12852},
+    {"itemId":4442,"itemName":"Purple Whirly Fireworks","nameId":577407,"descriptionId":577408,"imageSetId":21711,"abilityId":1236,"composite":12853}
+  ]
+}

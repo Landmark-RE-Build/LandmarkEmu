@@ -1,11 +1,3 @@
-using LandmarkEmulator.Database.Character.Model;
-using LandmarkEmulator.Shared.Database;
-using LandmarkEmulator.WorldServer.Network;
-using System;
-using System.Collections.Generic;
-using System.Linq;
-using System.Threading.Tasks;
-
 namespace LandmarkEmulator.WorldServer.Game.Npc
 {
     public static partial class WorldNpcs
@@ -40,7 +32,7 @@ namespace LandmarkEmulator.WorldServer.Game.Npc
                 pending = flagWrites;
             if (!pending.Wait(TimeSpan.FromSeconds(5)))
                 log.Warn("NPC flag writes still running at a character load; reading what is stored.");
-            List<CharacterNpcFlagModel> rows = DatabaseManager.Instance.CharacterDatabase.GetNpcFlags(character);
+            List<CharacterNpcFlagModel> rows = Db.Characters.GetNpcFlags(character);
             lock (flagSync)
             {
                 var mine = new Dictionary<string, Dictionary<string, int>>(StringComparer.OrdinalIgnoreCase);
@@ -65,7 +57,7 @@ namespace LandmarkEmulator.WorldServer.Game.Npc
 
         public static bool HasFlag(ulong character, string npcId, string key) => Flag(character, npcId, key) != 0;
 
-        public static void SetFlag(WorldSession session, string npcId, string key, int value)
+        public static void SetFlag(Player session, string npcId, string key, int value)
         {
             ulong character = session.PlayerGuid;
             lock (flagSync)
@@ -83,7 +75,7 @@ namespace LandmarkEmulator.WorldServer.Game.Npc
                 Key = key,
                 Value = value
             };
-            Write(() => DatabaseManager.Instance.CharacterDatabase.SaveNpcFlag(row));
+            Write(() => Db.Characters.SaveNpcFlag(row));
         }
 
         /// <summary>Clears in-memory and DB flags for this character (all NPCs or one).</summary>
@@ -96,7 +88,7 @@ namespace LandmarkEmulator.WorldServer.Game.Npc
                 else if (flags.TryGetValue(character, out var mine))
                     mine.Remove(npcId);
             }
-            Write(() => DatabaseManager.Instance.CharacterDatabase.ClearNpcFlags(character, npcId));
+            Write(() => Db.Characters.ClearNpcFlags(character, npcId));
         }
     }
 }

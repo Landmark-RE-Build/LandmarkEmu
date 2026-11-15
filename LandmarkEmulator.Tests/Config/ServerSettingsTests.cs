@@ -1,19 +1,9 @@
-using LandmarkEmulator.Shared.Configuration;
-using LandmarkEmulator.WorldServer;
-using LandmarkEmulator.WorldServer.Game;
-using Microsoft.Extensions.Configuration;
-using System;
-using System.Collections.Generic;
-using System.IO;
-using System.Linq;
-using System.Text.Json;
-using Xunit;
 using static LandmarkEmulator.Tests.Config.ConfigSources;
 
 namespace LandmarkEmulator.Tests.Config
 {
     /// <summary>
-    /// The admin Settings page (Game/ServerSettings*.cs): every setting has a rule, the page's values win over .env and
+    /// The admin Settings page (Game/Operations/ServerSettings*.cs): every setting has a rule, the page's values win over .env and
     /// WorldServer.json, secrets never reach the page, only editable settings with valid values are saved (all or
     /// nothing), every POST needs the admin and the anti-forgery token, and the overrides file is written atomically.
     /// </summary>

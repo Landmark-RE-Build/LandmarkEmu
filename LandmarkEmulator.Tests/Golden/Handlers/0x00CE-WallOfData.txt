@@ -1,0 +1,9 @@
+# Zone handler and message table of the world server, one file per family: key (family, sub, direction) | legacy opcode | handler or message | attribute | declaring member (HandlerTableGoldenTests).
+WallOfData 0xCE sub 0x2 ToServer | - | handler ZoneMessageHandler() | LandmarkEmulator.WorldServer.Network.Handlers.TelemetryHandler.WallOfDataPlayerKeyboard(WorldSession, WallOfDataPlayerKeyboard)
+WallOfData 0xCE sub 0x2 ToServer | - | message ZoneMessage(Direction=ToServer, Family=WallOfData, Sub=2) | WallOfDataPlayerKeyboard : IReadable, IWritable
+WallOfData 0xCE sub 0x4 ToServer | - | handler ZoneMessageHandler() | LandmarkEmulator.WorldServer.Network.Handlers.TelemetryHandler.WallOfDataUIEvent(WorldSession, WallOfDataUIEvent)
+WallOfData 0xCE sub 0x4 ToServer | - | message ZoneMessage(Direction=ToServer, Family=WallOfData, Sub=4) | WallOfDataUIEvent : IReadable, IWritable
+WallOfData 0xCE sub 0x6 ToServer | - | handler ZoneMessageHandler() | LandmarkEmulator.WorldServer.Network.Handlers.TelemetryHandler.WallOfDataVoiceChatEvent(WorldSession, WallOfDataVoiceChatEvent)
+WallOfData 0xCE sub 0x6 ToServer | - | message ZoneMessage(Direction=ToServer, Family=WallOfData, Sub=6) | WallOfDataVoiceChatEvent : IReadable, IWritable
+WallOfData 0xCE sub 0x8 ToServer | - | handler ZoneMessageHandler() | LandmarkEmulator.WorldServer.Network.Handlers.TelemetryHandler.WallOfDataMarketplaceEvent(WorldSession, WallOfDataMarketplaceEvent)
+WallOfData 0xCE sub 0x8 ToServer | - | message ZoneMessage(Direction=ToServer, Family=WallOfData, Sub=8) | WallOfDataMarketplaceEvent : IReadable, IWritable

@@ -1,5 +1,3 @@
-using System;
-
 namespace LandmarkEmulator.WorldServer.Game.Inventory
 {
     /// <summary>
@@ -21,6 +19,6 @@ namespace LandmarkEmulator.WorldServer.Game.Inventory
     public readonly record struct ItemState(float Wear = 0f, DateTime? TradeableAfter = null, bool AutoResupply = false)
     {
         /// <summary>No state: such items stack with any other plain stack of their kind (the auto-resupply switch aside).</summary>
-        public bool IsPlain => Wear <= 0f && (TradeableAfter is not DateTime t || t <= DateTime.UtcNow);
+        public bool IsPlain => Wear <= 0f && (TradeableAfter is not DateTime t || t <= GameClock.UtcNow);
     }
 }

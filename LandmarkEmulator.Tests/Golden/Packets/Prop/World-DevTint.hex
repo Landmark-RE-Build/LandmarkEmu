@@ -1,0 +1,22 @@
+# PlayerUpdate 0x26 sub 0x7A SetPropTint of the dev tint: a tint, its reset, an unknown guid; each player's packets in turn (PropGoldenTests).
+## packet 0: PlayerUpdateSetPropTint (opcode bytes 26007A000000), 39 bytes
+00000000  26 00 7A 00 00 00 01 00 8F 7D 00 00 00 00 15 00
+00000010  00 00 47 6C 6F 62 61 6C 54 69 6E 74 5F 4F 72 63
+00000020  68 69 64 42 6C 75 65
+## packet 1: PlayerUpdateSetPropTint (opcode bytes 26007A000000), 18 bytes
+00000000  26 00 7A 00 00 00 01 00 8F 7D 00 00 00 00 00 00
+00000010  00 00
+## packet 2: PlayerUpdateSetPropTint (opcode bytes 26007A000000), 39 bytes
+00000000  26 00 7A 00 00 00 01 00 8F 7D 00 00 00 00 15 00
+00000010  00 00 47 6C 6F 62 61 6C 54 69 6E 74 5F 4F 72 63
+00000020  68 69 64 42 6C 75 65
+## packet 3: PlayerUpdateSetPropTint (opcode bytes 26007A000000), 18 bytes
+00000000  26 00 7A 00 00 00 01 00 8F 7D 00 00 00 00 00 00
+00000010  00 00
+## packet 4: PlayerUpdateSetPropTint (opcode bytes 26007A000000), 39 bytes
+00000000  26 00 7A 00 00 00 01 00 8F 7D 00 00 00 00 15 00
+00000010  00 00 47 6C 6F 62 61 6C 54 69 6E 74 5F 4F 72 63
+00000020  68 69 64 42 6C 75 65
+## packet 5: PlayerUpdateSetPropTint (opcode bytes 26007A000000), 18 bytes
+00000000  26 00 7A 00 00 00 01 00 8F 7D 00 00 00 00 00 00
+00000010  00 00

@@ -1,0 +1,4 @@
+# HudManagerBase 0xDC fed through the receive path: what the player is sent (ServerNoticeGoldenTests).
+## packet 0: HudManagerBase (opcode bytes DC00), 23 bytes
+00000000  DC 00 02 EF CD AB 89 67 45 23 01 00 00 00 00 00
+00000010  00 00 00 01 00 00 00

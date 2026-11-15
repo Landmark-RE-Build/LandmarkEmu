@@ -1,0 +1,7 @@
+# What the players are sent for PropBase 0xED requests, case Label (PropGoldenTests).
+## packet 0: PlayerUpdateUpdatePropName (opcode bytes 26007C000000), 19 bytes
+00000000  26 00 7C 00 00 00 01 00 8F 7D 00 00 00 00 01 00
+00000010  00 00 20
+## packet 1: PlayerUpdateUpdatePropName (opcode bytes 26007C000000), 19 bytes
+00000000  26 00 7C 00 00 00 01 00 8F 7D 00 00 00 00 01 00
+00000010  00 00 20

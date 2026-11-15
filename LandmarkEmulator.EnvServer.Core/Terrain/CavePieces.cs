@@ -1,9 +1,4 @@
-using NLog;
-using System;
-using System.Collections.Generic;
-using System.IO;
-
-namespace LandmarkEmulator.WorldServer.Game.Terrain
+namespace LandmarkEmulator.EnvServer.Terrain
 {
     /// <summary>
     /// The client's caves, so the server knows where the generated world is cave air (read-only, from the install).
@@ -107,7 +102,7 @@ namespace LandmarkEmulator.WorldServer.Game.Terrain
         /// (unsorted, and spans of different pieces may overlap — a point is air when any piece carves it, as in
         /// <see cref="IsAir"/>, whose voxel rounding and piece box it follows). Reads the LOD 0 type runs of the column once
         /// instead of testing voxel by voxel, so a whole column costs about as much as a few <see cref="IsAir"/> calls. Used
-        /// by the creature navigation (Game/Pathing via Sight.ColumnAir). Thread-safe (pieces are read-only once loaded).
+        /// by the creature navigation (Game/World/Pathing via Sight.ColumnAir). Thread-safe (pieces are read-only once loaded).
         /// </summary>
         public static void AirSpans(double gx, double gz, uint zone, List<(double Lo, double Hi)> into)
         {

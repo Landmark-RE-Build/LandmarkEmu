@@ -1,9 +1,6 @@
-﻿using LandmarkEmulator.Database.Auth.Model;
-using LandmarkEmulator.Database.Configuration;
-using Microsoft.EntityFrameworkCore;
+﻿using LandmarkEmulator.Database.Configuration;
 using Microsoft.EntityFrameworkCore.ChangeTracking;
 using NLog;
-using System;
 using System.Collections.Generic;
 using System.Collections.Immutable;
 using System.Linq;
@@ -11,38 +8,16 @@ using System.Threading.Tasks;
 
 namespace LandmarkEmulator.Database.Auth
 {
-    public class AuthDatabase
+    public class AuthDatabase : LandmarkDatabase<AuthContext>
     {
         private static readonly ILogger log = LogManager.GetCurrentClassLogger();
 
-        private readonly IDatabaseConfig config;
-
         public AuthDatabase(IDatabaseConfig config)
+            : base(config, DatabaseType.Auth, "authentication")
         {
-            this.config = config;
         }
 
-        public async Task Save(Action<AuthContext> action)
-        {
-            using var context = new AuthContext(config);
-            action.Invoke(context);
-            await context.SaveChangesAsync();
-        }
-
-        public void Migrate()
-        {
-            using var context = new AuthContext(config);
-
-            List<string> migrations = context.Database.GetPendingMigrations().ToList();
-            if (migrations.Count > 0)
-            {
-                log.Info($"Applying {migrations.Count} authentication database migration(s)...");
-                foreach (string migration in migrations)
-                    log.Info(migration);
-
-                context.Database.Migrate();
-            }
-        }
+        protected override AuthContext CreateContext() => new AuthContext(config);
 
         /// <summary>
         /// Returns if an account with the given username already exists.
@@ -229,7 +204,7 @@ namespace LandmarkEmulator.Database.Auth
 
         /// <summary>
         /// Stores an account's membership (type and end, UTC) and whether it has used its trial (TASKS 3.12; world server
-        /// Game/Membership). The world keeps the online account's copy and writes it through here.
+        /// Game/Progression/Membership). The world keeps the online account's copy and writes it through here.
         /// </summary>
         public async Task UpdateMembership(ulong accountId, byte type, DateTime? until, bool trialRedeemed)
         {

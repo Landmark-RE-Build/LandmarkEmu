@@ -1,0 +1,5 @@
+# AFK 0x3B twice (away, back), then HexPermissions 0x34 and ReportRendererDump 0x3F, as Ben sees it (CommandGoldenTests).
+## packet 0: PlayerUpdateAFKWire (opcode bytes 260057000000), 15 bytes
+00000000  26 00 57 00 00 00 01 00 13 7E 00 00 00 00 01
+## packet 1: PlayerUpdateAFKWire (opcode bytes 260057000000), 15 bytes
+00000000  26 00 57 00 00 00 01 00 13 7E 00 00 00 00 00

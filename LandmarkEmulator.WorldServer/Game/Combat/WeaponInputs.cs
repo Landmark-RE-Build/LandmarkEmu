@@ -1,9 +1,3 @@
-using LandmarkEmulator.WorldServer.Game.Inventory;
-using NLog;
-using System;
-using System.Collections.Generic;
-using System.Linq;
-
 namespace LandmarkEmulator.WorldServer.Game.Combat
 {
     /// <summary>
@@ -38,7 +32,7 @@ namespace LandmarkEmulator.WorldServer.Game.Combat
     /// The live server's ability data was server-side; this class only reads what the client itself does with the
     /// buttons, so the server can describe and answer exactly the casts the held weapon can send.
     /// </summary>
-    public static class WeaponInputs
+    public static partial class WeaponInputs
     {
         private static readonly ILogger log = LogManager.GetCurrentClassLogger();
 
@@ -115,24 +109,104 @@ namespace LandmarkEmulator.WorldServer.Game.Combat
             }
         }
 
+        // ---- The client's tables (step S10 of the rework: the typed client-table reader, columns by header name, invariant
+        // numbers). Every one is lenient with non-nullable properties, so a missing or unreadable cell reads as 0, as the
+        // positional reader before it (GameDataFiles' U and F) read it; the entries are InputActionGroupEntryRow.
+
+        /// <summary>DynamicInputActionSystems.txt: an input system and its state machine.</summary>
+        [ClientTable("DynamicInputActionSystems.txt", Lenient = true)]
+        private sealed class InputSystemRow
+        {
+            public uint Id { get; set; }
+            public uint StateMachineId { get; set; }
+        }
+
+        /// <summary>DesignBasedStateMachineDefinition.txt: a state machine and its first state.</summary>
+        [ClientTable("DesignBasedStateMachineDefinition.txt", Lenient = true)]
+        private sealed class StateMachineRow
+        {
+            public uint Id { get; set; }
+            public uint InitialStateId { get; set; }
+        }
+
+        /// <summary>DesignBasedStateDefinition.txt: a state and its properties row.</summary>
+        [ClientTable("DesignBasedStateDefinition.txt", Lenient = true)]
+        private sealed class StateRow
+        {
+            public uint Id { get; set; }
+            public uint StateProperties { get; set; }
+        }
+
+        /// <summary>DesignBasedStatePropertiesDefinition.txt: a state's action (1 = an input action group, PARAM_1) and its
+        /// combo window.</summary>
+        [ClientTable("DesignBasedStatePropertiesDefinition.txt", Lenient = true)]
+        private sealed class StatePropertiesRow
+        {
+            public uint Id { get; set; }
+            public uint ActionType { get; set; }
+            [ClientColumn("PARAM_1")]
+            public uint Param1 { get; set; }
+            public float StartDelay { get; set; }
+            public float StateDuration { get; set; }
+        }
+
+        /// <summary>DesignBasedStateMachineMap.txt: a state machine's transitions.</summary>
+        [ClientTable("DesignBasedStateMachineMap.txt", Lenient = true)]
+        private sealed class StateMachineMapRow
+        {
+            public uint Id { get; set; }
+            public uint StateMachineId { get; set; }
+            [ClientColumn("ST_TO_ST_TRANS_MAP_ID")]
+            public uint TransitionMapId { get; set; }
+        }
+
+        /// <summary>DesignBasedStateToStateTransitionMap.txt: a transition from one state to another under a rule group.</summary>
+        [ClientTable("DesignBasedStateToStateTransitionMap.txt", Lenient = true)]
+        private sealed class TransitionMapRow
+        {
+            public uint Id { get; set; }
+            public uint StartStateId { get; set; }
+            public uint TransitionGroupId { get; set; }
+            public uint EndStateId { get; set; }
+        }
+
+        /// <summary>DesignBasedTransitionGroupRuleMap.txt: the rules of a transition group.</summary>
+        [ClientTable("DesignBasedTransitionGroupRuleMap.txt", Lenient = true)]
+        private sealed class GroupRuleMapRow
+        {
+            public uint Id { get; set; }
+            public uint TransitionGroupId { get; set; }
+            public uint TransitionRuleId { get; set; }
+        }
+
+        /// <summary>DesignBasedTransitionRuleDefinition.txt: a rule (type 1 = an input entry fired, PARAM_1 = the entry).</summary>
+        [ClientTable("DesignBasedTransitionRuleDefinition.txt", Lenient = true)]
+        private sealed class TransitionRuleRow
+        {
+            public uint Id { get; set; }
+            public uint TransitionTypeId { get; set; }
+            [ClientColumn("PARAM_1")]
+            public uint Param1 { get; set; }
+        }
+
         /// <summary>Walks every input system's state machine once: system id → the slots it gives.</summary>
         private static Dictionary<uint, IReadOnlyList<Slot>> Load()
         {
-            var systems = GameDataFiles.Rows("DynamicInputActionSystems.txt").ToDictionary(r => r.U(0), r => r.U(1));
-            var initial = GameDataFiles.Rows("DesignBasedStateMachineDefinition.txt").ToDictionary(r => r.U(0), r => r.U(1));
-            var stateProps = GameDataFiles.Rows("DesignBasedStateDefinition.txt").ToDictionary(r => r.U(0), r => r.U(1));
-            var props = GameDataFiles.Rows("DesignBasedStatePropertiesDefinition.txt").ToDictionary(r => r.U(0),
-                r => (Action: r.U(1), Group: r.U(2), Start: r.F(4), Length: r.F(5)));
-            var transitionsOf = GameDataFiles.Rows("DesignBasedStateMachineMap.txt").GroupBy(r => r.U(1))
-                .ToDictionary(g => g.Key, g => g.Select(r => r.U(2)).ToList());
-            var transitions = GameDataFiles.Rows("DesignBasedStateToStateTransitionMap.txt").ToDictionary(r => r.U(0),
-                r => (From: r.U(1), Group: r.U(2), To: r.U(3)));
-            var groupRules = GameDataFiles.Rows("DesignBasedTransitionGroupRuleMap.txt").GroupBy(r => r.U(1))
-                .ToDictionary(g => g.Key, g => g.Select(r => r.U(2)).ToList());
-            var rules = GameDataFiles.Rows("DesignBasedTransitionRuleDefinition.txt").ToDictionary(r => r.U(0),
-                r => (Type: r.U(1), Param: r.U(2)));
-            var entries = GameDataFiles.Rows("InputActionGroupEntries.txt").Select(r => (Id: r.U(0), Group: r.U(1),
-                Trigger: r.U(3), Action: r.U(12), Cast: r.U(13), Order: r.U(19))).ToList();
+            var systems = GameDataTables.Rows<InputSystemRow>().ToDictionary(r => r.Id, r => r.StateMachineId);
+            var initial = GameDataTables.Rows<StateMachineRow>().ToDictionary(r => r.Id, r => r.InitialStateId);
+            var stateProps = GameDataTables.Rows<StateRow>().ToDictionary(r => r.Id, r => r.StateProperties);
+            var props = GameDataTables.Rows<StatePropertiesRow>().ToDictionary(r => r.Id,
+                r => (Action: r.ActionType, Group: r.Param1, Start: r.StartDelay, Length: r.StateDuration));
+            var transitionsOf = GameDataTables.Rows<StateMachineMapRow>().GroupBy(r => r.StateMachineId)
+                .ToDictionary(g => g.Key, g => g.Select(r => r.TransitionMapId).ToList());
+            var transitions = GameDataTables.Rows<TransitionMapRow>().ToDictionary(r => r.Id,
+                r => (From: r.StartStateId, Group: r.TransitionGroupId, To: r.EndStateId));
+            var groupRules = GameDataTables.Rows<GroupRuleMapRow>().GroupBy(r => r.TransitionGroupId)
+                .ToDictionary(g => g.Key, g => g.Select(r => r.TransitionRuleId).ToList());
+            var rules = GameDataTables.Rows<TransitionRuleRow>().ToDictionary(r => r.Id,
+                r => (Type: r.TransitionTypeId, Param: r.Param1));
+            var entries = GameDataTables.Rows<InputActionGroupEntryRow>().Select(r => (Id: r.Id, Group: r.GroupId,
+                Trigger: r.TriggerId, Action: r.ActionType, Cast: r.ActionId, Order: r.DisplayOrder)).ToList();
             var entriesOf = entries.GroupBy(e => e.Group).ToDictionary(g => g.Key, g => g.ToList());
 
             var result = new Dictionary<uint, IReadOnlyList<Slot>>();

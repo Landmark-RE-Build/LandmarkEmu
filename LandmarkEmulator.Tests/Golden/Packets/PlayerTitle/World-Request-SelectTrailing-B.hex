@@ -1,0 +1,4 @@
+# What an observer in the landscape is sent for that request, case SelectTrailing (PlayerTitleGoldenTests).
+## packet 0: PlayerUpdatePlayerTitleWire (opcode bytes 26001C000000), 26 bytes
+00000000  26 00 1C 00 00 00 F3 1C 0F 00 02 00 00 00 71 D0
+00000010  08 00 01 00 61 7D 00 00 00 00

@@ -1,0 +1,12 @@
+#*MODEL_FILE^ANIMATION_CLASS^WEAPON^
+# a comment line
+Wield_Sword_A.adr^1010^Sword^
+Wield_Bow_A.adr^1011^Bow^
+
+Wield_Staff_A.adr^ 1012 ^Staff^
+Wield_Bad.adr^x^Bad^
+Wield_Empty.adr^^Empty^
+Wield_Short.adr
+WIELD_SWORD_A.ADR^1014^Sword again^
+Wield_Neg.adr^-1^Neg^
+Wield_Plus.adr^+1015^Plus

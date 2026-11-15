@@ -1,0 +1,21 @@
+# What each player is sent of WorldEditingBase 0x10C sub 8 PlayEffect (WorldEditingGoldenTests).
+Destroy:
+  Near: 2 packet(s)
+    0C010800000012470F002D290000000000C00000003F000040C00000803F0000004000008840000040400000803F
+    69000100000006000000717565756564000000000000000000000000
+  Rezoning: 0 packet(s)
+  Far: 0 packet(s)
+DestroyAgainWithinASecond:
+  Near: 0 packet(s)
+  Rezoning: 0 packet(s)
+  Far: 0 packet(s)
+Heal:
+  Near: 1 packet(s)
+    0C010800000006490F0024290000000000C00000003F000040C00000803F0000004000008840000040400000803F
+  Rezoning: 0 packet(s)
+  Far: 0 packet(s)
+DestroyASecondLater:
+  Near: 1 packet(s)
+    0C0108000000EE4C0F002D290000000000C00000003F000040C00000803F0000004000008840000040400000803F
+  Rezoning: 0 packet(s)
+  Far: 0 packet(s)

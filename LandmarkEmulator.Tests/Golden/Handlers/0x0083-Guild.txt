@@ -1,0 +1,43 @@
+# Zone handler and message table of the world server, one file per family: key (family, sub, direction) | legacy opcode | handler or message | attribute | declaring member (HandlerTableGoldenTests).
+Guild 0x83 | - | handler ZoneSubFallback() | LandmarkEmulator.WorldServer.Network.Handlers.GuildHandler.Other(WorldSession, SubMessage)
+Guild 0x83 | - | message ZoneFamily(Family=Guild) | GuildHandler
+Guild 0x83 sub 0x1 ToServer | - | handler ZoneMessageHandler() | LandmarkEmulator.WorldServer.Network.Handlers.GuildHandler.Create(WorldSession, GuildCreate)
+Guild 0x83 sub 0x1 ToServer | - | message ZoneMessage(Direction=ToServer, Family=Guild, Sub=1) | GuildCreate : IReadable, IWritable
+Guild 0x83 sub 0x2 ToServer | - | handler ZoneMessageHandler() | LandmarkEmulator.WorldServer.Network.Handlers.GuildHandler.Disband(WorldSession, GuildDisbandRequest)
+Guild 0x83 sub 0x2 ToServer | - | message ZoneMessage(Direction=ToServer, Family=Guild, Sub=2) | GuildDisbandRequest : IReadable, IWritable
+Guild 0x83 sub 0x2 ToClient | - | message ZoneMessage(Direction=ToClient, Family=Guild, Sub=2) | GuildDisband : IReadable, IWritable
+Guild 0x83 sub 0x4 ToServer | - | handler ZoneMessageHandler() | LandmarkEmulator.WorldServer.Network.Handlers.GuildHandler.Invite(WorldSession, GuildInvite)
+Guild 0x83 sub 0x4 ToServer | - | message ZoneMessage(Direction=ToServer, Family=Guild, Sub=4) | GuildInvite : IReadable, IWritable
+Guild 0x83 sub 0x5 ToServer | - | handler ZoneMessageHandler() | LandmarkEmulator.WorldServer.Network.Handlers.GuildHandler.InviteReply(WorldSession, GuildInviteReply)
+Guild 0x83 sub 0x5 ToServer | - | message ZoneMessage(Direction=ToServer, Family=Guild, Sub=5) | GuildInviteReply : IReadable, IWritable
+Guild 0x83 sub 0x6 ToServer | - | handler ZoneMessageHandler() | LandmarkEmulator.WorldServer.Network.Handlers.GuildHandler.InviteRevoke(WorldSession, GuildInviteRevoke)
+Guild 0x83 sub 0x6 ToServer | - | message ZoneMessage(Direction=ToServer, Family=Guild, Sub=6) | GuildInviteRevoke : IReadable, IWritable
+Guild 0x83 sub 0xA ToServer | - | handler ZoneMessageHandler() | LandmarkEmulator.WorldServer.Network.Handlers.GuildHandler.ChangeMemberRank(WorldSession, GuildChangeMemberRankRequest)
+Guild 0x83 sub 0xA ToServer | - | message ZoneMessage(Direction=ToServer, Family=Guild, Sub=10) | GuildChangeMemberRankRequest : IReadable, IWritable
+Guild 0x83 sub 0xA ToClient | - | message ZoneMessage(Direction=ToClient, Family=Guild, Sub=10) | GuildChangeMemberRank : IReadable, IWritable
+Guild 0x83 sub 0xB ToServer | - | handler ZoneMessageHandler() | LandmarkEmulator.WorldServer.Network.Handlers.GuildHandler.Motd(WorldSession, GuildMotdUpdateRequest)
+Guild 0x83 sub 0xB ToServer | - | message ZoneMessage(Direction=ToServer, Family=Guild, Sub=11) | GuildMotdUpdateRequest : IReadable, IWritable
+Guild 0x83 sub 0xB ToClient | - | message ZoneMessage(Direction=ToClient, Family=Guild, Sub=11) | GuildMotdUpdate : IReadable, IWritable
+Guild 0x83 sub 0xC ToServer | - | handler ZoneMessageHandler() | LandmarkEmulator.WorldServer.Network.Handlers.GuildHandler.Kick(WorldSession, GuildKick)
+Guild 0x83 sub 0xC ToServer | - | message ZoneMessage(Direction=ToServer, Family=Guild, Sub=12) | GuildKick : IReadable, IWritable
+Guild 0x83 sub 0xD ToServer | - | handler ZoneMessageHandler() | LandmarkEmulator.WorldServer.Network.Handlers.GuildHandler.Quit(WorldSession, GuildQuit)
+Guild 0x83 sub 0xD ToServer | - | message ZoneMessage(Direction=ToServer, Family=Guild, Sub=13) | GuildQuit : IReadable, IWritable
+Guild 0x83 sub 0xE ToServer | - | handler ZoneMessageHandler() | LandmarkEmulator.WorldServer.Network.Handlers.GuildHandler.UpdateRank(WorldSession, GuildUpdateRankRequest)
+Guild 0x83 sub 0xE ToServer | - | message ZoneMessage(Direction=ToServer, Family=Guild, Sub=14) | GuildUpdateRankRequest : IReadable, IWritable
+Guild 0x83 sub 0xE ToClient | - | message ZoneMessage(Direction=ToClient, Family=Guild, Sub=14) | GuildUpdateRank : IReadable, IWritable
+Guild 0x83 sub 0xF ToServer | - | handler ZoneMessageHandler() | LandmarkEmulator.WorldServer.Network.Handlers.GuildHandler.Description(WorldSession, GuildDescriptionUpdate)
+Guild 0x83 sub 0xF ToServer | - | message ZoneMessage(Direction=ToServer, Family=Guild, Sub=15) | GuildDescriptionUpdate : IReadable, IWritable
+Guild 0x83 sub 0x10 ToServer | - | handler ZoneMessageHandler() | LandmarkEmulator.WorldServer.Network.Handlers.GuildHandler.Mute(WorldSession, GuildRequestMutePlayer)
+Guild 0x83 sub 0x10 ToServer | - | message ZoneMessage(Direction=ToServer, Family=Guild, Sub=16) | GuildRequestMutePlayer : IReadable, IWritable
+Guild 0x83 sub 0x11 ToServer | - | handler ZoneMessageHandler() | LandmarkEmulator.WorldServer.Network.Handlers.GuildHandler.AppData(WorldSession, GuildUpdateAppDataField)
+Guild 0x83 sub 0x11 ToServer | - | message ZoneMessage(Direction=ToServer, Family=Guild, Sub=17) | GuildUpdateAppDataField : IReadable, IWritable
+Guild 0x83 sub 0x12 ToClient | - | message ZoneMessage(Direction=ToClient, Family=Guild, Sub=18) | GuildDataFull : IReadable, IWritable
+Guild 0x83 sub 0x13 ToClient | - | message ZoneMessage(Direction=ToClient, Family=Guild, Sub=19) | GuildData : IReadable, IWritable
+Guild 0x83 sub 0x14 ToClient | - | message ZoneMessage(Direction=ToClient, Family=Guild, Sub=20) | GuildInvitations : IReadable, IWritable
+Guild 0x83 sub 0x15 ToClient | - | message ZoneMessage(Direction=ToClient, Family=Guild, Sub=21) | GuildAddMember : IReadable, IWritable
+Guild 0x83 sub 0x16 ToClient | - | message ZoneMessage(Direction=ToClient, Family=Guild, Sub=22) | GuildRemoveMember : IReadable, IWritable
+Guild 0x83 sub 0x17 ToClient | - | message ZoneMessage(Direction=ToClient, Family=Guild, Sub=23) | GuildUpdateInvitation : IReadable, IWritable
+Guild 0x83 sub 0x18 ToClient | - | message ZoneMessage(Direction=ToClient, Family=Guild, Sub=24) | GuildMemberOnlineStatus : IReadable, IWritable
+Guild 0x83 sub 0x19 ToClient | - | message ZoneMessage(Direction=ToClient, Family=Guild, Sub=25) | GuildNotification : IReadable, IWritable
+Guild 0x83 sub 0x1A ToClient | - | message ZoneMessage(Direction=ToClient, Family=Guild, Sub=26) | GuildAddLogUpdate : IReadable, IWritable
+Guild 0x83 sub 0x1B ToClient | - | message ZoneMessage(Direction=ToClient, Family=Guild, Sub=27) | GuildRemoveLogUpdate : IReadable, IWritable

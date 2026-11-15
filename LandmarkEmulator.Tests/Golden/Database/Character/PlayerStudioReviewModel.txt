@@ -1,0 +1,35 @@
+# EF Core model of CharacterContext entity PlayerStudioReviewModel (table player_studio_review): IEntityType.ToDebugString(LongDefault) of the design-time model, MySQL provider, MariaDB 11.4. Tests/Database/ModelTests.cs.
+EntityType: PlayerStudioReviewModel
+  Properties: 
+    Id (ulong) Required PK AfterSave:Throw ValueGenerated.OnAdd
+      Annotations: 
+        MySql:ValueGenerationStrategy: IdentityColumn
+        Relational:ColumnName: id
+        Relational:ColumnType: bigint(20) unsigned
+    CreatedAt (DateTime) Required
+      Annotations: 
+        Relational:ColumnName: createdAt
+        Relational:ColumnType: datetime
+    ProductId (ulong) Required Index
+      Annotations: 
+        Relational:ColumnName: productId
+        Relational:ColumnType: bigint(20) unsigned
+    ReviewerGuid (ulong) Required Index
+      Annotations: 
+        Relational:ColumnName: reviewerGuid
+        Relational:ColumnType: bigint(20) unsigned
+    Verdict (uint) Required
+      Annotations: 
+        Relational:ColumnName: verdict
+        Relational:ColumnType: int(10) unsigned
+  Keys: 
+    Id PK
+      Annotations: 
+        Relational:Name: PRIMARY
+  Indexes: 
+    ProductId, ReviewerGuid Unique
+      Annotations: 
+        Relational:Name: productReviewer
+  Annotations: 
+    Relational:Schema: 
+    Relational:TableName: player_studio_review

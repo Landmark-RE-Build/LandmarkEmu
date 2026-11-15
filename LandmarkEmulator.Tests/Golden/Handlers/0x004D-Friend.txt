@@ -1,0 +1,12 @@
+# Zone handler and message table of the world server, one file per family: key (family, sub, direction) | legacy opcode | handler or message | attribute | declaring member (HandlerTableGoldenTests).
+Friend 0x4D | - | handler ZoneSubFallback() | LandmarkEmulator.WorldServer.Network.Handlers.FriendHandler.Other(WorldSession, SubMessage)
+Friend 0x4D | - | message ZoneFamily(Family=Friend) | FriendHandler
+Friend 0x4D sub 0x1 ToClient | - | message ZoneMessage(Direction=ToClient, Family=Friend, Sub=1) | FriendList : IReadable, IWritable
+Friend 0x4D sub 0x2 ToClient | - | message ZoneMessage(Direction=ToClient, Family=Friend, Sub=2) | FriendOnline : IReadable, IWritable
+Friend 0x4D sub 0x3 ToClient | - | message ZoneMessage(Direction=ToClient, Family=Friend, Sub=3) | FriendOffline : IReadable, IWritable
+Friend 0x4D sub 0x5 ToClient | - | message ZoneMessage(Direction=ToClient, Family=Friend, Sub=5) | FriendUpdatePositions : IReadable, IWritable
+Friend 0x4D sub 0x6 ToClient | - | message ZoneMessage(Direction=ToClient, Family=Friend, Sub=6) | FriendAdd : IReadable, IWritable
+Friend 0x4D sub 0x7 ToClient | - | message ZoneMessage(Direction=ToClient, Family=Friend, Sub=7) | FriendRemove : IReadable, IWritable
+Friend 0x4D sub 0x8 ToClient | - | message ZoneMessage(Direction=ToClient, Family=Friend, Sub=8) | FriendMessage : IReadable, IWritable
+Friend 0x4D sub 0xB ToServer | - | handler ZoneMessageHandler() | LandmarkEmulator.WorldServer.Network.Handlers.FriendHandler.UpdateExtraInfos(WorldSession, FriendUpdateExtraInfos)
+Friend 0x4D sub 0xB ToServer | - | message ZoneMessage(Direction=ToServer, Family=Friend, Sub=11) | FriendUpdateExtraInfos : IReadable, IWritable

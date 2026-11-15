@@ -1,0 +1,8 @@
+{
+  "$schema": "../../schemas/item-classes.schema.json",
+  "kind": "item-classes",
+  "schemaVersion": 1,
+  "meta": {"source":"the server's own login literal (ReferenceData sub 1, the four bytes 00 00 00 00: an empty list); not a capture","provenance":"[P] an empty list, as the server sends it; whether live sent item classes is not known. Every field as the codec reads it, in wire order (file order = wire order); the field meanings are the record's docs in LandmarkEmulator.Protocol (Zone/Records/Definitions/).","notes":"Written by the parser's `defs export`; regenerate it rather than edit it (a world's edits belong in its own definitions)."},
+  "envelope": {},
+  "entries": []
+}

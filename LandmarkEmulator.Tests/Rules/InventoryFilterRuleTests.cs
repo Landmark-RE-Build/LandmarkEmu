@@ -1,20 +1,7 @@
-using LandmarkEmulator.Database.Character.Model;
-using LandmarkEmulator.Shared.Network;
-using LandmarkEmulator.Tests.Support;
-using LandmarkEmulator.WorldServer.Game;
-using LandmarkEmulator.WorldServer.Network;
-using LandmarkEmulator.WorldServer.Network.Handlers;
-using LandmarkEmulator.WorldServer.Network.Message;
-using LandmarkEmulator.WorldServer.Network.Message.Model;
-using System;
-using System.Collections.Generic;
-using System.Linq;
-using Xunit;
-
 namespace LandmarkEmulator.Tests.Rules
 {
     /// <summary>
-    /// Saved bag filters (Game.InventoryFilters, docs/protocol.md §14 "Bag filters"): PlayerFilterUpdatePacket 0xDD sub 4
+    /// Saved bag filters (Game.Items.InventoryFilters, docs/protocol.md §14 "Bag filters"): PlayerFilterUpdatePacket 0xDD sub 4
     /// {u32 FilterId, string FilterName, string FilterString, u32 Op} (writer FUN_142fc3d20; op 0 add / update, 1 remove,
     /// 2 reset from FUN_142efd5e0 / FUN_142efd330 / FUN_142efd4f0) changes the character's set, which comes back in
     /// SendSelfToClient's InventoryFilterManager (reader FUN_142c3d470) with NextFilterId one past the highest id.
@@ -39,14 +26,12 @@ namespace LandmarkEmulator.Tests.Rules
             => InventoryFilters.Apply(filters, update, out _);
 
         /// <summary>The whole zone packet as the client sends it: u16 0xDD, u8 sub 4, then the body.</summary>
-        private static ClientPcDataRequest Packet(PlayerFilterUpdate update)
+        private static byte[] Packet(PlayerFilterUpdate update)
         {
             byte[] packet = new byte[] { 0xDD, 0x00, 0x04 }.Concat(Wire.Write(update)).ToArray();
-            (ZoneMessageOpcode? opcode, int length) = WorldSession.GetOpcode(packet);
+            (ZoneMessageOpcode? opcode, int length) = ZoneOpcodeCodec.GetOpcode(packet);
             Assert.Equal(ZoneMessageOpcode.ClientPcDataBase, opcode);
-            var request = new ClientPcDataRequest();
-            request.Read(new GamePacketReader(packet.Skip(length).ToArray()));
-            return request;
+            return packet;
         }
 
         [Fact]
@@ -122,15 +107,15 @@ namespace LandmarkEmulator.Tests.Rules
         public void Handler_KeepsTheChangeOnTheSession_SendsNoReply_AndSendSelfCarriesIt()
         {
             WorldSession s = world.Session(++nextGuid, "Filterer");
-            s.InventoryFilters = new List<CharacterInventoryFilterModel>();
+            s.Player.InventoryFilters = new List<CharacterInventoryFilterModel>();
             FakeWorld.Outgoing(s);
 
-            MiscHandler.HandleClientPcData(s, Packet(Update(PlayerFilterUpdate.AddOrUpdate, 1, "Ores", "3,4")));
-            MiscHandler.HandleClientPcData(s, Packet(Update(PlayerFilterUpdate.AddOrUpdate, 2, "Wood", "5")));
-            MiscHandler.HandleClientPcData(s, Packet(Update(PlayerFilterUpdate.Remove, 1, "Ores", "3,4")));
+            FakeWorld.Feed(s, Packet(Update(PlayerFilterUpdate.AddOrUpdate, 1, "Ores", "3,4")));
+            FakeWorld.Feed(s, Packet(Update(PlayerFilterUpdate.AddOrUpdate, 2, "Wood", "5")));
+            FakeWorld.Feed(s, Packet(Update(PlayerFilterUpdate.Remove, 1, "Ores", "3,4")));
             Assert.Empty(FakeWorld.Outgoing(s));   // the client's 0xDD reader has no sub 4
 
-            SendSelfToClient.InventoryFilterManager self = InventoryFilters.SelfData(s.InventoryFilters);
+            SendSelfToClient.InventoryFilterManager self = InventoryFilters.SelfData(s.Player.InventoryFilters);
             var entry = Assert.Single(self.Filters);
             Assert.Equal(2u, entry.Key);
             Assert.Equal(2u, entry.FilterId);
@@ -143,22 +128,45 @@ namespace LandmarkEmulator.Tests.Rules
         public void Handler_IgnoresOtherSubs_AndUnreadableBodies()
         {
             WorldSession s = world.Session(++nextGuid, "Filterer2");
-            s.InventoryFilters = new List<CharacterInventoryFilterModel>();
+            s.Player.InventoryFilters = new List<CharacterInventoryFilterModel>();
 
-            var speech = new ClientPcDataRequest();
-            speech.Read(new GamePacketReader(new byte[] { 0x01, 0x05, 0x00, 0x00, 0x00 }));
-            Assert.Equal(ClientPcDataRequest.SetSpeechPack, speech.SubOpcode);
-            MiscHandler.HandleClientPcData(s, speech);
+            // Sub 1 SetSpeechPack and an unreadable sub 4 body, on L12's ClientPcData models (the same wire bytes as before:
+            // DD 00, the sub, then the body).
+            byte[] speechBody = { 0x05, 0x00, 0x00, 0x00 };
+            Assert.Equal(5u, Wire.Read<SetSpeechPack>(speechBody).Message.SpeechPack);
+            FakeWorld.Feed(s, ZoneWire.Of<SetSpeechPack>(speechBody));
 
-            var truncated = new ClientPcDataRequest();
-            truncated.Read(new GamePacketReader(new byte[] { 0x04, 0x01, 0x00, 0x00, 0x00, 0xFF, 0xFF, 0x00, 0x00 }));
-            MiscHandler.HandleClientPcData(s, truncated);
-            Assert.Empty(s.InventoryFilters);
+            FakeWorld.Feed(s, ZoneWire.Of<PlayerFilterUpdate>(new byte[] { 0x01, 0x00, 0x00, 0x00, 0xFF, 0xFF, 0x00, 0x00 }));
+            Assert.Empty(s.Player.InventoryFilters);
 
             // No character list yet (before login): nothing happens.
             WorldSession early = world.Session(++nextGuid, "Early");
-            MiscHandler.HandleClientPcData(early, Packet(Update(PlayerFilterUpdate.AddOrUpdate, 1, "A", "1")));
-            Assert.Null(early.InventoryFilters);
+            FakeWorld.Feed(early, Packet(Update(PlayerFilterUpdate.AddOrUpdate, 1, "A", "1")));
+            Assert.Null(early.Player.InventoryFilters);
+        }
+
+        /// <summary>
+        /// The typed entries a 0xDD sub 4 handler calls (rewrite Phase 5 wave D1): <c>Handle(Player, PlayerFilterUpdate)</c>
+        /// applies a read update, <c>Unreadable(Player, source)</c> only logs; both do nothing before the filters are loaded.
+        /// </summary>
+        [Fact]
+        public void TypedEntries_ApplyARead_AndDropAnUnreadableBody()
+        {
+            WorldSession s = world.Session(++nextGuid, "Filterer3");
+            s.Player.InventoryFilters = new List<CharacterInventoryFilterModel>();
+            FakeWorld.Outgoing(s);
+
+            InventoryFilters.Handle(s.Player, Update(PlayerFilterUpdate.AddOrUpdate, 4, "Ores", "3,4"));
+            InventoryFilters.Unreadable(s.Player, new byte[] { 0x01, 0x00, 0x00 });
+            InventoryFilters.Unreadable(s.Player, default);
+            var kept = Assert.Single(s.Player.InventoryFilters);
+            Assert.Equal((4u, "Ores", "3,4"), (kept.FilterId, kept.Name, kept.FilterString));
+            Assert.Empty(FakeWorld.Outgoing(s));
+
+            WorldSession early = world.Session(++nextGuid, "Early2");
+            InventoryFilters.Handle(early.Player, Update(PlayerFilterUpdate.AddOrUpdate, 1, "A", "1"));
+            InventoryFilters.Unreadable(early.Player, new byte[] { 0x01 });
+            Assert.Null(early.Player.InventoryFilters);
         }
     }
 }

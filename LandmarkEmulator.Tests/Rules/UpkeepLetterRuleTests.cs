@@ -1,6 +1,3 @@
-using LandmarkEmulator.WorldServer.Game;
-using Xunit;
-
 namespace LandmarkEmulator.Tests.Rules
 {
     /// <summary>

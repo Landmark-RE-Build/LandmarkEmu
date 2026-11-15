@@ -1,0 +1,123 @@
+# EF Core model of WorldContext entity ClaimModel (table claim): IEntityType.ToDebugString(LongDefault) of the design-time model, MySQL provider, MariaDB 11.4. Tests/Database/ModelTests.cs.
+EntityType: ClaimModel
+  Properties: 
+    Id (ulong) Required PK AfterSave:Throw
+      Annotations: 
+        Relational:ColumnName: id
+        Relational:ColumnType: bigint(20) unsigned
+    AdventureFlags (ulong) Required ValueGenerated.OnAdd
+      Annotations: 
+        Relational:ColumnName: adventureFlags
+        Relational:ColumnType: bigint(20) unsigned
+        Relational:DefaultValue: 0
+    DefaultPermissions (uint) Required ValueGenerated.OnAdd
+      Annotations: 
+        Relational:ColumnName: defaultPermissions
+        Relational:ColumnType: int(10) unsigned
+        Relational:DefaultValue: 0
+    Description (string) Required ValueGenerated.OnAdd
+      Annotations: 
+        Relational:ColumnName: description
+        Relational:ColumnType: varchar(512)
+        Relational:DefaultValue: 
+    GroupPermissions (uint) Required ValueGenerated.OnAdd
+      Annotations: 
+        Relational:ColumnName: groupPermissions
+        Relational:ColumnType: int(10) unsigned
+        Relational:DefaultValue: 0
+    GuildPermissions (uint) Required ValueGenerated.OnAdd
+      Annotations: 
+        Relational:ColumnName: guildPermissions
+        Relational:ColumnType: int(10) unsigned
+        Relational:DefaultValue: 0
+    Inventory (string) Required ValueGenerated.OnAdd
+      Annotations: 
+        Relational:ColumnName: inventory
+        Relational:ColumnType: varchar(4096)
+        Relational:DefaultValue: 
+    MaxX (double) Required ValueGenerated.OnAdd
+      Annotations: 
+        Relational:ColumnName: maxX
+        Relational:ColumnType: double
+        Relational:DefaultValue: 0
+    MaxY (double) Required ValueGenerated.OnAdd
+      Annotations: 
+        Relational:ColumnName: maxY
+        Relational:ColumnType: double
+        Relational:DefaultValue: 0
+    MaxZ (double) Required ValueGenerated.OnAdd
+      Annotations: 
+        Relational:ColumnName: maxZ
+        Relational:ColumnType: double
+        Relational:DefaultValue: 0
+    MinX (double) Required ValueGenerated.OnAdd
+      Annotations: 
+        Relational:ColumnName: minX
+        Relational:ColumnType: double
+        Relational:DefaultValue: 0
+    MinY (double) Required ValueGenerated.OnAdd
+      Annotations: 
+        Relational:ColumnName: minY
+        Relational:ColumnType: double
+        Relational:DefaultValue: 0
+    MinZ (double) Required ValueGenerated.OnAdd
+      Annotations: 
+        Relational:ColumnName: minZ
+        Relational:ColumnType: double
+        Relational:DefaultValue: 0
+    Name (string) ValueGenerated.OnAdd
+      Annotations: 
+        Relational:ColumnName: name
+        Relational:ColumnType: varchar(64)
+        Relational:DefaultValue: 
+    OwnerGuid (ulong) Required Index ValueGenerated.OnAdd
+      Annotations: 
+        Relational:ColumnName: ownerGuid
+        Relational:ColumnType: bigint(20) unsigned
+        Relational:DefaultValue: 0
+    PlayMode (bool) Required ValueGenerated.OnAdd
+      Annotations: 
+        Relational:ColumnName: playMode
+        Relational:ColumnType: tinyint(1)
+        Relational:DefaultValue: False
+    Tags (string) Required ValueGenerated.OnAdd
+      Annotations: 
+        Relational:ColumnName: tags
+        Relational:ColumnType: varchar(512)
+        Relational:DefaultValue: 
+    TimeHour (int) Required ValueGenerated.OnAdd
+      Annotations: 
+        Relational:ColumnName: timeHour
+        Relational:ColumnType: int(11)
+        Relational:DefaultValue: -1
+    TimeRate (float) Required ValueGenerated.OnAdd
+      Annotations: 
+        Relational:ColumnName: timeRate
+        Relational:ColumnType: float
+        Relational:DefaultValue: 1
+    VisitorTimeHour (int) Required ValueGenerated.OnAdd
+      Annotations: 
+        Relational:ColumnName: visitorTimeHour
+        Relational:ColumnType: int(11)
+        Relational:DefaultValue: -1
+    VisitorTimeRate (float) Required ValueGenerated.OnAdd
+      Annotations: 
+        Relational:ColumnName: visitorTimeRate
+        Relational:ColumnType: float
+        Relational:DefaultValue: 1
+    ZoneId (uint) Required ValueGenerated.OnAdd
+      Annotations: 
+        Relational:ColumnName: zoneId
+        Relational:ColumnType: int(10) unsigned
+        Relational:DefaultValue: 406
+  Keys: 
+    Id PK
+      Annotations: 
+        Relational:Name: PRIMARY
+  Indexes: 
+    OwnerGuid
+      Annotations: 
+        Relational:Name: ownerGuid
+  Annotations: 
+    Relational:Schema: 
+    Relational:TableName: claim

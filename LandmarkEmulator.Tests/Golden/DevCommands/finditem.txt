@@ -1,0 +1,16 @@
+# Dev command finditem (usage: finditem [text|#id]): per line '> line: replies, A <packets to the admin> B <packets to the other player> | thrown | other log levels | closed', then replies, the dev commands' log lines and the packets (DevCommandGoldenTests).
+> finditem: replies 1, A 1, B 0
+  reply usage: finditem [text|#id] (type a name fragment or #id)
+  log W Dev command (DevAlpha (golden)): usage: finditem [text|#id] (type a name fragment or #id)
+  log I Dev command run for 2 player(s): finditem
+  A 69005A8608000000000001000000070000006D6573736167653800000075736167653A2066696E646974656D205B746578747C2369645D2028747970652061206E616D6520667261676D656E74206F722023696429000000000000000000000000
+> finditem Pick: replies 1, A 1, B 0
+  reply finditem: no items matching "Pick".
+  log W Dev command (DevAlpha (golden)): finditem: no items matching "Pick".
+  log I Dev command run for 2 player(s): finditem Pick
+  A 69005A8608000000000001000000070000006D6573736167652300000066696E646974656D3A206E6F206974656D73206D61746368696E6720225069636B222E000000000000000000000000
+> finditem #3253: replies 1, A 1, B 0
+  reply finditem: no items matching "#3253".
+  log W Dev command (DevAlpha (golden)): finditem: no items matching "#3253".
+  log I Dev command run for 2 player(s): finditem #3253
+  A 69005A8608000000000001000000070000006D6573736167652400000066696E646974656D3A206E6F206974656D73206D61746368696E6720222333323533222E000000000000000000000000

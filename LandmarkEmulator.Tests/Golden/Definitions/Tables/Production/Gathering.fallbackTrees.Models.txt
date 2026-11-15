@@ -1,0 +1,10 @@
+# LandmarkEmulator.WorldServer.Game.Production.Gathering.fallbackTrees.Models: the hard-coded table as recorded (Support/DefinitionsDump.cs explains the format)
+shape: list
+count: 5
+[
+  351,
+  352,
+  1467,
+  1468,
+  1469
+]

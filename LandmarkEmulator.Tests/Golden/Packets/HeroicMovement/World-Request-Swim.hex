@@ -1,0 +1,3 @@
+# HeroicMovement 0x105 from the mover's client, then what a viewer (then the mover) is sent (HeroicMovementGoldenTests).
+## packet 0: HeroicMovement (opcode bytes 0501), 16 bytes
+00000000  05 01 03 01 03 90 7D 00 00 00 00 00 00 00 04 3F

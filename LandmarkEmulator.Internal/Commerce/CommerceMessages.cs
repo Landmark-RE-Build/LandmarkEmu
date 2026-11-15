@@ -1,7 +1,3 @@
-using LandmarkEmulator.Internal.Social;
-using System;
-using System.Collections.Generic;
-
 namespace LandmarkEmulator.Internal.Commerce
 {
     /// <summary>
@@ -59,7 +55,10 @@ namespace LandmarkEmulator.Internal.Commerce
         public const uint ProductCreateSub = 0x2F;
         /// <summary>RatingBase RequestContestsRequest 0x1D and AddVote 8 (category "Contests").</summary>
         public const uint RequestContestsSub = 0x1D, AddVoteSub = 8;
-        /// <summary>FotomatBase PortraitDataRequest 2.</summary>
+        /// <summary>
+        /// FotomatBase PortraitDataRequest 2: the body is the client's after the u8 sub, read with the world's model
+        /// (FotomatPortraitDataRequest: the i16 sub's high byte, u64 character, string kind).
+        /// </summary>
         public const uint PortraitDataRequestSub = 2;
 
         // ---- ours, InGamePurchase family ------------------------------------------------------------------------------
@@ -171,7 +170,7 @@ namespace LandmarkEmulator.Internal.Commerce
     /// A client request handed on (zone → commerce; spec CommerceClientRequest): family / sub = the client's, body = the
     /// <see cref="CommerceCaller"/>, then the client's body after its sub, unchanged — except RatingBase AddVote 8, whose
     /// body is ours (string item id as the client sent it, u64 site): the zone has already read the category ("Contests")
-    /// and the site id (Ratings.HandleAddVote) and the claim votes go elsewhere (the world channel).
+    /// and the site id (Ratings.AddVote) and the claim votes go elsewhere (the world channel).
     /// </summary>
     public sealed class CommerceClientRequest : ISocialMessage
     {

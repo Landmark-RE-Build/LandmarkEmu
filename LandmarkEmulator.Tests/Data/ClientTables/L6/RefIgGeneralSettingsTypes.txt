@@ -1,0 +1,10 @@
+#*ID^VALUE_TYPE_ID^CODE_STRING^
+1^1^Test_Count^
+2^2^Test_Float^
+3^3^Test_Bool^
+4^4^Test_String^
+# a comment line
+
+5^9^
+6^1^Test_Six
+x^1^Test_BadId^

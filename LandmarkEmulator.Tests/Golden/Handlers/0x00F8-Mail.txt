@@ -1,0 +1,23 @@
+# Zone handler and message table of the world server, one file per family: key (family, sub, direction) | legacy opcode | handler or message | attribute | declaring member (HandlerTableGoldenTests).
+Mail 0xF8 | - | handler ZoneSubFallback() | LandmarkEmulator.WorldServer.Network.Handlers.MailHandler.Other(WorldSession, SubMessage)
+Mail 0xF8 | - | message ZoneFamily(Family=Mail) | MailHandler
+Mail 0xF8 sub 0x1 ToServer | - | handler ZoneMessageHandler() | LandmarkEmulator.WorldServer.Network.Handlers.MailHandler.Compose(WorldSession, MailComposeRequest)
+Mail 0xF8 sub 0x1 ToServer | - | message ZoneMessage(Direction=ToServer, Family=Mail, Sub=1) | MailComposeRequest : IReadable, IWritable
+Mail 0xF8 sub 0x5 ToClient | - | message ZoneMessage(Direction=ToClient, Family=Mail, Sub=5) | MailComposeResponse : IReadable, IWritable
+Mail 0xF8 sub 0x7 ToServer | - | handler ZoneMessageHandler() | LandmarkEmulator.WorldServer.Network.Handlers.MailHandler.Inbox(WorldSession, MailInboxListRequest)
+Mail 0xF8 sub 0x7 ToServer | - | message ZoneMessage(Direction=ToServer, Family=Mail, Sub=7) | MailInboxListRequest : IReadable, IWritable
+Mail 0xF8 sub 0x8 ToClient | - | message ZoneMessage(Direction=ToClient, Family=Mail, Sub=8) | MailInboxListResponse : IReadable, IWritable
+Mail 0xF8 sub 0x9 ToServer | - | handler ZoneMessageHandler() | LandmarkEmulator.WorldServer.Network.Handlers.MailHandler.Read(WorldSession, MailReadMsgRequest)
+Mail 0xF8 sub 0x9 ToServer | - | message ZoneMessage(Direction=ToServer, Family=Mail, Sub=9) | MailReadMsgRequest : IReadable, IWritable
+Mail 0xF8 sub 0xA ToClient | - | message ZoneMessage(Direction=ToClient, Family=Mail, Sub=10) | MailReadMsgResponse : IReadable, IWritable
+Mail 0xF8 sub 0xB ToServer | - | handler ZoneMessageHandler() | LandmarkEmulator.WorldServer.Network.Handlers.MailHandler.Delete(WorldSession, MailDeleteMsgRequest)
+Mail 0xF8 sub 0xB ToServer | - | message ZoneMessage(Direction=ToServer, Family=Mail, Sub=11) | MailDeleteMsgRequest : IReadable, IWritable
+Mail 0xF8 sub 0xC ToClient | - | message ZoneMessage(Direction=ToClient, Family=Mail, Sub=12) | MailDeleteMsgResponse : IReadable, IWritable
+Mail 0xF8 sub 0xF ToClient | - | message ZoneMessage(Direction=ToClient, Family=Mail, Sub=15) | MailNewMailInboxNotification : IReadable, IWritable
+Mail 0xF8 sub 0x10 ToServer | - | handler ZoneMessageHandler() | LandmarkEmulator.WorldServer.Network.Handlers.MailHandler.TakeAttachments(WorldSession, MailConsumeAttachmentRequest)
+Mail 0xF8 sub 0x10 ToServer | - | message ZoneMessage(Direction=ToServer, Family=Mail, Sub=16) | MailConsumeAttachmentRequest : IReadable, IWritable
+Mail 0xF8 sub 0x11 ToClient | - | message ZoneMessage(Direction=ToClient, Family=Mail, Sub=17) | MailConsumeAttachmentResponse : IReadable, IWritable
+Mail 0xF8 sub 0x14 ToClient | - | message ZoneMessage(Direction=ToClient, Family=Mail, Sub=20) | MailEnableWindow : IReadable, IWritable
+Mail 0xF8 sub 0x15 ToServer | - | handler ZoneMessageHandler() | LandmarkEmulator.WorldServer.Network.Handlers.MailHandler.Attach(WorldSession, MailAttachItemToComposeRequest)
+Mail 0xF8 sub 0x15 ToServer | - | message ZoneMessage(Direction=ToServer, Family=Mail, Sub=21) | MailAttachItemToComposeRequest : IReadable, IWritable
+Mail 0xF8 sub 0x16 ToClient | - | message ZoneMessage(Direction=ToClient, Family=Mail, Sub=22) | MailAttachItemToComposeResponse : IReadable, IWritable

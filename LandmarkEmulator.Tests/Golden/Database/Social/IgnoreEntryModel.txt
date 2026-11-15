@@ -1,0 +1,23 @@
+# EF Core model of SocialContext entity IgnoreEntryModel (table ignore_entry): IEntityType.ToDebugString(LongDefault) of the design-time model, MySQL provider, MariaDB 11.4. Tests/Database/ModelTests.cs.
+EntityType: IgnoreEntryModel
+  Properties: 
+    CharacterGuid (ulong) Required PK AfterSave:Throw
+      Annotations: 
+        Relational:ColumnName: character_guid
+        Relational:ColumnType: bigint(20) unsigned
+    IgnoredGuid (ulong) Required PK AfterSave:Throw
+      Annotations: 
+        Relational:ColumnName: ignored_guid
+        Relational:ColumnType: bigint(20) unsigned
+    Name (string) Required ValueGenerated.OnAdd
+      Annotations: 
+        Relational:ColumnName: name
+        Relational:ColumnType: varchar(64)
+        Relational:DefaultValue: 
+  Keys: 
+    CharacterGuid, IgnoredGuid PK
+      Annotations: 
+        Relational:Name: PRIMARY
+  Annotations: 
+    Relational:Schema: 
+    Relational:TableName: ignore_entry

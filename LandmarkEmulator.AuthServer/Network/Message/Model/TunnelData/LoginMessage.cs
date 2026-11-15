@@ -1,7 +1,4 @@
-﻿using LandmarkEmulator.AuthServer.Network.Message.Static;
-using LandmarkEmulator.Shared.Network;
-
-namespace LandmarkEmulator.AuthServer.Network.Message.Model.TunnelData
+﻿namespace LandmarkEmulator.AuthServer.Network.Message.Model.TunnelData
 {
     /// <summary>
     /// Login tunnel type 7, server → client: one string. The name is ours [I] (no client class name); the handling is
@@ -22,9 +19,6 @@ namespace LandmarkEmulator.AuthServer.Network.Message.Model.TunnelData
             Text = reader.ReadString();
         }
 
-        public void Write(GamePacketWriter writer)
-        {
-            writer.Write(Text);
-        }
+        public void Write(GamePacketWriter writer) => writer.Write(Text);
     }
 }

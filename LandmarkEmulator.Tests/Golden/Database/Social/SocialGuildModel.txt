@@ -1,0 +1,54 @@
+# EF Core model of SocialContext entity SocialGuildModel (table social_guild): IEntityType.ToDebugString(LongDefault) of the design-time model, MySQL provider, MariaDB 11.4. Tests/Database/ModelTests.cs.
+EntityType: SocialGuildModel
+  Properties: 
+    Id (ulong) Required PK AfterSave:Throw
+      Annotations: 
+        Relational:ColumnName: id
+        Relational:ColumnType: bigint(20) unsigned
+    AppData (string) Required ValueGenerated.OnAdd
+      Annotations: 
+        Relational:ColumnName: app_data
+        Relational:ColumnType: varchar(2048)
+        Relational:DefaultValue: 
+    CreatedAt (DateTime) Required
+      Annotations: 
+        Relational:ColumnName: created_at
+        Relational:ColumnType: datetime
+    Description (string) Required ValueGenerated.OnAdd
+      Annotations: 
+        Relational:ColumnName: description
+        Relational:ColumnType: varchar(1024)
+        Relational:DefaultValue: 
+    LeaderGuid (ulong) Required
+      Annotations: 
+        Relational:ColumnName: leader_guid
+        Relational:ColumnType: bigint(20) unsigned
+    Log (string)
+      Annotations: 
+        Relational:ColumnName: log
+        Relational:ColumnType: mediumtext
+    Motd (string) Required ValueGenerated.OnAdd
+      Annotations: 
+        Relational:ColumnName: motd
+        Relational:ColumnType: varchar(512)
+        Relational:DefaultValue: 
+    Name (string) Required Index
+      Annotations: 
+        Relational:Collation: utf8mb4_unicode_ci
+        Relational:ColumnName: name
+        Relational:ColumnType: varchar(64)
+    Ranks (string)
+      Annotations: 
+        Relational:ColumnName: ranks
+        Relational:ColumnType: text
+  Keys: 
+    Id PK
+      Annotations: 
+        Relational:Name: PRIMARY
+  Indexes: 
+    Name Unique
+      Annotations: 
+        Relational:Name: name
+  Annotations: 
+    Relational:Schema: 
+    Relational:TableName: social_guild

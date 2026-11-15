@@ -1,0 +1,5 @@
+# Ability 0x27 CastContinue 8 body as MovementEffects and WeaponCombat channels write it (AbilityGoldenTests).
+00000000  08 00 00 00 00 00 00 01 05 90 7D 00 00 00 00 01
+00000010  EE FF C0 00 00 00 00 34 12 CD AB 46 01 00 00 00
+00000020  00 00 00 00 00 00 00 00 00 00 00 0C 00 00 00 22
+00000030  00 00 00 38 00 00 00 01

@@ -1,0 +1,6 @@
+# VoxelConstructionBase 0xF4 sub 6 ClipboardData after a Copy, Empty (VoxelConstructionGoldenTests).
+## packet 0: VoxelConstructionBase (opcode bytes F400), 12 bytes
+00000000  F4 00 07 02 00 00 00 00 00 00 00 00
+## packet 1: VoxelConstructionBase (opcode bytes F400), 32 bytes
+00000000  F4 00 06 00 00 00 00 00 00 00 00 00 00 00 00 04
+00000010  00 00 00 03 00 00 00 02 00 00 00 00 00 00 00 00

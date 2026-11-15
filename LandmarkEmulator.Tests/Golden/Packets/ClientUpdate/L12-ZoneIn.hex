@@ -1,0 +1,8 @@
+# ClientUpdate 0x29 subs 0x1B / 0x1F / 0x26 (lane L12's slice): the first ClientIsReady (ZoneIn.ClientIsReady), this family's packets in queue order (ZoneInGoldenTests).
+## packet 0: ClientUpdateDoneSendingPreloadCharacters (opcode bytes 29001B00), 5 bytes
+00000000  29 00 1B 00 00
+## packet 1: ClientUpdateZonePopulation (opcode bytes 29001F00), 20 bytes
+00000000  29 00 1F 00 00 00 00 00 00 00 00 00 00 00 00 00
+00000010  00 00 00 00
+## packet 2: ClientUpdateMovementVersion (opcode bytes 29002600), 5 bytes
+00000000  29 00 26 00 01

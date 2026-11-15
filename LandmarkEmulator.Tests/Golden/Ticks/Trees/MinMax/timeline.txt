@@ -1,0 +1,146 @@
+# Trees felled until their pool is below its minimum, one respawn (WorldTickGoldenTests.TreeFelling). Per tick, the packets each client got: index in its .hex file, opcode bytes.
+== the census is taken in (first tick), the island's trees stream (the next stream tick, a second later)
+tick 1 @0.250s Alpha: #0 260058000000
+tick 1 @0.250s Bravo: #0 260058000000
+tick 6 @1.500s Alpha: #1-#49 260062000000 x49
+tick 6 @1.500s Bravo: #1-#49 260062000000 x49
+== Alpha walks to a tree of model 351 and fells it
+tick 9 @2.250s Bravo: #50 7F00
+tick 10 @2.500s Bravo: #51 7F00
+tick 11 @2.750s Bravo: #52 7F00
+tick 12 @3.000s Bravo: #53 7F00
+tick 13 @3.250s Bravo: #54 7F00
+tick 14 @3.500s Bravo: #55 7F00
+tick 15 @3.750s Bravo: #56 7F00
+tick 16 @4.000s Bravo: #57 7F00
+tick 17 @4.250s Bravo: #58 7F00
+tick 18 @4.500s Bravo: #59 7F00
+tick 19 @4.750s Bravo: #60 7F00
+tick 20 @5.000s Bravo: #61 7F00
+tick 21 @5.250s Bravo: #62 7F00
+tick 22 @5.500s Bravo: #63 7F00
+tick 23 @5.750s Bravo: #64 7F00
+tick 24 @6.000s Bravo: #65 7F00
+tick 25 @6.250s Bravo: #66 7F00
+tick 26 @6.500s Bravo: #67 7F00
+tick 27 @6.750s Bravo: #68 7F00
+tick 28 @7.000s Alpha: #50-#53 29000200 x4, #54 FB00, #55 B500, #56 C400
+tick 32 @8.000s Alpha: #57-#59 29000200 x3, #60 FB00, #61 C400
+tick 36 @9.000s Alpha: #62-#63 29000200 x2, #64 FB00, #65 C400
+tick 40 @10.000s Alpha: #66-#69 29000200 x4, #70 FB00, #71 C400
+tick 44 @11.000s Alpha: #72-#73 29000200 x2, #74 FB00, #75 260001000000
+tick 44 @11.000s Bravo: #69 260001000000
+== Alpha walks to a tree of model 351 and fells it
+tick 48 @12.000s Bravo: #70 7F00
+tick 49 @12.250s Bravo: #71 7F00
+tick 50 @12.500s Bravo: #72 7F00
+tick 51 @12.750s Bravo: #73 7F00
+tick 52 @13.000s Bravo: #74 7F00
+tick 53 @13.250s Bravo: #75 7F00
+tick 54 @13.500s Bravo: #76 7F00
+tick 55 @13.750s Bravo: #77 7F00
+tick 56 @14.000s Bravo: #78 7F00
+tick 57 @14.250s Bravo: #79 7F00
+tick 58 @14.500s Bravo: #80 7F00
+tick 59 @14.750s Bravo: #81 7F00
+tick 60 @15.000s Bravo: #82 7F00
+tick 61 @15.250s Bravo: #83 7F00
+tick 62 @15.500s Bravo: #84 7F00
+tick 63 @15.750s Bravo: #85 7F00
+tick 64 @16.000s Bravo: #86 7F00
+tick 65 @16.250s Bravo: #87 7F00
+tick 66 @16.500s Bravo: #88 7F00
+tick 67 @16.750s Bravo: #89 7F00
+tick 68 @17.000s Alpha: #76 FB00
+tick 68 @17.000s Bravo: #90 7F00
+tick 69 @17.250s Bravo: #91 7F00
+tick 70 @17.500s Bravo: #92 7F00
+tick 71 @17.750s Bravo: #93 7F00
+tick 72 @18.000s Alpha: #77 FB00
+tick 72 @18.000s Bravo: #94 7F00
+tick 73 @18.250s Bravo: #95 7F00
+tick 74 @18.500s Bravo: #96 7F00
+tick 75 @18.750s Bravo: #97 7F00
+tick 76 @19.000s Alpha: #78 FB00
+tick 76 @19.000s Bravo: #98 7F00
+tick 77 @19.250s Bravo: #99 7F00
+tick 78 @19.500s Alpha: #79-#80 29000200 x2, #81 FB00, #82 29000200, #83 B500, #84 C400
+tick 80 @20.000s Alpha: #85 FB00
+tick 82 @20.500s Alpha: #86-#89 29000200 x4, #90 FB00, #91-#92 29000200 x2, #93 C400
+tick 84 @21.000s Alpha: #94 FB00
+tick 86 @21.500s Alpha: #95-#96 29000200 x2, #97 FB00, #98-#99 29000200 x2, #100 C400
+tick 90 @22.500s Alpha: #101-#103 29000200 x3, #104 FB00, #105 C400
+tick 94 @23.500s Alpha: #106-#107 29000200 x2, #108 FB00, #109 29000200, #110 260001000000
+tick 94 @23.500s Bravo: #100 260001000000
+== Alpha walks to a tree of model 351 and fells it
+tick 98 @24.500s Bravo: #101 7F00
+tick 99 @24.750s Bravo: #102 7F00
+tick 100 @25.000s Bravo: #103 7F00
+tick 101 @25.250s Bravo: #104 7F00
+tick 102 @25.500s Bravo: #105 7F00
+tick 103 @25.750s Bravo: #106 7F00
+tick 104 @26.000s Bravo: #107 7F00
+tick 105 @26.250s Bravo: #108 7F00
+tick 106 @26.500s Bravo: #109 7F00
+tick 107 @26.750s Bravo: #110 7F00
+tick 108 @27.000s Bravo: #111 7F00
+tick 109 @27.250s Bravo: #112 7F00
+tick 110 @27.500s Bravo: #113 7F00
+tick 111 @27.750s Bravo: #114 7F00
+tick 112 @28.000s Bravo: #115 7F00
+tick 113 @28.250s Bravo: #116 7F00
+tick 114 @28.500s Bravo: #117 7F00
+tick 115 @28.750s Bravo: #118 7F00
+tick 116 @29.000s Bravo: #119 7F00
+tick 117 @29.250s Bravo: #120 7F00
+tick 118 @29.500s Alpha: #111 FB00
+tick 118 @29.500s Bravo: #121 7F00
+tick 119 @29.750s Bravo: #122 7F00
+tick 120 @30.000s Bravo: #123 7F00
+tick 121 @30.250s Bravo: #124 7F00
+tick 122 @30.500s Alpha: #112 FB00
+tick 122 @30.500s Bravo: #125 7F00
+tick 123 @30.750s Bravo: #126 7F00
+tick 124 @31.000s Bravo: #127 7F00
+tick 125 @31.250s Bravo: #128 7F00
+tick 126 @31.500s Alpha: #113 FB00
+tick 126 @31.500s Bravo: #129 7F00
+tick 127 @31.750s Bravo: #130 7F00
+tick 128 @32.000s Bravo: #131 7F00
+tick 129 @32.250s Bravo: #132 7F00
+tick 130 @32.500s Alpha: #114 FB00
+tick 130 @32.500s Bravo: #133 7F00
+tick 131 @32.750s Bravo: #134 7F00
+tick 132 @33.000s Bravo: #135 7F00
+tick 133 @33.250s Bravo: #136 7F00
+tick 134 @33.500s Alpha: #115 FB00
+tick 134 @33.500s Bravo: #137 7F00
+tick 135 @33.750s Bravo: #138 7F00
+tick 136 @34.000s Bravo: #139 7F00
+tick 137 @34.250s Bravo: #140 7F00
+tick 138 @34.500s Bravo: #141 7F00
+tick 139 @34.750s Alpha: #116-#119 29000200 x4, #120 FB00, #121-#122 29000200 x2, #123 B500, #124 C400
+tick 143 @35.750s Alpha: #125-#126 29000200 x2, #127 FB00, #128 C400
+tick 147 @36.750s Alpha: #129-#130 29000200 x2, #131 FB00, #132 C400
+tick 151 @37.750s Alpha: #133-#134 29000200 x2, #135 FB00, #136-#137 29000200 x2, #138 C400
+tick 155 @38.750s Alpha: #139-#142 29000200 x4, #143 FB00, #144 260001000000
+tick 155 @38.750s Bravo: #142 260001000000
+== Alpha walks to a tree of model 351 and fells it
+tick 159 @39.750s Bravo: #143 7F00
+tick 160 @40.000s Bravo: #144 7F00
+tick 161 @40.250s Bravo: #145 7F00
+tick 162 @40.500s Bravo: #146 7F00
+tick 163 @40.750s Bravo: #147 7F00
+tick 164 @41.000s Bravo: #148 7F00
+tick 165 @41.250s Bravo: #149 7F00
+tick 166 @41.500s Bravo: #150 7F00
+tick 167 @41.750s Alpha: #145-#148 29000200 x4, #149 FB00, #150 B500, #151 C400
+tick 171 @42.750s Alpha: #152-#153 29000200 x2, #154 FB00, #155 C400
+tick 175 @43.750s Alpha: #156-#157 29000200 x2, #158 FB00, #159 C400
+tick 179 @44.750s Alpha: #160 FB00, #161-#162 29000200 x2, #163 FB00, #164 C400
+tick 183 @45.750s Alpha: #165 FB00, #166-#169 29000200 x4, #170 FB00, #171 260001000000
+tick 183 @45.750s Bravo: #151 260001000000
+== 31 minutes (10 s ticks): the respawn stands at another free spot
+tick 187 @56.500s Alpha: #172-#179 FB00 x8
+tick 367 @1856.500s Alpha: #180 260062000000
+tick 367 @1856.500s Bravo: #152 260062000000

@@ -1,6 +1,4 @@
 ﻿using LandmarkEmulator.Shared.GameTable.Text;
-using LandmarkEmulator.Shared.Network;
-using LandmarkEmulator.Shared.Network.Message;
 
 namespace LandmarkEmulator.Shared.Game
 {
@@ -31,9 +29,6 @@ namespace LandmarkEmulator.Shared.Game
             SetText();
         }
 
-        public void Write(GamePacketWriter writer)
-        {
-            writer.Write(Id);
-        }
+        public void Write(GamePacketWriter writer) => writer.Write(Id);
     }
 }

@@ -1,0 +1,5 @@
+# Dev command whoami (usage: whoami): per line '> line: replies, A <packets to the admin> B <packets to the other player> | thrown | other log levels | closed', then replies, the dev commands' log lines and the packets (DevCommandGoldenTests).
+> whoami: replies 0, A 0, B 0
+  log I DevAlpha: guid 0x7D300001, zone 406, position <10, 20, 30>, target 0x0
+  log I DevBravo: guid 0x7D300002, zone 406, position <12, 20, 30>, target 0x0
+  log I Dev command run for 2 player(s): whoami

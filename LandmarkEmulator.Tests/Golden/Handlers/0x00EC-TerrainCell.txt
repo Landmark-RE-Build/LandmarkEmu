@@ -1,0 +1,14 @@
+# Zone handler and message table of the world server, one file per family: key (family, sub, direction) | legacy opcode | handler or message | attribute | declaring member (HandlerTableGoldenTests).
+TerrainCell 0xEC sub 0x1 ToServer | - | handler ZoneMessageHandler() | LandmarkEmulator.WorldServer.Network.Handlers.TerrainHandler.HandleClientCellRequest(WorldSession, TerrainCellClientCellRequest)
+TerrainCell 0xEC sub 0x1 ToServer | - | message ZoneMessage(Direction=ToServer, Family=TerrainCell, Sub=1) | TerrainCellClientCellRequest : IReadable, IWritable
+TerrainCell 0xEC sub 0x2 ToServer | - | handler ZoneMessageHandler() | LandmarkEmulator.WorldServer.Network.Handlers.TerrainHandler.HandlePendingRequestTimeout(WorldSession, TerrainCellPendingRequestTimeout)
+TerrainCell 0xEC sub 0x2 ToServer | - | message ZoneMessage(Direction=ToServer, Family=TerrainCell, Sub=2) | TerrainCellPendingRequestTimeout : IReadable, IWritable
+TerrainCell 0xEC sub 0x3 ToClient | - | message ZoneMessage(Direction=ToClient, Family=TerrainCell, Sub=3) | TerrainCellClientCellUpdateResponse : IReadable, IWritable
+TerrainCell 0xEC sub 0x4 ToClient | - | message ZoneMessage(Direction=ToClient, Family=TerrainCell, Sub=4) | TerrainCellUpToDateCells : IReadable, IWritable
+TerrainCell 0xEC sub 0x5 ToClient | - | message ZoneMessage(Direction=ToClient, Family=TerrainCell, Sub=5) | TerrainCellCellsUpdate : IReadable, IWritable
+TerrainCell 0xEC sub 0x7 ToClient | - | message ZoneMessage(Direction=ToClient, Family=TerrainCell, Sub=7) | TerrainCellCellBlockDamage : IReadable, IWritable
+TerrainCell 0xEC sub 0xA ToClient | - | message ZoneMessage(Direction=ToClient, Family=TerrainCell, Sub=10) | TerrainCellModifiedCellManifest : IReadable, IWritable
+TerrainCell 0xEC sub 0xB ToClient | - | message ZoneMessage(Direction=ToClient, Family=TerrainCell, Sub=11) | TerrainCellModifiedCellManifestUpdate : IReadable, IWritable
+TerrainCell 0xEC sub 0xC ToClient | - | message ZoneMessage(Direction=ToClient, Family=TerrainCell, Sub=12) | TerrainCellZoneProcessingComplete : IReadable, IWritable
+TerrainCell 0xEC sub 0x10 ToClient | - | message ZoneMessage(Direction=ToClient, Family=TerrainCell, Sub=16) | TerrainCellDetectVeins : IReadable, IWritable
+TerrainCell 0xEC sub 0x11 ToClient | - | message ZoneMessage(Direction=ToClient, Family=TerrainCell, Sub=17) | TerrainCellEndDetectVeins : IReadable, IWritable

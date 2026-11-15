@@ -1,0 +1,6 @@
+# LandmarkEmulator.WorldServer.Game.Production.CraftingStations.propOverrides: the hard-coded table as recorded (Support/DefinitionsDump.cs explains the format)
+shape: dictionary, key: UInt32, comparer: default
+count: 1
+{
+  "2565": 55
+}

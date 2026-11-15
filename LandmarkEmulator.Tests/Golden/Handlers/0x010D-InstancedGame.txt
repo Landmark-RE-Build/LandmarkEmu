@@ -1,0 +1,39 @@
+# Zone handler and message table of the world server, one file per family: key (family, sub, direction) | legacy opcode | handler or message | attribute | declaring member (HandlerTableGoldenTests).
+InstancedGame 0x10D | - | handler ZoneSubFallback() | LandmarkEmulator.WorldServer.Network.Handlers.InstancedGameHandler.Other(WorldSession, SubMessage)
+InstancedGame 0x10D | - | message ZoneFamily(Family=InstancedGame) | InstancedGameHandler
+InstancedGame 0x10D sub 0x2 ToClient | - | message ZoneMessage(Direction=ToClient, Family=InstancedGame, Sub=2) | InstancedGameAdminMonitor : IReadable, IWritable
+InstancedGame 0x10D sub 0x3 ToClient | - | message ZoneMessage(Direction=ToClient, Family=InstancedGame, Sub=3) | InstancedGameScoreboard : IReadable, IWritable
+InstancedGame 0x10D sub 0x4 ToClient | - | message ZoneMessage(Direction=ToClient, Family=InstancedGame, Sub=4) | InstancedGamePropRecipe : IReadable, IWritable
+InstancedGame 0x10D sub 0x5 ToServer | - | handler ZoneMessageHandler() | LandmarkEmulator.WorldServer.Network.Handlers.InstancedGameHandler.PropRecipeRequest(WorldSession, InstancedGamePropRecipeRequest)
+InstancedGame 0x10D sub 0x5 ToServer | - | message ZoneMessage(Direction=ToServer, Family=InstancedGame, Sub=5) | InstancedGamePropRecipeRequest : IReadable, IWritable
+InstancedGame 0x10D sub 0x6 ToClient | - | message ZoneMessage(Direction=ToClient, Family=InstancedGame, Sub=6) | InstancedGameState : IReadable, IWritable
+InstancedGame 0x10D sub 0x7 ToClient | - | message ZoneMessage(Direction=ToClient, Family=InstancedGame, Sub=7) | InstancedGameEvent : IReadable, IWritable
+InstancedGame 0x10D sub 0x8 ToServer | - | handler ZoneMessageHandler() | LandmarkEmulator.WorldServer.Network.Handlers.InstancedGameHandler.Request(WorldSession, InstancedGameRequest)
+InstancedGame 0x10D sub 0x8 ToServer | - | message ZoneMessage(Direction=ToServer, Family=InstancedGame, Sub=8) | InstancedGameRequest : IReadable, IWritable
+InstancedGame 0x10D sub 0x8 ToClient | - | message ZoneMessage(Direction=ToClient, Family=InstancedGame, Sub=8) | InstancedGameRequestReply : IReadable, IWritable
+InstancedGame 0x10D sub 0x9 ToClient | - | message ZoneMessage(Direction=ToClient, Family=InstancedGame, Sub=9) | InstancedGameHud : IReadable, IWritable
+InstancedGame 0x10D sub 0xA ToServer | - | handler ZoneMessageHandler() | LandmarkEmulator.WorldServer.Network.Handlers.InstancedGameHandler.PropRequest(WorldSession, InstancedGamePropRequest)
+InstancedGame 0x10D sub 0xA ToServer | - | message ZoneMessage(Direction=ToServer, Family=InstancedGame, Sub=10) | InstancedGamePropRequest : IReadable, IWritable
+InstancedGame 0x10D sub 0xB ToServer | - | handler ZoneMessageHandler() | LandmarkEmulator.WorldServer.Network.Handlers.InstancedGameHandler.PropRemove(WorldSession, InstancedGamePropRemove)
+InstancedGame 0x10D sub 0xB ToServer | - | message ZoneMessage(Direction=ToServer, Family=InstancedGame, Sub=11) | InstancedGamePropRemove : IReadable, IWritable
+InstancedGame 0x10D sub 0xD ToServer | - | handler ZoneMessageHandler() | LandmarkEmulator.WorldServer.Network.Handlers.InstancedGameHandler.GetConfiguration(WorldSession, InstancedGameGetConfigurationRequest)
+InstancedGame 0x10D sub 0xD ToServer | - | message ZoneMessage(Direction=ToServer, Family=InstancedGame, Sub=13) | InstancedGameGetConfigurationRequest : IReadable, IWritable
+InstancedGame 0x10D sub 0xE ToClient | - | message ZoneMessage(Direction=ToClient, Family=InstancedGame, Sub=14) | InstancedGameGetConfigurationResponse : IReadable, IWritable
+InstancedGame 0x10D sub 0xF ToServer | - | handler ZoneMessageHandler() | LandmarkEmulator.WorldServer.Network.Handlers.InstancedGameHandler.SetConfiguration(WorldSession, InstancedGameSetConfigurationRequest)
+InstancedGame 0x10D sub 0xF ToServer | - | message ZoneMessage(Direction=ToServer, Family=InstancedGame, Sub=15) | InstancedGameSetConfigurationRequest : IReadable, IWritable
+InstancedGame 0x10D sub 0x10 ToServer | - | handler ZoneMessageHandler() | LandmarkEmulator.WorldServer.Network.Handlers.InstancedGameHandler.Start(WorldSession, InstancedGameStartRequest)
+InstancedGame 0x10D sub 0x10 ToServer | - | message ZoneMessage(Direction=ToServer, Family=InstancedGame, Sub=16) | InstancedGameStartRequest : IReadable, IWritable
+InstancedGame 0x10D sub 0x11 ToServer | - | handler ZoneMessageHandler() | LandmarkEmulator.WorldServer.Network.Handlers.InstancedGameHandler.End(WorldSession, InstancedGameEndRequest)
+InstancedGame 0x10D sub 0x11 ToServer | - | message ZoneMessage(Direction=ToServer, Family=InstancedGame, Sub=17) | InstancedGameEndRequest : IReadable, IWritable
+InstancedGame 0x10D sub 0x12 ToClient | - | message ZoneMessage(Direction=ToClient, Family=InstancedGame, Sub=18) | InstancedGamePropState : IReadable, IWritable
+InstancedGame 0x10D sub 0x13 ToClient | - | message ZoneMessage(Direction=ToClient, Family=InstancedGame, Sub=19) | InstancedGamePropInteraction : IReadable, IWritable
+InstancedGame 0x10D sub 0x14 ToClient | - | message ZoneMessage(Direction=ToClient, Family=InstancedGame, Sub=20) | InstancedGamePlayerRemoval : IReadable, IWritable
+InstancedGame 0x10D sub 0x15 ToClient | - | message ZoneMessage(Direction=ToClient, Family=InstancedGame, Sub=21) | InstancedGameTeamMembers : IReadable, IWritable
+InstancedGame 0x10D sub 0x16 ToServer | - | handler ZoneMessageHandler() | LandmarkEmulator.WorldServer.Network.Handlers.InstancedGameHandler.ObserverRegistration(WorldSession, InstancedGameObserverRegistrationRequest)
+InstancedGame 0x10D sub 0x16 ToServer | - | message ZoneMessage(Direction=ToServer, Family=InstancedGame, Sub=22) | InstancedGameObserverRegistrationRequest : IReadable, IWritable
+InstancedGame 0x10D sub 0x16 ToClient | - | message ZoneMessage(Direction=ToClient, Family=InstancedGame, Sub=22) | InstancedGameObserverRegistration : IReadable, IWritable
+InstancedGame 0x10D sub 0x18 ToServer | - | handler ZoneMessageHandler() | LandmarkEmulator.WorldServer.Network.Handlers.InstancedGameHandler.AddOrRemoveRule(WorldSession, InstancedGameAddOrRemoveRuleRequest)
+InstancedGame 0x10D sub 0x18 ToServer | - | message ZoneMessage(Direction=ToServer, Family=InstancedGame, Sub=24) | InstancedGameAddOrRemoveRuleRequest : IReadable, IWritable
+InstancedGame 0x10D sub 0x19 ToServer | - | handler ZoneMessageHandler() | LandmarkEmulator.WorldServer.Network.Handlers.InstancedGameHandler.Matchmaking(WorldSession, InstancedGameMatchmakingRequest)
+InstancedGame 0x10D sub 0x19 ToServer | - | message ZoneMessage(Direction=ToServer, Family=InstancedGame, Sub=25) | InstancedGameMatchmakingRequest : IReadable, IWritable
+InstancedGame 0x10D sub 0x1A ToClient | - | message ZoneMessage(Direction=ToClient, Family=InstancedGame, Sub=26) | InstancedGameMatchmakingUpdate : IReadable, IWritable

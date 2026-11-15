@@ -1,11 +1,4 @@
-using LandmarkEmulator.Internal;
-using LandmarkEmulator.Internal.Social;
-using LandmarkEmulator.Internal.WorldChannel;
-using NLog;
-using System;
-using System.Collections.Generic;
-using System.Linq;
-using System.Text;
+using LandmarkEmulator.Protocol.Zone.Records;
 
 namespace LandmarkEmulator.WorldChannel
 {
@@ -52,9 +45,9 @@ namespace LandmarkEmulator.WorldChannel
         private static readonly ILogger log = LogManager.GetCurrentClassLogger();
 
         /// <summary>The subs (docs/encounters.md; the same constants as the zone's Encounters.cs).</summary>
-        private const ushort SubPlayerEnter = 2, SubShutdown = 6, SubInvitationResponse = 0x67, SubDuelInvitationResponse = 0x69,
-            SubState = 0x6A, SubZoneIsReady = 0x6B, SubRequestEntrance = 0x6C, SubRequestExit = 0x6D, SubDetailsResponse = 0x72,
-            SubTerminate = 0x79, SubCancelPending = 0x7C;
+        // The request subs this broker reads (the models: Protocol/Zone/Messages/Encounter).
+        private const ushort SubInvitationResponse = 0x67, SubDuelInvitationResponse = 0x69, SubRequestEntrance = 0x6C,
+            SubRequestExit = 0x6D, SubCancelPending = 0x7C;
 
         /// <summary>How long a duel challenge stays open (Encounters.ChallengeLifetime in-process).</summary>
         private static readonly TimeSpan ChallengeLifetime = TimeSpan.FromMinutes(1);
@@ -116,11 +109,13 @@ namespace LandmarkEmulator.WorldChannel
                 return false;
             ushort sub = (ushort)(p[2] | (p[3] << 8));
             ulong me = packet.CharacterGuid;
+            byte[] body = p[4..];
             try
             {
-                var r = new InternalReader(p, 4);
-                uint pending = r.U32();
-                uint encounterId = r.U32();
+                // The header every request starts with (RequestExit is that header alone; the length check above holds it).
+                ZoneMessage.TryRead(body, out EncounterRequestExit header);
+                uint pending = header.Pending;
+                uint encounterId = header.EncounterId;
                 switch (sub)
                 {
                     case SubRequestEntrance:
@@ -141,8 +136,10 @@ namespace LandmarkEmulator.WorldChannel
                     case SubInvitationResponse:
                     {
                         // {u64 player, u8 accept} (FUN_143350240; the client also auto-accepts one invitation kind).
-                        r.U64();
-                        bool accept = r.Remaining > 0 && r.Bool();
+                        ZoneMessage.TryRead(body, out EncounterInvitationResponse response);
+                        if (response.FieldsRead < 1)
+                            return Unreadable(packet, sub);
+                        bool accept = response.FieldsRead == 2 && response.Accept;
                         bool ours;
                         lock (sync)
                             ours = encounterOf.ContainsKey(me);
@@ -156,8 +153,11 @@ namespace LandmarkEmulator.WorldChannel
                     case SubDuelInvitationResponse:
                     {
                         // {u64 inviter, u8 accept} (FUN_1433501d0).
-                        ulong inviter = r.U64();
-                        bool accept = r.Remaining > 0 && r.Bool();
+                        ZoneMessage.TryRead(body, out EncounterDuelInvitationResponse response);
+                        if (response.FieldsRead < 1)
+                            return Unreadable(packet, sub);
+                        ulong inviter = response.Inviter;
+                        bool accept = response.FieldsRead == 2 && response.Accept;
                         bool ours;
                         lock (sync)
                             ours = challenges.ContainsKey(me);
@@ -176,6 +176,16 @@ namespace LandmarkEmulator.WorldChannel
                 log.Debug($"Unreadable encounter packet 0x2C/0x{sub:X} from connection {packet.ConnectionId:X}: {e.Message}");
                 return false;
             }
+        }
+
+        /// <summary>
+        /// A request whose body ends before a field the broker needs: handed on to the zone with a debug line, as the old
+        /// reader's exception did.
+        /// </summary>
+        private static bool Unreadable(TunnelFromExternal packet, ushort sub)
+        {
+            log.Debug($"Unreadable encounter packet 0x2C/0x{sub:X} from connection {packet.ConnectionId:X}: the body ends early.");
+            return false;
         }
 
         /// <summary>An id from this broker's range: ours even when the encounter is already gone (the zone never knew it).</summary>
@@ -292,7 +302,7 @@ namespace LandmarkEmulator.WorldChannel
                 // 1. DetailsResponse (0x72) first: "may enter" (game +0x327c8 = 1, FUN_143273c70); 2. ZoneIsReady (0x6B):
                 // the client answers RequestEntrance (FUN_142cbe6e0 checks +0x327c8 == 1).
                 SendDetails(p, e);
-                Send(p, SubZoneIsReady, e.Id);
+                Send(p, new EncounterZoneIsReady { Pending = e.Id, EncounterId = e.Id });
             }
             Push(e, EncounterMessages.StateOpen);
             log.Info($"Encounter {e.Id} ({kind}) started: {string.Join(", ", participants.Select(p => p.Name))}.");
@@ -317,8 +327,8 @@ namespace LandmarkEmulator.WorldChannel
                 running = e.AllEntered;
             }
             foreach (Participant p in all)
-                Send(p, SubPlayerEnter, e.Id, w => w.U64(character));
-            Send(me, SubState, e.Id);
+                Send(p, new EncounterPlayerEnter { Pending = e.Id, EncounterId = e.Id, Player = character });
+            Send(me, new EncounterState { Pending = e.Id, EncounterId = e.Id });
             if (running)
             {
                 Push(e, EncounterMessages.StateRunning);
@@ -344,8 +354,7 @@ namespace LandmarkEmulator.WorldChannel
             }
             // Terminate {false} + Shutdown, as the zone's Encounters.Leave (Shutdown alone leaves the client's encounter
             // state set: 0.695 FUN_143315580 only fires the UI ":exit" event; Terminate resets it, FUN_142ca6d90).
-            Send(me, SubTerminate, e.Id, w => w.Bool(false));
-            Send(me, SubShutdown, e.Id, w => w.U64(character).U32(0).U32(0));
+            SendEnd(me, e.Id);
             bool defeated = reason == EncounterMessages.ReasonDefeated;
             if (e.Kind == "duel")
             {
@@ -393,8 +402,7 @@ namespace LandmarkEmulator.WorldChannel
             }
             foreach (Participant p in rest)
             {
-                Send(p, SubTerminate, e.Id, w => w.Bool(false));   // not "took too long"
-                Send(p, SubShutdown, e.Id, w => w.U64(p.Character).U32(0).U32(0));
+                SendEnd(p, e.Id);
             }
             // The zone forgets it, with whoever was still in it (its mirror of the participants).
             Zone(new EncounterParticipants
@@ -460,93 +468,41 @@ namespace LandmarkEmulator.WorldChannel
         // ---- packets (byte-identical to the zone's Encounters.cs; comments there give the client readers) ----------------
 
         /// <summary>
-        /// One encounter packet to a client: EncounterBase 0x2C00 (bytes 2C 00), i16 sub, u32 pending id, u32 encounter id,
-        /// body. The client finds its pending encounter by the pending id (FUN_143268a70 / FUN_143261290) and keeps the
-        /// encounter id at game +0x32f28; the zone sent the encounter id in both fields, so does this.
+        /// One encounter packet to a client (an EncounterBase 0x2C model, its whole wire packet: bytes 2C 00, u16 sub, u32
+        /// pending id, u32 encounter id, body). The client finds its pending encounter by the pending id (FUN_143268a70 /
+        /// FUN_143261290) and keeps the encounter id at game +0x32f28; the zone sends the encounter id in both fields, so
+        /// does this.
         /// </summary>
-        private static void Send(Participant to, ushort sub, uint encounterId, Action<InternalWriter> body = null)
-        {
-            var w = new InternalWriter();
-            w.U8(0x2C).U8(0x00).U16(sub).U32(encounterId).U32(encounterId);
-            body?.Invoke(w);
-            toGateway?.Invoke(new TunnelToExternal
+        private static void Send(Participant to, ZoneMessage message)
+            => toGateway?.Invoke(new TunnelToExternal
             {
                 Destination = new ExternalDestination(to.Connection, GatewayChannel.Zone, ExternalDestination.Reliable),
-                Packet = w.ToArray()
+                Packet = ZoneWire.Encode(message)
             });
+
+        /// <summary>Terminate (0x79, not "took too long") then Shutdown (6) with the receiver's guid.</summary>
+        private static void SendEnd(Participant to, uint encounterId)
+        {
+            Send(to, new EncounterTerminate { Pending = encounterId, EncounterId = encounterId, TookTooLong = false });
+            Send(to, new EncounterShutdown { Pending = encounterId, EncounterId = encounterId, Player = to.Character });
         }
 
         /// <summary>
-        /// EncounterDetailsResponse (0x72; reader FUN_1432e5dd0): details, bool, u32, int list (FUN_143188410). With the
-        /// receiver taking part and the bool false the client records the encounter as joinable (game +0x327c8 = 1,
+        /// EncounterDetailsResponse (0x72; reader FUN_1432e5dd0): the details with the encounter's id and kind, the
+        /// receiver taking part and every other field 0 / false. Its three RewardBundles carry icon and name text 0, where
+        /// the zone's (Game/Combat/Encounters.cs) carry 0xFFFFFFFF (the live empty-bundle values). With the receiver taking
+        /// part and the bool after the details false the client records the encounter as joinable (game +0x327c8 = 1,
         /// FUN_143273c70) and keeps the header's pending id (+0x14) for its RequestEntrance.
         /// </summary>
         private static void SendDetails(Participant to, Encounter e)
-            => Send(to, SubDetailsResponse, e.Id, w =>
+            => Send(to, new EncounterDetailsResponse
             {
-                WriteDetails(w, e, true);
-                w.Bool(false);
-                w.U32(0);
-                w.U32(0);              // int list
+                Pending = e.Id, EncounterId = e.Id, DetailsId = e.Id, Kind = e.Kind ?? "", Participant = true,
+                Reward0 = EmptyBundle(), Reward1 = EmptyBundle(), Reward2 = EmptyBundle(),
             });
 
-        /// <summary>
-        /// EncounterDetailsCommon (FUN_1432d6ea0): u32, u32, two lists (FUN_1432db690 / FUN_1432db8f0), u32 +0x50
-        /// (→ game +0x3286c), u32 +0x54 (→ game +0x327cc), bool +0x58, bool +0x59, u32 +0x5c (seconds to enter →
-        /// game +0x327c0), u32 +0x60, the objective block (FUN_1432508f0: u32 × 5, u32, bool, 3 reward bundles, objective
-        /// list, bool × 5, string, u32, bool, u32, bool × 3), bool +0x6490, bool +0x6491 (the receiver takes part).
-        /// </summary>
-        private static void WriteDetails(InternalWriter w, Encounter e, bool participant)
-        {
-            w.U32(e.Id);
-            w.U32(0);
-            w.U32(0);                                     // list
-            w.U32(0);                                     // list
-            w.U32(0);
-            w.U32(0);
-            w.Bool(false);
-            w.Bool(false);
-            w.U32(0);                                     // no entry deadline
-            w.U32(0);
-            for (int i = 0; i < 5; i++) w.U32(0);         // objective block
-            w.U32(0);
-            w.Bool(false);
-            for (int i = 0; i < 3; i++) WriteRewardBundle(w);
-            w.U32(0);                                     // objectives
-            for (int i = 0; i < 5; i++) w.Bool(false);
-            ClientString(w, e.Kind ?? "");
-            w.U32(0);
-            w.Bool(false);
-            w.U32(0);
-            for (int i = 0; i < 3; i++) w.Bool(false);
-            w.Bool(false);
-            w.Bool(participant);
-        }
-
-        /// <summary>
-        /// An empty RewardBundle (client reader FUN_142b95550, 81 bytes when its lists are empty): bool, u32,
-        /// u32 list (FUN_142b9b7a0), u32 × 3, i64, u32 × 5, u64 × 2, u32 × 2, entry list {u32 type, entry}, u32.
-        /// </summary>
-        private static void WriteRewardBundle(InternalWriter w)
-        {
-            w.Bool(false);
-            w.U32(0);
-            w.U32(0);                                     // list
-            for (int i = 0; i < 3; i++) w.U32(0);
-            w.U64(0);
-            for (int i = 0; i < 5; i++) w.U32(0);
-            w.U64(0); w.U64(0);
-            w.U32(0); w.U32(0);
-            w.U32(0);                                     // reward entries
-            w.U32(0);
-        }
-
-        /// <summary>A client string: u32 byte count, UTF-8 (GamePacketWriter.Write(string)).</summary>
-        private static void ClientString(InternalWriter w, string text)
-        {
-            byte[] bytes = Encoding.UTF8.GetBytes(text ?? "");
-            w.U32((uint)bytes.Length).Bytes(bytes);
-        }
+        /// <summary>An empty RewardBundle as this service has always written it: every field 0 (icon and name text too).</summary>
+        private static RewardBundle EmptyBundle() => new() { IconId = 0, NameTextId = 0 };
 
         /// <summary>Encounters and open challenges now (for the log).</summary>
         public static (int Encounters, int Challenges) Count

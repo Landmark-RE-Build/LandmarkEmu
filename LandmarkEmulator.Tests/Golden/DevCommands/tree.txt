@@ -1,0 +1,5 @@
+# Dev command tree (usage: tree [dx dz [plant]]): per line '> line: replies, A <packets to the admin> B <packets to the other player> | thrown | other log levels | closed', then replies, the dev commands' log lines and the packets (DevCommandGoldenTests).
+> tree: replies 0, A 0, B 0 | thrown ArgumentNullException x1, DirectoryNotFoundException x1 | log W1
+  log E Dev command failed (DevAlpha (golden)): tree
+> tree 1 1 plant: replies 0, A 0, B 0 | thrown ArgumentNullException x1, DirectoryNotFoundException x1 | log W1
+  log E Dev command failed (DevAlpha (golden)): tree 1 1 plant

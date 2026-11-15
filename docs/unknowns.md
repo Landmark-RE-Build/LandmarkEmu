@@ -33,7 +33,7 @@ registry and field maps are in `research/tables/` (`packet_ids.tsv`, `coverage.m
 | WorldDisplayInfo 0x59 (u32 0) | traced, harmless | Stored at game +0x32500, read only as the "Player GUID" field of the client's crash-report metadata. |
 | QuickChat 0x46 sub 1 SendData (empty list) | traced, matches live | The server supplies the quick-chat phrase list; the live server sent this same empty list. Quick-chat key bindings are shared-engine leftovers. |
 | ActivityManager 0x8F (5 B), AreaDefinitionSetDefinitions 0xEA/1 | traced | AreaDefinition: header {u32 sub, u64, bool} + area list (u32 0) is read exactly and sets the "area definitions loaded" flag the re-zone wait needs. ActivityManager: an empty list as live. |
-| "LoadWelcomeScreen" 0x60 (17 B) | **removed** | 0x60 is outside the dispatcher's table (DAT_142c874b4 → default case) and none of the fallback listeners (content manager, warp network, defaults) accept it (a Frida probe of the dispatcher returned 0). No longer sent (Network/Handlers/MiscHandler.cs). |
+| "LoadWelcomeScreen" 0x60 (17 B) | **removed** | 0x60 is outside the dispatcher's table (DAT_142c874b4 → default case) and none of the fallback listeners (content manager, warp network, defaults) accept it (a Frida probe of the dispatcher returned 0). No longer sent (Network/Handlers/Core/ZoneInHandler.cs). |
 | Inventory 0x2D sub 0x18 (bool 1) | traced, matters | GrapplingHookEquipped: true turns on the client's grappling hook (FUN_142e21a00). |
 | ClientUpdate MovementVersion (u8 1) | as live | |
 
@@ -102,7 +102,7 @@ record / slot strings (`String08`, `String48`, `String30`, `String70`; open lead
 The live capture turned out to be the 0.695 layout to the last byte, including its tail.
 
 Result: SendFirstTimeEvents was false, so the client's first-time help pages never ran. Now implemented
-(Game/FirstTimeEvents.cs, FirstTimeEventBase 0x6D), verified in the client: the Inventory help page opens once,
+(Game/Progression/FirstTimeEvents.cs, FirstTimeEventBase 0x6D), verified in the client: the Inventory help page opens once,
 and the seen set survives a relog.
 
 ## Item records (InventoryItem)
@@ -138,7 +138,7 @@ the definition blob, …, a stat list at +0xc0. Found with a Frida hook on the t
   decides which stat lines show (FUN_1436a5ac0). We sent it empty ("There are no categories"); it now carries the
   definition's categories (the pick shows "Pick" and its icon).
 * Stat entries (FUN_142e78ba0, printed by FUN_143466d50): {u32 stat, u32 name text, f32 value, f32, f32 base value};
-  value != base shows in the upgraded colour. Name texts from CalculatedStatDefinitions.txt NAME_ID (Game/StatNames.cs).
+  value != base shows in the upgraded colour. Name texts from CalculatedStatDefinitions.txt NAME_ID (Game/Combat/StatNames.cs).
   Gathering tools now show Harvesting Damage / Speed / Size (Adventurer's Pick: 80 / 50 / 100, as live).
 
 The item record's own ItemRandom stat list (above) is separate; the tooltip doesn't read it.

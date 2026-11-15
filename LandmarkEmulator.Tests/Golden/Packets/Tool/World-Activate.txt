@@ -1,0 +1,7 @@
+# The build tool remembered after each ToolBase 0x117 sub 1 Activate case, and what the sender was sent (ToolGoldenTests).
+ByTool: tool StampBrush, 0 packet(s)
+ByItem: tool None, 0 packet(s)
+Trailing: tool SubtractiveBrush, 0 packet(s)
+Short: tool SubtractiveBrush, 0 packet(s)
+Empty: tool SubtractiveBrush, 0 packet(s)
+UnknownSub: tool SubtractiveBrush, 0 packet(s)

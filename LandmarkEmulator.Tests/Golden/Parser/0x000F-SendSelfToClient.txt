@@ -1,0 +1,64 @@
+# The parser's zone decoding of the Resources/PacketDumps files of one family: per dump the opcode line, then the model's JSON (ParserGoldenTests).
+== SendSelf.bin
+[Zone] SendSelfToClient (0x00000F00) | 655360 bytes
+(JSON 6234226 characters, SHA-256 05B9A76EB4878B8DCBD7A6A4A38F3BC60D99F4963D4B4E6714FC00B613580973; the first 60 lines, cut at 160 characters:)
+{
+  "SizePrefix": 655356,
+  "Guid": 759881656,
+  "AccountName": "Freldam",
+  "CharacterId": 5428556836894672529,
+  "TransientId": 4,
+  "ServerTime": 1487589943,
+  "ServerDateTime": "2017-02-20T11:25:43",
+  "ModelId": 390,
+  "Model": {
+    "Customisations": [
+      {
+        "Item1": 1,
+        "Item2": 199,
+        "Item3": 751176457
+      },
+      {
+        "Item1": 2,
+        "Item2": 21,
+        "Item3": 1714832975
+      },
+      {
+        "Item1": 3,
+        "Item2": 11,
+        "Item3": 1423420292
+      },
+      {
+        "Item1": 4,
+        "Item2": 82,
+        "Item3": 1078919723
+      },
+      {
+        "Item1": 5,
+        "Item2": 9,
+        "Item3": 3592375685
+      }
+    ],
+    "SkinId": 1714832975,
+    "MaterialOverride": "",
+    "Race": 1,
+    "Gender": 1
+  },
+  "Position": {
+    "X": 1693.09,
+    "Y": 1581.8,
+    "Z": 808.75,
+    "W": 1.0
+  },
+  "Rotation": {
+    "X": 0.0,
+    "Y": 0.9969557,
+    "Z": 0.0,
+    "W": -0.077970386
+  },
+  "Identity": {
+    "Gender": 0,
+    "UnusedA4": 0,
+    "Honor": 0,
+    "FirstName": "Freldam",
+    "LastName": ""

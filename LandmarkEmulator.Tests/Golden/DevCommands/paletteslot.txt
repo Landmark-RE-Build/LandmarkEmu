@@ -1,0 +1,7 @@
+# Dev command paletteslot (usage: paletteslot <slot> <type> <value>): per line '> line: replies, A <packets to the admin> B <packets to the other player> | thrown | other log levels | closed', then replies, the dev commands' log lines and the packets (DevCommandGoldenTests).
+> paletteslot: replies 1, A 1, B 0
+  reply usage: paletteslot <slot> <type> <value>
+  log W Dev command (DevAlpha (golden)): usage: paletteslot <slot> <type> <value>
+  A 69005A8608000000000001000000070000006D6573736167652800000075736167653A2070616C65747465736C6F74203C736C6F743E203C747970653E203C76616C75653E000000000000000000000000
+> paletteslot 1 2 3: replies 0, A 0, B 0 | thrown NullReferenceException x10 | log I2 E2
+  log I Dev command run for 2 player(s): paletteslot 1 2 3

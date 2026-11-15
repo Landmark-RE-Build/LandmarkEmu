@@ -1,7 +1,4 @@
-﻿using LandmarkEmulator.Database.Configuration;
-using LandmarkEmulator.Shared.Configuration;
-
-namespace LandmarkEmulator.WorldServer
+﻿namespace LandmarkEmulator.WorldServer
 {
     /// <summary>
     /// WorldServer.json, overridable by environment variables with the same names (ZoneServerId, Admins__0, ...).
@@ -10,17 +7,17 @@ namespace LandmarkEmulator.WorldServer
     /// the code default, the compose default and the .env.example value are kept the same.
     /// <para>Read directly from the configuration rather than through this class (also in WorldServer.example.json):
     /// ProceduralPlacement (false; Docker PROCEDURAL_PLACEMENT), ProceduralPlacementDecor (false;
-    /// PROCEDURAL_PLACEMENT_DECOR), ProceduralPlacementMasks (true; PROCEDURAL_PLACEMENT_MASKS) - Game/Gathering.Load;
+    /// PROCEDURAL_PLACEMENT_DECOR), ProceduralPlacementMasks (true; PROCEDURAL_PLACEMENT_MASKS) - Game/Production/Gathering.Load;
     /// ProceduralRespawn ("minmax"; PROCEDURAL_RESPAWN), ProceduralRespawnMinShare (0.67; PROCEDURAL_RESPAWN_MIN_SHARE) -
-    /// Game/Gathering.Respawn; TreeHealth ("health"; TREE_HEALTH) - Game/Gathering.Health; ShortTeleportDistance (60), ShortTeleportWaitScreen (false) - Game/Teleport (a client-hang
+    /// Game/Production/Gathering.Respawn; TreeHealth ("health"; TREE_HEALTH) - Game/Production/Gathering.Health; ShortTeleportDistance (60), ShortTeleportWaitScreen (false) - Game/World/Teleport (a client-hang
     /// workaround, L116, not an owner setting); ItemDefinitionChunkSize (100; ITEM_DEFINITION_CHUNK_SIZE; 0 = one packet as
     /// the live dump) - Game/Inventory/ItemDefinitionManager (keeps the client's window responding while it takes the list);
-    /// AdminMonitorPush (false) - Game/AdminMonitor; WebPagesPort (19001;
+    /// AdminMonitorPush (false) - Game/Operations/AdminMonitor; WebPagesPort (19001;
     /// WEB_PAGES_PORT), WebPagesHost (loopback; Docker 0.0.0.0), WebPagesUrl (empty = http://127.0.0.1:WebPagesPort) -
-    /// Game/WebPages, Game/Store; SettingsOverridesFile (empty = settings-overrides.json beside the program; Docker
-    /// /data/settings-overrides.json) - Game/ServerSettings, the admin Settings page, whose saved values are the last
-    /// configuration source and win over everything above. Environment only: LANDMARK_SEASON, HAT_DROPS (Game/RareDrops);
-    /// internal, not owner settings: LANDMARK_NOSTREAM (a test aid, Game/DevCommands.NoStreaming), ZONE_INTERNAL_PORT (set
+    /// Game/ClientUi/WebPages, Game/Economy/Store; SettingsOverridesFile (empty = settings-overrides.json beside the program; Docker
+    /// /data/settings-overrides.json) - Game/Operations/ServerSettings, the admin Settings page, whose saved values are the last
+    /// configuration source and win over everything above. Environment only: LANDMARK_SEASON, HAT_DROPS (Game/Npc/RareDrops);
+    /// internal, not owner settings: LANDMARK_NOSTREAM (a test aid, Game/Operations/DevCommands.NoStreaming), ZONE_INTERNAL_PORT (set
     /// by docker/gateway/world.override.yml), GATEWAY_INTERNAL_ADDRESS (the older spelling of
     /// <see cref="GatewayInternalAddress"/>).</para>
     /// <para>Internal keys (no .env line on purpose; tools/wiki_reference.py INTERNAL_SETTINGS): Network__Host (Docker
@@ -33,6 +30,15 @@ namespace LandmarkEmulator.WorldServer
         public NetworkConfig Network { get; set; }
         /// <summary>Auth, Character and Zone connection strings (Docker sets them from DB_PASSWORD / WORLD_KEY); Provider is internal (MySql).</summary>
         public DatabaseConfig Database { get; set; }
+        /// <summary>
+        /// Where the world's definitions (items, goals, props, reference data) come from: Definitions__Path (empty = the
+        /// data/definitions folder the build and publish output carry beside the program; a relative path is taken from the
+        /// program's folder) and Definitions__Source (Files, the default: the shipped files; Database: this world database's
+        /// definition tables, seeded from the files at the first start and merged with newer files later, so the server
+        /// owner's edits there are kept). Read once at start-up (DefinitionStore.Load). Internal: the container uses the
+        /// shipped files.
+        /// </summary>
+        public DefinitionsConfig Definitions { get; set; } = new();
         public string GameDataPath { get; set; }
         /// <summary>
         /// Lets every player build and place props anywhere, without a claim (the client's claim checks pass when the
@@ -44,7 +50,7 @@ namespace LandmarkEmulator.WorldServer
 
         /// <summary>
         /// Shift's sprint and the boot abilities (double jump, leaps, glide, Electric Charge) carry their client-run movement
-        /// effects in the caster-info reply (Game/MovementEffects, OPEN-LEADS L160). true = live (the client moves only
+        /// effects in the caster-info reply (Game/Combat/MovementEffects, OPEN-LEADS L160). true = live (the client moves only
         /// from those effects; sprint, Immediate Delivery and Endless Breeze are channels held with their key; the 2014
         /// Energy costs, cooldowns and Electric Charge's cast time; Cloud Burst's damage buff; Explosive Leap's take-off
         /// blast, L168); false sends none and answers every movement cast at once, as before 2026-10-18.
@@ -72,7 +78,7 @@ namespace LandmarkEmulator.WorldServer
         public bool BlockStanceVisible { get; set; } = true;
 
         /// <summary>
-        /// A dead player's body lies down on the other players' clients (Game/DeadBodies, OPEN-LEADS L196 OL-2): the client
+        /// A dead player's body lies down on the other players' clients (Game/Combat/DeadBodies, OPEN-LEADS L196 OL-2): the client
         /// plays its death pose only from entity state bit 7 (the animation network's State_Dead, set every frame from
         /// FUN_142ea9ef0), so the others are sent UpdateCharacterStateDelta {set bit 7} at the death and to newcomers, and
         /// {clear bit 7} when the player is alive again. true = live (the client's mechanism; live had no other); false
@@ -83,7 +89,7 @@ namespace LandmarkEmulator.WorldServer
         /// <summary>
         /// A launch the client reports (PlayerUpdate SafeEject 0x26/0x4C: a flinger, launcher or thrust pad threw the player
         /// and the client set its entity state bit 26) is ended when the player lands: UpdateCharacterStateDelta 0x26/0x51
-        /// clears bit 26 on that player's client (Game/SafeEject). The client never clears the bit itself, so without it the
+        /// clears bit 26 on that player's client (Game/World/SafeEject). The client never clears the bit itself, so without it the
         /// player sends no second SafeEject and type-1 thrust pads never fire again for them. true = live [I: only the server
         /// can clear it]; false only logs the report, as before 2026-10-18. Docker: SAFE_EJECT_RESET.
         /// </summary>
@@ -92,14 +98,14 @@ namespace LandmarkEmulator.WorldServer
         /// <summary>
         /// The character stats live sent: the player's own movement tuning at login (ClientUpdate UpdateStat: backpedal 0.65,
         /// strafe 0.75, crouch 0.25, acceleration / deceleration times …, the live capture) and the eight
-        /// SEND_TO_REMOTE_CLIENT acceleration times to other players with each character (Game/CharacterStats, L162).
+        /// SEND_TO_REMOTE_CLIENT acceleration times to other players with each character (Game/Combat/CharacterStats, L162).
         /// true = live; false sends none (the client then uses its built-in defaults). Docker: LIVE_CHARACTER_STATS.
         /// </summary>
         public bool LiveCharacterStats { get; set; } = true;
 
         /// <summary>
         /// Placed props are streamed by 64 m region: a player is sent those within this many metres (nearest first, at
-        /// zone-in and as they move) and loses them again 80 m further out (Game/Props.Stream.cs, bandwidth audit R8).
+        /// zone-in and as they move) and loses them again 80 m further out (Game/Fixtures/Props.Stream.cs, bandwidth audit R8).
         /// 400 = the client's Render Distance slider at its last bounded step (99 %; 100 % is unlimited). 0 = every placed
         /// prop of the landscape at every zone-in and re-zone, as before 2026-10-18. Live's own range is not known.
         /// Dev "propstream &lt;metres&gt;" changes it until the restart. Docker: PROP_STREAM_RANGE.
@@ -109,7 +115,7 @@ namespace LandmarkEmulator.WorldServer
         /// <summary>
         /// Trees and plants are streamed by 64 m region: a player is sent those within this many metres (nearest first: the
         /// regions within 160 m at once, the rest about 200 nodes a second, at most 32 regions) and loses them again 80 m
-        /// further out (Game/Gathering.Stream.cs). 400 (default) = the placed-prop range; the client itself draws trees out
+        /// further out (Game/Production/Gathering.Stream.cs). 400 (default) = the placed-prop range; the client itself draws trees out
         /// to their models' own cull distances (440-2,500 m for ours), so this range is the tree line players see. Live's
         /// own range is not known (2016 videos show trees to at least 300-450 m). 160 = the range before 2026-11-01.
         /// 64-1000; dev "treestream &lt;metres&gt;" changes it until the restart. Docker: TREE_STREAM_RANGE.
@@ -119,7 +125,7 @@ namespace LandmarkEmulator.WorldServer
         /// <summary>
         /// While a player's loading screen is up (after a login or a re-zone, until the client's ClientLoading {0}), the
         /// asset-heavy world streams wait: creatures, trees and gathering nodes, chests, outposts, warp crystals, the Spire's
-        /// props other than its deck, and the placed props beyond the ones under the arrival point (Game/PlayerManager.cs
+        /// props other than its deck, and the placed props beyond the ones under the arrival point (Game/Sessions/PlayerManager.cs
         /// "Stream hold"). It works around the 0.695 client's 64 allocator slots: on PCs with 16+ CPU threads the client's
         /// decompression / job workers that the asset burst wakes can take the last slots before its three terrain contour
         /// threads do, and the terrain then meshes at a crawl ("Avg contour" in the client log) for up to an hour
@@ -149,7 +155,7 @@ namespace LandmarkEmulator.WorldServer
         public bool KeepVertexOnlyVoxels { get; set; } = true;
 
         /// <summary>
-        /// Serve coarse (LOD) copies of player edits (Game/Terrain/TerrainLod), as live did: without them edits vanish
+        /// Serve coarse (LOD) copies of player edits (EnvServer.Core/Terrain/TerrainLod), as live did: without them edits vanish
         /// when the client draws the area at a coarser level (from a distance). On by default.
         /// <para>The Environment Server has the same switch (EnvServer.json TerrainLodCopies): with
         /// <see cref="EnvServerAddress"/> set the service builds and serves the copies, so ITS value is the one that
@@ -210,7 +216,7 @@ namespace LandmarkEmulator.WorldServer
 
         /// <summary>
         /// The world id this world's clients are told (zone details, ClientBeginZoning +0xa8, the Landscapes window;
-        /// Game/Landscapes). 0 = 2, the live 406 capture's. Worlds that share a MultiWorld gateway (cross-world travel,
+        /// Game/World/Landscapes). 0 = 2, the live 406 capture's. Worlds that share a MultiWorld gateway (cross-world travel,
         /// TASKS B.10) need different ids, and never 3 (the Events world). Docker: CLIENT_WORLD_ID.
         /// </summary>
         public uint ClientWorldId { get; set; }
@@ -219,7 +225,7 @@ namespace LandmarkEmulator.WorldServer
         /// This world's name in game (Landscapes window, zone details, the group / guild location): a client text id.
         /// 0 (default) = as live, where every world showed its own name: <see cref="WorldNameId"/> when that is a live
         /// world name (560911-560926), else 560912 "Liberation" (the live 406 capture's; e.g. for 62147 "Dev Server",
-        /// which is not a world name). Game/Landscapes.WorldNameText. Docker: CLIENT_WORLD_NAME_TEXT.
+        /// which is not a world name). Game/World/Landscapes.WorldNameText. Docker: CLIENT_WORLD_NAME_TEXT.
         /// </summary>
         public uint ClientWorldNameText { get; set; }
 
@@ -237,7 +243,7 @@ namespace LandmarkEmulator.WorldServer
         public uint Continent { get; set; } = 406;
 
         /// <summary>
-        /// Whose Landmarks of Landmark stand beside the Spires (Game/LandmarksOfLandmark; live placed a different set per
+        /// Whose Landmarks of Landmark stand beside the Spires (Game/World/LandmarksOfLandmark; live placed a different set per
         /// world, forum 3 Aug 2016): auto (the live world named by <see cref="WorldNameId"/>, or the teleport window's
         /// Liberation when that is 0; any other name: Courage), Courage, Determination, Liberation, Rebellion, Serenity, or
         /// off. A landscape keeps the landmark it was given first. Docker: LANDMARKS_WORLD.
@@ -246,7 +252,7 @@ namespace LandmarkEmulator.WorldServer
 
         /// <summary>
         /// Which landscapes have Chaos Caverns with outposts for Travel → An Underground Adventure and the Lost Crystals'
-        /// "Eureka!" trips (Game/Caves, Game/Outposts; audit-outposts-695.md F2): "all" (default, as live from June
+        /// "Eureka!" trips (Game/World/Caves, Game/World/Outposts; audit-outposts-695.md F2): "all" (default, as live from June
         /// 2016: Underground Adventure trips to Chaos Caverns in any zone, P5927, and Lost Crystal trips to other
         /// worlds and biomes, P5734) — every non-Pioneer island with cave data; "home" — the home continent
         /// only, as before 2026-10-16; or zone ids separated by commas ("406,391,393"). Another landscape's outposts are
@@ -264,7 +270,7 @@ namespace LandmarkEmulator.WorldServer
         public bool OutpostPreload { get; set; }
 
         /// <summary>
-        /// Outposts change caverns (Game/Outposts.Rotation.cs; audit-outposts-695.md F8): every this many hours per
+        /// Outposts change caverns (Game/World/Outposts.Rotation.cs; audit-outposts-695.md F8): every this many hours per
         /// landscape, a share (<see cref="OutpostRotationShare"/>) of its outposts gets another ruin in its own cavern,
         /// stamped in the background (the old ruin's box reverted), leaving alone any outpost a player is near. The client's
         /// help page says "Outposts exist in the open world and change regularly"; no source gives a period, so 0 (default)
@@ -276,7 +282,7 @@ namespace LandmarkEmulator.WorldServer
         public double OutpostRotationShare { get; set; } = 0.25;
 
         /// <summary>
-        /// Creature navigation (Game/Pathing, TASKS 6.61): Chaos Cavern and outpost creatures walk around cave rock and ruin
+        /// Creature navigation (Game/World/Pathing, TASKS 6.61): Chaos Cavern and outpost creatures walk around cave rock and ruin
         /// walls (a walkable grid from the cave pieces and the outposts' ruin grids, paths searched on a background thread),
         /// and surface creatures off build sites around cliffs; off = every creature steps straight at its goal, as before.
         /// Default on (it falls back to the old straight step wherever its data is missing or contradicts the world). Read
@@ -285,7 +291,7 @@ namespace LandmarkEmulator.WorldServer
         public bool CreaturePathing { get; set; } = true;
 
         /// <summary>
-        /// Story creatures see player builds (Game/Pathing site grids, OPEN-LEADS L133): on a build site they path around
+        /// Story creatures see player builds (Game/World/Pathing site grids, OPEN-LEADS L133): on a build site they path around
         /// player-built walls (through doorways), dug holes and placed props with a path-block radius, as live's creatures did
         /// (P5781, forum 56713); a Chaos Cavern outpost players dug into also gets its holes for its creatures. A coarse grid
         /// per site from the Environment Server, built in the background on the first story creature step and again 2 s after
@@ -295,7 +301,7 @@ namespace LandmarkEmulator.WorldServer
         public bool SitePathing { get; set; } = true;
 
         /// <summary>
-        /// Creatures hold weapons (Game/CreatureWeapons.cs, OPEN-LEADS L95): a weapon model in the main hand of every
+        /// Creatures hold weapons (Game/Npc/CreatureWeapons.cs, OPEN-LEADS L95): a weapon model in the main hand of every
         /// humanoid creature kind, sent once per creature to each player that has it as a full entity
         /// (EquipmentSetCharacterEquipmentSlot); a story creature shows it only while its weapons are Equipped (Story Node
         /// row 41 / spawner row 40 / the Equip / Unequip Links). Live's creatures held weapons, but which actor each held
@@ -307,7 +313,7 @@ namespace LandmarkEmulator.WorldServer
         public bool CreatureWeapons { get; set; } = true;
 
         /// <summary>
-        /// Surface graveyards (Game/Graveyards.Landscape.cs, FEATURES #47): the map's red circles — Flee sites on the surface
+        /// Surface graveyards (Game/World/Graveyards.Landscape.cs, FEATURES #47): the map's red circles — Flee sites on the surface
         /// with a 30 m buffer zone creatures leave alone, where build sites can't be placed. No client file says where live
         /// put them, so ours stand one per 1 km of dry, level land (inferred), built from the client's props-only
         /// graveyard01 template; nothing is written to the terrain or the database. The Chaos Caverns' graveyards come from
@@ -316,7 +322,7 @@ namespace LandmarkEmulator.WorldServer
         public bool SurfaceGraveyards { get; set; } = true;
 
         /// <summary>
-        /// The Spire area (Game/Spire.cs): the client's own 90 m sphere round each Spire (GlobalAreas 3), as live after the
+        /// The Spire area (Game/World/Spire.cs): the client's own 90 m sphere round each Spire (GlobalAreas 3), as live after the
         /// 6 Oct 2014 hotfix — no build sites in it (the client's cursor and the server), no mining, harvesting or building,
         /// no trees or plants. Off = only the platform (no trees on it, no mining or building within 10 m of it) and build
         /// sites allowed. Read at start-up. Docker: SPIRE_AREA.
@@ -324,7 +330,7 @@ namespace LandmarkEmulator.WorldServer
         public bool SpireArea { get; set; } = true;
 
         /// <summary>
-        /// How near (metres, 3D) a player must be to a creature to see its name and health bar (Game/Creatures.cs
+        /// How near (metres, 3D) a player must be to a creature to see its name and health bar (Game/Npc/Creatures.cs
         /// SyncLife): the creature's Life goes to players within it and is taken back 10 m beyond it. Default 100 = where
         /// the client fades the name out, about where live's bars stopped in 2016 footage [I]; 0 = every player the
         /// creature is streamed to (~300 m). Read at start-up. Docker: CREATURE_LIFE_RANGE.
@@ -332,7 +338,7 @@ namespace LandmarkEmulator.WorldServer
         public float CreatureLifeRange { get; set; } = 100f;
 
         /// <summary>
-        /// Build the Chaos Caverns' graveyards into the terrain (Game/Graveyards.Landscape.cs): the client's own
+        /// Build the Chaos Caverns' graveyards into the terrain (Game/World/Graveyards.Landscape.cs): the client's own
         /// graveyard_launch template (a raised plinth, gravestones, glowing mushrooms, four gargoyles) stamped once at each
         /// of the 81 graveyard placements of a landscape's Underground cave file, turned as the placement says, in the
         /// background on the landscape's first visit (a few MB of terrain edits per landscape, remembered in
@@ -344,7 +350,7 @@ namespace LandmarkEmulator.WorldServer
         public bool CavernGraveyardStamps { get; set; } = true;
 
         /// <summary>
-        /// The fall guard of the cavern trips (Game/CavernArrivalGuard): a player who falls through the world in the first
+        /// The fall guard of the cavern trips (Game/World/CavernArrivalGuard): a player who falls through the world in the first
         /// 30 s after an Underground Adventure's loading screen dropped (more than 12 m below the arrival, where no cave floor
         /// is) is re-zoned back to the arrival, the second time to the landscape's shallowest graveyard open to trips.
         /// Default on (ours: live's answer is not known). Read at each trip. Docker: CAVERN_ARRIVAL_RESCUE.
@@ -352,7 +358,7 @@ namespace LandmarkEmulator.WorldServer
         public bool CavernArrivalRescue { get; set; } = true;
 
         /// <summary>
-        /// The island on the "Events" world of the Landscapes window (0.695 clients; Game/Landscapes.ActiveEventZone):
+        /// The island on the "Events" world of the Landscapes window (0.695 clients; Game/World/Landscapes.ActiveEventZone):
         /// auto (live's 2016 dates: Halloween Party 3 Oct - 20 Nov, Winter Holiday Party 21 Nov - 10 Jan), halloween,
         /// winter, judgement, or off. Read at start-up. Docker: EVENT_ISLAND. Default auto = live (event-islands-695.md,
         /// P6532): the islands' heights were baked on 2026-10-16 (TerrainHeights460-462.bin; docs/terrain.md "Event
@@ -364,7 +370,7 @@ namespace LandmarkEmulator.WorldServer
         /// When the Events world's island changes between two runs (Halloween closes, Winter opens, or the island closes
         /// for the season), the build sites left on the island that closed are expired like a site whose upkeep ran out:
         /// a Design is saved, the terrain reverts, props and resources go to the owner by mail with the Build Site
-        /// Contents item (Game/Landscapes.EventExpiry.cs). Live did this at the switch (sites left on the Halloween
+        /// Contents item (Game/World/Landscapes.EventExpiry.cs). Live did this at the switch (sites left on the Halloween
         /// island were expired that morning, forum 58077, 21 Nov 2016). Default true = live
         /// (user 2026-10-18: "togglable … but how it was on live"); a server owner can set false to keep the sites
         /// (unreachable from the menu until the island opens again; the start-up log names them). It deletes builds:
@@ -377,14 +383,14 @@ namespace LandmarkEmulator.WorldServer
         /// 2026-10-17; live's are 464-468) move to the replacement land of the same biome (417→464, 418→466, 419→465,
         /// 420→467, 421→468): a design of the owner's build there is saved, the site gets a free spot on the new land
         /// (Pioneer start order) with its id, name, access and settings; the old voxels and props stay behind unseen
-        /// (Game/Pioneer.cs MoveOldSites). Default true (user decision 2026-10-17); live never renumbered its Pioneer lands,
+        /// (Game/Sites/Pioneer.cs MoveOldSites). Default true (user decision 2026-10-17); live never renumbered its Pioneer lands,
         /// so this has no live behaviour to match. False leaves them (unreachable; the start-up log names them).
         /// Docker: MOVE_OLD_PIONEER_SITES.
         /// </summary>
         public bool MoveOldPioneerSites { get; set; } = true;
 
         /// <summary>
-        /// The slate slab under a new Pioneer site (Game/Pioneer.Slab.cs, OPEN-LEADS L180 / L260): live fixed how the
+        /// The slate slab under a new Pioneer site (Game/Sites/Pioneer.Slab.cs, OPEN-LEADS L180 / L260): live fixed how the
         /// slate slab is placed on new player sites (patch notes 30 Jun 2016, design/forum/patches/ 2016-06-29-57596) [P
         /// that new player sites had one]. "site" (default, live) = one solid square over exactly the 210 m site footprint,
         /// 2 m thick and level, its top 1.8-2.2 m above the ground at the site's middle; the ground under it is filled down
@@ -461,7 +467,7 @@ namespace LandmarkEmulator.WorldServer
         public uint PlayerStudioReviewerOverrules { get; set; } = 1;
 
         /// <summary>
-        /// The Player Studio creator's share of what a buyer pays for their design, in percent (Game/Commerce.TakeDesign;
+        /// The Player Studio creator's share of what a buyer pays for their design, in percent (Game/Economy/Commerce.TakeDesign;
         /// in-process commerce only — the commerce service has its own CommerceServer.json setting). 40 = live's split:
         /// a 60/40 split of each sale's net revenue (Fairan [DEV], Update Notes 18 Jun 2014,
         /// design/forum/all/2014-06-18-41434), read by the players as Daybreak keeping 60 % and the creator 40 % (a
@@ -472,7 +478,7 @@ namespace LandmarkEmulator.WorldServer
         public uint PlayerStudioCreatorSharePercent { get; set; } = 40;
 
         /// <summary>
-        /// Player Studio listing fee (Game/Commerce: CommerceConfiguration 0x2E, the wallet, ProductCreate). On
+        /// Player Studio listing fee (Game/Economy/Commerce: CommerceConfiguration 0x2E, the wallet, ProductCreate). On
         /// (default) = live: every Player Studio submission paid a listing fee of 10 % of its price, at least 100 SC
         /// (Fairan [DEV], Update Notes 18 Jun 2014), still a 100 DBC fee in Oct 2016 (Syrah, Game Update 14 Oct 2016),
         /// non-refundable (client text 563260); here in Lumens at <see cref="LumensPerDaybreakCash"/>
@@ -493,7 +499,7 @@ namespace LandmarkEmulator.WorldServer
         public string MotdBody { get; set; } = "This server is LandmarkEmu, a fan-made recreation. Have fun building!";
 
         /// <summary>
-        /// Bootstrap admins for the in-game admin menu (/admin, <see cref="Game.Admin"/>), OR'd with the auth DB
+        /// Bootstrap admins for the in-game admin menu (/admin, <see cref="Game.Operations.Admin"/>), OR'd with the auth DB
         /// <c>admin</c> table. Each entry is "account:Name" (only the account username is checked), "character:Name"
         /// (only the character name) or a bare name (either; ignored while an account and another player's character
         /// share it, docs/admin.md). Docker: ADMIN_ACCOUNT, ADMIN_2, ADMIN_3 (Admins__0-2); more in <see cref="AdminList"/>.
@@ -508,11 +514,11 @@ namespace LandmarkEmulator.WorldServer
         public string AdminList { get; set; } = "";
 
         /// <summary>
-        /// The dev commands that run code or raw packets in a game client (lua, luacode, luas, send; Game/DevCommands,
-        /// Game/ClientLua) may target any player. false (default): only the caller (the admin who ran it, when known) and
+        /// The dev commands that run code or raw packets in a game client (lua, luacode, luas, send; Game/Operations/DevCommands,
+        /// Game/ClientUi/ClientLua) may target any player. false (default): only the caller (the admin who ran it, when known) and
         /// players who are admins themselves; other targets are refused and the refusal logged. Also false: code naming a
         /// client native that opens the player's own desktop web browser (Ui.OpenSupportUrl, Ui.LaunchBrowser, BrowseTo ...,
-        /// <see cref="Game.ClientLua.ExternalBrowserNatives"/>) is refused for every target. Those commands are test tools;
+        /// <see cref="Game.ClientUi.ClientLua.ExternalBrowserNatives"/>) is refused for every target. Those commands are test tools;
         /// live had no such thing. true = both checks off (every use is still logged with caller and target).
         /// Docker: DEV_CLIENT_CODE_ON_OTHERS.
         /// </summary>
@@ -527,12 +533,12 @@ namespace LandmarkEmulator.WorldServer
         /// <summary>
         /// Players allowed on one landscape at once; more Travel-window arrivals wait in the travel queue (the client's
         /// "This location is currently full" dialog, then a Game Action Queue "teleport" item when a place frees;
-        /// <see cref="Game.TravelQueue"/>). 0 = no limit. Dev "landscapecap" changes it while running. Docker: LANDSCAPE_CAPACITY.
+        /// <see cref="Game.World.TravelQueue"/>). 0 = no limit. Dev "landscapecap" changes it while running. Docker: LANDSCAPE_CAPACITY.
         /// </summary>
         public int LandscapeCapacity { get; set; }
 
         /// <summary>
-        /// The Showcase store (Game/Store, TASKS 6.60). Off (default) = live's store: only what the live Marketplace sold
+        /// The Showcase store (Game/Economy/Store, TASKS 6.60). Off (default) = live's store: only what the live Marketplace sold
         /// in 2016 (Build Site Expansion, Fantasy Parlor Pack, the six pet figurines, the Superb / Legendary Reward
         /// Chests), each for Lumens at <see cref="LumensPerDaybreakCash"/>; everything else keeps its live route (Lumen
         /// Station, discovery, drops, goals). On = every outfit, decoration and design free, as before 2026-10-17 (a
@@ -563,7 +569,7 @@ namespace LandmarkEmulator.WorldServer
         public string StorePrices { get; set; } = "";
 
         /// <summary>
-        /// Account entitlements (Game/Entitlements, TASKS 6.59): on (default) = every character is treated as a
+        /// Account entitlements (Game/Progression/Entitlements, TASKS 6.59): on (default) = every character is treated as a
         /// Trailblazer founder, a Year Zero survivor and a 2013 / 2014 promotion winner: it is sent those items once and
         /// may place their props. Off = nobody is: the founder / Year Zero / promotional props leave the palette (items
         /// already handed out stay). Live gave them only to buyers, survivors and winners (P0247; wiki "Year Zero
@@ -580,7 +586,7 @@ namespace LandmarkEmulator.WorldServer
         public string EntitlementPackages { get; set; } = "founder,yearzero,promo";
 
         /// <summary>
-        /// How entitlement items arrive (Game/Entitlements). "auto" (default) = per package as live:
+        /// How entitlement items arrive (Game/Progression/Entitlements). "auto" (default) = per package as live:
         /// <list type="bullet">
         /// <item>founder → the bag: founders found the pick on their character at login (wiki "Founder's Pickaxe") and
         /// the
@@ -595,7 +601,7 @@ namespace LandmarkEmulator.WorldServer
         public string EntitlementDelivery { get; set; } = "auto";
 
         /// <summary>
-        /// Scheduled restarts (Game/RestartSchedule): days and local time, e.g. "Mon,Sat 03:00" or "Daily 05:00"; empty
+        /// Scheduled restarts (Game/Operations/RestartSchedule): days and local time, e.g. "Mon,Sat 03:00" or "Daily 05:00"; empty
         /// (default) = none. Live restarted on Monday and Saturday mornings at 3 a.m. Pacific from 25 Jun 2016 (P5902,
         /// P5906; earlier 5 a.m. three nights a week, P3643): an owner who wants that sets "Mon,Sat 03:00" with
         /// <see cref="RestartTimeZone"/> America/Los_Angeles (operational, so it stays the owner's choice: user
@@ -607,7 +613,7 @@ namespace LandmarkEmulator.WorldServer
         public string RestartTimeZone { get; set; } = "America/Los_Angeles";
 
         /// <summary>
-        /// The time zone whose calendar days count as build site upkeep login days (Game/SiteUpkeep.cs DayZone; IANA or
+        /// The time zone whose calendar days count as build site upkeep login days (Game/Sites/SiteUpkeep.cs DayZone; IANA or
         /// Windows id; unknown or empty = UTC). Default America/Los_Angeles = live: "each day (determined as 12:00:00AM to
         /// 11:59:59 PM Pacific Time) you log in will be tracked" (developer, Upcoming Claim Upkeep Changes, 17 Mar 2015).
         /// Docker: UPKEEP_TIME_ZONE.
@@ -619,7 +625,7 @@ namespace LandmarkEmulator.WorldServer
         /// </summary>
         public int RestartWarningSeconds { get; set; } = 3600;
         /// <summary>
-        /// A file the world touches every few seconds while its tick runs (Game/Watchdog), for the container's
+        /// A file the world touches every few seconds while its tick runs (Game/Operations/Watchdog), for the container's
         /// healthcheck; empty = none (Docker: /tmp/world-alive).
         /// </summary>
         public string HealthFile { get; set; } = "";
@@ -683,7 +689,7 @@ namespace LandmarkEmulator.WorldServer
         public string GatewayInternalAddress { get; set; } = "";
 
         /// <summary>
-        /// Membership bought with Lumens (Game/Membership, TASKS 3.12; trace/0695/agent-membership.md): its price in Lumens
+        /// Membership bought with Lumens (Game/Progression/Membership, TASKS 3.12; trace/0695/agent-membership.md): its price in Lumens
         /// for <see cref="MembershipDays"/> days. Default 1950 [I]: live sold All Access for real money (US$14.99 a month,
         /// not in the archive) — 1499 Daybreak Cash at the store's 1.3 Lumens per Daybreak Cash, rounded up to 5 Lumens.
         /// 0 = membership can't be bought. Docker: MEMBERSHIP_PRICE_LUMENS.
@@ -705,7 +711,7 @@ namespace LandmarkEmulator.WorldServer
 
         /// <summary>
         /// Player vendor shops on the Vendor Booth (prop 1491). Off = live: on 1 Apr 2016 (P4378) the booth's "old,
-        /// non-functioning UI" was removed and it became "simply a decorative prop". On = our working shop (Game/Vendors,
+        /// non-functioning UI" was removed and it became "simply a decorative prop". On = our working shop (Game/Economy/Vendors,
         /// stocked from the Showcase's My vendors page). Stock left in booths while it is off is mailed back to the owners
         /// at start-up. Docker: VENDOR_SHOPS.
         /// </summary>
@@ -713,7 +719,7 @@ namespace LandmarkEmulator.WorldServer
 
         /// <summary>
         /// The prop's name over it while its build-mode right-click menu is open, for the player who opened it only
-        /// (Game/Props.MenuName.cs; user request 2026-10-18): its custom name, else its definition's name, sent with
+        /// (Game/Fixtures/Props.MenuName.cs; user request 2026-10-18): its custom name, else its definition's name, sent with
         /// PlayerUpdate 0x7C UpdatePropName and put back when the menu closes (the next prop action, another right-click,
         /// leaving build mode, or 10 s, as the client reports no close). No source shows live doing it. Default on; off =
         /// no label. Docker: BUILD_MENU_PROP_NAME.
@@ -722,14 +728,14 @@ namespace LandmarkEmulator.WorldServer
 
         /// <summary>
         /// Storage chests one account may have placed across all its build sites; 0 (default) = no account cap. Live's
-        /// rule is 50 per build site (update notes 21 Mar 2016, always enforced, Game/Chests.MaxPerSite); the wiki's "50
+        /// rule is 50 per build site (update notes 21 Mar 2016, always enforced, Game/Fixtures/Chests.MaxPerSite); the wiki's "50
         /// per account" reading is not in any developer source, so it is an owner option (50 = the wiki's number).
         /// Docker: CHEST_ACCOUNT_CAP.
         /// </summary>
         public int ChestAccountCap { get; set; }
 
         /// <summary>
-        /// Seconds a character must wait between two Teleport to Friend trips (Game/Abilities.Travel); 0 (default) = none,
+        /// Seconds a character must wait between two Teleport to Friend trips (Game/Combat/Abilities.Travel); 0 (default) = none,
         /// as live from 5 May 2015 (update notes: no cooldown any more for teleporting to a friend from the contact
         /// list);
         /// 1800 = the 2014 alpha's 30 minutes (2 May 2014 notes). Sent in 187's caster info (+0x70), so the client refuses a
@@ -740,7 +746,7 @@ namespace LandmarkEmulator.WorldServer
 
         /// <summary>
         /// Seconds a character must wait between two trips with Travel to Spire (ability 185) and, separately, Travel to My
-        /// Site (186) (Game/Abilities.TravelCooldownSeconds); 0 (default) = none, as live 2016: the Stone of Recall these
+        /// Site (186) (Game/Combat/Abilities.TravelCooldownSeconds); 0 (default) = none, as live 2016: the Stone of Recall these
         /// replaced (21 Mar 2016 notes) lost its cooldown on 5 May 2015, and no later source names one (OPEN-LEADS L188).
         /// 1800 / 3600 = the 2014 alpha's 30 minutes / one hour. Sent in both casts' caster info (+0x70), so the client
         /// refuses a repeat itself; the server refuses too. Docker: TRAVEL_COOLDOWN_SECONDS.
@@ -748,7 +754,7 @@ namespace LandmarkEmulator.WorldServer
         public int TravelCooldownSeconds { get; set; }
 
         /// <summary>
-        /// An accepted friend request makes the friendship mutual (Game/Friends.HandleResponse, rules in
+        /// An accepted friend request makes the friendship mutual (Game/Social/Friends.HandleResponse, rules in
         /// Internal/Social/FriendAccept.cs): the asker's list gets the one who accepted and theirs gets the asker, both
         /// told at once with FriendAdd. On (default) = live (wiki "Friends List": people "you either sent friend requests
         /// to or from whom you accepted friend requests"); off = one-way lists, only the asker's list changes. Read at each
@@ -758,7 +764,7 @@ namespace LandmarkEmulator.WorldServer
         public bool FriendRequestsMutual { get; set; } = true;
 
         /// <summary>
-        /// Story creatures keep the mood and stance a Story Node gave them (Game/StoryTools KeepPose): saved with their
+        /// Story creatures keep the mood and stance a Story Node gave them (Game/Games/StoryTools KeepPose): saved with their
         /// spawner, taken by every respawn and shown to players who arrive later. On (default) = live from 7 Jun 2016
         /// (update notes: creature moods and stances are kept between sessions and site visits); off = shown only to
         /// the
@@ -768,7 +774,7 @@ namespace LandmarkEmulator.WorldServer
 
         /// <summary>
         /// A placed creature prop (creature spawner) is hidden while its site is in Play Mode, so only the creature it spawns
-        /// stands there; back in Edit Mode the prop returns (Game/Props.PlayModeVisibility.cs). Default true = live (owners
+        /// stands there; back in Edit Mode the prop returns (Game/Fixtures/Props.PlayModeVisibility.cs). Default true = live (owners
         /// saw placed NPCs "vanish in Play mode" and "reappear" in Edit Mode, 2016 forum); false = the prop stays visible
         /// next to its creature. Read at start-up. Docker: CREATURE_PROPS_HIDE_IN_PLAY_MODE.
         /// </summary>
@@ -776,7 +782,7 @@ namespace LandmarkEmulator.WorldServer
 
         /// <summary>
         /// Placing a prop from the bag (using a prop item) opens Build Mode on its Props page, as Tab would
-        /// (Game/BuildModeHolster). Cancel before the first Save closes it again; a successful place leaves it open
+        /// (Game/Construction/BuildModeHolster). Cancel before the first Save closes it again; a successful place leaves it open
         /// (Tab out when done — closing on first Save killed the placement gizmo). <b>On by default although live did
         /// not do it</b> (the 0.695 client never enters build mode for a placement and live's notes only say such items
         /// are still placed by right-clicking them in the inventory): the user asked for it (2026-10-18).
@@ -786,7 +792,7 @@ namespace LandmarkEmulator.WorldServer
 
         /// <summary>
         /// Emotes, stances, /playdead and the client's /sit put the held tool or weapon away (to the bag) and bring it
-        /// back when the player walks off, or at /stand (Game/EmoteHolster). With anything in hand the 0.695 client plays
+        /// back when the player walks off, or at /stand (Game/Characters/EmoteHolster). With anything in hand the 0.695 client plays
         /// no emote at all (its animation network has emotes only for empty hands). Off by default = live (the client never
         /// puts an item away for an emote; players put the tool away themselves). On: the client first plays the tool's
         /// put-away clip (StandPoses WeaponSwitchCombo, ~1.1 s in which no emote shows), and handing the tool back plays
@@ -796,7 +802,7 @@ namespace LandmarkEmulator.WorldServer
         public bool EmotesPutAwayHeldItem { get; set; }
 
         /// <summary>
-        /// /yell is the yell emote (the Call clip, "You yell loudly.", Game/Emotes): registered with the zone's command list,
+        /// /yell is the yell emote (the Call clip, "You yell loudly.", Game/Characters/Emotes): registered with the zone's command list,
         /// which replaces the client's own /yell alias of /shout (one client command table). On (default) = live: the client's
         /// own emote word text "yell" (570042) and its four yell lines, and the 2016 wiki's emote table (OPEN-LEADS L192 (c));
         /// off = /yell stays the client's shout (/shout always is). Takes effect at the next zone-in (the command list).
@@ -805,7 +811,7 @@ namespace LandmarkEmulator.WorldServer
         public bool YellIsEmote { get; set; } = true;
 
         /// <summary>
-        /// Speed of the world's day/night clock in game seconds per real second (Game/WorldClock). 8 = live: one day
+        /// Speed of the world's day/night clock in game seconds per real second (Game/World/WorldClock). 8 = live: one day
         /// and night take 3 real hours (wiki Astronomy), the client's own default too.
         /// 0 or less = 8. The clock is anchored to real UTC time × this speed, so it carries on across restarts.
         /// Docker: DAY_CYCLE_SPEED.
@@ -818,7 +824,7 @@ namespace LandmarkEmulator.WorldServer
         /// and the Gallery (build sites) since the last one; nothing when there is nothing new. On = live: once a day,
         /// a mail listing what the followed creators and tags had newly on the Marketplace or Gallery (Update Notes 27
         /// Aug 2014). Off = no digest mail
-        /// (following itself stays). In-process commerce (Game/ShowcaseFollow); with <see cref="CommerceAddress"/> set the
+        /// (following itself stays). In-process commerce (Game/Social/ShowcaseFollow); with <see cref="CommerceAddress"/> set the
         /// commerce service runs the digest and reads its own CommerceServer.json setting of the same name (the same Docker
         /// variable). Docker: SHOWCASE_FOLLOW_DIGEST.
         /// </summary>
@@ -910,7 +916,7 @@ namespace LandmarkEmulator.WorldServer
         public bool LumenTrading { get; set; }
 
         /// <summary>
-        /// Player Studio designs take no design storage (Game/Templates.cs StudioDesignsFree; docs/live-rules.md). On
+        /// Player Studio designs take no design storage (Game/Construction/Templates.cs StudioDesignsFree; docs/live-rules.md). On
         /// (default) = live: designs bought from the Marketplace (Player Studio) don't count toward the limit (wiki Designs
         /// and Build Mode) and a design submitted to Player Studio no longer counts against Voxel Storage (developer, Hotfix
         /// Notes 17 Oct 2014); the Designs window's "free" column shows it, and a full storage doesn't stop a purchase.
@@ -919,7 +925,7 @@ namespace LandmarkEmulator.WorldServer
         public bool PlayerStudioDesignsFreeStorage { get; set; } = true;
 
         /// <summary>
-        /// Designs follow the account (Game/Templates.cs DesignsFollowAccount; docs/live-rules.md). On (default) = live:
+        /// Designs follow the account (Game/Construction/Templates.cs DesignsFollowAccount; docs/live-rules.md). On (default) = live:
         /// the Designs window's designs were "tied to your account, not your character" (developer, Landmark Wipe Q&amp;A,
         /// 14 Mar 2016): at world entry the designs held by deleted characters of the same account (their own and the
         /// designs made of their build sites) move to the character, keeping it as their author. Off = a deleted
@@ -938,7 +944,7 @@ namespace LandmarkEmulator.WorldServer
         public bool ItemAutoResupply { get; set; } = true;
 
         /// <summary>
-        /// Grief awards (Game/Grief.cs, OPEN-LEADS L144). The client's grief warnings say what earned grief: "You have
+        /// Grief awards (Game/Combat/Grief.cs, OPEN-LEADS L144). The client's grief warnings say what earned grief: "You have
         /// been firing on ally forces" (texts 56075-56078, CodeStringMappings UI.GriefLevelOne-Four) [P]. On = in team site
         /// games a weapon hit aimed at a teammate lands (friendly fire) and earns the attacker grief, which rises through
         /// the warning levels to equipment lock (4) and suspension (5) and decays with time. Default on = live: the client

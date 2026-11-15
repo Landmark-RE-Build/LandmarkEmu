@@ -1,0 +1,7 @@
+# Dev command pstake (usage: pstake <product id>): per line '> line: replies, A <packets to the admin> B <packets to the other player> | thrown | other log levels | closed', then replies, the dev commands' log lines and the packets (DevCommandGoldenTests).
+> pstake: replies 1, A 1, B 0
+  reply usage: pstake <product id>
+  log W Dev command (DevAlpha (golden)): usage: pstake <product id>
+  A 69005A8608000000000001000000070000006D6573736167651A00000075736167653A20707374616B65203C70726F647563742069643E000000000000000000000000
+> pstake 5: replies 0, A 0, B 0 | thrown NullReferenceException x1
+  log E Dev command failed (DevAlpha (golden)): pstake 5

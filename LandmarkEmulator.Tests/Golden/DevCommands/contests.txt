@@ -1,0 +1,2 @@
+# Dev command contests (usage: contests): per line '> line: replies, A <packets to the admin> B <packets to the other player> | thrown | other log levels | closed', then replies, the dev commands' log lines and the packets (DevCommandGoldenTests).
+> contests: skipped (creates the Contests folder and contests.json next to the server program)

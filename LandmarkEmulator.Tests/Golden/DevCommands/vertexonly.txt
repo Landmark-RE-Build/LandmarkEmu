@@ -1,0 +1,7 @@
+# Dev command vertexonly (usage: vertexonly [on|off]): per line '> line: replies, A <packets to the admin> B <packets to the other player> | thrown | other log levels | closed', then replies, the dev commands' log lines and the packets (DevCommandGoldenTests).
+> vertexonly: replies 0, A 0, B 0
+  log I Vertex-only voxels from build diffs: dropped.
+  log I Dev command run for 2 player(s): vertexonly
+> vertexonly on: replies 0, A 0, B 0
+  log I Vertex-only voxels from build diffs: kept.
+  log I Dev command run for 2 player(s): vertexonly on

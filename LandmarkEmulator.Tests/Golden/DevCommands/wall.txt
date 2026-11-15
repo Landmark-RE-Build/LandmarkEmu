@@ -1,0 +1,9 @@
+# Dev command wall (usage: wall <dx> <dz> <length m> <height m> <x|z> [door m] [material]): per line '> line: replies, A <packets to the admin> B <packets to the other player> | thrown | other log levels | closed', then replies, the dev commands' log lines and the packets (DevCommandGoldenTests).
+> wall: replies 1, A 1, B 0
+  reply usage: wall <dx> <dz> <length m> <height m> <x|z> [door m] [material]
+  log W Dev command (DevAlpha (golden)): usage: wall <dx> <dz> <length m> <height m> <x|z> [door m] [material]
+  A 69005A8608000000000001000000070000006D6573736167654500000075736167653A2077616C6C203C64783E203C647A3E203C6C656E677468206D3E203C686569676874206D3E203C787C7A3E205B646F6F72206D5D205B6D6174657269616C5D000000000000000000000000
+> wall 1 1 2 2 x: replies 0, A 0, B 0 | thrown ArgumentNullException x1
+  log E Dev command failed (DevAlpha (golden)): wall 1 1 2 2 x
+> wall 1 1 2 2 z 1 79: replies 0, A 0, B 0 | thrown ArgumentNullException x1
+  log E Dev command failed (DevAlpha (golden)): wall 1 1 2 2 z 1 79

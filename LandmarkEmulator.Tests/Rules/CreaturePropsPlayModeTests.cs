@@ -1,11 +1,3 @@
-using LandmarkEmulator.Tests.Support;
-using LandmarkEmulator.WorldServer.Game;
-using System;
-using System.Collections;
-using System.Numerics;
-using System.Reflection;
-using Xunit;
-
 namespace LandmarkEmulator.Tests.Rules
 {
     /// <summary>
@@ -18,13 +10,13 @@ namespace LandmarkEmulator.Tests.Rules
         /// <summary>Barren Flameblade, a Creatures palette prop (any id works: the kind is set in the cache below).</summary>
         private const uint CreatureProp = 2451;
         private const uint PlainProp = 990001;
-        private readonly IDictionary kindCache = (IDictionary)Private.Field(typeof(StoryTools), "kindCache");
+        private readonly IDictionary kindCache = StoryTools.KindCacheForTests;
 
         public CreaturePropsPlayModeTests()
         {
             lock (kindCache)
             {
-                kindCache[CreatureProp] = Private.Field(typeof(StoryTools), "spawnerKind");
+                kindCache[CreatureProp] = StoryTools.SpawnerKindForTests;
                 kindCache[PlainProp] = null;
             }
         }

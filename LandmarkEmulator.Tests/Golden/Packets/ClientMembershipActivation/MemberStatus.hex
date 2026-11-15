@@ -1,0 +1,5 @@
+# Membership.MemberStatus, the PlayerUpdate 0x35 body: member, then not (MembershipGoldenTests).
+## packet 0: Notifications (opcode bytes 0100), 9 bytes
+00000000  01 00 62 7D 00 00 00 00 01
+## packet 1: unknown opcode FFFF, 9 bytes
+00000000  FF FF FF FF FF FF FF FF 00

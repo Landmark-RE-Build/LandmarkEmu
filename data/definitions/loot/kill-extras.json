@@ -1,0 +1,10 @@
+{
+  "$schema": "../../schemas/loot-kill-extras.schema.json",
+  "kind": "loot-kill-extras",
+  "schemaVersion": 1,
+  "meta": {"source":"server rule: a loot table of Game/Content/ContentTables (until rewrite step S8 the content file Resources/Content/loot/creature-kills.json)","provenance":"Defaults migrated from Creatures.Kind.Loot + kill extras (CampfireChance / KillLumenChance / KillRecipeChance / FungusRareChance). Soft-nudge on default_humanoid + highfall_catapult toward Courage bag flavor [P capture 5IewoKPQE2BqKg6Q] + forum kill bags [P xf:603072]; amounts still [I]/ours. Quiver/weapons stay out.","notes":"keys → RollLoot; killExtras → world (non-story) kill rolls. Reload: loot reload / content reload."},
+  "envelope": {},
+  "entries": [
+    {"id":"kill-extras","campfireItem":3894,"campfireChance":0.05,"lumenChance":0.15,"lumenMin":1,"lumenMax":3,"recipeChance":0.01,"fungusRareChance":0.03}
+  ]
+}

@@ -1,0 +1,7 @@
+# PlayerUpdate 0x26 sends of lane L10's systems: what the subject is sent (PlayerUpdateSendGoldenTests).
+## packet 0: PlayerUpdateRequestAnimationSelectionWire (opcode bytes 260065000000), 20 bytes
+00000000  26 00 65 00 00 00 01 0B 80 7D 00 00 00 00 DB 00
+00000010  00 00 00 00
+## packet 1: PlayerUpdateRequestAnimationSelectionWire (opcode bytes 260065000000), 20 bytes
+00000000  26 00 65 00 00 00 01 0B 80 7D 00 00 00 00 DA 00
+00000010  00 00 00 00

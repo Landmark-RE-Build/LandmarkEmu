@@ -1,0 +1,179 @@
+# Sub sweep of family 0x002D InventoryBase (u16 sub-opcode, width from: model): per case 'sub body: A <packets to the sender> B <packets to the observer> | unanswered | thrown | log levels | closed', then the packets (SubSweepGoldenTests).
+- base-only: A 0 B 0 | log W1
+0x0002 empty: A 0 B 0 | log D1
+0x0002 zero1: A 0 B 0 | log D1
+0x0002 zero2: A 0 B 0 | log D1
+0x0002 zero4: A 0 B 0 | log D1
+0x0002 zero7: A 0 B 0 | log D1
+0x0002 zero64: A 0 B 0 | log D1
+0x0002 ff64: A 0 B 0 | log D1
+0x0003 empty: A 0 B 0 | log D1
+0x0003 zero1: A 0 B 0 | log D1
+0x0003 zero2: A 0 B 0 | log D1
+0x0003 zero4: A 0 B 0 | log D1
+0x0003 zero7: A 0 B 0 | log D1
+0x0003 zero64: A 0 B 0 | log D1
+0x0003 ff64: A 0 B 0 | log D1
+0x0006 empty: A 0 B 0 | unanswered "Inventory" 0x06 x1 | log D2
+0x0006 zero1: A 0 B 0 | unanswered "Inventory" 0x06 x1 | log D2
+0x0006 zero2: A 0 B 0 | unanswered "Inventory" 0x06 x1 | log D2
+0x0006 zero4: A 0 B 0 | unanswered "Inventory" 0x06 x1 | log D2
+0x0006 zero7: A 0 B 0 | unanswered "Inventory" 0x06 x1 | log D2
+0x0006 zero64: A 0 B 0 | unanswered "Inventory" 0x06 x1 | log D2
+0x0006 ff64: A 0 B 0 | unanswered "Inventory" 0x06 x1 | log D2
+0x0008 empty: A 0 B 0 | log D1 I1
+0x0008 zero1: A 0 B 0 | log D1 I1
+0x0008 zero2: A 0 B 0 | log D1 I1
+0x0008 zero4: A 0 B 0 | log D1 I1
+0x0008 zero7: A 0 B 0 | log D1 I1
+0x0008 zero64: A 0 B 0 | log D1 I1
+0x0008 ff64: A 0 B 0 | log D1 I1
+0x000A empty: A 0 B 0 | unanswered "Inventory" 0x0A x1 | log D2
+0x000A zero1: A 0 B 0 | unanswered "Inventory" 0x0A x1 | log D2
+0x000A zero2: A 0 B 0 | unanswered "Inventory" 0x0A x1 | log D2
+0x000A zero4: A 0 B 0 | unanswered "Inventory" 0x0A x1 | log D2
+0x000A zero7: A 0 B 0 | unanswered "Inventory" 0x0A x1 | log D2
+0x000A zero64: A 0 B 0 | unanswered "Inventory" 0x0A x1 | log D2
+0x000A ff64: A 0 B 0 | unanswered "Inventory" 0x0A x1 | log D2
+0x000B empty: A 0 B 0 | log D1
+0x000B zero1: A 0 B 0 | log D1
+0x000B zero2: A 0 B 0 | log D1
+0x000B zero4: A 0 B 0 | log D1
+0x000B zero7: A 0 B 0 | log D1
+0x000B zero64: A 0 B 0 | log D1
+0x000B ff64: A 0 B 0 | log D1
+0x000C empty: A 0 B 0 | unanswered "Inventory" 0x0C x1 | log D2
+0x000C zero1: A 0 B 0 | unanswered "Inventory" 0x0C x1 | log D2
+0x000C zero2: A 0 B 0 | unanswered "Inventory" 0x0C x1 | log D2
+0x000C zero4: A 0 B 0 | unanswered "Inventory" 0x0C x1 | log D2
+0x000C zero7: A 0 B 0 | unanswered "Inventory" 0x0C x1 | log D2
+0x000C zero64: A 0 B 0 | unanswered "Inventory" 0x0C x1 | log D2
+0x000C ff64: A 0 B 0 | unanswered "Inventory" 0x0C x1 | log D2
+0x000D empty: A 0 B 0 | log D1
+0x000D zero1: A 0 B 0 | log D1
+0x000D zero2: A 0 B 0 | log D1
+0x000D zero4: A 0 B 0 | log D1
+0x000D zero7: A 0 B 0 | log D1
+0x000D zero64: A 0 B 0 | log D2
+0x000D ff64: A 0 B 0 | log D2
+0x000D fixture:resupply-on: A 0 B 0 | log D2
+0x000D fixture:resupply-off: A 0 B 0 | log D2
+0x000D fixture:resupply-zero9: A 0 B 0 | log D2
+0x000E empty: A 0 B 0 | log D1
+0x000E zero1: A 0 B 0 | log D1
+0x000E zero2: A 0 B 0 | log D1
+0x000E zero4: A 0 B 0 | log D1
+0x000E zero7: A 0 B 0 | log D1
+0x000E zero64: A 0 B 0 | log D1 I1
+0x000E ff64: A 0 B 0 | log D1 I1
+0x000F empty: A 0 B 0 | log D1
+0x000F zero1: A 0 B 0 | log D1
+0x000F zero2: A 0 B 0 | log D1
+0x000F zero4: A 0 B 0 | log D1
+0x000F zero7: A 0 B 0 | log D1
+0x000F zero64: A 0 B 0 | log D2
+0x000F ff64: A 0 B 0 | thrown EndOfStreamException x1 | log D1
+0x0010 empty: A 0 B 0 | log D2
+0x0010 zero1: A 0 B 0 | log D2
+0x0010 zero2: A 0 B 0 | log D2
+0x0010 zero4: A 0 B 0 | thrown ArgumentException x1 | log D2
+0x0010 zero7: A 0 B 0 | thrown ArgumentException x1 | log D2
+0x0010 zero64: A 0 B 0 | thrown ArgumentException x1 | log D2
+0x0010 ff64: A 0 B 0 | thrown ArgumentException x1 | log D1
+0x0011 empty: A 0 B 0 | log D1
+0x0011 zero1: A 0 B 0 | log D1
+0x0011 zero2: A 0 B 0 | log D1
+0x0011 zero4: A 0 B 0 | log D1
+0x0011 zero7: A 0 B 0 | log D1
+0x0011 zero64: A 0 B 0 | log D1
+0x0011 ff64: A 0 B 0 | log D1
+0x0012 empty: A 0 B 0 | unanswered "Inventory" 0x12 x1 | log D2
+0x0012 zero1: A 0 B 0 | unanswered "Inventory" 0x12 x1 | log D2
+0x0012 zero2: A 0 B 0 | unanswered "Inventory" 0x12 x1 | log D2
+0x0012 zero4: A 0 B 0 | unanswered "Inventory" 0x12 x1 | log D2
+0x0012 zero7: A 0 B 0 | unanswered "Inventory" 0x12 x1 | log D2
+0x0012 zero64: A 0 B 0 | unanswered "Inventory" 0x12 x1 | log D2
+0x0012 ff64: A 0 B 0 | unanswered "Inventory" 0x12 x1 | log D2
+0x0013 empty: A 0 B 0 | unanswered "Inventory" 0x13 x1 | log D2
+0x0013 zero1: A 0 B 0 | unanswered "Inventory" 0x13 x1 | log D2
+0x0013 zero2: A 0 B 0 | unanswered "Inventory" 0x13 x1 | log D2
+0x0013 zero4: A 0 B 0 | unanswered "Inventory" 0x13 x1 | log D2
+0x0013 zero7: A 0 B 0 | unanswered "Inventory" 0x13 x1 | log D2
+0x0013 zero64: A 0 B 0 | unanswered "Inventory" 0x13 x1 | log D2
+0x0013 ff64: A 0 B 0 | unanswered "Inventory" 0x13 x1 | log D2
+0x0014 empty: A 0 B 0 | unanswered "Inventory" 0x14 x1 | log D2
+0x0014 zero1: A 0 B 0 | unanswered "Inventory" 0x14 x1 | log D2
+0x0014 zero2: A 0 B 0 | unanswered "Inventory" 0x14 x1 | log D2
+0x0014 zero4: A 0 B 0 | unanswered "Inventory" 0x14 x1 | log D2
+0x0014 zero7: A 0 B 0 | unanswered "Inventory" 0x14 x1 | log D2
+0x0014 zero64: A 0 B 0 | unanswered "Inventory" 0x14 x1 | log D2
+0x0014 ff64: A 0 B 0 | unanswered "Inventory" 0x14 x1 | log D2
+0x0015 empty: A 0 B 0 | log D1
+0x0015 zero1: A 0 B 0 | log D1
+0x0015 zero2: A 0 B 0 | log D1
+0x0015 zero4: A 0 B 0 | log D1
+0x0015 zero7: A 0 B 0 | log D1
+0x0015 zero64: A 0 B 0 | log D1
+0x0015 ff64: A 0 B 0 | log D1
+0x0016 empty: A 0 B 0 | thrown ArgumentException x1 | log D1 W1
+0x0016 zero1: A 0 B 0 | thrown ArgumentException x1 | log D1 W1
+0x0016 zero2: A 0 B 0 | thrown ArgumentException x1 | log D1 W1
+0x0016 zero4: A 0 B 0 | thrown ArgumentException x1 | log D1 W1
+0x0016 zero7: A 0 B 0 | thrown ArgumentException x1 | log D1 W1
+0x0016 zero64: A 1 B 0 | log D3
+  A 2D0019000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000013000000
+0x0016 ff64: A 1 B 0 | log D2
+  A 2D001900FFFFFFFFFFFFFFFFFFFFFFFFFFFFFFFFFFFFFFFFFFFFFFFFFFFFFFFFFFFFFFFFFFFFFFFFFFFFFFFFFFFFFFFFFFFFFFFFFFFFFFFFFFFFFFFFFFFFFFFFFFFFFFFF13000000
+0x0016 fixture:right-click: A 1 B 0 | log D3
+  A 2D0019000100000002000000FFFFFFFF0100000000000000FFFFFFFF0100005000000000FFFFFFFF0013000000
+0x0016 fixture:unequip-swap: A 1 B 0 | log D2
+  A 2D0019000100000000000000FFFFFFFF0100000002000000020000000100005000000000FFFFFFFF0101000000
+0x0017 empty: A 0 B 0 | unanswered "Inventory" 0x17 x1 | log D2
+0x0017 zero1: A 0 B 0 | unanswered "Inventory" 0x17 x1 | log D2
+0x0017 zero2: A 0 B 0 | unanswered "Inventory" 0x17 x1 | log D2
+0x0017 zero4: A 0 B 0 | unanswered "Inventory" 0x17 x1 | log D2
+0x0017 zero7: A 0 B 0 | unanswered "Inventory" 0x17 x1 | log D2
+0x0017 zero64: A 0 B 0 | unanswered "Inventory" 0x17 x1 | log D2
+0x0017 ff64: A 0 B 0 | unanswered "Inventory" 0x17 x1 | log D2
+0x0019 empty: A 0 B 0 | unanswered "Inventory" 0x19 x1 | log D2
+0x0019 zero1: A 0 B 0 | unanswered "Inventory" 0x19 x1 | log D2
+0x0019 zero2: A 0 B 0 | unanswered "Inventory" 0x19 x1 | log D2
+0x0019 zero4: A 0 B 0 | unanswered "Inventory" 0x19 x1 | log D2
+0x0019 zero7: A 0 B 0 | unanswered "Inventory" 0x19 x1 | log D2
+0x0019 zero64: A 0 B 0 | unanswered "Inventory" 0x19 x1 | log D2
+0x0019 ff64: A 0 B 0 | unanswered "Inventory" 0x19 x1 | log D2
+0x001A empty: A 0 B 0 | unanswered "Inventory" 0x1A x1 | log D2
+0x001A zero1: A 0 B 0 | unanswered "Inventory" 0x1A x1 | log D2
+0x001A zero2: A 0 B 0 | unanswered "Inventory" 0x1A x1 | log D2
+0x001A zero4: A 0 B 0 | unanswered "Inventory" 0x1A x1 | log D2
+0x001A zero7: A 0 B 0 | unanswered "Inventory" 0x1A x1 | log D2
+0x001A zero64: A 0 B 0 | unanswered "Inventory" 0x1A x1 | log D2
+0x001A ff64: A 0 B 0 | unanswered "Inventory" 0x1A x1 | log D2
+0x001B empty: A 0 B 0 | unanswered "Inventory" 0x1B x1 | log D2
+0x001B zero1: A 0 B 0 | unanswered "Inventory" 0x1B x1 | log D2
+0x001B zero2: A 0 B 0 | unanswered "Inventory" 0x1B x1 | log D2
+0x001B zero4: A 0 B 0 | unanswered "Inventory" 0x1B x1 | log D2
+0x001B zero7: A 0 B 0 | unanswered "Inventory" 0x1B x1 | log D2
+0x001B zero64: A 0 B 0 | unanswered "Inventory" 0x1B x1 | log D2
+0x001B ff64: A 0 B 0 | unanswered "Inventory" 0x1B x1 | log D2
+0x001C empty: A 0 B 0 | log D1 I1
+0x001C zero1: A 0 B 0 | log D1 I1
+0x001C zero2: A 0 B 0 | log D1 I1
+0x001C zero4: A 0 B 0 | log D1 I1
+0x001C zero7: A 0 B 0 | log D1 I1
+0x001C zero64: A 0 B 0 | log D1 I1
+0x001C ff64: A 0 B 0 | log D1 I1
+0x001D empty: A 0 B 0 | unanswered "Inventory" 0x1D x1 | log D2
+0x001D zero1: A 0 B 0 | unanswered "Inventory" 0x1D x1 | log D2
+0x001D zero2: A 0 B 0 | unanswered "Inventory" 0x1D x1 | log D2
+0x001D zero4: A 0 B 0 | unanswered "Inventory" 0x1D x1 | log D2
+0x001D zero7: A 0 B 0 | unanswered "Inventory" 0x1D x1 | log D2
+0x001D zero64: A 0 B 0 | unanswered "Inventory" 0x1D x1 | log D2
+0x001D ff64: A 0 B 0 | unanswered "Inventory" 0x1D x1 | log D2
+0x001E empty: A 0 B 0 | unanswered "Inventory" 0x1E x1 | log D2
+0x001E zero1: A 0 B 0 | unanswered "Inventory" 0x1E x1 | log D2
+0x001E zero2: A 0 B 0 | unanswered "Inventory" 0x1E x1 | log D2
+0x001E zero4: A 0 B 0 | unanswered "Inventory" 0x1E x1 | log D2
+0x001E zero7: A 0 B 0 | unanswered "Inventory" 0x1E x1 | log D2
+0x001E zero64: A 0 B 0 | unanswered "Inventory" 0x1E x1 | log D2
+0x001E ff64: A 0 B 0 | unanswered "Inventory" 0x1E x1 | log D2

@@ -1,0 +1,7 @@
+# Dev command resettitles (usage: resettitles): per line '> line: replies, A <packets to the admin> B <packets to the other player> | thrown | other log levels | closed', then replies, the dev commands' log lines and the packets (DevCommandGoldenTests).
+> resettitles: replies 0, A 2, B 2 | thrown NullReferenceException x6 | log E2
+  log I Dev command run for 2 player(s): resettitles
+  A 26001C0000000000000000000000000000000100307D00000000
+  A 26001C0000000000000000000000000000000200307D00000000
+  B 26001C0000000000000000000000000000000100307D00000000
+  B 26001C0000000000000000000000000000000200307D00000000

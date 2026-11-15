@@ -1,0 +1,4 @@
+# Dev command founderchest (usage: founderchest): per line '> line: replies, A <packets to the admin> B <packets to the other player> | thrown | other log levels | closed', then replies, the dev commands' log lines and the packets (DevCommandGoldenTests).
+> founderchest: replies 0, A 1, B 0 | thrown NullReferenceException x4 | log E1
+  log E Dev command failed (DevAlpha (golden)): founderchest
+  A 69005A8608000000000001000000070000006D65737361676500000000000000000000000000000000

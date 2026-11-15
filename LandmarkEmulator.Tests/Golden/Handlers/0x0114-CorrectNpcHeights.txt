@@ -1,0 +1,3 @@
+# Zone handler and message table of the world server, one file per family: key (family, sub, direction) | legacy opcode | handler or message | attribute | declaring member (HandlerTableGoldenTests).
+CorrectNpcHeights 0x114 ToServer | - | handler ZoneMessageHandler() | LandmarkEmulator.WorldServer.Network.Handlers.CorrectNpcHeightsHandler.CorrectHeights(WorldSession, CorrectNpcHeights)
+CorrectNpcHeights 0x114 ToServer | - | message ZoneMessage(Direction=ToServer, Family=CorrectNpcHeights) | CorrectNpcHeights : IReadable, IWritable

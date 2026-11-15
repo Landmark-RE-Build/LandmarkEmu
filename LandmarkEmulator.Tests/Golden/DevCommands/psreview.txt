@@ -1,0 +1,7 @@
+# Dev command psreview (usage: psreview <product id> <approve|reject>): per line '> line: replies, A <packets to the admin> B <packets to the other player> | thrown | other log levels | closed', then replies, the dev commands' log lines and the packets (DevCommandGoldenTests).
+> psreview: replies 1, A 1, B 0
+  reply usage: psreview <product id> <approve|reject>
+  log W Dev command (DevAlpha (golden)): usage: psreview <product id> <approve|reject>
+  A 69005A8608000000000001000000070000006D6573736167652D00000075736167653A207073726576696577203C70726F647563742069643E203C617070726F76657C72656A6563743E000000000000000000000000
+> psreview 5 approve: replies 0, A 0, B 0 | thrown NullReferenceException x1
+  log E Dev command failed (DevAlpha (golden)): psreview 5 approve

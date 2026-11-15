@@ -1,10 +1,4 @@
-﻿using System;
-using System.Collections.Generic;
-using System.Linq;
-using System.IO;
-using System.Numerics;
-
-namespace LandmarkEmulator.WorldServer.Game.Terrain
+﻿namespace LandmarkEmulator.EnvServer.Terrain
 {
     /// <summary>
     /// A voxel template from the client's CommonData/Voxel/templates/*.otd (read-only): prefab structures such as the

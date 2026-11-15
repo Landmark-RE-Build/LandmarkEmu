@@ -1,0 +1,7 @@
+# Dev command propslide (usage: propslide <guid hex> <dx> <dy> <dz> [seconds]): per line '> line: replies, A <packets to the admin> B <packets to the other player> | thrown | other log levels | closed', then replies, the dev commands' log lines and the packets (DevCommandGoldenTests).
+> propslide: replies 1, A 1, B 0
+  reply usage: propslide <guid hex> <dx> <dy> <dz> [seconds]
+  log W Dev command (DevAlpha (golden)): usage: propslide <guid hex> <dx> <dy> <dz> [seconds]
+  A 69005A8608000000000001000000070000006D6573736167653400000075736167653A2070726F70736C696465203C67756964206865783E203C64783E203C64793E203C647A3E205B7365636F6E64735D000000000000000000000000
+> propslide 1A 1 0 1 2: replies 0, A 0, B 0
+  log I Dev command run for 2 player(s): propslide 1A 1 0 1 2

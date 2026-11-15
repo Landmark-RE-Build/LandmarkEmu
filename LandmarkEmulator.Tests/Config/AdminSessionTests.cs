@@ -1,18 +1,7 @@
-using LandmarkEmulator.Tests.Support;
-using LandmarkEmulator.WorldServer.Game;
-using LandmarkEmulator.WorldServer.Network;
-using System;
-using System.Collections.Generic;
-using System.Linq;
-using System.Reflection;
-using System.Text;
-using System.Threading.Tasks;
-using Xunit;
-
 namespace LandmarkEmulator.Tests.Config
 {
     /// <summary>
-    /// Admin web logins (Game/AdminSessions.cs, WebPages.AdminRequest): the in-game /admin?t=token URL is exchanged once
+    /// Admin web logins (Game/Operations/AdminSessions.cs, WebPages.AdminRequest): the in-game /admin?t=token URL is exchanged once
     /// for an HttpOnly, SameSite=Strict cookie and a redirect without the token; after that the admin pages and
     /// /api/admin/… answer the cookie only (never a URL token), every admin POST needs the page's anti-forgery token, and
     /// a login ends with its lifetime or when the admin leaves the world.
@@ -111,12 +100,12 @@ namespace LandmarkEmulator.Tests.Config
             using var world = new FakeWorld(c => c.Admins.Add("character:CookieAdmin"));
             WorldSession admin = world.Session(0x7100, "CookieAdmin");
             WorldSession player = world.Session(0x7101, "CookiePlayer");
-            Store.SignIn(admin);
-            Store.SignIn(player);
+            Store.SignIn(admin.Player);
+            Store.SignIn(player.Player);
             try
             {
-                string token = Store.TokenOf(admin);
-                string playerToken = Store.TokenOf(player);
+                string token = Store.TokenOf(admin.Player);
+                string playerToken = Store.TokenOf(player.Player);
 
                 // A player's token opens nothing and gets no cookie.
                 Answer refused = Request("GET", "/admin", new() { ["t"] = playerToken });
@@ -178,13 +167,13 @@ namespace LandmarkEmulator.Tests.Config
                 Assert.Equal(403, Request("POST", "/api/admin/creatures", null, cookie).Status);
 
                 // The login ends when the admin leaves the world (their Showcase token goes).
-                Store.Forget(admin);
+                Store.Forget(admin.Player);
                 Assert.Equal(403, Request("GET", "/admin", null, cookie).Status);
             }
             finally
             {
-                Store.Forget(admin);
-                Store.Forget(player);
+                Store.Forget(admin.Player);
+                Store.Forget(player.Player);
             }
         }
     }

@@ -1,17 +1,9 @@
 ﻿using LandmarkEmulator.Shared.GameTable.Model;
 using LandmarkEmulator.Shared.GameTable.Text;
-using NLog;
-using System;
-using System.Collections.Generic;
-using System.Diagnostics;
-using System.IO;
-using System.Linq;
-using System.Reflection;
-using System.Threading.Tasks;
 
 namespace LandmarkEmulator.Shared.GameTable
 {
-    public sealed class GameTableManager : Singleton<GameTableManager>
+    public sealed partial class GameTableManager : Singleton<GameTableManager>
     {
         private const int minimumThreads = 2;
         private const int maximumThreads = 16;

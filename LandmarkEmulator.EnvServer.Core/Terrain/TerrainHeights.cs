@@ -1,14 +1,6 @@
-﻿using LandmarkEmulator.Shared.Configuration;
-using Microsoft.Extensions.Configuration;
-using NLog;
-using System;
-using System.Collections.Generic;
-using System.Linq;
-using System.IO;
-using System.IO.Compression;
-using System.Numerics;
+﻿using System.IO.Compression;
 
-namespace LandmarkEmulator.WorldServer.Game.Terrain
+namespace LandmarkEmulator.EnvServer.Terrain
 {
     /// <summary>
     /// Ground height and surface material of the generated (unedited) terrain, from a grid sampled out of the player's
@@ -18,7 +10,7 @@ namespace LandmarkEmulator.WorldServer.Game.Terrain
     /// File: "LMH1", u32 size, f32 step, f32 minX, f32 minZ, f32 baseY, f32 unit, then deflate(u16 heights, 0xFFFF =
     /// none) and deflate(u16 surface codes the sampler reports), row-major with z as the row.
     /// </summary>
-    public static class TerrainHeights
+    public static partial class TerrainHeights
     {
         private static readonly ILogger log = LogManager.GetCurrentClassLogger();
 
@@ -74,7 +66,7 @@ namespace LandmarkEmulator.WorldServer.Game.Terrain
             {
                 if (grids.TryGetValue(zone, out Grid grid))
                 {
-                    grid.LastUsed = DateTime.UtcNow;
+                    grid.LastUsed = GameClock.UtcNow;
                     return grid;
                 }
                 if (missing.Contains(zone))
@@ -94,7 +86,7 @@ namespace LandmarkEmulator.WorldServer.Game.Terrain
                         MinZ = reader.ReadSingle(),
                         BaseY = reader.ReadSingle(),
                         Unit = reader.ReadSingle(),
-                        LastUsed = DateTime.UtcNow
+                        LastUsed = GameClock.UtcNow
                     };
                     grid.Heights = ReadBlock(reader, grid.Size * grid.Size);
                     grid.Materials = ReadBlock(reader, grid.Size * grid.Size);
@@ -115,7 +107,7 @@ namespace LandmarkEmulator.WorldServer.Game.Terrain
         public static void Trim()
         {
             lock (sync)
-                foreach (uint zone in grids.Where(g => g.Key != Home && DateTime.UtcNow - g.Value.LastUsed > Idle)
+                foreach (uint zone in grids.Where(g => g.Key != Home && GameClock.UtcNow - g.Value.LastUsed > Idle)
                     .Select(g => g.Key).ToList())
                 {
                     grids.Remove(zone);

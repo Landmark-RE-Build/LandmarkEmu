@@ -1,0 +1,4 @@
+# EncounterBase 0x2C on the in-process back end: what the challenger, then the challenged, is sent (EncounterGoldenTests).
+## packet 0: EncounterBase (opcode bytes 2C00), 32 bytes
+00000000  2C 00 78 00 07 00 00 00 07 00 00 00 D2 04 00 00
+00000010  02 05 90 7D 00 00 00 00 04 00 00 00 42 6C 75 65

@@ -1,13 +1,7 @@
-using LandmarkEmulator.WorldServer;
-using LandmarkEmulator.WorldServer.Game;
-using System.Collections.Generic;
-using System.Linq;
-using Xunit;
-
 namespace LandmarkEmulator.Tests.Rules
 {
     /// <summary>
-    /// Admin entries (Game/Admin.cs, review 2026-10-18b #2): <c>account:</c> / <c>character:</c> entries are decided by
+    /// Admin entries (Game/Operations/Admin.cs, review 2026-10-18b #2): <c>account:</c> / <c>character:</c> entries are decided by
     /// their own namespace only; a bare entry matches either and goes through the contest rule (needs the databases, so
     /// only its match is tested here).
     /// </summary>

@@ -1,0 +1,101 @@
+{
+  "file": "LandmarkEmulator.WorldServer/Game/Combat/Abilities.cs",
+  "class": "Abilities",
+  "parts": {
+    "Casts": [
+      "CastKey",
+      "CastKeyMatches",
+      "HandleCast",
+      "ChopTargetGuid",
+      "TargetGuid",
+      "CombatRange",
+      "IsCombatGear",
+      "IsConsumable"
+    ],
+    "Network": [
+      "BuildItemAbilityInfo",
+      "TreeTargetRequirement",
+      "ExtractorChop",
+      "SwingAnimation",
+      "AnswerCharged",
+      "Refuse",
+      "Answer",
+      "SendAbilityEnd"
+    ],
+    "Travel": [
+      "Travel",
+      "FriendTeleportCooldownText",
+      "FriendTeleportAbility",
+      "FriendTeleportCooldownSeconds",
+      "FriendTeleportCooldown",
+      "FriendTeleportCooldownLeft",
+      "StartFriendTeleportCooldown",
+      "TravelCooldownSeconds",
+      "HasTravelCooldown",
+      "TravelCooldownLeft",
+      "StartTravelCooldown",
+      "ReplaceFirst",
+      "ArriveBesideFriend",
+      "FindPlayerIn"
+    ],
+    "Weapons": [
+      "WeaponDamage",
+      "AttackGoal",
+      "AttackDamage",
+      "WeaponDamageFor",
+      "DamageOf",
+      "WeaponCondition",
+      "HoldsWeapon",
+      "PressLook",
+      "LookAtPress",
+      "GearAttackLook",
+      "HeldWeapon",
+      "MainHandSlot"
+    ],
+    "Stats": [
+      "CalculatedStats",
+      "CalculatedStatsForOthers"
+    ],
+    "Harvesting": [
+      "ToolReach",
+      "SickleArcDegrees",
+      "SickleReach",
+      "HarvestDamagePerSwing",
+      "StatsOf",
+      "ToolDisplayStats",
+      "ToolHarvestDamage",
+      "Forget",
+      "TooSoon",
+      "HeldToolOf",
+      "DigRadius",
+      "OreChance",
+      "Mine",
+      "Excavate",
+      "IsHarvestAbility",
+      "IsPulverizer"
+    ]
+  },
+  "headers": {
+    "Casts": "The cast entry point: the client's AbilityCastAttempt (HandleCast) with its cast key check, the aimed-at entity of a cast, and the gear checks the cast routing uses (combat gear, consumables, combat range).",
+    "Network": "Packet building and sending for item abilities: the CasterInfoReply for an item's ability, and the answers to a cast (CastSuccess, charged releases, CastFail, AbilityEnd) with the swing animation they confirm.",
+    "Travel": "The travel abilities: Travel to Spire, to My Site and to a friend, their cooldowns and the cooldown text, and the arrival beside a friend.",
+    "Weapons": "Weapon attacks: Getting Started attack goals, attack and base weapon damage, the weapon's condition factor, whether and which weapon the player holds, and the attack look of a press.",
+    "Stats": "The player's calculated stats (defaults, the held tool's harvesting stats, the worn armour), for the player and for other clients.",
+    "Harvesting": "Gathering tools: reach, tool stats and display stats, harvest damage, the swing throttle per player, the held tool, dig radius, ore chance, mining and excavation, and which abilities are harvest swings."
+  },
+  "allowFieldMoves": [
+    "CombatRange",
+    "TreeTargetRequirement",
+    "ExtractorChop",
+    "FriendTeleportCooldownText",
+    "FriendTeleportAbility",
+    "FriendTeleportCooldownSeconds",
+    "FriendTeleportCooldown",
+    "TravelCooldownSeconds",
+    "WeaponDamage",
+    "MainHandSlot",
+    "SickleArcDegrees",
+    "SickleReach",
+    "HarvestDamagePerSwing"
+  ]
+}

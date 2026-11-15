@@ -1,0 +1,3 @@
+# InstancedGame 0x10D sent to the two players of a hand-made game, case AdminMonitorEmpty (InstancedGameGoldenTests).
+## packet 0: InstancedGameBase (opcode bytes 0D01), 10 bytes
+00000000  0D 01 02 00 00 00 00 00 00 00

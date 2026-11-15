@@ -1,0 +1,12 @@
+# Ratchet R0 (b): game entry points that take packet bytes or a reader, per lane: one block each, the lane of the
+# method's source file (LandmarkEmulator.Tests/Architecture/Lanes.cs; since step H7a).
+# (LandmarkEmulator.Tests/Architecture/RawEntryPointsTests.cs; docs/refactor-plan.md, "Phase 2", the ratchets).
+# A count may only fall; it never rises: a new game method takes a typed message or values.
+#
+# Kinds (a method counts once, under the first that fits): reader (a GamePacketReader parameter), session-bytes
+# (a WorldSession or Player and a byte buffer), body-bytes (a byte buffer named body), session-sub (a
+# WorldSession or Player and a parameter named sub).
+#
+# Rewrite step H7b: every raw entry point left is on raw-entry-allowlist.txt, one method a line with its category and
+# reason, so this file has no count line: a method the allow-list does not name fails here. When a method gets a
+# typed signature, its allow-list line goes.

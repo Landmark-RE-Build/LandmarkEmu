@@ -1,8 +1,3 @@
-using LandmarkEmulator.Internal.Social;
-using NLog;
-using System.Collections.Generic;
-using System.Linq;
-
 namespace LandmarkEmulator.SocialServer
 {
     /// <summary>

@@ -1,0 +1,6 @@
+# FriendBase 0x4D sub 5 UpdatePositions for the request Command 0x1E sub 0x18, case Two (FriendGoldenTests).
+## packet 0: FriendBase (opcode bytes 4D00), 55 bytes
+00000000  4D 00 05 02 00 00 00 02 00 40 7D 00 00 00 00 06
+00000010  00 00 00 4D 61 72 69 61 6E 00 00 00 28 41 00 00
+00000020  10 C0 00 00 96 43 03 00 40 7D 00 00 00 00 04 00
+00000030  00 00 4C 61 74 65 01

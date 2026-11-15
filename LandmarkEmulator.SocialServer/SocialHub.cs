@@ -1,10 +1,4 @@
-using LandmarkEmulator.Database.Social;
 using LandmarkEmulator.Internal;
-using LandmarkEmulator.Internal.Social;
-using NLog;
-using System;
-using System.Collections.Generic;
-using System.Linq;
 using System.Net;
 using System.Threading;
 using System.Threading.Channels;
@@ -297,6 +291,12 @@ namespace LandmarkEmulator.SocialServer
                 Packet = packet
             });
         }
+
+        /// <summary>
+        /// A packet model for one connected character, as its whole wire packet (<see cref="ZoneWire"/>: the family header
+        /// and the body; rewrite step W0.7). Nothing when it has no connection now.
+        /// </summary>
+        public void SendTo(OnlineCharacter character, ZoneMessage message) => SendTo(character, ZoneWire.Encode(message));
 
         /// <summary>
         /// One client packet for many characters: one TunnelPacketToExternalConnectionList (0x16) per world with every

@@ -1,0 +1,7 @@
+# Dev command sitename (usage: sitename <name>): per line '> line: replies, A <packets to the admin> B <packets to the other player> | thrown | other log levels | closed', then replies, the dev commands' log lines and the packets (DevCommandGoldenTests).
+> sitename: replies 1, A 1, B 0
+  reply usage: sitename <name>
+  log W Dev command (DevAlpha (golden)): usage: sitename <name>
+  A 69005A8608000000000001000000070000006D6573736167651600000075736167653A20736974656E616D65203C6E616D653E000000000000000000000000
+> sitename Golden: replies 0, A 0, B 0
+  log I Dev command run for 2 player(s): sitename Golden

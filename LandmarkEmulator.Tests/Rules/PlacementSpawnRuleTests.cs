@@ -1,7 +1,3 @@
-using LandmarkEmulator.WorldServer.Game;
-using System.Numerics;
-using Xunit;
-
 namespace LandmarkEmulator.Tests.Rules
 {
     /// <summary>
@@ -36,8 +32,6 @@ namespace LandmarkEmulator.Tests.Rules
 
         [Fact]
         public void OffSite_KeepsTheOldDepth()
-        {
-            Assert.Equal(new Vector3(0, -20, 0), Props.PlacementSpawnPoint(Vector3.Zero, null));
-        }
+            => Assert.Equal(new Vector3(0, -20, 0), Props.PlacementSpawnPoint(Vector3.Zero, null));
     }
 }

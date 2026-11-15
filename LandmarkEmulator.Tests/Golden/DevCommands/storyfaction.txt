@@ -1,0 +1,7 @@
+# Dev command storyfaction (usage: storyfaction <creature guid hex> <0 enemy|1 neutral|2 ally>): per line '> line: replies, A <packets to the admin> B <packets to the other player> | thrown | other log levels | closed', then replies, the dev commands' log lines and the packets (DevCommandGoldenTests).
+> storyfaction: replies 1, A 1, B 0
+  reply usage: storyfaction <creature guid hex> <0 enemy|1 neutral|2 ally>
+  log W Dev command (DevAlpha (golden)): usage: storyfaction <creature guid hex> <0 enemy|1 neutral|2 ally>
+  A 69005A8608000000000001000000070000006D6573736167654200000075736167653A2073746F727966616374696F6E203C63726561747572652067756964206865783E203C3020656E656D797C31206E65757472616C7C3220616C6C793E000000000000000000000000
+> storyfaction 1A 2: replies 0, A 0, B 0
+  log I Dev command run for 2 player(s): storyfaction 1A 2

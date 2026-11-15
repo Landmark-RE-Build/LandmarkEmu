@@ -1,0 +1,12 @@
+# InteractionRunClientLua 0x53: a method, three numbers, an empty name (CommandGoldenTests).
+## packet 0: CommandBase (opcode bytes 1E00), 52 bytes
+00000000  1E 00 53 00 20 00 00 00 48 75 64 53 74 61 74 65
+00000010  4D 61 6E 61 67 65 72 3A 4F 6E 4F 70 65 6E 42 61
+00000020  72 62 65 72 53 68 6F 70 00 00 00 00 00 00 00 00
+00000030  00 00 00 00
+## packet 1: CommandBase (opcode bytes 1E00), 32 bytes
+00000000  1E 00 53 00 0C 00 00 00 54 61 62 6C 65 3A 4D 65
+00000010  74 68 6F 64 00 00 C0 3F 00 00 00 C0 28 6B 6E 4E
+## packet 2: CommandBase (opcode bytes 1E00), 20 bytes
+00000000  1E 00 53 00 00 00 00 00 00 00 00 00 00 00 00 00
+00000010  00 00 00 00

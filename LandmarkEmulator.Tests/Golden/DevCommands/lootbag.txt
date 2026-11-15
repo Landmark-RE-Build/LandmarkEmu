@@ -1,0 +1,9 @@
+# Dev command lootbag (usage: lootbag <item> [count]): per line '> line: replies, A <packets to the admin> B <packets to the other player> | thrown | other log levels | closed', then replies, the dev commands' log lines and the packets (DevCommandGoldenTests).
+> lootbag: replies 1, A 1, B 0
+  reply usage: lootbag <item> [count]
+  log W Dev command (DevAlpha (golden)): usage: lootbag <item> [count]
+  A 69005A8608000000000001000000070000006D6573736167651D00000075736167653A206C6F6F74626167203C6974656D3E205B636F756E745D000000000000000000000000
+> lootbag 3253 2: replies 0, A 1, B 1
+  log I Dev command run for 2 player(s): lootbag 3253 2
+  A FB00010100000005000000000030410000A4410000F0410000000000000000000000000000803F0100307D000000000000000000000000000000000000000000000000
+  B FB00010200000005000000000050410000A4410000F0410000000000000000000000000000803F0200307D000000000000000000000000000000000000000000000000

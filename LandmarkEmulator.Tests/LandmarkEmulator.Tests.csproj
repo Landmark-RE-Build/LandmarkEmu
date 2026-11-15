@@ -26,6 +26,10 @@
   <ItemGroup>
     <ProjectReference Include="..\LandmarkEmulator.WorldServer\LandmarkEmulator.WorldServer.csproj" />
     <ProjectReference Include="..\LandmarkEmulator.Shared\LandmarkEmulator.Shared.csproj" />
+    <!-- The rewrite's skeleton projects (Architecture/ProjectReferenceTests checks their reference rules). -->
+    <ProjectReference Include="..\LandmarkEmulator.Protocol\LandmarkEmulator.Protocol.csproj" />
+    <ProjectReference Include="..\LandmarkEmulator.Definitions\LandmarkEmulator.Definitions.csproj" />
+    <ProjectReference Include="..\LandmarkEmulator.Database.World\LandmarkEmulator.Database.World.csproj" />
     <ProjectReference Include="..\LandmarkEmulator.Internal\LandmarkEmulator.Internal.csproj" />
     <ProjectReference Include="..\LandmarkEmulator.Gateway\LandmarkEmulator.Gateway.csproj" />
     <ProjectReference Include="..\LandmarkEmulator.AuthServer\LandmarkEmulator.AuthServer.csproj" />
@@ -53,6 +57,8 @@
     <None Include="Data\ClientLayerVersions\*.raw" CopyToOutputDirectory="PreserveNewest" />
     <!-- Level-2 build-layer cells of one dev-world parent (TestPlayer2's Mesh Shapes cylinder, TerrainLodQefTests). -->
     <None Include="Data\TerrainLod\*.cells" CopyToOutputDirectory="PreserveNewest" />
+    <!-- Synthetic client tables (Data/ClientTables/README.md): core/ and one folder per lane, all copied (step S10). -->
+    <None Include="Data\ClientTables\**\*.txt" CopyToOutputDirectory="PreserveNewest" />
   </ItemGroup>
 
   <Import Project="Sdk.targets" Sdk="Microsoft.NET.Sdk" />

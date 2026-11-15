@@ -1,0 +1,3 @@
+# Zone handler and message table of the world server, one file per family: key (family, sub, direction) | legacy opcode | handler or message | attribute | declaring member (HandlerTableGoldenTests).
+InitializationParameters 0x9F | 0x9F00 InitializationParameters | message ZoneMessage() | InitializationParametersLegacyRead : IReadable
+InitializationParameters 0x9F ToClient | - | message ZoneMessage(Direction=ToClient, Family=InitializationParameters) | InitializationParameters : IReadable, IWritable

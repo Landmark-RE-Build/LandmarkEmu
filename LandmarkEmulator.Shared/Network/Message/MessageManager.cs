@@ -1,11 +1,4 @@
-﻿using NLog;
-using System;
-using System.Collections.Generic;
-using System.Collections.Immutable;
-using System.Diagnostics;
-using System.Linq;
-using System.Linq.Expressions;
-using System.Reflection;
+﻿using System.Collections.Immutable;
 
 namespace LandmarkEmulator.Shared.Network.Message
 {
@@ -40,10 +33,7 @@ namespace LandmarkEmulator.Shared.Network.Message
                     continue;
 
                 if (typeof(IProtocol).IsAssignableFrom(type))
-                {
-                    NewExpression @new = Expression.New(type.GetConstructor(Type.EmptyTypes));
-                    messageFactories.Add(attribute.Opcode, Expression.Lambda<MessageFactoryDelegate>(@new).Compile());
-                }
+                    messageFactories.Add(attribute.Opcode, MessageHandlers.Factory<MessageFactoryDelegate>(type));
                 messageOpcodes.Add(type, (attribute.Opcode, attribute.UseEncryption));
             }
 
@@ -57,69 +47,17 @@ namespace LandmarkEmulator.Shared.Network.Message
         {
             var messageHandlers = new Dictionary<ProtocolMessageOpcode, MessageHandlerDelegate>();
 
-            foreach (Type type in Assembly.GetExecutingAssembly().GetTypes()
-                .Concat(Assembly.GetEntryAssembly().GetTypes()))
-            {
-                foreach (MethodInfo method in type.GetMethods())
-                {
-                    if (method.DeclaringType != type)
-                        continue;
-
-                    ProtocolMessageHandlerAttribute attribute = method.GetCustomAttribute<ProtocolMessageHandlerAttribute>();
-                    if (attribute == null)
-                        continue;
-
-                    ParameterExpression sessionParameter = Expression.Parameter(typeof(NetworkSession));
-                    ParameterExpression messageParameter = Expression.Parameter(typeof(IProtocol));
-
-                    ParameterInfo[] parameterInfo = method.GetParameters();
-
-                    if (method.IsStatic)
-                    {
-                        #region Debug
-                        Debug.Assert(parameterInfo.Length == 2);
-                        Debug.Assert(typeof(NetworkSession).IsAssignableFrom(parameterInfo[0].ParameterType));
-                        Debug.Assert(typeof(IReadable).IsAssignableFrom(parameterInfo[1].ParameterType));
-                        #endregion
-
-                        MethodCallExpression call = Expression.Call(method,
-                            Expression.Convert(sessionParameter, parameterInfo[0].ParameterType),
-                            Expression.Convert(messageParameter, parameterInfo[1].ParameterType));
-
-                        Expression<MessageHandlerDelegate> lambda =
-                            Expression.Lambda<MessageHandlerDelegate>(call, sessionParameter, messageParameter);
-
-                        messageHandlers.Add(attribute.Opcode, lambda.Compile());
-                    }
-                    else
-                    {
-                        #region Debug
-                        Debug.Assert(parameterInfo.Length == 1);
-                        Debug.Assert(typeof(NetworkSession).IsAssignableFrom(type));
-                        Debug.Assert(typeof(IProtocol).IsAssignableFrom(parameterInfo[0].ParameterType));
-                        #endregion
-
-                        MethodCallExpression call = Expression.Call(
-                            Expression.Convert(sessionParameter, type),
-                            method,
-                            Expression.Convert(messageParameter, parameterInfo[0].ParameterType));
-
-                        Expression<MessageHandlerDelegate> lambda =
-                            Expression.Lambda<MessageHandlerDelegate>(call, sessionParameter, messageParameter);
-
-                        messageHandlers.Add(attribute.Opcode, lambda.Compile());
-                    }
-                }
-            }
+            foreach ((MethodInfo method, ProtocolMessageHandlerAttribute attribute)
+                in MessageHandlers.Methods<ProtocolMessageHandlerAttribute>(Assembly.GetExecutingAssembly().GetTypes().Concat(Assembly.GetEntryAssembly().GetTypes())))
+                messageHandlers.Add(attribute.Opcode,
+                    MessageHandlers.Compile<MessageHandlerDelegate>(method, typeof(NetworkSession), typeof(IProtocol)));
 
             protocolMessageHandlers = messageHandlers.ToImmutableDictionary();
             log.Info($"Initialised {protocolMessageHandlers.Count} protocol message handler(s).");
         }
 
         public bool GetOpcodeData(IProtocol message, out (ProtocolMessageOpcode, bool) opcode)
-        {
-            return protocolMessageOpcodes.TryGetValue(message.GetType(), out opcode);
-        }
+            => protocolMessageOpcodes.TryGetValue(message.GetType(), out opcode);
 
         public IProtocol GetProtocolMessage(ProtocolMessageOpcode opcode)
         {

@@ -4,7 +4,7 @@
 
 | System | Client side | Server |
 |---|---|---|
-| **Build site vendor** (player shop) | Prop 1491 "Build Site_Vendor_Object", `ClaimVendorWindow` (native grid with cart), `ClaimVendorHandler.lua`, `LuaClaimVendor` natives, ClaimVendorBase packets 0x112 | `Game/Vendors.cs` (built) |
+| **Build site vendor** (player shop) | Prop 1491 "Build Site_Vendor_Object", `ClaimVendorWindow` (native grid with cart), `ClaimVendorHandler.lua`, `LuaClaimVendor` natives, ClaimVendorBase packets 0x112 | `Game/Economy/Vendors.cs` (built) |
 | **NPC merchant** (coin store) | `MerchantWindow.swf` (buy / sell / buy-back tabs), `MerchantSets.txt` ("Generic Merchant"), CoinStoreBase 0x9E (server opens it with CoinStoreOpen sub 7) | not built: 0.589 has no merchant NPCs to open it |
 
 ## Build site vendor
@@ -53,7 +53,7 @@ Results: 1 success, 2 not enough coins, 3 no such item, anything else a generic 
 `LuaClaimVendor`. Opening a vendor therefore failed with "attempt to index a nil value (global 'ClaimVendorScreen')"
 and Buy did nothing. `BuyItem` also only accepts exactly 2 arguments, while the handler passes 3.
 
-After world entry, the server runs client Lua (`Game/ClientFixes.cs` through `ClientLua.RunCode`, see
+After world entry, the server runs client Lua (`Game/ClientUi/ClientFixes.cs` through `ClientLua.RunCode`, see
 [showcase.md](showcase.md)). It defines `ClaimVendorScreen` as `LuaClaimVendor` plus the two missing callbacks
 (`OnVendorOpened`, `OnVendorClosed`) and a two-argument `BuyItem`. Nothing on disk changes.
 

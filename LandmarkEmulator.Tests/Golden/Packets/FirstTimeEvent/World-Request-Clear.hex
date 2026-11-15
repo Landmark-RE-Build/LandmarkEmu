@@ -1,0 +1,13 @@
+# What the player is sent for FirstTimeEventBase 0x6D from the client, case Clear (FirstTimeEventGoldenTests).
+## packet 0: FirstTimeEventBase (opcode bytes 6D00), 55 bytes
+00000000  6D 00 05 0E 00 00 00 53 68 6F 77 48 65 6C 70 57
+00000010  69 6E 64 6F 77 19 00 00 00 53 6D 61 6C 6C 2C 4A
+00000020  6F 75 72 6E 61 6C 5F 46 54 45 2C 43 65 6E 74 65
+00000030  72 52 17 00 00 00 00
+## packet 1: FirstTimeEventBase (opcode bytes 6D00), 8 bytes
+00000000  6D 00 02 17 00 00 00 01
+## packet 2: FirstTimeEventBase (opcode bytes 6D00), 55 bytes
+00000000  6D 00 05 0E 00 00 00 53 68 6F 77 48 65 6C 70 57
+00000010  69 6E 64 6F 77 19 00 00 00 53 6D 61 6C 6C 2C 4A
+00000020  6F 75 72 6E 61 6C 5F 46 54 45 2C 43 65 6E 74 65
+00000030  72 52 17 00 00 00 00

@@ -1,14 +1,11 @@
 using LandmarkEmulator.Internal;
 using LandmarkEmulator.Internal.Environment;
-using System;
-using System.Collections.Generic;
-using System.IO;
 
-namespace LandmarkEmulator.WorldServer.Game.Terrain
+namespace LandmarkEmulator.EnvServer.Terrain
 {
     /// <summary>
     /// A coarse solidity grid of the edited voxels in a box (OPEN-LEADS L133, trace/0695/agent-leads4.md B1): what the
-    /// creature navigation (Game/Pathing) lays over its walkable columns on a build site, so story creatures walk around
+    /// creature navigation (Game/World/Pathing) lays over its walkable columns on a build site, so story creatures walk around
     /// player walls and through their doorways, and (optionally) what players dug into a Chaos Cavern outpost.
     /// <para>
     /// <b>Evidence.</b> Live creatures pathed around player builds: 2016 players saw NPCs walk along the outer walls to
@@ -18,7 +15,7 @@ namespace LandmarkEmulator.WorldServer.Game.Terrain
     /// OPEN-LEADS L132), so this grid is ours [I mechanism].
     /// </para>
     /// <para>
-    /// <b>The rule</b> is Sight.AddRuin's (Game/Sight.cs) for the ruin templates: a block is <i>written</i> when any of its
+    /// <b>The rule</b> is Sight.AddRuin's (Game/Sessions/Sight.cs) for the ruin templates: a block is <i>written</i> when any of its
     /// voxels is stored (flag bit 0, a material override) and <i>solid</i> when at least half of its written voxels have a
     /// material other than 0 / InteriorAir. The blocks are 3 × 1 × 3 voxels (1.2 m across, one navigation column, and one
     /// voxel = 0.4 m tall), not the ruins' 3 × 3 × 3: a ruin writes its doorways' air, a player's doorway is just unwritten

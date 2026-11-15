@@ -1,0 +1,6 @@
+# Dev command clock (usage: clock): per line '> line: replies, A <packets to the admin> B <packets to the other player> | thrown | other log levels | closed', then replies, the dev commands' log lines and the packets (DevCommandGoldenTests).
+> clock: replies 0, A 1, B 1
+  log I World clock 00:00:00, 8× real time.
+  log I Dev command run for 2 player(s): clock
+  A 69005A8608000000000001000000070000006D65737361676524000000576F726C6420636C6F636B2030303A30303A30302C2038C397207265616C2074696D652E000000000000000000000000
+  B 69005A8608000000000001000000070000006D65737361676524000000576F726C6420636C6F636B2030303A30303A30302C2038C397207265616C2074696D652E000000000000000000000000

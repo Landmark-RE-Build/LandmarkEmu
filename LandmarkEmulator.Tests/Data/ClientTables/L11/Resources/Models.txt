@@ -1,0 +1,12 @@
+#*ID^MODEL_FILE_NAME^RACE_ID^SCALE^DESCRIPTION^GENDER^AGE^DESCRIPTOR^MATERIAL_TYPE^WATER_DISPLACEMENT^TELEPORT_EFFECT_ID^CAMERA_DISTANCE^CAMERA_ANGLE^IS_VALID_FOR_PC^PATH_BLOCK_RADIUS^PATH_BLOCK_OFFSET_X^PATH_BLOCK_OFFSET_Y^PATH_BLOCK_OFFSET_Z^
+20^Biome_Synthetic_Trees_Pine01.adr^0^1^made up^0^0^0^0^0^0^0^0^1^2^0^0^0^
+21^Biome_Generic_Plants_Synthetic01.adr^0^1^made up^0^0^0^0^0^0^0^0^1^0^0^0^0^
+# a comment line
+
+22
+x^Synthetic_BadId.adr^0^1^made up^0^0^0^0^0^0^0^0^1^0^0^0^0^
+-1^Synthetic_Negative.adr^0^1^made up^0^0^0^0^0^0^0^0^1^0^0^0^0^
+ 23 ^Synthetic_Spaced.adr^0^1
+24^^0^1^made up^0^0^0^0^0^0^0^0^1^0^0^0^0^
+20^Biome_Synthetic_Trees_Fir02.adr^0^1^made up^0^0^0^0^0^0^0^0^1^0^0^0^0^
+25^Synthetic_NoTrail.adr

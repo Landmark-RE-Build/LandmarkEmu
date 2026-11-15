@@ -1,10 +1,3 @@
-using System;
-using System.Collections.Generic;
-using System.IO;
-using LandmarkEmulator.Shared.Network;
-using LandmarkEmulator.WorldServer.Network.Message.Model;
-using Xunit;
-
 namespace LandmarkEmulator.Tests.Packets
 {
     /// <summary>
@@ -16,19 +9,14 @@ namespace LandmarkEmulator.Tests.Packets
     {
         private static SendSelfToClient ReadCapture(out byte[] body)
         {
-            byte[] file = File.ReadAllBytes(Path.Combine(AppContext.BaseDirectory, "Resources", "PacketDumps", "SendSelf.bin"));
+            byte[] file = File.ReadAllBytes(PacketDumps.PathOf("SendSelf.bin"));
             body = file[2..];   // the u16 opcode first
             var message = new SendSelfToClient();
-            message.ReadCapture(new GamePacketReader(body));
+            message.Read(new GamePacketReader(body));
             return message;
         }
 
-        private static byte[] Write(Action<GamePacketWriter> write)
-        {
-            var bytes = new List<byte>();
-            write(new GamePacketWriter(bytes));
-            return bytes.ToArray();
-        }
+        private static byte[] Write(Action<GamePacketWriter> write) => GamePacketWriter.Build(write);
 
         private static bool Contains(byte[] haystack, byte[] needle)
         {

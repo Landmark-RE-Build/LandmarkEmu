@@ -1,0 +1,7 @@
+# LandmarkEmulator.WorldServer.Game.Items.Consumables.veinSeers: the hard-coded table as recorded (Support/DefinitionsDump.cs explains the format)
+shape: list
+count: 2
+[
+  3704,
+  3257
+]

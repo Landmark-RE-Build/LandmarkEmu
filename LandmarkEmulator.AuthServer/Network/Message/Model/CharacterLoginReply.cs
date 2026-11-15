@@ -1,8 +1,4 @@
-﻿using LandmarkEmulator.AuthServer.Network.Message.Static;
-using LandmarkEmulator.Shared.Network;
-using LandmarkEmulator.Shared.Network.Message;
-
-namespace LandmarkEmulator.AuthServer.Network.Message.Model
+﻿namespace LandmarkEmulator.AuthServer.Network.Message.Model
 {
     [AuthMessage(AuthMessageOpcode.CharacterLoginReply, ProtocolVersion.LOGIN_ALL)]
     public class CharacterLoginReply : IWritable, IReadable

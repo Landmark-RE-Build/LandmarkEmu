@@ -1,0 +1,7 @@
+# LandmarkEmulator.WorldServer.Game.Production.Gathering.CharmedTools: the hard-coded table as recorded (Support/DefinitionsDump.cs explains the format)
+shape: list
+count: 2
+[
+  3254,
+  3260
+]

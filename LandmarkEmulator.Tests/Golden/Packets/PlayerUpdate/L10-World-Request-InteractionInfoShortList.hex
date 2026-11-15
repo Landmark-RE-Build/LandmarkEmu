@@ -1,0 +1,6 @@
+# PlayerUpdate 0x26 client request fed through the receive path: what the sender is sent (PlayerUpdateRequestGoldenTests).
+## packet 0: PlayerUpdateInteractionInfoReplyWire (opcode bytes 26006A000000), 51 bytes
+00000000  26 00 6A 00 00 00 01 00 00 00 02 0A 80 7D 00 00
+00000010  00 00 00 00 00 00 00 00 00 00 00 00 00 00 00 00
+00000020  00 00 00 00 00 00 00 00 00 00 00 00 80 BF 00 00
+00000030  80 BF 00

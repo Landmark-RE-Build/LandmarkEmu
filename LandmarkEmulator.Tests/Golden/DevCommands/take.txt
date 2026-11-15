@@ -1,0 +1,17 @@
+# Dev command take (usage: take <item> [count]): per line '> line: replies, A <packets to the admin> B <packets to the other player> | thrown | other log levels | closed', then replies, the dev commands' log lines and the packets (DevCommandGoldenTests).
+> take: replies 1, A 1, B 0
+  reply usage: take <item> [count]
+  log W Dev command (DevAlpha (golden)): usage: take <item> [count]
+  A 69005A8608000000000001000000070000006D6573736167651A00000075736167653A2074616B65203C6974656D3E205B636F756E745D000000000000000000000000
+> take 3253 1: replies 0, A 1, B 1 | thrown NullReferenceException x6 | log E4
+  log I DevAlpha: took 1 × item 3253, 0 left.
+  log I DevBravo: took 1 × item 3253, 0 left.
+  log I Dev command run for 2 player(s): take 3253 1
+  A 290004000100005000000000
+  B 290004000200005000000000
+> take 3253: replies 0, A 1, B 1 | thrown NullReferenceException x6 | log E4
+  log I DevAlpha: took 1 × item 3253, 0 left.
+  log I DevBravo: took 1 × item 3253, 0 left.
+  log I Dev command run for 2 player(s): take 3253
+  A 290004000100005000000000
+  B 290004000200005000000000

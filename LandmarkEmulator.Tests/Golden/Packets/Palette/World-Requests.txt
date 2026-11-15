@@ -1,0 +1,9 @@
+# What the sender is sent for each PaletteBase 0xF5 request case (PaletteGoldenTests).
+AddEntryOtherPalette: 0 packet(s)
+AddEntryTrailing: 0 packet(s)
+AddEntryShort: 0 packet(s)
+DeleteEntryOtherPalette: 0 packet(s)
+DeleteEntryShort: 0 packet(s)
+SlotUpdates: 0 packet(s)
+Create: 0 packet(s)
+UnknownSub: 0 packet(s)

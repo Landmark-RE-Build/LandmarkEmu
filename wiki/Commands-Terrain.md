@@ -15,7 +15,7 @@ Run from `dev_commands.txt` or the admin menu's *Any command* (see [Running dev 
 | `cellstats` | `cellstats [x y z]` | Console / admins | What the stored layers of the cell at the player (or a local point) hold. |
 | `clearcell` | `clearcell <hex cell id>` | Console / admins | Drop every override in one terrain cell on the player's landscape. |
 | `dig` | `dig [dx dy dz]` | Console / admins | A pick swing at an offset from the player (default 2 m ahead, 1 m down). |
-| `lodbuild` | `lodbuild` | Console / admins | Refreshes the coarse copies of the edits on the player's landscape now (Terrain.TerrainLod; normally automatic once edits have been quiet for 20 s). |
+| `lodbuild` | `lodbuild` | Console / admins | Refreshes the coarse copies of the edits on the player's landscape now (TerrainLod; normally automatic once edits have been quiet for 20 s). |
 | `matname` | `matname <n>` | Console / admins | VoxelMaterials rows with ID n and with ARRAY_INDEX n (name, item). |
 | `nearvein` | `nearvein [radius]` | Console / admins | The nearest ore veins (kind, nearest point, distance); "nearvein go" stands the player 2 m from the nearest one. |
 | `outpostrotate` | `outpostrotate [zone\|here] [count]` | Console / admins | One rotation of a landscape's outposts now, whatever OutpostRotationHours says: count outposts (default the configured share) get another ruin in their own cavern, in the background; outposts a player is near are skipped. Writes terrain edits and the landscape's outpost marker (back up server-data first). |

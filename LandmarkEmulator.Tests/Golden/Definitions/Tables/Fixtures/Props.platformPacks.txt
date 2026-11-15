@@ -1,0 +1,8 @@
+# LandmarkEmulator.WorldServer.Game.Fixtures.Props.platformPacks: the hard-coded table as recorded (Support/DefinitionsDump.cs explains the format)
+shape: list
+count: 3
+[
+  5,
+  6,
+  8
+]

@@ -5,7 +5,7 @@ SendSelfToClient carries an admin-player bool (`IsAdminMaybe` in the server's Se
 0.695 client), and the client checks "admin client OR admin player" before each command. The server sets it for rows in
 the auth database table `admin` (global across worlds) and for any bootstrap entries in WorldServer.json `Admins` /
 `AdminList` (Docker: `ADMIN_ACCOUNT`, `ADMIN_2`, `ADMIN_3` in `.env` → `Admins__0..2`, and `ADMINS`, comma separated →
-`AdminList`; see docker.md). An admin also gets the `/admin` web menu (`Game/Admin.cs`).
+`AdminList`; see docker.md). An admin also gets the `/admin` web menu (`Game/Operations/Admin.cs`).
 
 **Day-to-day management is SQL** on `lmemu_auth.admin` (host port `DB_PORT`, default 3307). There is no in-game grant
 or revoke: an admin who could change the list from the game could make anyone an admin. `.env` remains an optional
@@ -46,7 +46,7 @@ ADMINS=account:Bob,character:Carol
 ```
 
 The commands arrive as subs of the Command family (opcode 0x1E, u16 sub) and are handled in
-`Game/AdminCommands.cs`, dispatched from `Network/Handlers/InteractionHandler.cs`. Every sub is gated again with
+`Game/Operations/AdminCommands.cs`, dispatched from `Network/Handlers/Core/CommandHandler.cs`. Every sub is gated again with
 `Admin.IsAdmin`: a non-admin's packet (only a modified client can send one) is refused and logged. The exact wire
 layouts, with the client functions they come from, are in `research/trace/0695/admin-commands-695.md`.
 
@@ -57,16 +57,16 @@ layouts, with the client functions they come from, are in `research/trace/0695/a
 | `/target name` (`/gm target`) | 0x4B5 | Looks the character up (online or not) and replies with the same sub `{u64 guid, string name}`; the client sets its "admin target", which `/goto`, `/profile` ... then use. `/target clear` is client-side |
 | `/hideme [on\|off]` | 0x458 | Hides the admin from every other player (removed from their view, no movement fan-out, not introduced to arrivals) until `/hideme off` |
 | `/run n` / `inc n` / `dec n` / `default` | 0x4D8 | Sets the admin's movement-speed stat (cStatTypeMovementSpeed, default 12) to the metres/second the client sent and re-sends the calculated stats. `default` (and any n ≤ 0) arrives as 0.0 and removes the override; inc / dec are floored at 1.0 by the client |
-| `/servertime`, `/zonetime`: `hour h`, `pause`, `sync`, `warp n` | 0x429 | Moves, pauses / resumes or re-rates the world clock (`Game/WorldClock.cs`) and re-syncs everyone online |
+| `/servertime`, `/zonetime`: `hour h`, `pause`, `sync`, `warp n` | 0x429 | Moves, pauses / resumes or re-rates the world clock (`Game/World/WorldClock.cs`) and re-syncs everyone online |
 | `/clienttime set\|hour\|pause\|sync\|warp\|advance\|reverse` | 0x42A | Echoes the packet to the sender: the client applies it to its own clock (admin-gated receive handler, 7 modes: 1 set h m s, 2 hour f, 3 pause toggle, 4 sync = rate 8.0, 5 warp rate, 6 / 7 advance / reverse f hours). Unknown modes and NaN values are refused; after `sync` the server also sends the world clock (GameTimeSync). Any change lasts until the client's next time sync |
-| Admin monitor requests: PathingDataMonitorUpdate, ZonePlayerCount, StorybricksRequestDiagnostics | 0x4A9, 0x4CC, 0x4FC | Logged (once a minute per admin and kind). The retail client never sends them, and none of their replies has a reader, so none is sent (`Game/AdminCommands.Monitor.cs`) |
-| DebugPathQueryRequest (build tool "PathFindVisualize": two clicks) | 0x4A7 | Runs the server's creature pathing (`Game/Pathing.cs`) between the two points and answers in chat: the straight-line verdict, reached / partial / none, waypoints, walked length, nodes. The tool has no palette entry or key in retail; dev command `pathquery dx dy dz` sends the same request |
+| Admin monitor requests: PathingDataMonitorUpdate, ZonePlayerCount, StorybricksRequestDiagnostics | 0x4A9, 0x4CC, 0x4FC | Logged (once a minute per admin and kind). The retail client never sends them, and none of their replies has a reader, so none is sent (`Game/Operations/AdminCommands.Monitor.cs`) |
+| DebugPathQueryRequest (build tool "PathFindVisualize": two clicks) | 0x4A7 | Runs the server's creature pathing (`Game/World/Pathing.cs`) between the two points and answers in chat: the straight-line verdict, reached / partial / none, waypoints, walked length, nodes. The tool has no palette entry or key in retail; dev command `pathquery dx dy dz` sends the same request |
 | `/prop id` | 0x4EA | Places a free prop at the transform the client computed (ground under the crosshair, facing the camera), owned by the admin, saved and shown to the landscape |
 | `/prop reset_zone_and_wipe_db_forever_with_no_undo` | 0x4ED | Refused; logged with who tried |
 | `/friend forceadd target [source]`, `/friend remove target [source]` | 0x4CF, 0x4D0 | Adds (without a request) / removes the target on the source's friends list (the admin's when no source; any character, online or not). Done where the friends lists live: the social service when `SOCIAL_ADDRESS` is set, else the world itself. The source sees the same list change as a normal add / remove; the admin gets one line with the real outcome (added, removed, not on the list, already listed, no such character, list full, service unavailable) |
-| `/setmodel id` | 0x4F0 | Shows the admin (or the admin target) as that Models.txt model to everyone on the landscape (PlayerUpdate UpdateTemporaryAppearance 0x26 / 9; `Game/TemporaryAppearance.cs`); later arrivals see it too, until `/setmodel 0`, the player's own RemoveTemporaryAppearance, or a relog |
+| `/setmodel id` | 0x4F0 | Shows the admin (or the admin target) as that Models.txt model to everyone on the landscape (PlayerUpdate UpdateTemporaryAppearance 0x26 / 9; `Game/Characters/TemporaryAppearance.cs`); later arrivals see it too, until `/setmodel 0`, the player's own RemoveTemporaryAppearance, or a relog |
 | `/vehicle`, `/ammo`, `/weaponset`, `/placedeffect`, free-fly hide, `/profile ...` | 0x49C, 0x499, 0x4EE, 0x4EF, 0x4F1, 0x3EC | Decoded and logged with their fields; the matching systems (vehicles, ammo, weapon sets, placed effects, job profiles) are not built |
-| `/location x y z [heading]`, teleport-to-camera, the world map's admin teleport | 0x51 (0x52 with a new heading) | The client freezes the player until a TeleportToLocation answers; the server moves an admin to the exact point (`Game/TeleportRequests.cs`, which also serves the Escape menu's Evac to Safety for everyone) |
+| `/location x y z [heading]`, teleport-to-camera, the world map's admin teleport | 0x51 (0x52 with a new heading) | The client freezes the player until a TeleportToLocation answers; the server moves an admin to the exact point (`Game/World/TeleportRequests.cs`, which also serves the Escape menu's Evac to Safety for everyone) |
 
 Client-side admin extras that need no server reply: `/loc` (printing the position), `/clear resource`, Demo mode, the
 render tweaks (radius, fog, foreground scale, shadow quality, near/far).
@@ -76,7 +76,7 @@ refused ones at Warn.
 
 ## Admin menu (/admin)
 
-The in-game `/admin` page (`Game/Admin.cs`) runs the same dev commands as `dev_commands.txt` for the selected target
+The in-game `/admin` page (`Game/Operations/Admin.cs`) runs the same dev commands as `dev_commands.txt` for the selected target
 (Me, Everyone, or an online player). The page is ES5-only (the client's browser is old).
 
 - **Give item:** type an item definition id, or search by name / `#id` and optional category (`POST /api/admin/items`,
@@ -99,11 +99,11 @@ Other admin pages from the same login: **Server monitor** (`/admin/monitor`) and
   FUN_142c17410, handler FUN_142cd9130). The client shows "System Broadcast: <text>" as on-screen text and a chat line;
   `broadcast from <Name> <text>` shows "Broadcast from <Name>: <text>", `broadcast raw <text>` the text alone. The
   client's format keys (SystemBroadcastFormat …) are not in its CodeStringMappings.txt, so it always uses these
-  built-in fallbacks (`Game/Broadcasts.cs`). Live had no in-game sender for it; `ShutdownBroadcasts`
+  built-in fallbacks (`Game/Operations/Broadcasts.cs`). Live had no in-game sender for it; `ShutdownBroadcasts`
   (`SHUTDOWN_BROADCASTS`, default false) also mirrors every shutdown / restart warning as a System Broadcast.
 - **Kick** (`@Name kick [seconds] [reason]`, `@Name kick cancel`; the menu's Moderation row for the selected player): a
   countdown with warnings at the start and at 300 / 120 / 60 / 30 / 10 / 5 s, then PacketClientKickedFromServer 0x53
-  `{string}` (a message box) and the connection closes 1.5 s later (`Game/Kicks.cs`). Each warning is a readable chat
+  `{string}` (a message box) and the connection closes 1.5 s later (`Game/Operations/Kicks.cs`). Each warning is a readable chat
   line plus the client's PacketClientPendingKickFromServer 0x65 `{string message, u32 seconds}` (reader FUN_142c4a0d0;
   setting `PendingKickPacket` / `PENDING_KICK_PACKET`, default true): it turns the client's sound back to full, but its
   own text key (KickedFromServerTimedMessage) is missing from the retail clients, so its red line is empty. A bare
@@ -115,7 +115,7 @@ The live client has an admin performance monitor (Alt+F) with pages fed by the s
 stats, 24 gateway, 28 procedural data, 29 instanced games, 32 pathing, 33 Environment Server. The retail client can't
 select a page (nothing in 0.589 or 0.695 calls the page setter; research/trace/0695/OPEN-LEADS.md L3), and only
 pages 28 and 29 have readers for a server reply (L4). So the data is shown on a web page of the world instead, and the
-two replies the client can read are still sent the way the client reads them (`Game/AdminMonitor.cs`; client trace in
+two replies the client can read are still sent the way the client reads them (`Game/Operations/AdminMonitor.cs`; client trace in
 `research/trace/architecture/admin-pages.md`).
 
 **Web page.** `/admin/monitor` on the world's web server (WorldServer.json `WebPagesPort`, default 19001),
@@ -156,7 +156,7 @@ entities whose ids are in the two row tables, so every id sent gets a row.
 ## Admin web login
 
 The admin pages (`/admin`, `/admin/monitor`, `/admin/settings`) and their requests (`/api/admin/...`) are signed in with
-a cookie, not with the URL (`Game/AdminSessions.cs`, `WebPages.AdminRequest`):
+a cookie, not with the URL (`Game/Operations/AdminSessions.cs`, `WebPages.AdminRequest`):
 
 1. The in-game `/admin` command opens `/admin?t=<the admin's Showcase token>` in the game's browser.
 2. The world checks that the token is an online admin's, starts an admin web session (64 random hex digits) and answers
@@ -178,7 +178,7 @@ The game's browser must keep cookies for the admin pages to work (a page opened 
 ## Settings page (/admin/settings)
 
 Every world setting on one page, grouped as in `.env.example`, with toggles, number boxes and drop-downs instead of
-editing `.env` (`Game/ServerSettings.cs`, `ServerSettings.Table.cs`, `ServerSettings.Docs.cs`, `ServerSettingsPage.cs`).
+editing `.env` (`Game/Operations/ServerSettings.cs`, `ServerSettings.Table.cs`, `ServerSettings.Docs.cs`, `ServerSettingsPage.cs`).
 
 **Opening it.** In game, as an admin: type `/admin`, then press **Server settings**. (Directly: `/admin/settings` on the
 world's web server once signed in, see "Admin web login".)

@@ -1,0 +1,3 @@
+# ItemDefinitionManager.RelogTag after Load, per zone server id
+zone server 1: R0012BAD8E63
+zone server 93: R05D2BAD8E63

@@ -1,9 +1,4 @@
-﻿using System;
-using LandmarkEmulator.Database.Auth;
-using Microsoft.EntityFrameworkCore.Infrastructure;
-using Microsoft.EntityFrameworkCore.Migrations;
-
-#nullable disable
+﻿#nullable disable
 
 namespace LandmarkEmulator.Database.Auth.Migrations
 {

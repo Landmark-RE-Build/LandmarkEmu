@@ -1,0 +1,4 @@
+# Zone handler and message table of the world server, one file per family: key (family, sub, direction) | legacy opcode | handler or message | attribute | declaring member (HandlerTableGoldenTests).
+UpdatePropInteractionState 0xFD ToServer | - | handler ZoneMessageHandler() | LandmarkEmulator.WorldServer.Network.Handlers.UpdatePropInteractionStateHandler.Change(WorldSession, UpdatePropInteractionStateRequest)
+UpdatePropInteractionState 0xFD ToServer | - | message ZoneMessage(Direction=ToServer, Family=UpdatePropInteractionState) | UpdatePropInteractionStateRequest : IReadable, IWritable
+UpdatePropInteractionState 0xFD ToClient | - | message ZoneMessage(Direction=ToClient, Family=UpdatePropInteractionState) | UpdatePropInteractionState : IReadable, IWritable

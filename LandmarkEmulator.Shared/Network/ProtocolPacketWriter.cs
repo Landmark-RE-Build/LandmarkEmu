@@ -1,10 +1,4 @@
-﻿using NLog;
-using System;
-using System.Buffers.Binary;
-using System.Collections.Generic;
-using System.Text;
-
-namespace LandmarkEmulator.Shared.Network
+﻿namespace LandmarkEmulator.Shared.Network
 {
     public class ProtocolPacketWriter
     {
@@ -27,15 +21,9 @@ namespace LandmarkEmulator.Shared.Network
             currentBytePosition = 0;
         }
 
-        public void Write(byte value)
-        {
-            stream.Add(value);
-        }
+        public void Write(byte value) => stream.Add(value);
 
-        public void Write(bool value)
-        {
-            Write(Convert.ToByte(value));
-        }
+        public void Write(bool value) => Write(Convert.ToByte(value));
 
         public void Write(ushort value)
         {

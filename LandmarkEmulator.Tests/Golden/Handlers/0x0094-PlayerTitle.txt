@@ -1,0 +1,6 @@
+# Zone handler and message table of the world server, one file per family: key (family, sub, direction) | legacy opcode | handler or message | attribute | declaring member (HandlerTableGoldenTests).
+PlayerTitle 0x94 | - | handler ZoneSubFallback() | LandmarkEmulator.WorldServer.Network.Handlers.PlayerTitleHandler.Other(WorldSession, SubMessage)
+PlayerTitle 0x94 | - | message ZoneFamily(Family=PlayerTitle) | PlayerTitleHandler
+PlayerTitle 0x94 sub 0x1 ToClient | - | message ZoneMessage(Direction=ToClient, Family=PlayerTitle, Sub=1) | PlayerTitleAdd : IReadable, IWritable
+PlayerTitle 0x94 sub 0x4 ToServer | - | handler ZoneMessageHandler() | LandmarkEmulator.WorldServer.Network.Handlers.PlayerTitleHandler.RequestSelect(WorldSession, PlayerTitleRequestSelect)
+PlayerTitle 0x94 sub 0x4 ToServer | - | message ZoneMessage(Direction=ToServer, Family=PlayerTitle, Sub=4) | PlayerTitleRequestSelect : IReadable, IWritable

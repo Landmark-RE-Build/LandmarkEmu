@@ -1,15 +1,3 @@
-using LandmarkEmulator.Database.Character.Model;
-using LandmarkEmulator.Tests.Support;
-using LandmarkEmulator.WorldServer.Game;
-using LandmarkEmulator.WorldServer.Game.Combat;
-using System;
-using System.Collections;
-using System.Collections.Generic;
-using System.Linq;
-using System.Numerics;
-using System.Reflection;
-using Xunit;
-
 namespace LandmarkEmulator.Tests.Rules
 {
     /// <summary>
@@ -107,7 +95,7 @@ namespace LandmarkEmulator.Tests.Rules
 
         // ---- Build-site boxes ---------------------------------------------------------------------------------------------
 
-        private static readonly (double X, double Y, double Z) Origin = LandmarkEmulator.WorldServer.Game.Terrain.TerrainStore.ZoneOrigin;
+        private static readonly (double X, double Y, double Z) Origin = TerrainStore.ZoneOrigin;
 
         private static ClaimModel Site(ulong id, uint zone, Vector3 minLocal, Vector3 maxLocal) => new()
         {

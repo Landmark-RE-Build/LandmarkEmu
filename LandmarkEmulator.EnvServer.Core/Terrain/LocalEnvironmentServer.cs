@@ -1,9 +1,4 @@
-﻿using System;
-using System.Collections.Generic;
-using System.Linq;
-using System.Numerics;
-
-namespace LandmarkEmulator.WorldServer.Game.Terrain
+﻿namespace LandmarkEmulator.EnvServer.Terrain
 {
     /// <summary>
     /// The Environment Server inside the world process: today's terrain code (<see cref="TerrainEdits"/>,

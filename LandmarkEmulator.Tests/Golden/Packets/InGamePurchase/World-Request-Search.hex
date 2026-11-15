@@ -1,0 +1,4 @@
+# InGamePurchaseBase 0x45 fed through the receive path, in-process commerce (InGamePurchaseGoldenTests).
+## packet 0: InGamePurchaseBase (opcode bytes 4500), 32 bytes
+00000000  45 00 3F 00 0C 00 00 00 63 61 73 74 6C 65 20 74
+00000010  6F 77 65 72 00 00 00 00 00 00 00 00 00 00 00 00

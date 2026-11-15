@@ -1,0 +1,60 @@
+# Sub sweep of family 0x00EA  (u16 sub-opcode, width from: enum): per case 'sub body: A <packets to the sender> B <packets to the observer> | unanswered | thrown | log levels | closed', then the packets (SubSweepGoldenTests).
+- base-only: A 0 B 0 | unanswered "raw 0x00EA" 0xFFFFFFFFFFFFFFFF x1 | log W1
+0x0001 empty: A 0 B 0 | log W1
+0x0001 zero1: A 0 B 0 | log W1
+0x0001 zero2: A 0 B 0 | log W1
+0x0001 zero4: A 0 B 0 | log W1
+0x0001 zero7: A 0 B 0 | log W1
+0x0001 zero64: A 0 B 0 | log W1
+0x0001 ff64: A 0 B 0 | log W1
+0x0002 empty: A 0 B 0 | log W1
+0x0002 zero1: A 0 B 0 | log W1
+0x0002 zero2: A 0 B 0 | thrown ArgumentException x1 | log D1 W1
+0x0002 zero4: A 0 B 0 | thrown ArgumentException x1 | log D1 W1
+0x0002 zero7: A 0 B 0 | thrown ArgumentException x1 | log D1 W1
+0x0002 zero64: A 0 B 0 | thrown ArgumentException x1 | log D1 W1
+0x0002 ff64: A 0 B 0 | log W1
+0x0003 empty: A 0 B 0 | log W1
+0x0003 zero1: A 0 B 0 | log W1
+0x0003 zero2: A 0 B 0 | thrown ArgumentException x1 | log D1 W1
+0x0003 zero4: A 0 B 0 | thrown ArgumentException x1 | log D1 W1
+0x0003 zero7: A 0 B 0 | thrown ArgumentException x1 | log D1 W1
+0x0003 zero64: A 1 B 0 | log D1 W1
+  A EA000600000000000000000000000000000000000000000001000000
+0x0003 ff64: A 0 B 0 | log W1
+0x0004 empty: A 0 B 0 | log W1
+0x0004 zero1: A 0 B 0 | log W1
+0x0004 zero2: A 0 B 0 | thrown ArgumentException x1 | log D1 W1
+0x0004 zero4: A 0 B 0 | thrown ArgumentException x1 | log D1 W1
+0x0004 zero7: A 0 B 0 | thrown ArgumentException x1 | log D1 W1
+0x0004 zero64: A 1 B 0 | log D1 W1
+  A EA000600000000000000000000000000000000000000000001000000
+0x0004 ff64: A 0 B 0 | log W1
+0x0005 empty: A 0 B 0 | log W1
+0x0005 zero1: A 0 B 0 | log W1
+0x0005 zero2: A 0 B 0 | log W1
+0x0005 zero4: A 0 B 0 | log W1
+0x0005 zero7: A 0 B 0 | log W1
+0x0005 zero64: A 0 B 0 | log W1
+0x0005 ff64: A 0 B 0 | log W1
+0x0006 empty: A 0 B 0 | log W1
+0x0006 zero1: A 0 B 0 | log W1
+0x0006 zero2: A 0 B 0 | log W1
+0x0006 zero4: A 0 B 0 | log W1
+0x0006 zero7: A 0 B 0 | log W1
+0x0006 zero64: A 0 B 0 | log W1
+0x0006 ff64: A 0 B 0 | log W1
+0x0007 empty: A 0 B 0 | log W1
+0x0007 zero1: A 0 B 0 | log W1
+0x0007 zero2: A 0 B 0 | thrown ArgumentException x1 | log D1 W1
+0x0007 zero4: A 0 B 0 | thrown ArgumentException x1 | log D1 W1
+0x0007 zero7: A 0 B 0 | thrown ArgumentException x1 | log D1 W1
+0x0007 zero64: A 0 B 0 | thrown ArgumentException x1 | log D1 W1
+0x0007 ff64: A 0 B 0 | log W1
+0x0008 empty: A 0 B 0 | log W1
+0x0008 zero1: A 0 B 0 | log W1
+0x0008 zero2: A 0 B 0 | log W1
+0x0008 zero4: A 0 B 0 | log W1
+0x0008 zero7: A 0 B 0 | log W1
+0x0008 zero64: A 0 B 0 | log W1
+0x0008 ff64: A 0 B 0 | log W1

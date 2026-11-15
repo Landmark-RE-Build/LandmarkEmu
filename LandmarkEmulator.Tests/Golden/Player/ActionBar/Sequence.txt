@@ -1,0 +1,22 @@
+# Bravo's action bar changes (Rules/PlayerGoldenTests.cs): call, result, replies, the server's copy.
+after login
+  copy: 0/0=1:F1CC6
+SetActionSlot(0, 1, item, pick) -> done
+  ActionManagerBase 9A00050000000001000000020000000600005000000000
+  copy: 0/0=1:F1CC6 0/1=2:50000006
+SetActionSlot(0, 2, definition, stone) -> done
+  ActionManagerBase 9A0005000000000200000001000000C71C0F0000000000
+  copy: 0/0=1:F1CC6 0/1=2:50000006 0/2=1:F1CC7
+SetActionSlot(5, 0, empty) (no such bar) -> done
+  copy: 0/0=1:F1CC6 0/1=2:50000006 0/2=1:F1CC7
+SetActionSlot(0, 4, item, not owned) -> done
+  copy: 0/0=1:F1CC6 0/1=2:50000006 0/2=1:F1CC7
+PlaceOnActionBar(pick) -> True
+  copy: 0/0=1:F1CC6 0/1=2:50000006 0/2=1:F1CC7
+PlaceOnActionBar(stone) -> True
+  ActionManagerBase 9A00050000000003000000020000000500005000000000
+  copy: 0/0=1:F1CC6 0/1=2:50000006 0/2=1:F1CC7 0/3=2:50000005
+ForgetActionSlots(0, 1) -> done
+  copy: 0/0=1:F1CC6 0/2=1:F1CC7 0/3=2:50000005
+ForgetActionSlots() -> done
+  copy: 0/0=1:F1CC6

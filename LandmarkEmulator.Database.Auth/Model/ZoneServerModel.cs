@@ -1,6 +1,4 @@
-﻿using System;
-
-namespace LandmarkEmulator.Database.Auth.Model
+﻿namespace LandmarkEmulator.Database.Auth.Model
 {
     public class ZoneServerModel
     {

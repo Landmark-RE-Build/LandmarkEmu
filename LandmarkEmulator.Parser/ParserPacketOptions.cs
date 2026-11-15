@@ -1,5 +1,4 @@
-﻿using LandmarkEmulator.Shared.Network.Message;
-using static LandmarkEmulator.Parser.Parser;
+﻿using static LandmarkEmulator.Parser.Parser;
 
 namespace LandmarkEmulator.Parser
 {

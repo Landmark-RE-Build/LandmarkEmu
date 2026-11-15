@@ -1,0 +1,7 @@
+# Dev command mailpacket (usage: mailpacket <sub hex> [body hex]): per line '> line: replies, A <packets to the admin> B <packets to the other player> | thrown | other log levels | closed', then replies, the dev commands' log lines and the packets (DevCommandGoldenTests).
+> mailpacket: replies 1, A 1, B 0
+  reply usage: mailpacket <sub hex> [body hex]
+  log W Dev command (DevAlpha (golden)): usage: mailpacket <sub hex> [body hex]
+  A 69005A8608000000000001000000070000006D6573736167652600000075736167653A206D61696C7061636B6574203C737562206865783E205B626F6479206865785D000000000000000000000000
+> mailpacket 1 00000000: replies 0, A 0, B 0 | thrown ArgumentException x2 | log W2
+  log I Dev command run for 2 player(s): mailpacket 1 00000000

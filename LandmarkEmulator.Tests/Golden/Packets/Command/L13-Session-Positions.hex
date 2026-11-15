@@ -1,0 +1,13 @@
+# RequestPlayerPositions 0x24 answered with RequestPlayerPositionsReply 0x25: a full body, trailing bytes, two short bodies (CommandGoldenTests).
+## packet 0: CommandBase (opcode bytes 1E00), 18 bytes
+00000000  1E 00 25 00 AA 00 13 7E 00 00 00 00 01 01 00 00
+00000010  00 00
+## packet 1: CommandBase (opcode bytes 1E00), 18 bytes
+00000000  1E 00 25 00 AB 00 13 7E 00 00 00 00 00 01 00 00
+00000010  00 00
+## packet 2: CommandBase (opcode bytes 1E00), 18 bytes
+00000000  1E 00 25 00 AC 00 13 7E 00 00 00 00 00 01 00 00
+00000010  00 00
+## packet 3: CommandBase (opcode bytes 1E00), 18 bytes
+00000000  1E 00 25 00 01 00 13 7E 00 00 00 00 01 01 00 00
+00000010  00 00

@@ -1,7 +1,3 @@
-using LandmarkEmulator.Database.Social;
-using Microsoft.EntityFrameworkCore.Infrastructure;
-using Microsoft.EntityFrameworkCore.Migrations;
-
 #nullable disable
 
 namespace LandmarkEmulator.Database.Social.Migrations

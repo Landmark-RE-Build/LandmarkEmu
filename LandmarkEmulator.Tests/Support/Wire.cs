@@ -1,29 +1,11 @@
-using LandmarkEmulator.Shared.Network;
-using LandmarkEmulator.Shared.Network.Message;
-using System;
-using System.Collections.Generic;
-using System.Globalization;
-using System.Linq;
-using System.Text;
-
 namespace LandmarkEmulator.Tests.Support
 {
     /// <summary>Byte helpers: write a model, read one back, and build expected layouts field by field.</summary>
     public static class Wire
     {
-        public static byte[] Write(IWritable message)
-        {
-            var data = new List<byte>();
-            message.Write(new GamePacketWriter(data));
-            return data.ToArray();
-        }
+        public static byte[] Write(IWritable message) => GamePacketWriter.Build(message.Write);
 
-        public static byte[] Write(Action<GamePacketWriter> write)
-        {
-            var data = new List<byte>();
-            write(new GamePacketWriter(data));
-            return data.ToArray();
-        }
+        public static byte[] Write(Action<GamePacketWriter> write) => GamePacketWriter.Build(write);
 
         /// <summary>Reads <paramref name="data"/> into a new <typeparamref name="T"/>; returns it and the bytes left.</summary>
         public static (T Message, uint Left) Read<T>(byte[] data) where T : IReadable, new()

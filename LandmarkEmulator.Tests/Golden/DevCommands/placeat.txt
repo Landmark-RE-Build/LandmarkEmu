@@ -1,0 +1,13 @@
+# Dev command placeat (usage: placeat <x> <y> <z> [yaw] | placeat here [yaw]): per line '> line: replies, A <packets to the admin> B <packets to the other player> | thrown | other log levels | closed', then replies, the dev commands' log lines and the packets (DevCommandGoldenTests).
+> placeat: replies 1, A 1, B 0
+  reply usage: placeat <x> <y> <z> [yaw] | placeat here [yaw]
+  log W Dev command (DevAlpha (golden)): usage: placeat <x> <y> <z> [yaw] | placeat here [yaw]
+  A 69005A8608000000000001000000070000006D6573736167653500000075736167653A20706C6163656174203C783E203C793E203C7A3E205B7961775D207C20706C61636561742068657265205B7961775D000000000000000000000000
+> placeat here 90: replies 0, A 0, B 0
+  log I placeat: DevAlpha has no pending placement.
+  log I placeat: DevBravo has no pending placement.
+  log I Dev command run for 2 player(s): placeat here 90
+> placeat 1 2 3: replies 0, A 0, B 0
+  log I placeat: DevAlpha has no pending placement.
+  log I placeat: DevBravo has no pending placement.
+  log I Dev command run for 2 player(s): placeat 1 2 3

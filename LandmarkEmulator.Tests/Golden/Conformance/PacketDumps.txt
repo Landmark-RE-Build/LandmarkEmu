@@ -1,0 +1,19 @@
+# The parser's conformance report of LandmarkEmulator.Tests/Data/PacketDumps: every dump decoded, written again by its model and compared (ConformanceGoldenTests).
+== Summary (direction | opcode | model | outcome | packets)
+S>C | AchievementBase (0x00009200) | AchievementInitialize | match | 1
+S>C | CommandBase (0x00001E00) | CommandItemDefinitions | match | 1
+S>C | PropBase (0x0000ED00) | PropListReply | match | 1
+S>C | ReferenceDataItemCategoryDefinitions (0x2F000200) | ReferenceDataItemCategoryDefinitions | match | 1
+S>C | ReferenceDataProfileDefinitions (0x2F000300) | ReferenceDataProfileDefinitions | match | 1
+S>C | SendSelfToClient (0x00000F00) | SendSelfToClient | match | 1
+S>C | TerrainCellModifiedCellManifest (0xEC000A00) | TerrainCellModifiedCellManifest | match | 1
+S>C | unknown (17 91 06 20) | - | unknown opcode | 1
+== Not reproduced (direction | opcode | model | outcome | source | detail)
+S>C | unknown (17 91 06 20) | - | unknown opcode | PropTints.bin | -
+== Totals
+match: 7
+mismatch: 0
+read failed: 0
+write failed: 0
+no model: 0
+unknown opcode: 1

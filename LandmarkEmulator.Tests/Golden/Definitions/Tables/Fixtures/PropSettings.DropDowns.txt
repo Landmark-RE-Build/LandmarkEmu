@@ -1,0 +1,16 @@
+# LandmarkEmulator.WorldServer.Game.Fixtures.PropSettings.DropDowns: the hard-coded table as recorded (Support/DefinitionsDump.cs explains the format)
+shape: dictionary, key: String, comparer: default
+count: 11
+{
+  "npc_mood_setting": [{"Text":559168,"Value":219},{"Text":559169,"Value":218},{"Text":559170,"Value":220},{"Text":576538,"Value":221}],
+  "npc_stance_selection": [{"Text":559173,"Value":246},{"Text":571883,"Value":250},{"Text":576539,"Value":224},{"Text":576540,"Value":480},{"Text":576610,"Value":351},{"Text":576541,"Value":248},{"Text":576542,"Value":251},{"Text":576543,"Value":223}],
+  "npc_emote_setting": [{"Text":576547,"Value":455},{"Text":576544,"Value":228},{"Text":576545,"Value":229},{"Text":576546,"Value":230},{"Text":576550,"Value":232},{"Text":576551,"Value":449},{"Text":576552,"Value":231},{"Text":576553,"Value":240},{"Text":576554,"Value":451},{"Text":576555,"Value":233},{"Text":576556,"Value":234},{"Text":576557,"Value":817},{"Text":576558,"Value":237},{"Text":576559,"Value":235},{"Text":576560,"Value":244},{"Text":576561,"Value":245},{"Text":576562,"Value":238},{"Text":576563,"Value":222},{"Text":576564,"Value":239},{"Text":576565,"Value":452},{"Text":576566,"Value":456},{"Text":576567,"Value":241},{"Text":576569,"Value":252},{"Text":576570,"Value":253},{"Text":576571,"Value":242},{"Text":576572,"Value":217},{"Text":576573,"Value":453},{"Text":576574,"Value":454},{"Text":576575,"Value":450}],
+  "prop_text_display_type": [{"Text":576481,"Value":4},{"Text":576480,"Value":2},{"Text":576482,"Value":3},{"Text":577170,"Value":5}],
+  "prop_npc_spawner_faction_select": [{"Text":574215,"Value":0},{"Text":574216,"Value":1},{"Text":574217,"Value":2}],
+  "npc_spawner_ai_capability": [{"Text":577230,"Value":0},{"Text":577231,"Value":1},{"Text":577232,"Value":2}],
+  "npc_spawn_weapons_equipped": [{"Text":577235,"Value":352},{"Text":577236,"Value":353}],
+  "npc_weapon_visuals": [{"Text":577235,"Value":352},{"Text":577236,"Value":353}],
+  "if_gate_property": [{"Text":577622,"Value":0},{"Text":577623,"Value":1},{"Text":577624,"Value":2},{"Text":577589,"Value":3},{"Text":577709,"Value":4},{"Text":577714,"Value":5},{"Text":0,"Value":6},{"Text":0,"Value":7},{"Text":0,"Value":8}],
+  "if_gate_comparison": [{"Text":0,"Value":0},{"Text":0,"Value":1},{"Text":0,"Value":2},{"Text":0,"Value":3}],
+  "area_voxel_damage_permission": [{"Text":577551,"Value":0},{"Text":577552,"Value":1},{"Text":561915,"Value":2}]
+}

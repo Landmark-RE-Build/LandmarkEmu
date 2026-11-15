@@ -1,0 +1,5 @@
+# PlayerStudioRegistered 0xFE from the world: the static send and the in-process seam (CommerceSmallFamiliesGoldenTests).
+## packet 0: PlayerStudioRegistered (opcode bytes FE00), 3 bytes
+00000000  FE 00 01
+## packet 1: PlayerStudioRegistered (opcode bytes FE00), 3 bytes
+00000000  FE 00 01

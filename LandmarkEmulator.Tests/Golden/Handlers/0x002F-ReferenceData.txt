@@ -1,0 +1,6 @@
+# Zone handler and message table of the world server, one file per family: key (family, sub, direction) | legacy opcode | handler or message | attribute | declaring member (HandlerTableGoldenTests).
+ReferenceData 0x2F sub 0x1 | 0x2F000100 ReferenceDataItemClassDefinitions | message ZoneMessage() | ReferenceDataItemClassDefinitionsLegacyRead : IReadable
+ReferenceData 0x2F sub 0x1 ToClient | - | message ZoneMessage(Direction=ToClient, Family=ReferenceData, Sub=1) | ReferenceDataItemClassDefinitions : IReadable, IWritable
+ReferenceData 0x2F sub 0x2 | 0x2F000200 ReferenceDataItemCategoryDefinitions | message ZoneMessage() | ReferenceDataItemCategoryDefinitionsLegacyRead : IReadable
+ReferenceData 0x2F sub 0x2 ToClient | - | message ZoneMessage(Direction=ToClient, Family=ReferenceData, Sub=2) | ReferenceDataItemCategoryDefinitions : IReadable, IWritable
+ReferenceData 0x2F sub 0x3 ToClient | - | message ZoneMessage(Direction=ToClient, Family=ReferenceData, Sub=3) | ReferenceDataProfileDefinitions : IReadable, IWritable

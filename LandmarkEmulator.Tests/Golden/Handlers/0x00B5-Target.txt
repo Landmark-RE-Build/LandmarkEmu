@@ -1,0 +1,7 @@
+# Zone handler and message table of the world server, one file per family: key (family, sub, direction) | legacy opcode | handler or message | attribute | declaring member (HandlerTableGoldenTests).
+Target 0xB5 | - | handler ZoneSubFallback() | LandmarkEmulator.WorldServer.Network.Handlers.TargetHandler.Other(WorldSession, SubMessage)
+Target 0xB5 | - | message ZoneFamily(Family=Target) | TargetHandler
+Target 0xB5 sub 0x3 ToServer | - | handler ZoneMessageHandler() | LandmarkEmulator.WorldServer.Network.Handlers.TargetHandler.RequestRemoveTarget(WorldSession, TargetRequestRemoveTarget)
+Target 0xB5 sub 0x3 ToServer | - | message ZoneMessage(Direction=ToServer, Family=Target, Sub=3) | TargetRequestRemoveTarget : IReadable, IWritable
+Target 0xB5 sub 0x6 ToClient | - | message ZoneMessage(Direction=ToClient, Family=Target, Sub=6) | TargetSetTarget : IReadable, IWritable
+Target 0xB5 sub 0x7 ToClient | - | message ZoneMessage(Direction=ToClient, Family=Target, Sub=7) | TargetRemoveTarget : IReadable, IWritable

@@ -1,0 +1,13 @@
+{
+  "$schema": "../../schemas/gathering-tools.schema.json",
+  "kind": "gathering-tools",
+  "schemaVersion": 1,
+  "meta": {"notes":"The gathering tools with an extra effect (Gathering): a charmed tool rolls its special finds at twice the chance, a speed-burst tool gives run speed +25 % for 8 s after each use. The file order is the order of each effect's set. The S0 goldens Golden/Definitions/Tables/Production/Gathering.CharmedTools.txt and Gathering.SpeedBurstTools.txt pin the loaded rows.","provenance":"[P] itemId and the descriptions: the client's item records. [P] Charmed: the wiki (a chance at recipes and special resources). [I] the chance factor and the buff's size and length: the server's own.","source":"server rule: the tools with an effect (until rewrite step S6 the CharmedTools and SpeedBurstTools tables of Gathering.cs)"},
+  "envelope": {},
+  "entries": [
+    {"itemId":3254,"effect":"charmed","note":"Charmed Pick"},
+    {"itemId":3260,"effect":"charmed","note":"Charmed Axe"},
+    {"itemId":3263,"effect":"speed-burst","note":"Hotfoot Axe: a brief speed boost after logging"},
+    {"itemId":3705,"effect":"speed-burst","note":"NovaTech Velocitizer: a small speed buff after use"}
+  ]
+}

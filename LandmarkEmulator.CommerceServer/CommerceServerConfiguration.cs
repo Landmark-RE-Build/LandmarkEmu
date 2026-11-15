@@ -1,5 +1,3 @@
-using LandmarkEmulator.Shared.Configuration;
-
 namespace LandmarkEmulator.CommerceServer
 {
     /// <summary>

@@ -1,7 +1,4 @@
-﻿using System;
-using System.IO;
-
-namespace LandmarkEmulator.Shared.Network
+﻿namespace LandmarkEmulator.Shared.Network
 {
     /// <summary>
     /// Minimal LZ4 block decoder (the format each item definition is compressed with), and an encoder that writes one

@@ -1,0 +1,3 @@
+# Dev command followdigest (usage: followdigest [dry] [hours]): per line '> line: replies, A <packets to the admin> B <packets to the other player> | thrown | other log levels | closed', then replies, the dev commands' log lines and the packets (DevCommandGoldenTests).
+> followdigest: skipped (runs the digest on a thread-pool task; when its result reaches the test thread depends on that task's timing)
+> followdigest dry 24: skipped (runs the digest on a thread-pool task; when its result reaches the test thread depends on that task's timing)

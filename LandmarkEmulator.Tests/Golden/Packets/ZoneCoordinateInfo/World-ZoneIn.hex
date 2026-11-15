@@ -1,0 +1,8 @@
+# ZoneCoordinateInfo 0x12: the first ClientIsReady (ZoneIn.ClientIsReady), this family's packets in queue order (ZoneInGoldenTests).
+## packet 0: ZoneCoordinateInfo (opcode bytes 1200), 82 bytes
+00000000  12 00 00 00 00 00 18 66 78 41 00 00 00 00 00 88
+00000010  D3 40 00 00 00 40 55 61 78 41 00 40 9C 47 00 40
+00000020  1C 47 00 40 9C 47 00 00 00 00 00 00 00 00 00 00
+00000030  00 00 00 00 7A C5 00 00 FA C4 00 00 7A C5 00 00
+00000040  80 3F 00 00 7A 45 00 00 FA 44 00 00 7A 45 00 00
+00000050  80 3F

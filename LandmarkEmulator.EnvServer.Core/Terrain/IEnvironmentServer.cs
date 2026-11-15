@@ -1,8 +1,4 @@
-﻿using System;
-using System.Collections.Generic;
-using System.Numerics;
-
-namespace LandmarkEmulator.WorldServer.Game.Terrain
+﻿namespace LandmarkEmulator.EnvServer.Terrain
 {
     /// <summary>
     /// The Environment Server: the world's terrain / voxel back end (trace/architecture/terrain-service.md). The client
@@ -233,7 +229,7 @@ namespace LandmarkEmulator.WorldServer.Game.Terrain
 
         /// <summary>
         /// The coarse solidity of the stored voxels in a global dm box (<see cref="SolidityGrid"/>: 1.2 m × 0.4 m × 1.2 m
-        /// blocks, written / solid bit sets, Sight.AddRuin's rule over the composite of layers 0-2): what Game/Pathing lays over a build site's
+        /// blocks, written / solid bit sets, Sight.AddRuin's rule over the composite of layers 0-2): what Game/World/Pathing lays over a build site's
         /// walkable columns so creatures walk around player walls and props (and over a Chaos Cavern outpost players dug
         /// into). Called from a background thread of the zone, once per rebuild of a site (debounced); null when a remote
         /// service can't be reached (the zone keeps its old grid and asks again later).

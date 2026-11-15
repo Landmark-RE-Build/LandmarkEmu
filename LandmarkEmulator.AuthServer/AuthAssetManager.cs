@@ -1,10 +1,4 @@
-﻿using LandmarkEmulator.AuthServer.Network.Message.Model.TunnelData;
-using LandmarkEmulator.Shared;
-using LandmarkEmulator.Shared.Database;
-using Newtonsoft.Json;
-using NLog;
-using System;
-using System.Collections.Generic;
+﻿using Newtonsoft.Json;
 using System.IO;
 
 namespace LandmarkEmulator.AuthServer

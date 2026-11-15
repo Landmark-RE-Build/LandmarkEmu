@@ -1,0 +1,5 @@
+# Dev command graveyard (usage: graveyard [go] [cavern|surface]): per line '> line: replies, A <packets to the admin> B <packets to the other player> | thrown | other log levels | closed', then replies, the dev commands' log lines and the packets (DevCommandGoldenTests).
+> graveyard: replies 0, A 0, B 0 | thrown ArgumentNullException x1
+  log E Dev command failed (DevAlpha (golden)): graveyard
+> graveyard go cavern: replies 0, A 0, B 0 | thrown ArgumentNullException x2 | log W1
+  log E Dev command failed (DevAlpha (golden)): graveyard go cavern

@@ -1,6 +1,4 @@
-using System;
-
-namespace LandmarkEmulator.WorldServer.Game.Terrain
+namespace LandmarkEmulator.EnvServer.Terrain
 {
     /// <summary>
     /// The client's QEF solver, ported line for line for <see cref="TerrainLod"/> (VoxelFarm::updateBlockLOD places a

@@ -1,0 +1,8 @@
+# Dev command itemslot (usage: itemslot <equipment slot id> [model text]): per line '> line: replies, A <packets to the admin> B <packets to the other player> | thrown | other log levels | closed', then replies, the dev commands' log lines and the packets (DevCommandGoldenTests).
+> itemslot: replies 1, A 1, B 0
+  reply usage: itemslot <equipment slot id> [model text]
+  log W Dev command (DevAlpha (golden)): usage: itemslot <equipment slot id> [model text]
+  A 69005A8608000000000001000000070000006D6573736167653000000075736167653A206974656D736C6F74203C65717569706D656E7420736C6F742069643E205B6D6F64656C20746578745D000000000000000000000000
+> itemslot 2 Pick: replies 0, A 0, B 0
+  log I itemslot 2: 0 item(s): 
+  log I Dev command run for 2 player(s): itemslot 2 Pick

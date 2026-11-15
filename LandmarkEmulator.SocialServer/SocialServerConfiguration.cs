@@ -1,5 +1,4 @@
 using LandmarkEmulator.Database.Configuration;
-using LandmarkEmulator.Shared.Configuration;
 
 namespace LandmarkEmulator.SocialServer
 {

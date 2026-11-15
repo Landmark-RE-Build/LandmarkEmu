@@ -1,0 +1,9 @@
+# Dev command struck (usage: struck [damage] [count]): per line '> line: replies, A <packets to the admin> B <packets to the other player> | thrown | other log levels | closed', then replies, the dev commands' log lines and the packets (DevCommandGoldenTests).
+> struck: replies 0, A 0, B 0 | thrown DirectoryNotFoundException x1 | log W1
+  log I DevAlpha: struck 0 time(s) for 20 by the nearest creature (none within 30 m).
+  log I DevBravo: struck 0 time(s) for 20 by the nearest creature (none within 30 m).
+  log I Dev command run for 2 player(s): struck
+> struck 10 2: replies 0, A 0, B 0 | thrown DirectoryNotFoundException x1 | log W1
+  log I DevAlpha: struck 0 time(s) for 10 by the nearest creature (none within 30 m).
+  log I DevBravo: struck 0 time(s) for 10 by the nearest creature (none within 30 m).
+  log I Dev command run for 2 player(s): struck 10 2

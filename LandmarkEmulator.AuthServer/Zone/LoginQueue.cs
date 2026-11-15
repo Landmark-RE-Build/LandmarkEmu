@@ -1,13 +1,3 @@
-using LandmarkEmulator.AuthServer.Network;
-using LandmarkEmulator.AuthServer.Network.Message.Model;
-using LandmarkEmulator.AuthServer.Network.Message.Model.TunnelData;
-using LandmarkEmulator.AuthServer.Network.Message.Static;
-using LandmarkEmulator.Shared.Database;
-using NLog;
-using System;
-using System.Collections.Generic;
-using System.Linq;
-
 namespace LandmarkEmulator.AuthServer.Zone
 {
     /// <summary>

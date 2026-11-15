@@ -1,0 +1,43 @@
+{
+  "file": "LandmarkEmulator.WorldServer/Game/World/Outposts.cs",
+  "class": "Outposts",
+  "parts": {
+    "Placement": [
+      "LoadHome", "StandingSpot", "CellsOf", "ChooseSlots", "FillCaverns", "SlotsOf", "RevertOldRuins", "RevertMarker",
+      "Title", "BuildProps", "ChestProp", "CornerLocal", "Prop"
+    ],
+    "Garrisons": [
+      "GarrisonFor", "EliteDied", "EliteBack"
+    ],
+    "Streaming": [
+      "Update", "Stream", "SendChest", "Viewers", "Forget"
+    ],
+    "Interaction": [
+      "ByGuid", "IsChest", "IsCrystal", "Usable", "SendFull", "OpenChest", "UseCrystal", "Interrupt", "CompleteChannels",
+      "TooSoonToUseText", "LockoutValue", "LockoutHours", "LockoutOutpost", "WideIndexShift", "WideHours",
+      "WideLockoutValue", "LockedOut", "LockOut"
+    ],
+    "Trips": [
+      "SendNextCaveOffer", "TakeOffer", "GroupPick", "NextCave", "ArriveFromOtherWorld", "BiomeOf"
+    ],
+    "Landscapes": [
+      "PerLandscape", "IndexBase", "MarkerOf", "Ready", "RuinInfo", "Remember", "InfoOf", "Placed", "ReadMarker",
+      "MarkerLine", "Add", "LoadLandscapes", "LandscapeReport"
+    ],
+    "Worker": [
+      "Prepare", "Retry", "StartWorker", "Work", "PrepareLandscape", "Place", "Arrival", "TakeArrivals"
+    ]
+  },
+  "headers": {
+    "Placement": "Placing and stamping the ruins: the home continent's outposts at start-up, the standing spot and cells of a ruin, choosing live's ruin slots (one ruin per cavern first, then copies), reverting the stamps of older markers, and building an outpost's props (decor, Lost Chest at a chest spot, Lost Crystal).",
+    "Garrisons": "The outpost's garrison from its spawner props (Creatures puts it into the cavern's group) and the Elite's death and return, which wake the Lost Crystal and put it to sleep again. The crystal's awake time AwakeFor (initialised) stays in the main file.",
+    "Streaming": "The world tick of the outposts (finished channels, arrivals from the worker, rotation, woken crystals, chest respawns) and the streaming of outpost props to the players in range, with the per-session state dropped on logout.",
+    "Interaction": "Using an outpost: prop guids, the Lost Chest (shared loot in range, respawn) and the Lost Crystal (channel, interrupt, loot), and the crystal lockout values the client shows. The lockout time and epoch (initialised) stay in the main file.",
+    "Trips": "The \"Eureka!\" trip from a used crystal to another cavern: the offer and its token, the group's shared pick (also across worlds) and the arrival from another world. The pick tables and hold time (initialised) stay in the main file.",
+    "Landscapes": "Outposts on every landscape with caves: each landscape's index space and marker file, what a restart needs of a ruin, reading and writing marker lines, adding an outpost, the start-up restore of the landscapes stamped before, and the status report.",
+    "Worker": "The background worker that stamps one landscape at a time: queueing a landscape (first visit, trip, retry), the worker loop, preparing and placing a landscape's ruins, and handing the placed outposts to the world tick. Its queues and locks (initialised) stay in the main file."
+  },
+  "allowFieldMoves": [
+    "TooSoonToUseText", "LockoutHours", "WideIndexShift", "WideHours", "PerLandscape"
+  ]
+}

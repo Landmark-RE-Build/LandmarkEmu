@@ -1,0 +1,18 @@
+<Project Sdk="Microsoft.NET.Sdk">
+
+  <!--
+    LandmarkEmulator.Protocol: the zone packet models (one class per client packet, Read / Write of the body), their
+    attribute and registry, and the shared nested records. Rewrite plan: docs/refactor-plan.md, "Packet models".
+    References Shared only (GamePacketReader / GamePacketWriter / IReadable / IWritable). It must never reference a
+    database model, game code, Gateway or a server, so the world, the services and the parser can all use it.
+  -->
+
+  <PropertyGroup>
+    <TargetFramework>net10.0</TargetFramework>
+  </PropertyGroup>
+
+  <ItemGroup>
+    <ProjectReference Include="..\LandmarkEmulator.Shared\LandmarkEmulator.Shared.csproj" />
+  </ItemGroup>
+
+</Project>

@@ -1,10 +1,7 @@
-using System.Collections.Generic;
-using System.Linq;
-
 namespace LandmarkEmulator.Shared.Game
 {
     /// <summary>
-    /// Event / limited cosmetics and the late titles the live login list (Resources/PacketDumps/44-CommandBase) lacks
+    /// Event / limited cosmetics and the late titles the live login list (Tests/Data/PacketDumps/44-CommandBase) lacks
     /// (TASKS 4.16 / 4.17 and the §4 "Outfits" line; trace/0695/cosmetics-695.md). The world server builds item
     /// definitions from these rows; the login server registers the same outfit looks into <see cref="ItemAppearances"/>
     /// so character select matches what was last equipped. [P] = proven from the client's own data, [I] = inferred

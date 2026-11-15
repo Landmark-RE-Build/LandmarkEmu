@@ -1,0 +1,11 @@
+# UpdatePropInteractionState 0xFD behaviour 0 (simple animation) open and close (UpdatePropInteractionStateGoldenTests).
+## packet 0: UpdatePropInteractionState (opcode bytes FD00), 59 bytes
+00000000  FD 00 01 00 4F 7D 00 00 00 00 00 00 00 00 03 00
+00000010  00 00 00 00 00 00 00 00 00 00 00 00 00 00 00 00
+00000020  00 00 04 00 00 00 03 00 00 00 00 00 00 00 00 00
+00000030  00 00 00 00 00 00 00 00 00 00 00
+## packet 1: UpdatePropInteractionState (opcode bytes FD00), 59 bytes
+00000000  FD 00 01 00 4F 7D 00 00 00 00 00 00 00 00 03 00
+00000010  00 00 01 00 00 00 01 00 00 00 00 00 00 00 00 00
+00000020  00 00 04 00 00 00 03 00 00 00 00 00 00 00 00 00
+00000030  00 00 00 00 00 00 00 00 00 00 00

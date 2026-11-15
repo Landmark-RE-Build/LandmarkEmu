@@ -1,15 +1,7 @@
-using LandmarkEmulator.Database.Auth.Model;
-using LandmarkEmulator.Database.Character.Model;
 using LandmarkEmulator.Internal;
 using LandmarkEmulator.Internal.Login;
 using LandmarkEmulator.Internal.Social;
-using LandmarkEmulator.Shared.Database;
-using NLog;
-using System;
-using System.Collections.Generic;
-using System.Linq;
 using System.Net;
-using System.Threading.Tasks;
 
 namespace LandmarkEmulator.AuthServer
 {

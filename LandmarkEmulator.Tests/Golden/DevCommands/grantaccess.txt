@@ -1,0 +1,9 @@
+# Dev command grantaccess (usage: grantaccess <player> <hex mask>): per line '> line: replies, A <packets to the admin> B <packets to the other player> | thrown | other log levels | closed', then replies, the dev commands' log lines and the packets (DevCommandGoldenTests).
+> grantaccess: replies 1, A 1, B 0
+  reply usage: grantaccess <player> <hex mask>
+  log W Dev command (DevAlpha (golden)): usage: grantaccess <player> <hex mask>
+  A 69005A8608000000000001000000070000006D6573736167652600000075736167653A206772616E74616363657373203C706C617965723E203C686578206D61736B3E000000000000000000000000
+> grantaccess DevBravo 11F: replies 0, A 0, B 0
+  log I DevAlpha: grantaccess DevBravo no site
+  log I DevBravo: grantaccess DevBravo no site
+  log I Dev command run for 2 player(s): grantaccess DevBravo 11F

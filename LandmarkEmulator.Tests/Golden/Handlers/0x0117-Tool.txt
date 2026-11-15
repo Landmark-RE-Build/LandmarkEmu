@@ -1,0 +1,6 @@
+# Zone handler and message table of the world server, one file per family: key (family, sub, direction) | legacy opcode | handler or message | attribute | declaring member (HandlerTableGoldenTests).
+Tool 0x117 | - | handler ZoneSubFallback() | LandmarkEmulator.WorldServer.Network.Handlers.ToolHandler.Other(WorldSession, SubMessage)
+Tool 0x117 | - | message ZoneFamily(Family=Tool) | ToolHandler
+Tool 0x117 sub 0x1 ToServer | - | handler ZoneMessageHandler() | LandmarkEmulator.WorldServer.Network.Handlers.ToolHandler.Activate(WorldSession, ToolActivate)
+Tool 0x117 sub 0x1 ToServer | - | message ZoneMessage(Direction=ToServer, Family=Tool, Sub=1) | ToolActivate : IReadable, IWritable
+Tool 0x117 sub 0x2 ToClient | - | message ZoneMessage(Direction=ToClient, Family=Tool, Sub=2) | ToolUndoStackChange : IReadable, IWritable

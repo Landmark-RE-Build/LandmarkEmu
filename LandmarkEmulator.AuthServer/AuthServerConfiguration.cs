@@ -1,5 +1,3 @@
-using LandmarkEmulator.Database.Configuration;
-using LandmarkEmulator.Shared.Configuration;
 using LandmarkEmulator.WebAPI.Configuration;
 
 namespace LandmarkEmulator.AuthServer
@@ -22,6 +20,12 @@ namespace LandmarkEmulator.AuthServer
         public DatabaseConfig Database { get; set; }
         public WebApiConfig WebApi { get; set; }
         public string GameDataPath { get; set; }
+        /// <summary>
+        /// Where the item definitions the character list dresses characters from come from (ItemAppearances):
+        /// Definitions__Path (empty = the data/definitions folder beside the program, which the build and publish output
+        /// carry) and Definitions__Source (Files). Internal: the container uses the shipped files.
+        /// </summary>
+        public LandmarkEmulator.Definitions.DefinitionsConfig Definitions { get; set; } = new();
         public CharacterCreateRules CreationRules { get; set; }
 
         /// <summary>

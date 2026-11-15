@@ -1,15 +1,3 @@
-using LandmarkEmulator.Shared.Network;
-using LandmarkEmulator.Tests.Support;
-using LandmarkEmulator.WorldServer.Game;
-using LandmarkEmulator.WorldServer.Game.Terrain;
-using LandmarkEmulator.WorldServer.Network;
-using LandmarkEmulator.WorldServer.Network.Message;
-using System;
-using System.Collections.Generic;
-using System.Linq;
-using System.Reflection;
-using Xunit;
-
 namespace LandmarkEmulator.Tests.Rules
 {
     /// <summary>
@@ -23,22 +11,21 @@ namespace LandmarkEmulator.Tests.Rules
         private static int nextZone = 9800;
         private readonly uint zone = (uint)System.Threading.Interlocked.Increment(ref nextZone);
         private readonly FakeWorld world = new();
-        private static readonly FieldInfo LifeRows = typeof(Creatures).GetField("lifeRows", BindingFlags.NonPublic | BindingFlags.Static)!;
-        private readonly object previousRows = LifeRows.GetValue(null);
+        private readonly List<(uint Row, uint Max)> previousRows = Creatures.LifeRowsForTests;
         private readonly float previousRange = Creatures.LifeRange;
 
         public CreatureLifeRangeTests()
         {
             TerrainHeights.TestGround = (x, z, z0) => z0 == zone ? 1010f : null;
             // Resources.txt is not shipped with the tests: one Life row stands in for the table's.
-            LifeRows.SetValue(null, new List<(uint Row, uint Max)> { (4, 100000) });
+            Creatures.LifeRowsForTests = new List<(uint Row, uint Max)> { (4, 100000) };
             Creatures.LifeRange = 100f;
         }
 
         public void Dispose()
         {
             Creatures.LifeRange = previousRange;
-            LifeRows.SetValue(null, previousRows);
+            Creatures.LifeRowsForTests = previousRows;
             TerrainHeights.TestGround = null;
             world.Dispose();
         }
@@ -46,8 +33,7 @@ namespace LandmarkEmulator.Tests.Rules
         private WorldSession Viewer(ulong guid)
         {
             WorldSession session = world.Session(guid, "Viewer");
-            var character = (LandmarkEmulator.Database.Character.Model.CharacterModel)typeof(WorldSession)
-                .GetField("currentCharacter", BindingFlags.NonPublic | BindingFlags.Instance)!.GetValue(session);
+            var character = session.CharacterForTests;
             character.ZoneId = zone;
             (character.PositionX, character.PositionY, character.PositionZ) = (100f, 1010f, 100f);
             return session;
@@ -55,8 +41,7 @@ namespace LandmarkEmulator.Tests.Rules
 
         private static void MoveTo(WorldSession session, float x)
         {
-            var character = (LandmarkEmulator.Database.Character.Model.CharacterModel)typeof(WorldSession)
-                .GetField("currentCharacter", BindingFlags.NonPublic | BindingFlags.Instance)!.GetValue(session);
+            var character = session.CharacterForTests;
             character.PositionX = x;
         }
 
@@ -77,8 +62,8 @@ namespace LandmarkEmulator.Tests.Rules
         public void Life_IsGivenWithinRange_KeptInTheSlack_AndTakenBackBeyondIt()
         {
             WorldSession viewer = Viewer(0x7100_0000_0000_0061);
-            Creatures.SpawnNear(viewer, 3f, 0f);
-            ulong guid = Creatures.NearestGuid(viewer, 10f);
+            Creatures.SpawnNear(viewer.Player, 3f, 0f);
+            ulong guid = Creatures.NearestGuid(viewer.Player, 10f);
             Assert.NotEqual(0ul, guid);
             object creature = Private.Call(typeof(Creatures), "Find", guid);
             FakeWorld.Outgoing(viewer);
@@ -111,8 +96,8 @@ namespace LandmarkEmulator.Tests.Rules
             // The client drops a locked target without Life as dead within its 50 m lock range (FUN_14332d590).
             Creatures.LifeRange = 25f;
             WorldSession viewer = Viewer(0x7100_0000_0000_0063);
-            Creatures.SpawnNear(viewer, 3f, 0f);
-            ulong guid = Creatures.NearestGuid(viewer, 10f);
+            Creatures.SpawnNear(viewer.Player, 3f, 0f);
+            ulong guid = Creatures.NearestGuid(viewer.Player, 10f);
             object creature = Private.Call(typeof(Creatures), "Find", guid);
             MoveTo(viewer, 100f + 3f + 45f);
             FakeWorld.Outgoing(viewer);
@@ -125,7 +110,7 @@ namespace LandmarkEmulator.Tests.Rules
         {
             // A sub 2 whose sequence is ahead of the client's synced clock (server ms - ~150) is held a frame (FUN_14361cd30).
             uint sequence = (uint)Private.Call(typeof(CharacterResources), "NextSequence");
-            uint clock = (uint)LandmarkEmulator.WorldServer.Game.ServerClock.Milliseconds - 150u;
+            uint clock = (uint)LandmarkEmulator.WorldServer.Game.Operations.ServerClock.Milliseconds - 150u;
             Assert.True(unchecked((int)(sequence - clock)) < 0);
         }
 
@@ -133,8 +118,8 @@ namespace LandmarkEmulator.Tests.Rules
         public void AFarCreature_GetsNoLifeAtSpawn_UnlessTheRangeIsOff()
         {
             WorldSession viewer = Viewer(0x7100_0000_0000_0062);
-            Creatures.SpawnNear(viewer, 3f, 0f);
-            ulong guid = Creatures.NearestGuid(viewer, 10f);
+            Creatures.SpawnNear(viewer.Player, 3f, 0f);
+            ulong guid = Creatures.NearestGuid(viewer.Player, 10f);
             object creature = Private.Call(typeof(Creatures), "Find", guid);
             MoveTo(viewer, 100f + 3f + 150f);
             FakeWorld.Outgoing(viewer);

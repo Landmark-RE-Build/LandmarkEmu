@@ -1,7 +1,3 @@
-using System;
-using System.Collections.Generic;
-using System.IO;
-
 namespace LandmarkEmulator.Internal
 {
     /// <summary>An internal packet: its first byte is <see cref="Opcode"/>, written by <see cref="Write"/> after it.</summary>

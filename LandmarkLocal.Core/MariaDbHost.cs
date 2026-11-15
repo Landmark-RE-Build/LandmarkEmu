@@ -1,4 +1,3 @@
-using System.Diagnostics;
 using System.Net.Sockets;
 using System.Text;
 
@@ -96,10 +95,7 @@ public sealed class MariaDbHost : IDisposable
         return Task.CompletedTask;
     }
 
-    public void Stop(TimeSpan? grace = null)
-    {
-        StopAsync(grace).GetAwaiter().GetResult();
-    }
+    public void Stop(TimeSpan? grace = null) => StopAsync(grace).GetAwaiter().GetResult();
 
     public async Task StopAsync(TimeSpan? grace = null)
     {

@@ -1,11 +1,7 @@
-using LandmarkEmulator.WorldServer.Game;
-using System.Linq;
-using Xunit;
-
 namespace LandmarkEmulator.Tests.Rules
 {
     /// <summary>
-    /// Right-click menus (Game/RightClickMenus.cs, docs/request-variants.md): each RadialMenuRequest sender's request type
+    /// Right-click menus (Game/ClientUi/RightClickMenus.cs, docs/request-variants.md): each RadialMenuRequest sender's request type
     /// answers with its own RadialMenuTypes menu — Friends list 2 → 4, party window 3 → 5, guild roster 4 → 6, chat tab
     /// 6 → 7 (senders FUN_1435e2d20 / FUN_1435f1880 / FUN_1435b98e0 / FUN_1435ae1d0) — and the rows listed per target.
     /// Before, the request type was used as the menu: the party window got the player menu, the guild roster nothing

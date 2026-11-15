@@ -1,0 +1,7 @@
+# TerrainCell 0xEC sub 0xA ModifiedCellManifest and sub 0xB ModifiedCellManifestUpdate (TerrainCellGoldenTests).
+## packet 0: TerrainCellModifiedCellManifest (opcode bytes EC000A00), 29 bytes
+00000000  EC 00 0A 00 00 00 13 00 00 00 A1 B2 C3 D4 00 00
+00000010  00 10 78 9C 63 60 40 05 00 00 10 00 01
+## packet 1: TerrainCellModifiedCellManifestUpdate (opcode bytes EC000B00), 23 bytes
+00000000  EC 00 0B 00 00 00 B8 0B 00 E8 83 BB 00 20 02 00
+00000010  00 00 34 12 00 00 01

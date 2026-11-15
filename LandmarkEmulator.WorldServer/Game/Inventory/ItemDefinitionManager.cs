@@ -1,20 +1,11 @@
-﻿using System.Linq;
-using LandmarkEmulator.Shared.Network;
-using LandmarkEmulator.WorldServer.Network;
-using LandmarkEmulator.WorldServer.Network.Message;
-using NLog;
-using System;
-using System.Collections.Generic;
-using System.IO;
-using Microsoft.Extensions.Configuration;
-
-namespace LandmarkEmulator.WorldServer.Game.Inventory
+﻿namespace LandmarkEmulator.WorldServer.Game.Inventory
 {
     /// <summary>
-    /// What the server knows about each item definition, read from the item definitions packet the server sends at
-    /// login (the live game's list). Only the fields the server needs are kept.
+    /// What the server knows about each item definition, read from the item definitions it sends at login (the
+    /// <c>items</c> definitions: the live game's list and the items the server makes, data/definitions/items). Only the
+    /// fields the server needs are kept.
     /// </summary>
-    public static class ItemDefinitionManager
+    public static partial class ItemDefinitionManager
     {
         private static readonly ILogger log = LogManager.GetCurrentClassLogger();
 
@@ -61,7 +52,7 @@ namespace LandmarkEmulator.WorldServer.Game.Inventory
             /// "secondaryTintAlias") [P]: the shield of a sword-and-shield item (3030, 3766, 1528, 3037, 4091), the quiver
             /// of a bow (3761, 4089), the left gun / dagger / katana / bottle of a pair (3040, 3765, 1517, 3039, 3038).
             /// Empty for every other item. Shown in the off hand (<see cref="Inventory.OffHandSlot"/>; see
-            /// WorldSession.BuildSecondarySlot).
+            /// Player.BuildSecondarySlot).
             /// </summary>
             public string SecondaryModelFile { get; init; } = "";
             /// <summary>The second model's tint alias (see <see cref="SecondaryModelFile"/>); empty = the actor's own.</summary>
@@ -134,7 +125,7 @@ namespace LandmarkEmulator.WorldServer.Game.Inventory
         /// The login list as it goes out: <see cref="loginPacket"/> cut into packets of at most
         /// <see cref="LoginChunkSize"/> definitions each (one packet when the setting is 0). See <see cref="SendLoginList"/>.
         /// </summary>
-        private static List<byte[]> loginPackets = new();
+        private static List<CommandItemDefinitions> loginPackets = new();
 
         /// <summary>
         /// Most item definitions per 0x4B packet at world entry. Setting ItemDefinitionChunkSize (WorldServer.json /
@@ -158,60 +149,26 @@ namespace LandmarkEmulator.WorldServer.Game.Inventory
         public static IEnumerable<ItemDefinition> All => definitions.Values;
 
         /// <summary>
-        /// Reads the item definitions packet (opcode bytes, u32 size, u32 count, then per item a u16 compressed size,
-        /// u16 decompressed size and an LZ4 block).
+        /// Takes the item definitions of the <c>items</c> set (the definition files: the live login list's records, then
+        /// the items the server makes, in the login list's order). Each record goes into the table as the server reads
+        /// it (<see cref="Parse"/>) with its list entry {u16 compressed size, u16 decompressed size, LZ4 block} as
+        /// <see cref="ItemDefinition.RawData"/>: the captured block from <paramref name="blocks"/> for an unchanged
+        /// captured record, a literal-only block otherwise. The login list is those entries in that order.
         /// </summary>
-        public static void Load(string packetPath)
+        public static void Load(DefinitionSet<ItemDefinitionRecord> items, ItemDefinitionBlockCache blocks)
         {
             var result = new Dictionary<uint, ItemDefinition>();
-            byte[] data = File.ReadAllBytes(packetPath);
-            int offset = 4 + 4;
-            uint count = BitConverter.ToUInt32(data, offset);
-            offset += 4;
-            var entries = new List<byte[]>((int)count);   // every entry in list order, for the packets SendLoginList cuts
-            for (uint i = 0; i < count; i++)
+            var entries = new List<byte[]>(items.Count);   // every entry in list order, for the packets SendLoginList cuts
+            foreach (ItemDefinitionRecord record in items.InOrder)
             {
-                ushort compressed = BitConverter.ToUInt16(data, offset);
-                ushort decompressed = BitConverter.ToUInt16(data, offset + 2);
-                byte[] chunk = data.AsSpan(offset, 4 + compressed).ToArray();
-                offset += 4;
-                byte[] item = Lz4Block.Decode(data.AsSpan(offset, compressed), decompressed);
-                offset += compressed;
-
-                ItemDefinition definition = Parse(item);
+                byte[] chunk = ItemDefinitionList.EntryBytes(record, blocks);
+                ItemDefinition definition = Parse(record.ToBytes());
                 definition.RawData = chunk;
                 result[definition.Id] = definition;
                 entries.Add(chunk);
-            }
-            // Items the dump lacks, built from a template item (ItemDefinitionBuilder): added to the table and the list.
-            var built = new List<byte[]>();
-            foreach (ItemDefinitionBuilder.Spec spec in ItemDefinitionBuilder.Items)
-            {
-                if (result.ContainsKey(spec.Id) || !result.TryGetValue(spec.Template, out ItemDefinition template)
-                    || ItemDefinitionBuilder.Build(spec, template.RawData) is not byte[] chunk)
-                {
-                    log.Warn($"Item {spec.Id} ({spec.Note}) not built: id taken, template {spec.Template} missing or unfit.");
-                    continue;
-                }
-                ItemDefinition definition = Parse(Lz4Block.Decode(chunk.AsSpan(4, BitConverter.ToUInt16(chunk, 0)), BitConverter.ToUInt16(chunk, 2)));
-                definition.RawData = chunk;
-                result[definition.Id] = definition;
-                built.Add(chunk);
-                entries.Add(chunk);
-            }
-            if (built.Count > 0)
-            {
-                // The list: {u16 opcode, u16 sub, u32 size (bytes after it), u32 count, entries}.
-                var grown = new List<byte>(data);
-                foreach (byte[] chunk in built)
-                    grown.AddRange(chunk);
-                data = grown.ToArray();
-                BitConverter.TryWriteBytes(data.AsSpan(4), data.Length - 8);
-                BitConverter.TryWriteBytes(data.AsSpan(8), count + (uint)built.Count);
-                log.Info($"Built {built.Count} item definition(s) the dump lacks.");
             }
             definitions = result;
-            loginPacket = data.AsSpan(2).ToArray();   // the CommandBase body as sent (u16 sub 0x4B onwards)
+            loginPacket = DefinitionPackets.ItemDefinitions(items, blocks);   // the CommandBase body as sent (u16 sub 0x4B onwards)
             loginPackets = CutLoginList(entries, LoginChunkSize);
             var index = new Dictionary<uint, (ItemDefinition, ItemAbility)>();
             foreach (ItemDefinition definition in result.Values)
@@ -222,16 +179,20 @@ namespace LandmarkEmulator.WorldServer.Game.Inventory
         }
 
         /// <summary>
-        /// Cuts the login list into CommandBase 0x4B bodies of at most <paramref name="perPacket"/> entries, each in the
-        /// list's own layout {u16 sub 0x4B, u32 size (bytes after it), u32 count, entries} and in list order. 0 (or a
-        /// size at least the whole list) gives the one packet the dump holds, byte for byte.
+        /// Cuts the login list into CommandBase 0x4B packets (<see cref="CommandItemDefinitions"/>) of at most
+        /// <paramref name="perPacket"/> entries, each in the list's own layout {u32 size (bytes after it), u32 count,
+        /// entries} and in list order. 0 (or a size at least the whole list) gives the one packet the dump holds, byte for
+        /// byte (<see cref="loginPacket"/> after its u16 sub).
         /// </summary>
-        private static List<byte[]> CutLoginList(List<byte[]> entries, int perPacket)
+        private static List<CommandItemDefinitions> CutLoginList(List<byte[]> entries, int perPacket)
         {
-            var packets = new List<byte[]>();
+            var packets = new List<CommandItemDefinitions>();
             if (perPacket <= 0 || perPacket >= entries.Count)
             {
-                packets.Add(loginPacket);
+                // The list as built (Definitions' DefinitionPackets), after its u16 sub: it always reads.
+                if (!ZoneMessage.TryRead(loginPacket[2..], out CommandItemDefinitions whole))
+                    throw new InvalidDataException("The item definition login list does not read as ItemDefinitions.");
+                packets.Add(whole);
                 return packets;
             }
             for (int first = 0; first < entries.Count; first += perPacket)
@@ -240,17 +201,14 @@ namespace LandmarkEmulator.WorldServer.Game.Inventory
                 int bytes = 0;
                 for (int i = first; i < first + n; i++)
                     bytes += entries[i].Length;
-                var body = new byte[2 + 4 + 4 + bytes];
-                BitConverter.TryWriteBytes(body.AsSpan(0), (ushort)0x4B);
-                BitConverter.TryWriteBytes(body.AsSpan(2), 4 + bytes);
-                BitConverter.TryWriteBytes(body.AsSpan(6), n);
-                int at = 10;
+                var block = new byte[bytes];
+                int at = 0;
                 for (int i = first; i < first + n; i++)
                 {
-                    entries[i].CopyTo(body, at);
+                    entries[i].CopyTo(block, at);
                     at += entries[i].Length;
                 }
-                packets.Add(body);
+                packets.Add(new CommandItemDefinitions { Count = (uint)n, Entries = block });
             }
             return packets;
         }
@@ -280,7 +238,7 @@ namespace LandmarkEmulator.WorldServer.Game.Inventory
         /// follows the last packet (OnCharacterLogin queues it after this).
         /// </para>
         /// </summary>
-        public static void SendLoginList(WorldSession session)
+        public static void SendLoginList(Player session)
         {
             // Only a client that came back from character select (its world ticket starts with "R": it signed in to
             // the login server with a relogin key) can still hold a list. A freshly started client - launcher, direct
@@ -300,8 +258,8 @@ namespace LandmarkEmulator.WorldServer.Game.Inventory
                 log.Info($"Account {session.Account.Id} is back from character select on the same client: its item definitions are cached, not resent.");
                 return;
             }
-            foreach (byte[] packet in loginPackets)
-                session.EnqueueMessage(ZoneMessageOpcode.CommandBase, packet);
+            foreach (CommandItemDefinitions packet in loginPackets)
+                session.Send(packet);
         }
 
         /// <summary>The account is going to character select with this login session key (its client stays running).</summary>
@@ -321,7 +279,7 @@ namespace LandmarkEmulator.WorldServer.Game.Inventory
         public static string NewRelogKey() => (RelogTag + Convert.ToHexString(Shared.Network.Cryptography.RandomProvider.GetBytes(16u)))[..32];
 
         private static ulong ConfigurationTag() =>
-            LandmarkEmulator.Shared.Configuration.ConfigurationManager<WorldServerConfiguration>.Instance.Config?.ZoneServerId ?? 0;
+            WorldConfig.Current?.ZoneServerId ?? 0;
 
         private static ulong Fingerprint()
         {
@@ -334,9 +292,10 @@ namespace LandmarkEmulator.WorldServer.Game.Inventory
         /// <summary>
         /// CommandBase 0x49 ItemDefinitionRequest {u32 id}: the client asks for a definition it lacks (FUN_14335a2e0,
         /// from its icon / tooltip wait lists). Answer: 0x4A ItemDefinitionReply {u16 sub, u32 size, one entry as in the
-        /// login list}; the client adds it (FUN_143356cf0 with the refresh flag) and drops its pending request.
+        /// login list} (<see cref="CommandItemDefinitionReply"/>); the client adds it (FUN_143356cf0 with the refresh flag)
+        /// and drops its pending request.
         /// </summary>
-        public static void SendDefinition(WorldSession session, uint id)
+        public static void SendDefinition(Player session, uint id)
         {
             ItemDefinition definition = Get(id);
             if (definition == null)
@@ -344,11 +303,7 @@ namespace LandmarkEmulator.WorldServer.Game.Inventory
                 log.Debug($"Client asked for unknown item definition {id}.");
                 return;
             }
-            var output = new List<byte>(6 + definition.RawData.Length);
-            output.AddRange(BitConverter.GetBytes((ushort)0x4A));
-            output.AddRange(BitConverter.GetBytes(definition.RawData.Length));
-            output.AddRange(definition.RawData);
-            session.EnqueueMessage(ZoneMessageOpcode.CommandBase, output.ToArray());
+            session.Send(new CommandItemDefinitionReply { Entry = definition.RawData });
         }
 
         /// <summary>

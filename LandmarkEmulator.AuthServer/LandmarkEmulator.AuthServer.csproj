@@ -14,6 +14,7 @@
 
   <ItemGroup>
     <ProjectReference Include="..\LandmarkEmulator.Shared\LandmarkEmulator.Shared.csproj" />
+    <ProjectReference Include="..\LandmarkEmulator.Definitions\LandmarkEmulator.Definitions.csproj" />
     <ProjectReference Include="..\LandmarkEmulator.Internal\LandmarkEmulator.Internal.csproj" />
     <ProjectReference Include="..\LandmarkEmulator.WebAPI\LandmarkEmulator.WebAPI.csproj" />
   </ItemGroup>
@@ -25,11 +26,13 @@
 	  <None Update="Resources/ArtTints.json">
 		  <CopyToOutputDirectory>Always</CopyToOutputDirectory>
 	  </None>
-	  <!-- Item definitions (Shared/Game/ItemAppearances.cs): the world server's file, so the character list shows the
-	       equipped clothing. -->
-	  <ContentWithTargetPath Include="..\LandmarkEmulator.WorldServer\Resources\PacketDumps\44-CommandBase">
+	  <!-- The definition files (data/definitions; Definitions/ItemAppearances.cs reads the items, so the character list
+	       shows the equipped clothing), beside the program in the build and publish output (Definitions:Path, empty =
+	       data/definitions there); the world server's project copies the same folder. -->
+	  <ContentWithTargetPath Include="..\data\definitions\**">
 		  <CopyToOutputDirectory>PreserveNewest</CopyToOutputDirectory>
-		  <TargetPath>Resources\PacketDumps\44-CommandBase</TargetPath>
+		  <CopyToPublishDirectory>PreserveNewest</CopyToPublishDirectory>
+		  <TargetPath>data\definitions\%(RecursiveDir)%(Filename)%(Extension)</TargetPath>
 	  </ContentWithTargetPath>
   </ItemGroup>
 

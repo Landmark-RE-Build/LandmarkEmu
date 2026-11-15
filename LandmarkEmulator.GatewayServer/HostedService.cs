@@ -1,12 +1,9 @@
 ﻿using LandmarkEmulator.Gateway;
 using LandmarkEmulator.Shared;
-using LandmarkEmulator.Shared.Configuration;
 using LandmarkEmulator.Shared.Database;
 using LandmarkEmulator.Shared.Network;
 using LandmarkEmulator.Shared.Network.Message;
 using Microsoft.Extensions.Hosting;
-using NLog;
-using System;
 using System.Net;
 using System.Threading;
 using System.Threading.Tasks;

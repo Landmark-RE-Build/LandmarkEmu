@@ -1,15 +1,8 @@
-using LandmarkEmulator.Internal.Commerce;
-using LandmarkEmulator.Shared.Network;
-using NLog;
-using System;
-using System.Collections.Generic;
-using System.Linq;
-
 namespace LandmarkEmulator.CommerceServer
 {
     /// <summary>
     /// Player Studio / Marketplace in the commerce service: the InGamePurchaseBase 0x45 requests the in-process
-    /// Game/Commerce.cs answered (docs/commerce.md; trace/architecture/world-channel-service.md §3.1), with its rules and
+    /// Game/Economy/Commerce.cs answered (docs/commerce.md; trace/architecture/world-channel-service.md §3.1), with its rules and
     /// its packets, now for every world at once.
     /// <list type="bullet">
     /// <item>0x0B WalletInfoRequest → 0x0C (an empty wallet; the zones answer it themselves since 2026-10-17); 0x1A AccountInfoRequest → 0x1B (US, zip code
@@ -66,7 +59,7 @@ namespace LandmarkEmulator.CommerceServer
             {
                 case ClientPackets.SubWalletInfoRequest:
                     // Since 2026-10-17 the zones answer the wallet themselves (it carries their Lumens while the Player
-                    // Studio listing fee is charged, Game/Commerce.SendWalletInfo); kept for a zone that hands it on.
+                    // Studio listing fee is charged, Game/Economy/Commerce.SendWalletInfo); kept for a zone that hands it on.
                     hub.SendClient(world, caller, ClientPackets.WalletInfo());
                     break;
                 case ClientPackets.SubServerStatusRequest:
@@ -80,20 +73,34 @@ namespace LandmarkEmulator.CommerceServer
                         Store.Followings(world.Realm, caller.Character)));
                     break;
                 case ClientPackets.SubFollowCreator:
+                    // The zone's models read the client's bytes it handed on (rewrite step H6): a body too short for the
+                    // creator id is ignored, as before.
+                    if (ZoneMessage.TryRead(request.Body, out InGamePurchaseFollowCreator follow) && !follow.Truncated)
+                        Follow(world, caller, true, follow.Creator);
+                    break;
                 case ClientPackets.SubUnFollowCreator:
-                    Follow(world, caller, request.Sub == ClientPackets.SubFollowCreator, request.Body);
+                    if (ZoneMessage.TryRead(request.Body, out InGamePurchaseUnFollowCreator unfollow) && !unfollow.Truncated)
+                        Follow(world, caller, false, unfollow.Creator);
                     break;
                 case ClientPackets.SubProductRemove:
-                    Remove(world, caller, request.Body);
+                    if (ZoneMessage.TryRead(request.Body, out InGamePurchaseProductRemove remove) && !remove.Truncated)
+                        Remove(world, caller, remove.Product);
                     break;
                 case ClientPackets.SubProductUpdate:
-                    Update(world, caller, request.Body);
+                    if (ZoneMessage.TryRead(request.Body, out InGamePurchaseProductUpdate update))
+                        Update(world, caller, update);
+                    else
+                        log.Warn($"Unreadable product update from {caller.Name}: {BitConverter.ToString(request.Body ?? Array.Empty<byte>())}");
                     break;
                 case ClientPackets.SubGetProductForReview:
                     OfferReview(world, caller);
                     break;
                 case ClientPackets.SubSubmitProductReview:
-                    Review(world, caller, request.Body);
+                    // Lenient: a vote that does not read is refused (Truncated).
+                    if (ZoneMessage.TryRead(request.Body, out InGamePurchaseSubmitProductReview vote))
+                        Review(world, caller, vote);
+                    else
+                        hub.SendClient(world, caller, ClientPackets.ReviewDone(false));
                     break;
                 default:
                     log.Info($"Commerce request 0x{request.Sub:X2} from {caller.Name} (world {caller.World}): {BitConverter.ToString(request.Body)} (unanswered, as in-process).");
@@ -109,11 +116,8 @@ namespace LandmarkEmulator.CommerceServer
         /// Following tab and the daily digest (<see cref="FollowService"/>; the in-process code's limit of
         /// FollowDigest.MaxCreators applies here too since 2026-10-18).
         /// </summary>
-        private void Follow(WorldLink world, CommerceCaller caller, bool follow, byte[] body)
+        private void Follow(WorldLink world, CommerceCaller caller, bool follow, ulong creator)
         {
-            if (body.Length < 8)
-                return;
-            ulong creator = BitConverter.ToUInt64(body, 0);
             if (follow)
             {
                 bool ok = creator != 0 && creator != caller.Character
@@ -169,7 +173,7 @@ namespace LandmarkEmulator.CommerceServer
             product.Id = Store.InsertProduct(product, gallery ? null : create.Snapshot);
             if (product.Id == 0 || product.Id > uint.MaxValue)
             {
-                // The client's BundleId is a u32 and must not be 0 (Commerce.WriteProduct); never reached with
+                // The client's BundleId is a u32 and must not be 0 (CommerceProduct); never reached with
                 // AUTO_INCREMENT from 1, kept as a guard.
                 log.Error($"Product id {product.Id} does not fit the client's BundleId: product left waiting, client told \"unknown error\".");
                 AnswerCreate(world, create, 0, 0);
@@ -234,11 +238,8 @@ namespace LandmarkEmulator.CommerceServer
         }
 
         /// <summary>ProductRemove 0x32 {u64 product}: the owner takes a product off (or a site off the gallery). No answer.</summary>
-        private void Remove(WorldLink world, CommerceCaller caller, byte[] body)
+        private void Remove(WorldLink world, CommerceCaller caller, ulong id)
         {
-            if (body.Length < 8)
-                return;
-            ulong id = BitConverter.ToUInt64(body, 0);
             ProductRow product = Own(world, caller, id);
             if (product == null || product.Status == CommerceStore.Removed)
                 return;
@@ -258,38 +259,14 @@ namespace LandmarkEmulator.CommerceServer
         /// (Commerce.UpdateProduct). Contest markers only touch the tags' "contest_..." words and hand the entry's
         /// description to the contests; a plain update edits the listing.
         /// </summary>
-        private void Update(WorldLink world, CommerceCaller caller, byte[] body)
+        private void Update(WorldLink world, CommerceCaller caller, InGamePurchaseProductUpdate update)
         {
-            ulong id;
-            string name, description, tags;
-            uint price;
-            bool enterContest = false, leaveContest = false;
-            try
-            {
-                var r = new GamePacketReader(body);
-                id = r.ReadULong();
-                name = (r.ReadString() ?? "").Trim();
-                description = (r.ReadString() ?? "").Trim();
-                price = r.ReadUInt();
-                tags = (r.ReadString() ?? "").Trim();
-                try
-                {
-                    r.ReadByte();                        // +0xa2
-                    enterContest = r.ReadByte() != 0;    // +0xa0: Claims.EnterContest
-                    r.ReadByte();                        // +0xa3
-                    r.ReadByte();                        // +0xa4
-                    leaveContest = r.ReadByte() != 0;    // +0xa1: Claims.RemoveFromContest
-                }
-                catch (Exception)
-                {
-                    // A shorter body than the client's writer produces: a plain update.
-                }
-            }
-            catch (Exception e)
-            {
-                log.Warn($"Unreadable product update from {caller.Name} ({e.Message}): {BitConverter.ToString(body)}");
-                return;
-            }
+            // The model (InGamePurchaseProductUpdate): a body without the flag bytes is a plain update; texts trimmed here.
+            ulong id = update.Product;
+            string name = (update.Name ?? "").Trim(), description = (update.Description ?? "").Trim(),
+                tags = (update.Tags ?? "").Trim();
+            uint price = update.Price;
+            bool enterContest = update.EnterContest != 0, leaveContest = update.LeaveContest != 0;
             ProductRow product = Own(world, caller, id);
             if (product == null || product.Status == CommerceStore.Removed)
                 return;
@@ -372,21 +349,15 @@ namespace LandmarkEmulator.CommerceServer
         /// A peer-review vote (Commerce.SubmitReview): one per player and product, never on your own; at the approvals or
         /// rejections needed the product is listed or rejected and the owner gets the result mail.
         /// </summary>
-        private void Review(WorldLink world, CommerceCaller caller, byte[] body)
+        private void Review(WorldLink world, CommerceCaller caller, InGamePurchaseSubmitProductReview vote)
         {
-            ulong productId;
-            uint verdict;
-            try
-            {
-                var r = new GamePacketReader(body);
-                productId = r.ReadULong();
-                verdict = r.ReadUInt();
-            }
-            catch (Exception)
+            if (vote.Truncated)
             {
                 hub.SendClient(world, caller, ClientPackets.ReviewDone(false));
                 return;
             }
+            ulong productId = vote.Product;
+            uint verdict = vote.Verdict;
             bool ok = false;
             ProductRow decided = null, toStaff = null;
             ProductRow product = Store.GetProduct(productId);

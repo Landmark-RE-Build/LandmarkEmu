@@ -1,6 +1,4 @@
 ﻿using LandmarkEmulator.Database.Auth;
-using LandmarkEmulator.Database.Configuration;
-using LandmarkEmulator.Shared.Configuration;
 using Microsoft.EntityFrameworkCore.Design;
 
 namespace LandmarkEmulator.AuthServer.Design

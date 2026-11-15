@@ -1,18 +1,7 @@
-using LandmarkEmulator.Database.Character.Model;
-using LandmarkEmulator.Tests.Support;
-using LandmarkEmulator.WorldServer.Game;
-using LandmarkEmulator.WorldServer.Game.Inventory;
-using LandmarkEmulator.WorldServer.Network;
-using LandmarkEmulator.WorldServer.Network.Message;
-using System;
-using System.Collections.Generic;
-using System.Linq;
-using Xunit;
-
 namespace LandmarkEmulator.Tests.Rules
 {
     /// <summary>
-    /// The off hand (OPEN-LEADS L192 (i), L95; WorldSession.BuildSecondarySlot, CreatureWeapons): a main-hand item's second
+    /// The off hand (OPEN-LEADS L192 (i), L95; Player.BuildSecondarySlot, CreatureWeapons): a main-hand item's second
     /// model (the shield of a sword-and-shield item, a bow's quiver, the left gun / dagger of a pair) goes to the client in
     /// slot 11 "Off Hand" (SecondaryWeaponSlotName), because the client's in-world slot handler attaches only the model in
     /// the packet [P, FUN_142e42da0]; it follows the main hand on and off. Creatures: CreatureWeapons.Messages (the
@@ -42,7 +31,7 @@ namespace LandmarkEmulator.Tests.Rules
             DefineItems();
             CharacterItemModel held = FakeWorld.Item(Bastion, 1, Inventory.EquippedContainer, 2);
             WorldSession player = world.Session(0x7E00_0000_0000_0001, "OffHand1", held);
-            var off = player.BuildSecondarySlot(held);
+            var off = player.Player.BuildSecondarySlot(held);
             Assert.NotNull(off);
             Assert.Equal(Inventory.OffHandSlot, off.EquipSlotId);
             Assert.Equal("Wield_Shield_Epic_Fire_Fire_000.adr", off.ModelName);
@@ -57,8 +46,8 @@ namespace LandmarkEmulator.Tests.Rules
             DefineItems();
             CharacterItemModel held = FakeWorld.Item(PlainSword, 1, Inventory.EquippedContainer, 2);
             WorldSession player = world.Session(0x7E00_0000_0000_0002, "OffHand2", held);
-            Assert.Null(player.BuildSecondarySlot(held));
-            Assert.False(player.EquipmentSlotPackets().Any(p => p.EquipSlotId == Inventory.OffHandSlot));
+            Assert.Null(player.Player.BuildSecondarySlot(held));
+            Assert.False(player.Player.EquipmentSlotPackets().Any(p => p.EquipSlotId == Inventory.OffHandSlot));
         }
 
         [Fact]
@@ -67,7 +56,7 @@ namespace LandmarkEmulator.Tests.Rules
             DefineItems();
             CharacterItemModel held = FakeWorld.Item(Bastion, 1, Inventory.EquippedContainer, 2);
             WorldSession player = world.Session(0x7E00_0000_0000_0003, "OffHand3", held);
-            var packets = player.EquipmentSlotPackets();
+            var packets = player.Player.EquipmentSlotPackets();
             int main = packets.FindIndex(p => p.EquipSlotId == Inventory.MainHandSlot);
             int off = packets.FindIndex(p => p.EquipSlotId == Inventory.OffHandSlot);
             Assert.True(main >= 0 && off == main + 1, $"main {main}, off {off}");
@@ -84,27 +73,27 @@ namespace LandmarkEmulator.Tests.Rules
             var none = new Dictionary<uint, CharacterItemModel>();
 
             // Taken in: the shield goes out with it.
-            var set = Assert.IsType<WorldServer.Network.Message.Model.EquipmentSetCharacterEquipmentSlot>(
-                player.OffHandChange(none, player.VisibleEquipment()));
+            var set = Assert.IsType<EquipmentSetCharacterEquipmentSlot>(
+                player.Player.OffHandChange(none, player.Player.VisibleEquipment()));
             Assert.Equal(Inventory.OffHandSlot, set.EquipSlotId);
             Assert.Equal(0ul, set.ItemGuid);
             // The same item still in hand: nothing.
-            Assert.Null(player.OffHandChange(player.VisibleEquipment(), player.VisibleEquipment()));
+            Assert.Null(player.Player.OffHandChange(player.Player.VisibleEquipment(), player.Player.VisibleEquipment()));
 
             // Swapped for a sword without one: the off hand is emptied.
-            var before = player.VisibleEquipment();
+            var before = player.Player.VisibleEquipment();
             bastion.Container = Inventory.BagContainer;
             bastion.Slot = 1;
             sword.Container = Inventory.EquippedContainer;
             sword.Slot = 2;
-            var unset = Assert.IsType<WorldServer.Network.Message.Model.EquipmentUnsetCharacterEquipmentSlot>(
-                player.OffHandChange(before, player.VisibleEquipment()));
+            var unset = Assert.IsType<EquipmentUnsetCharacterEquipmentSlot>(
+                player.Player.OffHandChange(before, player.Player.VisibleEquipment()));
             Assert.Equal(Inventory.OffHandSlot, unset.EquipSlotId);
 
             // The sword put away: it had no off hand, nothing to empty.
-            before = player.VisibleEquipment();
+            before = player.Player.VisibleEquipment();
             sword.Container = Inventory.BagContainer;
-            Assert.Null(player.OffHandChange(before, player.VisibleEquipment()));
+            Assert.Null(player.Player.OffHandChange(before, player.Player.VisibleEquipment()));
         }
     }
 }

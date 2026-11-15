@@ -1,17 +1,3 @@
-using LandmarkEmulator.Tests.Support;
-using LandmarkEmulator.WorldServer.Game;
-using LandmarkEmulator.WorldServer.Game.Inventory;
-using LandmarkEmulator.WorldServer.Network;
-using LandmarkEmulator.WorldServer.Network.Message.Model;
-using System;
-using System.Collections.Concurrent;
-using System.Collections.Generic;
-using System.IO;
-using System.Linq;
-using System.Reflection;
-using System.Text.RegularExpressions;
-using Xunit;
-
 namespace LandmarkEmulator.Tests.Rules
 {
     /// <summary>
@@ -65,7 +51,7 @@ namespace LandmarkEmulator.Tests.Rules
 
         private static void SetUnlocks(ulong character, params (uint Kind, uint Value)[] rows)
         {
-            var cache = (ConcurrentDictionary<ulong, HashSet<(uint Kind, uint Value)>>)Private.Field(typeof(Unlocks), "cache");
+            var cache = Unlocks.CacheForTests;
             cache[character] = rows.ToHashSet();
         }
 
@@ -83,8 +69,8 @@ namespace LandmarkEmulator.Tests.Rules
             ulong guid = 0x9900 + item + size;
             WorldSession s = world.Session(guid, "Expander", FakeWorld.Item(3253));
             SetUnlocks(guid, size == 0 ? Array.Empty<(uint, uint)>() : new[] { (kind, size) });
-            Assert.Equal(full, ItemUses.ExpansionFull(s, item));
-            Assert.Equal(usesLeft, ItemUses.ExpansionUsesLeft(s, item));
+            Assert.Equal(full, ItemUses.ExpansionFull(s.Player, item));
+            Assert.Equal(usesLeft, ItemUses.ExpansionUsesLeft(s.Player, item));
         }
 
         [Fact]
@@ -94,9 +80,9 @@ namespace LandmarkEmulator.Tests.Rules
             WorldSession s = world.Session(0x9A00, "Expander", FakeWorld.Item(3253), FakeWorld.Item(3711, 1, slot: 1),
                 FakeWorld.Item(3711, 1, slot: 2));
             SetUnlocks(0x9A00, (Unlocks.BagSize, 80));
-            Assert.Equal(0, ItemUses.ExpansionUsesLeft(s, 3711));
-            Assert.Equal(false, ItemUses.ExpansionFull(s, 3711));
-            Assert.Null(ItemUses.ExpansionFull(s, 3253));
+            Assert.Equal(0, ItemUses.ExpansionUsesLeft(s.Player, 3711));
+            Assert.Equal(false, ItemUses.ExpansionFull(s.Player, 3711));
+            Assert.Null(ItemUses.ExpansionFull(s.Player, 3253));
         }
 
         /// <summary>
@@ -109,31 +95,30 @@ namespace LandmarkEmulator.Tests.Rules
         {
             using var world = new FakeWorld();
             const uint KnownItem = 5001, KnownRecipe = 7001, NewItem = 5002, NewRecipe = 7002, Unknown = 5003;
-            FieldInfo byItem = typeof(RecipeBook).GetField("recipesByItem", BindingFlags.NonPublic | BindingFlags.Static)!;
-            FieldInfo unlocks = typeof(RecipeBook).GetField("unlockRecipes", BindingFlags.NonPublic | BindingFlags.Static)!;
-            object savedByItem = byItem.GetValue(null), savedUnlocks = unlocks.GetValue(null);
+            Dictionary<uint, uint[]> savedByItem = RecipeBook.RecipesByItemForTests;
+            RecipesRow[] savedUnlocks = RecipeBook.UnlockRecipesForTests;
             try
             {
-                byItem.SetValue(null, new Dictionary<uint, uint[]> { [KnownItem] = new[] { KnownRecipe }, [NewItem] = new[] { NewRecipe } });
+                RecipeBook.RecipesByItemForTests = new Dictionary<uint, uint[]> { [KnownItem] = new[] { KnownRecipe }, [NewItem] = new[] { NewRecipe } };
                 var entries = new[]
                 {
-                    new LandmarkEmulator.Shared.GameTable.Model.RecipeEntry { Id = 9001, ItemDefinitionId = KnownItem, VisibilityRequirementId = 1 },
-                    new LandmarkEmulator.Shared.GameTable.Model.RecipeEntry { Id = 9002, ItemDefinitionId = NewItem, VisibilityRequirementId = 1 },
-                    new LandmarkEmulator.Shared.GameTable.Model.RecipeEntry { Id = 9003, ItemDefinitionId = 3711, VisibilityRequirementId = 1 },
-                    new LandmarkEmulator.Shared.GameTable.Model.RecipeEntry { Id = 9004, ItemDefinitionId = Unknown, VisibilityRequirementId = 1 },
+                    new RecipesRow { Id = 9001, ItemDefinitionId = KnownItem, VisibilityRequirementId = 1 },
+                    new RecipesRow { Id = 9002, ItemDefinitionId = NewItem, VisibilityRequirementId = 1 },
+                    new RecipesRow { Id = 9003, ItemDefinitionId = 3711, VisibilityRequirementId = 1 },
+                    new RecipesRow { Id = 9004, ItemDefinitionId = Unknown, VisibilityRequirementId = 1 },
                 };
-                unlocks.SetValue(null, entries);
+                RecipeBook.UnlockRecipesForTests = entries;
                 WorldSession s = world.Session(0x9B00, "Crafter", FakeWorld.Item(3253), FakeWorld.Item(NewItem, 1, slot: 1));
-                s.LearnedRecipes.Add(KnownRecipe);
+                s.Player.LearnedRecipes.Add(KnownRecipe);
                 SetUnlocks(0x9B00, (Unlocks.BagSize, 80));
-                Assert.Equal(new[] { 9001u }, RecipeBook.HiddenUnlocks(s).OrderBy(x => x).ToArray());
+                Assert.Equal(new[] { 9001u }, RecipeBook.HiddenUnlocks(s.Player).OrderBy(x => x).ToArray());
                 SetUnlocks(0x9B00, (Unlocks.BagSize, 100));
-                Assert.Equal(new[] { 9001u, 9003u }, RecipeBook.HiddenUnlocks(s).OrderBy(x => x).ToArray());
+                Assert.Equal(new[] { 9001u, 9003u }, RecipeBook.HiddenUnlocks(s.Player).OrderBy(x => x).ToArray());
             }
             finally
             {
-                byItem.SetValue(null, savedByItem);
-                unlocks.SetValue(null, savedUnlocks);
+                RecipeBook.RecipesByItemForTests = savedByItem;
+                RecipeBook.UnlockRecipesForTests = savedUnlocks;
             }
         }
 

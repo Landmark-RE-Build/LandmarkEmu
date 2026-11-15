@@ -1,14 +1,8 @@
-﻿using NLog;
-using System;
-using System.Collections.Generic;
-using System.IO;
-using System.Linq;
-using System.Reflection;
-using System.Text.RegularExpressions;
+﻿using System.Text.RegularExpressions;
 
 namespace LandmarkEmulator.Shared.GameTable
 {
-    public class GameTable<T> where T : class, new()
+    public partial class GameTable<T> where T : class, new()
     {
         private static readonly ILogger log = LogManager.GetCurrentClassLogger();
 
@@ -141,9 +135,6 @@ namespace LandmarkEmulator.Shared.GameTable
         /// <summary>
         /// Returns a <see cref="{T}"/> with a given ID. Null if ID does not exist.
         /// </summary>
-        public T GetEntry(ulong id)
-        {
-            return entries.TryGetValue(id, out T value) ? value : null;
-        }
+        public T GetEntry(ulong id) => entries.TryGetValue(id, out T value) ? value : null;
     }
 }

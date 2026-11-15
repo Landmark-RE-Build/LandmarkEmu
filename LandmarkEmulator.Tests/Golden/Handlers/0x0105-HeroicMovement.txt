@@ -1,0 +1,13 @@
+# Zone handler and message table of the world server, one file per family: key (family, sub, direction) | legacy opcode | handler or message | attribute | declaring member (HandlerTableGoldenTests).
+HeroicMovement 0x105 | - | handler ZoneSubFallback() | LandmarkEmulator.WorldServer.Network.Handlers.HeroicMovementHandler.Other(WorldSession, SubMessage)
+HeroicMovement 0x105 | - | message ZoneFamily(Family=HeroicMovement) | HeroicMovementHandler
+HeroicMovement 0x105 sub 0x1 Both | - | handler ZoneMessageHandler() | LandmarkEmulator.WorldServer.Network.Handlers.HeroicMovementHandler.FireGrapplingHook(WorldSession, HeroicMovementFireGrapplingHook)
+HeroicMovement 0x105 sub 0x1 Both | - | message ZoneMessage(Family=HeroicMovement, Sub=1) | HeroicMovementFireGrapplingHook : IReadable, IWritable
+HeroicMovement 0x105 sub 0x2 Both | - | handler ZoneMessageHandler() | LandmarkEmulator.WorldServer.Network.Handlers.HeroicMovementHandler.SetHeroicMovement(WorldSession, HeroicMovementSetHeroicMovement)
+HeroicMovement 0x105 sub 0x2 Both | - | message ZoneMessage(Family=HeroicMovement, Sub=2) | HeroicMovementSetHeroicMovement : IReadable, IWritable
+HeroicMovement 0x105 sub 0x3 Both | - | handler ZoneMessageHandler() | LandmarkEmulator.WorldServer.Network.Handlers.HeroicMovementHandler.SwimmingUpdate(WorldSession, HeroicMovementSwimmingUpdate)
+HeroicMovement 0x105 sub 0x3 Both | - | message ZoneMessage(Family=HeroicMovement, Sub=3) | HeroicMovementSwimmingUpdate : IReadable, IWritable
+HeroicMovement 0x105 sub 0x4 Both | - | handler ZoneMessageHandler() | LandmarkEmulator.WorldServer.Network.Handlers.HeroicMovementHandler.TerminateGrappleHookEffects(WorldSession, HeroicMovementTerminateGrappleHookEffects)
+HeroicMovement 0x105 sub 0x4 Both | - | message ZoneMessage(Family=HeroicMovement, Sub=4) | HeroicMovementTerminateGrappleHookEffects : IReadable, IWritable
+HeroicMovement 0x105 sub 0x5 ToServer | - | handler ZoneMessageHandler() | LandmarkEmulator.WorldServer.Network.Handlers.HeroicMovementHandler.PullArrived(WorldSession, HeroicMovementHeroicMovement)
+HeroicMovement 0x105 sub 0x5 ToServer | - | message ZoneMessage(Direction=ToServer, Family=HeroicMovement, Sub=5) | HeroicMovementHeroicMovement : IReadable, IWritable

@@ -1,6 +1,5 @@
 ﻿using LandmarkEmulator.Database.Configuration;
 using Microsoft.EntityFrameworkCore;
-using System;
 using System.Collections.Concurrent;
 
 namespace LandmarkEmulator.Database

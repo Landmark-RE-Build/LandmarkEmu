@@ -1,7 +1,3 @@
-using LandmarkEmulator.Database.Social.Model;
-using System;
-using System.Collections.Generic;
-
 namespace LandmarkEmulator.Database.Social
 {
     /// <summary>

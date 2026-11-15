@@ -1,0 +1,6 @@
+# TerrainCell 0xEC sub 0x10 DetectVeins and sub 0x11 EndDetectVeins (TerrainCellGoldenTests).
+## packet 0: TerrainCellDetectVeins (opcode bytes EC001000), 30 bytes
+00000000  EC 00 10 00 00 00 00 00 00 00 00 00 80 42 00 00
+00000010  00 40 00 00 F0 41 00 00 00 00 01 00 00 00
+## packet 1: TerrainCellEndDetectVeins (opcode bytes EC001100), 10 bytes
+00000000  EC 00 11 00 00 00 02 00 00 00

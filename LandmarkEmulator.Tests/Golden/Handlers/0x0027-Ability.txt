@@ -1,0 +1,35 @@
+# Zone handler and message table of the world server, one file per family: key (family, sub, direction) | legacy opcode | handler or message | attribute | declaring member (HandlerTableGoldenTests).
+Ability 0x27 sub 0x1 ToServer | - | handler ZoneMessageHandler() | LandmarkEmulator.WorldServer.Network.Handlers.AbilityHandler.AbilityCastAttempt(WorldSession, AbilityCastAttempt)
+Ability 0x27 sub 0x1 ToServer | - | message ZoneMessage(Direction=ToServer, Family=Ability, Sub=1) | AbilityCastAttempt : IReadable, IWritable
+Ability 0x27 sub 0x2 ToServer | - | handler ZoneMessageHandler() | LandmarkEmulator.WorldServer.Network.Handlers.AbilityHandler.AbilityCasterInfoRequest(WorldSession, AbilityCasterInfoRequest)
+Ability 0x27 sub 0x2 ToServer | - | message ZoneMessage(Direction=ToServer, Family=Ability, Sub=2) | AbilityCasterInfoRequest : IReadable, IWritable
+Ability 0x27 sub 0x3 ToClient | - | message ZoneMessage(Direction=ToClient, Family=Ability, Sub=3) | AbilityCasterInfoReply : IReadable, IWritable
+Ability 0x27 sub 0x5 ToClient | - | message ZoneMessage(Direction=ToClient, Family=Ability, Sub=5) | AbilityAbilityEnd : IReadable, IWritable
+Ability 0x27 sub 0x6 ToClient | - | message ZoneMessage(Direction=ToClient, Family=Ability, Sub=6) | AbilityCastFail : IReadable, IWritable
+Ability 0x27 sub 0x7 ToClient | - | message ZoneMessage(Direction=ToClient, Family=Ability, Sub=7) | AbilityCastSuccess : IReadable, IWritable
+Ability 0x27 sub 0x8 ToClient | - | message ZoneMessage(Direction=ToClient, Family=Ability, Sub=8) | AbilityCastContinue : IReadable, IWritable
+Ability 0x27 sub 0xC ToClient | - | message ZoneMessage(Direction=ToClient, Family=Ability, Sub=12) | AbilityEffectStart : IReadable, IWritable
+Ability 0x27 sub 0xD ToClient | - | message ZoneMessage(Direction=ToClient, Family=Ability, Sub=13) | AbilityEffectEnd : IReadable, IWritable
+Ability 0x27 sub 0xE ToServer | - | handler ZoneMessageHandler() | LandmarkEmulator.WorldServer.Network.Handlers.AbilityHandler.HandleFinishChargedCast(WorldSession, AbilityFinishChargedCast)
+Ability 0x27 sub 0xE ToServer | - | message ZoneMessage(Direction=ToServer, Family=Ability, Sub=14) | AbilityFinishChargedCast : IReadable, IWritable
+Ability 0x27 sub 0xF ToServer | - | handler ZoneMessageHandler() | LandmarkEmulator.WorldServer.Network.Handlers.AbilityHandler.HandleCancelCast(WorldSession, AbilityCancelCast)
+Ability 0x27 sub 0xF ToServer | - | message ZoneMessage(Direction=ToServer, Family=Ability, Sub=15) | AbilityCancelCast : IReadable, IWritable
+Ability 0x27 sub 0x12 ToClient | - | message ZoneMessage(Direction=ToClient, Family=Ability, Sub=18) | AbilityPlayAnim : IReadable, IWritable
+Ability 0x27 sub 0x13 ToServer | - | handler ZoneMessageHandler() | LandmarkEmulator.WorldServer.Network.Handlers.AbilityHandler.AbilityDefaultInfoRequest(WorldSession, AbilityDefaultInfoRequest)
+Ability 0x27 sub 0x13 ToServer | - | message ZoneMessage(Direction=ToServer, Family=Ability, Sub=19) | AbilityDefaultInfoRequest : IReadable, IWritable
+Ability 0x27 sub 0x14 ToClient | - | message ZoneMessage(Direction=ToClient, Family=Ability, Sub=20) | AbilityDefaultInfoReply : IReadable, IWritable
+Ability 0x27 sub 0x16 ToServer | - | handler ZoneMessageHandler() | LandmarkEmulator.WorldServer.Network.Handlers.AbilityHandler.HandleEffectUpdates(WorldSession, AbilityEffectUpdatesRequest)
+Ability 0x27 sub 0x16 ToServer | - | message ZoneMessage(Direction=ToServer, Family=Ability, Sub=22) | AbilityEffectUpdatesRequest : IReadable, IWritable
+Ability 0x27 sub 0x17 ToServer | - | handler ZoneMessageHandler() | LandmarkEmulator.WorldServer.Network.Handlers.AbilityHandler.HandleDelayedTargetInfo(WorldSession, AbilityDelayedTargetInfo)
+Ability 0x27 sub 0x17 ToServer | - | message ZoneMessage(Direction=ToServer, Family=Ability, Sub=23) | AbilityDelayedTargetInfo : IReadable, IWritable
+Ability 0x27 sub 0x18 ToServer | - | handler ZoneMessageHandler() | LandmarkEmulator.WorldServer.Network.Handlers.AbilityHandler.HandleCollisionReport(WorldSession, AbilityCollisionReport)
+Ability 0x27 sub 0x18 ToServer | - | message ZoneMessage(Direction=ToServer, Family=Ability, Sub=24) | AbilityCollisionReport : IReadable, IWritable
+Ability 0x27 sub 0x1C ToClient | - | message ZoneMessage(Direction=ToClient, Family=Ability, Sub=28) | AbilityEffectInitialized : IReadable, IWritable
+Ability 0x27 sub 0x1D ToServer | - | handler ZoneMessageHandler() | LandmarkEmulator.WorldServer.Network.Handlers.AbilityHandler.HandleAbilityLanding(WorldSession, AbilityLanding)
+Ability 0x27 sub 0x1D ToServer | - | message ZoneMessage(Direction=ToServer, Family=Ability, Sub=29) | AbilityLanding : IReadable, IWritable
+Ability 0x27 sub 0x1E ToServer | - | handler ZoneMessageHandler() | LandmarkEmulator.WorldServer.Network.Handlers.AbilityHandler.HandleCancelEffect(WorldSession, AbilityRequestCancelEffect)
+Ability 0x27 sub 0x1E ToServer | - | message ZoneMessage(Direction=ToServer, Family=Ability, Sub=30) | AbilityRequestCancelEffect : IReadable, IWritable
+Ability 0x27 sub 0x23 ToServer | - | handler ZoneMessageHandler() | LandmarkEmulator.WorldServer.Network.Handlers.AbilityHandler.HandleClientTargeterEnd(WorldSession, AbilityClientTargeterEnd)
+Ability 0x27 sub 0x23 ToServer | - | message ZoneMessage(Direction=ToServer, Family=Ability, Sub=35) | AbilityClientTargeterEnd : IReadable, IWritable
+Ability 0x27 sub 0x24 ToServer | - | handler ZoneMessageHandler() | LandmarkEmulator.WorldServer.Network.Handlers.AbilityHandler.HandleClientTargeterFindTarget(WorldSession, AbilityClientTargeterFindTarget)
+Ability 0x27 sub 0x24 ToServer | - | message ZoneMessage(Direction=ToServer, Family=Ability, Sub=36) | AbilityClientTargeterFindTarget : IReadable, IWritable

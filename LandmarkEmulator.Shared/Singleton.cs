@@ -1,6 +1,4 @@
-﻿using System;
-
-namespace LandmarkEmulator.Shared
+﻿namespace LandmarkEmulator.Shared
 {
     public abstract class Singleton<T> where T : class
     {

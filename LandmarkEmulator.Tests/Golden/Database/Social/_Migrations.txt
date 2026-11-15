@@ -1,0 +1,6 @@
+# Migrations of SocialContext in apply order (Database.GetMigrations()). Tests/Database/ModelTests.cs.
+20261015011942_SocialPresenceFriendsIgnore
+20261015021751_SocialGuilds
+20261015024549_SocialMail
+20261029090000_SocialGuildLog
+20261103090000_SocialMailAttachmentWear

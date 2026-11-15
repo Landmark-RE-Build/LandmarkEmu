@@ -1,0 +1,5 @@
+# What the player is sent for RecipeBase 0x42 sub 0x6, case WindowClosed, empty game tables (RecipeGoldenTests).
+## packet 0: CommandBase (opcode bytes 1E00), 47 bytes
+00000000  1E 00 53 00 1B 00 00 00 48 75 64 53 74 61 74 65
+00000010  4D 61 6E 61 67 65 72 3A 4F 6E 53 65 74 43 75 72
+00000020  73 6F 72 00 00 00 00 00 00 00 00 00 00 00 00

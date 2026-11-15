@@ -1,9 +1,4 @@
-using LandmarkEmulator.Internal.Commerce;
 using MySqlConnector;
-using NLog;
-using System;
-using System.Collections.Generic;
-using System.Linq;
 using System.Text.RegularExpressions;
 
 namespace LandmarkEmulator.CommerceServer
@@ -85,7 +80,7 @@ namespace LandmarkEmulator.CommerceServer
     /// <item><c>product</c>: Player Studio products and gallery listings, with the world and character guid of the owner
     /// (spec: "owner world + char guid + account"), the owner's name at listing time, the design's <b>snapshot</b> (name,
     /// tags, author, size, materials, blocks) so another world's players can review and take it, and mail_pending for
-    /// the result mail. The id is the client's BundleId: it must fit a u32 and never be 0 (Commerce.WriteProduct; the
+    /// the result mail. The id is the client's BundleId: it must fit a u32 and never be 0 (CommerceProduct; the
     /// client sends ProductRemove only for a product with one; Unlocks kind 16 stores it as a u32) — AUTO_INCREMENT from
     /// 1, imported rows keep their ids.</item>
     /// <item><c>product_review</c> (product, reviewer world + guid, verdict, at): one per player and product.</item>

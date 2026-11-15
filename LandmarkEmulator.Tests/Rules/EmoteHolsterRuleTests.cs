@@ -1,20 +1,7 @@
-using LandmarkEmulator.Database.Character.Model;
-using LandmarkEmulator.Tests.Support;
-using LandmarkEmulator.WorldServer.Game;
-using LandmarkEmulator.WorldServer.Game.Inventory;
-using LandmarkEmulator.WorldServer.Network;
-using LandmarkEmulator.WorldServer.Network.Message;
-using System;
-using System.Collections.Generic;
-using System.Linq;
-using System.Numerics;
-using System.Reflection;
-using Xunit;
-
 namespace LandmarkEmulator.Tests.Rules
 {
     /// <summary>
-    /// Emotes with a tool in hand (Game/EmoteHolster.cs, 2026-10-21): the 0.695 animation network plays emotes and
+    /// Emotes with a tool in hand (Game/Characters/EmoteHolster.cs, 2026-10-21): the 0.695 animation network plays emotes and
     /// stances only with WeaponIdle 0, so the held item is put away first, the emote follows, and the item comes back when
     /// the player walks off (walk stances: at /stand).
     /// </summary>
@@ -26,9 +13,7 @@ namespace LandmarkEmulator.Tests.Rules
         public EmoteHolsterRuleTests()
         {
             // The main hand's equipped slot (InventoryDefinition.txt is not loaded in tests): 2 at 2, as FakeWorld's.
-            var field = typeof(Inventory).GetField("equipSlotToContainerSlot", BindingFlags.NonPublic | BindingFlags.Static)!;
-            if (field.GetValue(null) == null)
-                field.SetValue(null, new Dictionary<uint, uint> { [2] = 2 });
+            Inventory.EquipSlotToContainerSlotForTests ??= new Dictionary<uint, uint> { [2] = 2 };
             EmoteHolster.PutAwayLead = TimeSpan.FromMilliseconds(10);
         }
 
@@ -70,22 +55,22 @@ namespace LandmarkEmulator.Tests.Rules
             (WorldSession s, CharacterItemModel pick) = Holding(world);
             try
             {
-                Emotes.Run(s, "wave", "");
+                Emotes.Run(s.Player, "wave", "");
                 Assert.Equal(Inventory.BagContainer, pick.Container);       // in the bag before the emote
-                Assert.True(EmoteHolster.HasPutAway(s));
+                Assert.True(EmoteHolster.HasPutAway(s.Player));
                 var got = new List<uint>();
                 WaitFor(() => { got.AddRange(Selections(s)); return got.Contains(217u); });
                 Assert.Contains(217u, got);                                   // then the wave
 
-                EmoteHolster.Moved(s, s.Position + new Vector3(0.2f, 0f, 0f));
+                EmoteHolster.Moved(s.Player, s.Player.Position + new Vector3(0.2f, 0f, 0f));
                 Assert.Equal(Inventory.BagContainer, pick.Container);       // a shuffle is not walking off
-                EmoteHolster.Moved(s, s.Position + new Vector3(1f, 0f, 0f));
+                EmoteHolster.Moved(s.Player, s.Player.Position + new Vector3(1f, 0f, 0f));
                 Assert.Equal(Inventory.EquippedContainer, pick.Container);  // back in hand
-                Assert.False(EmoteHolster.HasPutAway(s));
+                Assert.False(EmoteHolster.HasPutAway(s.Player));
             }
             finally
             {
-                Emotes.Forget(s);
+                Emotes.Forget(s.Player);
             }
         }
 
@@ -96,16 +81,16 @@ namespace LandmarkEmulator.Tests.Rules
             (WorldSession s, CharacterItemModel pick) = Holding(world);
             try
             {
-                Emotes.Run(s, "skip", "");
+                Emotes.Run(s.Player, "skip", "");
                 Assert.Equal(Inventory.BagContainer, pick.Container);
-                EmoteHolster.Moved(s, s.Position + new Vector3(10f, 0f, 0f));
+                EmoteHolster.Moved(s.Player, s.Player.Position + new Vector3(10f, 0f, 0f));
                 Assert.Equal(Inventory.BagContainer, pick.Container);       // still skipping
-                Emotes.Run(s, "stand", "");
+                Emotes.Run(s.Player, "stand", "");
                 Assert.Equal(Inventory.EquippedContainer, pick.Container);
             }
             finally
             {
-                Emotes.Forget(s);
+                Emotes.Forget(s.Player);
             }
         }
 
@@ -117,17 +102,17 @@ namespace LandmarkEmulator.Tests.Rules
             (WorldSession s, CharacterItemModel pick) = Holding(world, axe);
             try
             {
-                Emotes.Run(s, "cheer", "");                                    // the pick goes away
-                LandmarkEmulator.WorldServer.Network.Handlers.InventoryHandler.Equip(s, axe.Id, 2);   // hotbar: the axe
-                Emotes.Run(s, "cheer", "");                                    // the axe goes away
+                Emotes.Run(s.Player, "cheer", "");                                    // the pick goes away
+                LandmarkEmulator.WorldServer.Game.Inventory.ItemTransfers.Equip(s.Player, axe.Id, 2);   // hotbar: the axe
+                Emotes.Run(s.Player, "cheer", "");                                    // the axe goes away
                 Assert.Equal(Inventory.BagContainer, axe.Container);
-                EmoteHolster.Moved(s, s.Position + new Vector3(2f, 0f, 0f));
+                EmoteHolster.Moved(s.Player, s.Player.Position + new Vector3(2f, 0f, 0f));
                 Assert.Equal(Inventory.EquippedContainer, axe.Container);     // the axe, the last one held
                 Assert.Equal(Inventory.BagContainer, pick.Container);
             }
             finally
             {
-                Emotes.Forget(s);
+                Emotes.Forget(s.Player);
             }
         }
 
@@ -138,13 +123,13 @@ namespace LandmarkEmulator.Tests.Rules
             (WorldSession s, CharacterItemModel pick) = Holding(world);
             try
             {
-                Emotes.Run(s, "happy", "");
+                Emotes.Run(s.Player, "happy", "");
                 Assert.Equal(Inventory.EquippedContainer, pick.Container);
-                Assert.False(EmoteHolster.HasPutAway(s));
+                Assert.False(EmoteHolster.HasPutAway(s.Player));
             }
             finally
             {
-                Emotes.Forget(s);
+                Emotes.Forget(s.Player);
             }
         }
 
@@ -155,13 +140,13 @@ namespace LandmarkEmulator.Tests.Rules
             (WorldSession s, CharacterItemModel pick) = Holding(world);
             try
             {
-                Emotes.Run(s, "wave", "");
+                Emotes.Run(s.Player, "wave", "");
                 Assert.Equal(Inventory.EquippedContainer, pick.Container);
                 Assert.Contains(217u, Selections(s));
             }
             finally
             {
-                Emotes.Forget(s);
+                Emotes.Forget(s.Player);
             }
         }
 
@@ -172,19 +157,19 @@ namespace LandmarkEmulator.Tests.Rules
             (WorldSession s, CharacterItemModel pick) = Holding(world);
             try
             {
-                Emotes.Run(s, "kneel", "");
+                Emotes.Run(s.Player, "kneel", "");
                 Assert.Equal(Inventory.BagContainer, pick.Container);
                 // The player takes the pick out again themselves (hotbar) before walking off: walking off leaves the hand
                 // as it is and just forgets the record.
-                LandmarkEmulator.WorldServer.Network.Handlers.InventoryHandler.Equip(s, pick.Id, 2);
+                LandmarkEmulator.WorldServer.Game.Inventory.ItemTransfers.Equip(s.Player, pick.Id, 2);
                 Assert.Equal(Inventory.EquippedContainer, pick.Container);
-                EmoteHolster.Moved(s, s.Position + new Vector3(2f, 0f, 0f));
+                EmoteHolster.Moved(s.Player, s.Player.Position + new Vector3(2f, 0f, 0f));
                 Assert.Equal(Inventory.EquippedContainer, pick.Container);
-                Assert.False(EmoteHolster.HasPutAway(s));
+                Assert.False(EmoteHolster.HasPutAway(s.Player));
             }
             finally
             {
-                Emotes.Forget(s);
+                Emotes.Forget(s.Player);
             }
         }
     }

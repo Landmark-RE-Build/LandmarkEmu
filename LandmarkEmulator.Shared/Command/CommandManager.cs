@@ -1,8 +1,4 @@
-﻿using NLog;
-using System;
-using System.Threading;
-
-namespace LandmarkEmulator.Shared.Command
+﻿namespace LandmarkEmulator.Shared.Command
 {
     public class CommandManager : Singleton<CommandManager>
     {

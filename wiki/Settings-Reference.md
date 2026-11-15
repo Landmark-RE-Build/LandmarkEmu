@@ -103,25 +103,33 @@ Choose two long random passwords before the first start (letters and digits). Th
 | `.env` | Service setting | Default | Live |
 |---|---|---|---|
 | `DB_ROOT_PASSWORD` | auth: `MARIADB_ROOT_PASSWORD` | (empty: you must set it) | — |
-| `DB_PASSWORD` | auth: `Database__Auth__ConnectionString`<br>auth: `Database__Character__ConnectionString`<br>auth: `MARIADB_PASSWORD`<br>commerce: `Database`<br>social: `Database__Social__ConnectionString`<br>world: `Database__Auth__ConnectionString`<br>world: `Database__Character__ConnectionString`<br>world: `Database__Zone__ConnectionString`<br>worldchannel: `Database` | (empty: you must set it) | — |
+| `DB_PASSWORD` | auth: `Database__Auth__ConnectionString`<br>auth: `Database__Character__ConnectionString`<br>auth: `MARIADB_PASSWORD`<br>commerce: `Database`<br>social: `Database__Social__ConnectionString`<br>world: `Database__Auth__ConnectionString`<br>world: `Database__Character__ConnectionString`<br>world: `Database__World__ConnectionString`<br>worldchannel: `Database` | (empty: you must set it) | — |
 
 ## Your world
 
 ### `WORLD_KEY`
 
-Short name: the world's database is lmemu_world_&lt;WORLD_KEY&gt;, its files are in server-data/worlds/&lt;WORLD_KEY&gt;.
+Short name: the world's files are in server-data/worlds/&lt;WORLD_KEY&gt;.
 
 | `.env` | Service setting | Default | Live |
 |---|---|---|---|
-| `WORLD_KEY` | envserver: network name / alias<br>gateway: network name / alias<br>world: `Database__Zone__ConnectionString`<br>world: `GatewayInternalAddress`<br>world: network name / alias<br>worldchannel: `Database`<br>worldchannel: `GatewayInternalAddress`<br>worldchannel: `ZoneInternalAddress` | `main` | — |
+| `WORLD_KEY` | envserver: network name / alias<br>gateway: network name / alias<br>world: `GatewayInternalAddress`<br>world: network name / alias<br>worldchannel: `Database`<br>worldchannel: `GatewayInternalAddress`<br>worldchannel: `ZoneInternalAddress` | `main` | — |
 
 ### `WORLD_ID`
 
-Its id in the server list (1, 2, 3...; unique per world, never reused).
+Its id in the server list (1, 2, 3...; unique per world, never reused). Its database is lmemu_world_&lt;WORLD_ID&gt;.
 
 | `.env` | Service setting | Default | Live |
 |---|---|---|---|
-| `WORLD_ID` | gateway: `WorldId`<br>world: `ZoneServerId`<br>worldchannel: `WorldId` | `1` | — |
+| `WORLD_ID` | gateway: `WorldId`<br>world: `Database__World__ConnectionString`<br>world: `ZoneServerId`<br>worldchannel: `WorldId` | `1` | — |
+
+### `LEGACY_WORLD_DB`
+
+The world's database before the database split (default lmemu_world_&lt;WORLD_KEY&gt;): moved into lmemu_world_&lt;WORLD_ID&gt; on the first start that finds that one missing or empty. Set it only when the old database had another name.
+
+| `.env` | Service setting | Default | Live |
+|---|---|---|---|
+| `LEGACY_WORLD_DB` *(commented out)* | world: `Database__LegacyWorld` | (empty) | — |
 
 ### `WORLD_NAME_ID`
 
@@ -1115,8 +1123,13 @@ Class `WorldServerConfiguration` (`LandmarkEmulator.WorldServer/WorldServerConfi
 | `Database__Auth__Provider` | `enum` | `MySql` | — |
 | `Database__Character__ConnectionString` | `string` | `server=127.0.0.1;port=3306;user=landmarkemu;password=<pas…` | `DB_PASSWORD` |
 | `Database__Character__Provider` | `enum` | `MySql` | — |
-| `Database__Zone__ConnectionString` | `string` | (empty) | `DB_PASSWORD`, `WORLD_KEY` |
-| `Database__Zone__Provider` | `enum` | `MySql` | fixed: `MySql` |
+| `Database__World__ConnectionString` | `string` | (empty) | `DB_PASSWORD`, `WORLD_ID` |
+| `Database__World__Provider` | `enum` | `MySql` | fixed: `MySql` |
+| `Database__LegacyWorld` | `string` | (empty) | `LEGACY_WORLD_DB` |
+| `Database__Zone__ConnectionString` | `string` | (empty) | — |
+| `Database__Zone__Provider` | `enum` | `MySql` | — |
+| `Definitions__Path` | `string` | (empty) | — |
+| `Definitions__Source` | `enum` | `Files` | — |
 | `GameDataPath` | `string` | `gameData (example file)` | fixed: `/gamedata` |
 | `FreeBuild` | `bool` | `false` | `FREE_BUILD` |
 | `MovementEffects` | `bool` | `true` | `MOVEMENT_EFFECTS` |
@@ -1227,8 +1240,14 @@ Class `WorldServerConfiguration` (`LandmarkEmulator.WorldServer/WorldServerConfi
 | `GriefLevelPoints` | `string` | `10,20,30,40,60` | `GRIEF_LEVEL_POINTS` |
 | `GriefDecayPerHour` | `uint` | `30` | `GRIEF_DECAY_PER_HOUR` |
 | `GriefSuspensionMinutes` | `uint` | `60` | `GRIEF_SUSPENSION_MINUTES` |
+| `WebPagesPort` | `read directly` | `19001` | `WEB_PAGES_PORT` |
+| `WebPagesHost` | `read directly` | (empty) | fixed: `0.0.0.0` |
+| `WebPagesUrl` | `read directly` | (empty) | `WEB_PAGES_PORT`, `PUBLIC_HOST` |
+| `ItemDefinitionChunkSize` | `read directly` | `100` | `ITEM_DEFINITION_CHUNK_SIZE` |
 | `AdminMonitorPush` | `read directly` | `false` | `ADMIN_MONITOR_PUSH` |
 | `ShutdownBroadcasts` | `read directly` | `false` | `SHUTDOWN_BROADCASTS` |
+| `PendingKickPacket` | `read directly` | `true` | `PENDING_KICK_PACKET` |
+| `SettingsOverridesFile` | `read directly` | (empty) | fixed: `/data/settings-overrides.json` |
 | `CraftingWindowCloseAway` | `read directly` | `true` | `CRAFTING_WINDOW_CLOSE_AWAY` |
 | `ProceduralPlacement` | `read directly` | `false` | `PROCEDURAL_PLACEMENT` |
 | `ProceduralPlacementDecor` | `read directly` | `false` | `PROCEDURAL_PLACEMENT_DECOR` |
@@ -1236,16 +1255,10 @@ Class `WorldServerConfiguration` (`LandmarkEmulator.WorldServer/WorldServerConfi
 | `TreeHealth` | `read directly` | `health` | `TREE_HEALTH` |
 | `ProceduralRespawn` | `read directly` | `minmax` | `PROCEDURAL_RESPAWN` |
 | `ProceduralRespawnMinShare` | `read directly` | `0.67` | `PROCEDURAL_RESPAWN_MIN_SHARE` |
-| `PendingKickPacket` | `read directly` | `true` | `PENDING_KICK_PACKET` |
-| `SettingsOverridesFile` | `read directly` | (empty) | fixed: `/data/settings-overrides.json` |
-| `WebPagesUrl` | `read directly` | (empty) | `WEB_PAGES_PORT`, `PUBLIC_HOST` |
 | `TargetNotOnlinePacket` | `read directly` | `false` | `TARGET_NOT_ONLINE_PACKET` |
 | `ShortTeleportDistance` | `read directly` | `60` | `SHORT_TELEPORT_DISTANCE` |
 | `ShortTeleportWaitScreen` | `read directly` | `false` | `SHORT_TELEPORT_WAIT_SCREEN` |
 | `PlayerTeleportRequests` | `read directly` | `true` | `PLAYER_TELEPORT_REQUESTS` |
-| `WebPagesPort` | `read directly` | `19001` | `WEB_PAGES_PORT` |
-| `WebPagesHost` | `read directly` | (empty) | fixed: `0.0.0.0` |
-| `ItemDefinitionChunkSize` | `read directly` | `100` | `ITEM_DEFINITION_CHUNK_SIZE` |
 
 ### AuthServer.json
 
@@ -1273,6 +1286,8 @@ Class `AuthServerConfiguration` (`LandmarkEmulator.AuthServer/AuthServerConfigur
 | `WebApi__PatchFolder` | `string` | (empty) | fixed: `/launcher/patches` |
 | `WebApi__PatchVerifySteamDir` | `string` | (empty) | fixed: `/patch-verify-steam` |
 | `GameDataPath` | `string` | `gameData (example file)` | fixed: `/gamedata` |
+| `Definitions__Path` | `string` | (empty) | — |
+| `Definitions__Source` | `enum` | `Files` | — |
 | `CreationRules__StrictName` | `bool` | `false` | `STRICT_NAMES` |
 | `WorldAddress` | `string` | (empty) | fixed: (empty) |
 | `Internal__Host` | `string` | `0.0.0.0` | — |
@@ -1386,12 +1401,16 @@ you run a program without Docker.
 | WorldServer.json | `Network__Host` | `0.0.0.0` | Internal: the address the program listens on. Docker leaves it at every interface inside the container; the port comes from the .env port line. |
 | WorldServer.json | `Database__Auth__Provider` | `MySql` | Internal: always `MySql` (MySQL / MariaDB), the only database provider. |
 | WorldServer.json | `Database__Character__Provider` | `MySql` | Internal: always `MySql` (MySQL / MariaDB), the only database provider. |
+| WorldServer.json | `Definitions__Path` | (empty) | Internal: where the definition files are (empty = the `data/definitions` folder shipped beside the program); Docker uses the shipped files. |
+| WorldServer.json | `Definitions__Source` | `Files` | Internal: which definitions source to read: `Files` (the default) or `Database` (the world's definition tables, seeded from the files on the first start); the login server always reads the files. |
 | WorldServer.json | `StoreLumenPrices` | (empty) | Internal form: owner store prices by item id as a JSON object or `StoreLumenPrices__<item id>` variables; with Docker use the one-line STORE_PRICES. |
 | AuthServer.json | `Network__Host` | `0.0.0.0` | Internal: the address the program listens on. Docker leaves it at every interface inside the container; the port comes from the .env port line. |
 | AuthServer.json | `Database__Auth__Provider` | `MySql` | Internal: always `MySql` (MySQL / MariaDB), the only database provider. |
 | AuthServer.json | `Database__Character__Provider` | `MySql` | Internal: always `MySql` (MySQL / MariaDB), the only database provider. |
 | AuthServer.json | `WebApi__Enabled` | `true` | Internal: runs the account / launcher web API; the Docker auth service always does. |
 | AuthServer.json | `WebApi__LoginPort` | `0` | Internal under Docker: the login port LaunchPad sends the game to (0 = the login server's own port). Docker publishes LOGIN_PORT on the same number inside and outside, so 0 is right; change LOGIN_PORT instead. |
+| AuthServer.json | `Definitions__Path` | (empty) | Internal: where the definition files are (empty = the `data/definitions` folder shipped beside the program); Docker uses the shipped files. |
+| AuthServer.json | `Definitions__Source` | `Files` | Internal: which definitions source to read: `Files` (the default) or `Database` (the world's definition tables, seeded from the files on the first start); the login server always reads the files. |
 | AuthServer.json | `Internal__Host` | `0.0.0.0` | Internal: the login service's internal listener (gateways, world channels), reached only over the Docker network. |
 | AuthServer.json | `Internal__Port` | `20210` | Internal: the login service's internal port (20210; others reach it as LOGIN_INTERNAL_ADDRESS); never published. |
 | GatewayServer.json | `Database__Auth__ConnectionString` | `server=127.0.0.1;port=3306;user=landmarkemu;password=<password>;database=lmemu_auth` | Internal: only for a gateway run outside Docker without LoginInternalAddress; the Docker gateway asks the login service. |
@@ -1407,16 +1426,18 @@ Read with `Environment.GetEnvironmentVariable`, not through the settings files.
 | Variable | Read by | In .env.example |
 |---|---|---|
 | `LOGIN_INTERNAL_ADDRESS` | `LandmarkEmulator.GatewayServer/HostedService.cs` | yes |
-| `DIGSHAPE_DUMP` | `LandmarkEmulator.Tests/Rules/DigShapeTests.cs` | no |
+| `TEST_FILTER` | `LandmarkEmulator.Tests/Framework/TestRunner.cs` | no (tests only: the test runner runs only the tests whose names match) |
+| `TEST_ORDER` | `LandmarkEmulator.Tests/Framework/TestRunner.cs` | no (tests only: reverse = the test runner runs the tests in the reverse order) |
+| `DIGSHAPE_DUMP` | `LandmarkEmulator.Tests/Rules/DigShapeTests.cs` | no (tests only: 1 = the dig-shape test prints its worst cubes) |
 | `GATEWAY_INTERNAL_ADDRESS` | `LandmarkEmulator.WorldServer/HostedService.cs` | no (internal: the older spelling of GatewayInternalAddress (Docker sets that key in docker/gateway/world.override.yml)) |
 | `ZONE_INTERNAL_PORT` | `LandmarkEmulator.WorldServer/HostedService.cs` | no (internal: set by docker/gateway/world.override.yml (the zone's port for the world channel)) |
-| `LANDMARK_NOSTREAM` | `LandmarkEmulator.WorldServer/Game/DevCommands.cs` | no (internal test switch: 1 = no trees, plants or creatures are streamed) |
-| `HAT_DROPS` | `LandmarkEmulator.WorldServer/Game/RareDrops.cs` | yes |
-| `LANDMARK_SEASON` | `LandmarkEmulator.WorldServer/Game/RareDrops.cs` | yes |
+| `HAT_DROPS` | `LandmarkEmulator.WorldServer/Game/Npc/RareDrops.cs` | yes |
+| `LANDMARK_SEASON` | `LandmarkEmulator.WorldServer/Game/Npc/RareDrops.cs` | yes |
+| `LANDMARK_NOSTREAM` | `LandmarkEmulator.WorldServer/Game/Operations/DevCommands.cs` | no (internal test switch: 1 = no trees, plants or creatures are streamed) |
 | `SOCIAL_ADDRESS` | `LandmarkEmulator.WorldServer/Game/Social/SocialServices.cs` | yes |
 | `ENVSERVER_ADDRESS` | `LandmarkEmulator.WorldServer/Game/Terrain/EnvironmentServer.cs` | yes |
 | `COMMERCE_ADDRESS` | `LandmarkEmulator.WorldServer/Game/WorldChannel/WorldChannelServices.cs` | yes |
-| `LANDMARKLOCAL_ROOT` | `LandmarkLocal.Core/LocalPaths.cs` | no |
+| `LANDMARKLOCAL_ROOT` | `LandmarkLocal.Core/LocalPaths.cs` | no (LandmarkLocal only: its data folder when it does not run from a published folder) |
 
 See also: [Server Guide](Server-Guide), [Command Documentation](Command-Documentation) (several settings can be
 changed while the world runs with a dev command), and `docs/docker.md` in the repository.

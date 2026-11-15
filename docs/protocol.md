@@ -86,28 +86,34 @@ other (the zone side then saves the character).
 A zone packet starts with its opcode. Most opcodes are one byte followed by a padding/zero byte (written here as
 `u16 base`, e.g. `F9 00`), then a sub-opcode whose width depends on the family:
 
-| Family | Base | Sub-opcode width |
-|---|---|---|
-| PlayerUpdate | 0x26 | u32 in 0.695 (`26 00 58 00 00 00`; u8 in 0.589), §1.6 |
-| ClientUpdate | 0x29 | u16 |
-| Command | 0x1E | u16 |
-| AbilityBase | 0x27 | u16 |
-| InventoryBase | 0x2D | u16 |
-| GroupsBase | 0x2B | u8 |
-| UiBase | 0x32 | u8 |
-| RecipeBase | 0x42 | u32 |
-| FriendBase | 0x4D | u8 |
-| GuildBase | 0x83 | u16 |
-| ResourcesBase | 0xC4 | u32 sequence + u8 sub |
-| EquipmentBase | 0xCB | u8 |
-| TerrainCell | 0xEC | u32 |
-| PropBase | 0xED | u8 |
-| TemplateBase | 0xF0 | u8 |
-| VoxelConstructionBase | 0xF4 | u8 |
-| MailBase | 0xF8 | u32 (0.695 numbers: §1.6) |
-| ClaimsBase | 0xF9 | u8 (0.695 numbers: §1.6) |
-| LootPinataBase | 0xFB | u8 |
-| TeleportBase | 0xFC | u8 |
+| Family | Base | Sub-opcode width | Handler |
+|---|---|---|---|
+| PlayerUpdate | 0x26 | u32 in 0.695 (`26 00 58 00 00 00`; u8 in 0.589), §1.6 | `PlayerUpdateHandler` (Characters, Combat, Fixtures) |
+| ClientUpdate | 0x29 | u16 | none |
+| Command | 0x1E | u16 | `CommandHandler` (Core, Social) |
+| AbilityBase | 0x27 | u16 | `AbilityHandler` (Combat) |
+| InventoryBase | 0x2D | u16 | `InventoryHandler` (Inventory) |
+| GroupsBase | 0x2B | u8 | `GroupsHandler` (Social) |
+| UiBase | 0x32 | u8 | `UiHandler` (ClientUi) |
+| RecipeBase | 0x42 | u32 | `RecipeHandler` (Production) |
+| FriendBase | 0x4D | u8 | `FriendHandler` (Social) |
+| GuildBase | 0x83 | u16 | `GuildHandler` (Social) |
+| ResourcesBase | 0xC4 | u32 sequence + u8 sub | none |
+| EquipmentBase | 0xCB | u8 | none |
+| TerrainCell | 0xEC | u32 | `TerrainHandler` (Terrain) |
+| PropBase | 0xED | u8 | `PropHandler` (Fixtures) |
+| TemplateBase | 0xF0 | u8 | `TemplateHandler` (Construction) |
+| VoxelConstructionBase | 0xF4 | u8 | `VoxelConstructionHandler` (Construction) |
+| MailBase | 0xF8 | u32 (0.695 numbers: §1.6) | `MailHandler` (Social) |
+| ClaimsBase | 0xF9 | u8 (0.695 numbers: §1.6) | `ClaimsContestHandler` (Economy), `ClaimsHandler` (Sites), `ClaimsSetAdvetureModeHandler` (Games) |
+| LootPinataBase | 0xFB | u8 | `LootPinataHandler` (Npc) |
+| TeleportBase | 0xFC | u8 | `TeleportHandler` (World) |
+
+Handler: the class under `LandmarkEmulator.WorldServer/Network/Handlers/` that takes the family's client packets, with
+the module folders of its methods; `none`: the server handles no client packet of the family (it only sends them, or
+the packets are listed in `LandmarkEmulator.Tests/Architecture/client-coverage.txt`). The column is generated from the
+handler attributes (`LandmarkEmulator.Tests/Handlers/HandlerReadmeTests.cs`, which also checks the widths against
+`Protocol/Zone/ZoneFamilies.cs`); every family with a handler is in the family list of `Network/Handlers/README.md`.
 
 The client's zone dispatcher looks the opcode up in a byte table (`Zone_DispatchPacket`, see
 [client-reference.md](client-reference.md)). In the decompiled switch statements, case labels are often shifted
@@ -147,22 +153,24 @@ PlayerUpdate with a one-byte sub; it is served by the frozen `client-0.589` bran
 | PlayerUpdate 0x26 | sub is a **u32** (was u8), both directions: `26 00 ss 00 00 00` | 0x80 SetPlayerBio (both ways) | C→S header writer FUN_142c13350 writes 4 bytes (0.589 FUN_142b79bb0: 1); S→C dispatcher FUN_142cdfa60 reads `*(int *)` (0.589 FUN_142c45fa0: `char`); every body reader starts u16 + u32 |
 | Claims 0xF9 (u8) | subs 0x45..0x60 moved **+2** (e.g. UpdatePropLimits 0x5F → 0x61, DebugAddItemClaim 0x5E → 0x60) | 0x45 UpdateAdventureFlags (SetAdventureFlags), 0x46 StartClaimPlacement, 0x63 PlayerEnteredClaim (C→S) | id table; S→C dispatcher FUN_142dbecb0 (last case 0x5E → 0x60, switch on sub − 1) |
 | Mail 0xF8 (u32) | subs 4..0x16 moved **+1** (InboxList 6/7 → 7/8, Read 8/9 → 9/0xA, Delete 0xA/0xB → 0xB/0xC, NewMail 0xE → 0xF, ConsumeAttachment 0xF/0x10 → 0x10/0x11, EnableWindow 0x13 → 0x14, AttachItem 0x14/0x15 → 0x15/0x16, ComposeResponse 4 → 5; server-only ids ReturnAttachments 5 → 6, ConsumeAttachmentZone 0x11/0x12 → 0x12/0x13, System 0x16 → 0x17) | 4 DeveloperMailPlayer (id only, no class) | id table cMailPacketId*; readers FUN_143374400 … (coverage-695.md §0xF8) |
-| InGamePurchase 0x45 (u16) | subs ≥ 0x30 moved **+1** (ProductCreateResponse 0x31, ProductRemove 0x32, ProductUpdate 0x34, Follow / UnFollow 0x35 / 0x36, RequestAccountStore 0x37, AccountStore 0x39, AddFollowing / RemoveFollowing 0x3A / 0x3B, Search 0x3E / 0x3F, GetProductForReview 0x40, ReviewProductResponse 0x41, SubmitProductReview 0x43 / 0x44, ModifyScreenshotsResponse 0x46, PointOfNeedRequest 0x47, ModifyScreenshots 0x4A, IsTemplateValid 0x4D / 0x4E); 0x2F ProductCreate and everything below 0x30 unchanged | 0x30 TemplateProductCreate (C→S; taken as ProductCreate, `Commerce.FromWire`) | S→C dispatcher FUN_143258f50 cases 0x31..0x4E (0.589 FUN_1431adf70 0x30..0x4D); ProductCreate's send site sets 0x2F (part_0093.c:18628) |
+| InGamePurchase 0x45 (u16) | subs ≥ 0x30 moved **+1** (ProductCreateResponse 0x31, ProductRemove 0x32, ProductUpdate 0x34, Follow / UnFollow 0x35 / 0x36, RequestAccountStore 0x37, AccountStore 0x39, AddFollowing / RemoveFollowing 0x3A / 0x3B, Search 0x3E / 0x3F, GetProductForReview 0x40, ReviewProductResponse 0x41, SubmitProductReview 0x43 / 0x44, ModifyScreenshotsResponse 0x46, PointOfNeedRequest 0x47, ModifyScreenshots 0x4A, IsTemplateValid 0x4D / 0x4E); 0x2F ProductCreate and everything below 0x30 unchanged | 0x30 TemplateProductCreate (C→S; taken as ProductCreate: its model `InGamePurchaseTemplateProductCreate`, `Commerce.FromWire` until Phase 4 lane L8) | S→C dispatcher FUN_143258f50 cases 0x31..0x4E (0.589 FUN_1431adf70 0x30..0x4D); ProductCreate's send site sets 0x2F (part_0093.c:18628) |
 | InstancedGame 0x10D (u32) | subs ≥ 0xD moved **+1** (GetConfigurationResponse 0xE, SetConfiguration 0xF, StartRequest 0x10, EndRequest 0x11, PropState 0x12, PropInteraction 0x13, PlayerRemoval 0x14, TeamMembers 0x15, ObserverRegistration 0x16, UpdatePlayerFlags 0x17) | 0xD GetConfigurationRequest, 0x18 AddOrRemoveRule, 0x19 MatchmakingRequest (C→S), 0x1A MatchmakingUpdate (S→C) | coverage-695.md §0x10D (ctors / send sites part_0107); Frida 2026-10-17: PropState must arrive as 0x12 |
 
 Every other family's header writer and dispatcher is "same" in 0.695 (coverage-695.md §1).
 
 **Where the numbers live.** The enum (`ZoneMessageOpcode`) holds a family's base only, except PlayerUpdate, whose
-values carry one sub byte (`0x2600ss` "…Wire", or `0x2600ss00`); the opcode codec `WorldSession.GetOpcodeBytes` /
-`GetOpcode` writes and reads that sub as the client's u32 (a `0x2600ss00` value keeps its trailing 00 after the u32;
-no S→C model uses one). Family sub numbers are constants beside the code that uses them:
+values carry one sub byte (`0x2600ss` "…Wire", or `0x2600ss00`); the opcode codec `ZoneOpcodeCodec.GetOpcodeBytes` /
+`GetOpcode` writes and reads that sub as the client's u32, with the header of the family table's PlayerUpdate entry
+(`ZoneFamilies`, whose `WidensEnumSub` marks the one family the codec widens; since rewrite step W3.4 the codec has no
+PlayerUpdate case of its own), so both enum forms give the same six bytes `26 00 ss 00 00 00` and nothing follows the
+u32. Family sub numbers are constants beside the code that uses them:
 
 | Family | Constants (0.695 numbers) |
 |---|---|
-| Claims 0xF9 | Game/Claims.cs (StartClaimPlacementSub 0x46, PlayerEnteredClaimSub 0x63, SetAdventureFlagsSub 0x45, the request switch), Game/PropLimits.cs (0x61), Game/ClaimInventory.cs (0x0D, 0x23, 0x60), Game/Contests.cs + CommerceServer (0x18) |
-| Mail 0xF8 | Game/Mail.cs, Network/Message/Model/MailRequest.cs, Internal/Social/MailMessages.cs (client requests handed on + the server-only ids, shared by the zone and the social service), SocialServer/MailService.cs |
-| InGamePurchase 0x45 | Game/Commerce.cs, Game/SiteScreenshots.cs, Network/Handlers/InteractionHandler.cs (PointOfNeedRequestSub 0x47), CommerceServer/ClientPackets.cs, Internal/Commerce/CommerceMessages.cs |
-| InstancedGame 0x10D | Game/InstancedGames.cs, .Editor.cs, .Rework.cs, .Finder.cs, .Monitor.cs |
+| Claims 0xF9 | Game/Sites/Claims.cs (StartClaimPlacementSub 0x46, PlayerEnteredClaimSub 0x63, SetAdventureFlagsSub 0x45, the request switch), Game/Fixtures/PropLimits.cs (0x61), Game/Sites/ClaimInventory.cs (0x0D, 0x23, 0x60), Game/Economy/Contests.cs + CommerceServer (0x18) |
+| Mail 0xF8 | Game/Social/Mail.cs, Protocol/Zone/Messages/Mail/ (the family's models; the legacy MailRequest.cs is retired), Internal/Social/MailMessages.cs (client requests handed on + the server-only ids, shared by the zone and the social service), SocialServer/MailService.cs |
+| InGamePurchase 0x45 | Game/Economy/Commerce.cs, Game/Sites/SiteScreenshots.cs, Network/Handlers/Economy/InGamePurchaseHandler.cs (PointOfNeedRequestSub 0x47), CommerceServer/ClientPackets.cs, Internal/Commerce/CommerceMessages.cs |
+| InstancedGame 0x10D | Game/Games/InstancedGames.cs, .Editor.cs, .Rework.cs, .Finder.cs, .Monitor.cs |
 
 The zone and the services (social: mail; commerce: Player Studio) exchange client requests with the client's sub
 numbers (ClientRequestForward / CommerceClientRequest) and client packets whole (TunnelToExternal), so all of them must
@@ -180,9 +188,9 @@ them:
 | 2 | `ZoneGatewaySession.SendToClient` (both gateways) | S→C | `ClientWire695.ToClient` unless the packet was marked client-shaped: PlayerUpdate u8 → u32 sub; subs shifted up; internal numbers → 0.695 | packets go out as given |
 | 3 | `IClientLink.Send(packet, clientShape)` → in-process `ClientSession`, or `RemoteClientLink` → TunnelToExternal flag 2 `ClientShape` → `GatewayServer/ZoneBackEnds` → `GatewayClient.FromZone(packet, clientShape)` | S→C | "client shape" marked raw dev packets (`WorldSession.SendRaw`) to skip step 2 | flag and parameter removed (a gateway ignores flag 2) |
 | 4 | Game code: `ClientWire695.Internal(family, sub)` (Claims.cs × 3, Commerce.cs, InstancedGames.Rework.cs × 2, .Finder.cs × 2) | both | internal numbers for 0.695-only subs | the 0.695 numbers |
-| 5 | `Commerce.FromWire` / `ToWire` | both | mapped internal 0x1030 → 0x2F; `ToWire` identity (a second shift until 2026-10-16) | `FromWire` maps 0x30 TemplateProductCreate → 0x2F; `ToWire` removed |
+| 5 | `Commerce.FromWire` / `ToWire` | both | mapped internal 0x1030 → 0x2F; `ToWire` identity (a second shift until 2026-10-16) | `FromWire` mapped 0x30 TemplateProductCreate → 0x2F; `ToWire` removed. Since Phase 4 lane L8 neither exists: 0x30 has its own model, `InGamePurchaseTemplateProductCreate`, handled as ProductCreate |
 | 6 | World-channel service (`WorldChannel/Sinks.cs`) and its brokers | C→S taken there; S→C tunnelled straight to the gateway | read 0.589-shaped packets (`26 00 68`); wrote 0.589 numbers, step 2 translated | reads the u32 PlayerUpdate sub; Encounter / Rating / Trade / Logout families are unchanged in 0.695 |
-| 7 | Social and commerce services (`SocialServer/ClientPackets.Mail`, `CommerceServer/ClientPackets`) → zone `Remote*Service.Deliver` → `WorldSession.GetOpcode` → `EnqueueMessage` | S→C | 0.589 numbers, step 2 translated | 0.695 numbers, sent as given |
+| 7 | Social and commerce services (`SocialServer/ClientPackets.Mail`, `CommerceServer/ClientPackets`) → zone `Remote*Service.Deliver` → `ZoneOpcodeCodec.GetOpcode` → `EnqueueMessage` | S→C | 0.589 numbers, step 2 translated | 0.695 numbers, sent as given |
 | 8 | `WorldSession.SendSelf` (`Use589Layout` from the build), `Speaks695` (from the build) | S→C bodies | per-build bodies | the 0.695 bodies only: `Use589Layout`, `Speaks695`, `PerBuild` and every 0.589 body branch removed (2026-10-17, phase 2; the 0.589 layouts live on in the frozen `client-0.589` branch) |
 | 9 | Raw byte builders: `DevCommands` treefall (`26 00 2D`, sent client-shaped, so never translated: a 0.695 client misread it), `PlayerUpdateLightweightToFullPc`'s nested `26 00 53` (inside a body; the 0.695 reader FUN_142c294b0 → FUN_142c34680 stops after the character blob, how the trailing bytes are read is not traced yet) | S→C | — | treefall writes the u32 sub; the nested bytes are unchanged |
 
@@ -288,7 +296,7 @@ client slot (Model/SendZoneDetails.cs, ClientBeginZoning.cs, Shared/ContinentDef
 - **ClientGameSettings 0x8E** (reader FUN_142c236c0, case 0x3b): `u32 (unused), u32 default interaction range (10),
   u32 (unused), bool movement check, f32 game time scalar (1.0; GameEvents:OnSetGameTimeScalar), u32 shared equipment
   record (0 = per profile), u32 shared experience record (1), u32 (unused), f32 impact speed threshold (12), f32
-  impact scale (110)`. Sent as the live capture (ClientGameSettings.LiveBody); the two "shared record" switches are
+  impact scale (110)`. Sent with the live capture's values (ClientGameSettings.Live(); a hex body until rewrite step W3.2); the two "shared record" switches are
   latched by the first packet of the client process.
 
 ### 3.1 SendSelfToClient fields (0.589)
@@ -353,7 +361,7 @@ from the client's Lua binding tables and the functions that read each offset.
 | 0x0B | PlayCompositeEffect | `u8 target type, target, u64 instance, u32 effect, u32 delay ms, u32 duration ms (0 = the effect's own), bool, bool, bool`. Target type 1 TargetCharacterGuid `{vec4 offset, u64 guid}`; 2 TargetLocation `{vec4 offset, vec4 position (w 1), vec4 rotation}` (FUN_142b6a1b0). Used for hits, states (with a duration) and area effects on the ground. |
 | 0x2D | Destroyed | `u64 guid, u32, u32, u32, bool keep` |
 | 0x3B | Respawn request (C→S) | `u32 type, …` |
-| 0x4C | SafeEject (C→S) | `u8 1` after the header, exactly (writer FUN_142ebdda0, send template FUN_142e85070, channel Zone) [P]. Sent once when a launcher throws the local player (ChainThrustPad FUN_1436d9c90, Thrower FUN_1436dbf00, AntiGravThrustPad FUN_1436d8250, thrust pads 0xCF types 1-3 FUN_142fe0f00 / FUN_142fe01c0 / FUN_142fe0bc0), after the client set its own entity state bit 26. Only a state record (0x0F / 0x51) clears that bit; while it is set the client sends no second SafeEject and type-1 thrust pads don't fire. No S→C case for 0x4C. Answered with 0x51 `clear = 1 << 26` when the player lands (Game/SafeEject). |
+| 0x4C | SafeEject (C→S) | `u8 1` after the header, exactly (writer FUN_142ebdda0, send template FUN_142e85070, channel Zone) [P]. Sent once when a launcher throws the local player (ChainThrustPad FUN_1436d9c90, Thrower FUN_1436dbf00, AntiGravThrustPad FUN_1436d8250, thrust pads 0xCF types 1-3 FUN_142fe0f00 / FUN_142fe01c0 / FUN_142fe0bc0), after the client set its own entity state bit 26. Only a state record (0x0F / 0x51) clears that bit; while it is set the client sends no second SafeEject and type-1 thrust pads don't fire. No S→C case for 0x4C. Answered with 0x51 `clear = 1 << 26` when the player lands (Game/World/SafeEject). |
 | 0x49 | Currency | `u64 guid, u32 n, n × {u8 currency id, u32 qty}` |
 | 0x51 | UpdateCharacterStateDelta | `u64 guid, u64 source (0), u64 set, u64 clear, u32 time (server ms)`, exactly (reader FUN_142c2c7a0 via FUN_142c4fb90; handler FUN_142ecdd20 queues it, applied after the interpolation delay as `word = (word \| set) & ~clear` on entity +0xa20). **Bit 45 = blocking**: the Sweep stops on it, the Block targeter also needs the Block effect (§7 EffectStart). Used by Game/Combat/BlockStance. Never use 0x0F UpdateCharacterState for this: it replaces the whole word, including bits the client keeps itself. |
 | 0x4B | InGamePurchaseResult | `u32, u32, u32` (exactly; the client reads it and does nothing more): the answer to PacketClientInGamePurchase 0xD0 (§14 InGamePurchase) |
@@ -383,7 +391,7 @@ The lightweight base is shared by props and NPCs:
 The client places the entity at `(position × 10 + origin) − zone origin`, scaled back by 0.1.
 
 Base fields the server fills for props (packet offsets as the 0.695 setup FUN_142d54040 reads them;
-`Network/Message/Model/PlayerUpdateAddLightweightProp.cs`):
+`Protocol/Zone/Messages/PlayerUpdate/PlayerUpdateAddLightweightProp.cs`):
 - **+0x1a0 profile** (ProfileDefinitions id → entity +0x1474, FUN_142ec55e0): what TargetIsProfile tests. Trees are
   sent 200-214 ("Tree: size: wood", the axes' target rule); everything else 0.
 - **+0x19c control mode** (signed byte, shared with NPC spawns, copied to entity +0x41A0). The per-frame update
@@ -429,7 +437,7 @@ The movement body is `u8 type, u32 timestamp (server ms), u8 version`, then sign
 Non-full updates are dropped unless their version byte matches the entity's stored version.
 
 **Frame:** a client sends its own movement in the **local** frame. Movement about **other players** is in the
-remote frame (`local + (2558400, 2000, 2556450)`, `WorldSession.RemoteFrameOffset`), matching how players are spawned
+remote frame (`local + (2558400, 2000, 2556450)`, `WorldFrame.RemoteOffset`), matching how players are spawned
 (AddLightweightPc). Movement about **NPCs/creatures** is in the local frame, matching AddLightweightNpc (which
 carries the zone origin itself); creature updates sent in the remote frame were ignored.
 The state uint after the floats (2-bit length: bits 0-1 the extra byte count, value shifted left 2) is in type 0 and
@@ -461,7 +469,7 @@ in this word; an observer's client sits the character while it is set and stands
 The sitting client clears it itself when the player moves or jumps; a server stance or `/stand` must clear it with
 `PlayerUpdate 0x65 RequestAnimationSelection {u64 entity, u32 selection, bool clear sit, u8 seated}` — an
 AbilityPlayAnim only plays the animation, so the flag (and the word) stayed "sitting" and later observers sat the
-character down again. The server sends every stance and "stand" that way (Game/Emotes.cs) and shows a stance to players
+character down again. The server sends every stance and "stand" that way (Game/Characters/Emotes.cs) and shows a stance to players
 who meet the player later; a sit reaches them in the last full movement. Emotes and moods use the same packet with the
 clear-sit bool off (see "Emotes" below).
 
@@ -518,7 +526,7 @@ research/trace/0695/agent-leadsB.md §4]; the relay forwards it unchanged.
   value + base, the default when the stat is absent).
   - **ClientUpdate 0x29/0x06 UpdateStat** (own player): `u32 count, elements`. Live sent 37 at login (backpedal 3 = 0.65,
     crouch 4 = 0.25, sprint 5 = 1, strafe 7 = 0.75, acceleration / deceleration times 21-29 = 0.2 / 0.15 s, waist twist
-    23 = 48 …); Game/CharacterStats sends them (setting LiveCharacterStats).
+    23 = 48 …); Game/Combat/CharacterStats sends them (setting LiveCharacterStats).
   - **PlayerUpdate 0x26/0x53 UpdateStat** (another character): `u64 guid, u32 count, elements` (handler case 0x52: each
     stat, then ProxiedCharacter vtable +0x588 copies the eight times 21, 22, 24-29 into the actor's animation). The
     same block is nested in LightweightToFullPc, which carries those eight (CharacterStatDefinitions
@@ -534,7 +542,7 @@ research/trace/0695/agent-leadsB.md §4]; the relay forwards it unchanged.
 
 Other players' equipment: the server sends each player's slots right after AddLightweightPc when it shows the player
 to someone (PlayerManager.Introduce: login, re-zone, coming onto the landscape) and each change to the player and the
-players on the same landscape (WorldSession.EquipmentAudience; until 2026-10-18 to the whole world). LightweightToFullPc's
+players on the same landscape (Player.EquipmentAudience; until 2026-10-18 to the whole world). LightweightToFullPc's
 own attachment list (blob +0x20, records FUN_142c185c0) goes out empty: the 0.695 handler adds it only when it has
 entries (FUN_142e95ae0 into the entity's attachment map +0x748), and the slot handler (FUN_142e42da0 → FUN_142ebd620)
 already put each slot in that same map, so the weapon stays when the character turns full.
@@ -620,7 +628,7 @@ already put each slot in that same map, so the weapon stays when the character t
     The f32 are AbilityParameterDefinitions ids (as floats) and seconds: Sprint / Fly a 3-phase curve {start id, end
     id, seconds} (the speed multiplier); Jump / DoubleJump {height id, forward-metres id or 271 = none}; Glide {vertical
     speed factor id, seconds id (0 = until landing)}. The client's only way to sprint, glide, double jump or leap
-    (Game/MovementEffects, setting MovementEffects). The cast is refused locally unless each effect can start; a
+    (Game/Combat/MovementEffects, setting MovementEffects). The cast is refused locally unless each effect can start; a
     channelled kind (0x216b5dcb) swaps Sprint / Glide for the channelled forms, which a CastSuccess ends.
   - **ClientExecutedTargeterData** (reply +0x118, the last list before the final bool; `u32 count`, then per element
     `u32 id, u32 type hash, u32 origin, u32 follow, f32 delay (+0x14), u32 max targets (+0x10), f32 duration, f32
@@ -662,7 +670,7 @@ already put each slot in that same map, so the weapon stays when the character t
   no ability or cast, so the server must know what is pending. Sent when a charge is given up and when a **channel's**
   key is let go.
 - **Channelled casts (kind 0x216b5dcb; Shift's sprint 326, Immediate Delivery 328, Endless Breeze 542 —
-  Game/MovementEffects, OPEN-LEADS L168).** Press: the client starts the channel at once (ability manager mode +0x2b0 = 2,
+  Game/Combat/MovementEffects, OPEN-LEADS L168).** Press: the client starts the channel at once (ability manager mode +0x2b0 = 2,
   channelled effect at +0x2b8; input manager state 3, FUN_1434793b0). Hold: the server sends nothing that ends it — a
   CastSuccess or CastFail ends a channel (FUN_142e18340 / FUN_142e17eb0) — and confirms with **0x08 CastContinue (S→C)**
   (reader FUN_142e011b0, handler FUN_142e17b90): same header as CastSuccess, `u64 caster, u64 cast guid, u32 cast hash,
@@ -723,7 +731,7 @@ Full detail in [terrain.md](terrain.md).
   - Results: 0 ok, 0x0C insufficient materials, 0x0D props, 0x0E permissions, 0x11 too many template voxels, 0x1A
     "Only the Build Site owner may place, copy or create Designs using Designs purchased from the marketplace." — sent
     for a paste of a Player Studio copy onto a site the player doesn't own, and for a copy / Save Design by a non-owner
-    whose box overlaps a placed Player Studio copy (`site_template_instance`, Game/TemplateInstances.cs).
+    whose box overlaps a placed Player Studio copy (`site_template_instance`, Game/Construction/TemplateInstances.cs).
 - **8 ZoneUnknownPropList (S→C)** `{u32 n × {u32 key, u32 prop name text, i32 count}}` (hash list; reader 0.589
   FUN_1430b3240, 0.695 FUN_14315d360): "Construction.MissingPropKnowledge" then "count : name" lines — props of a paste
   left out because their recipe is unknown. **9 ZoneMissingPropList (S→C)** `{u32 n × i32 name text, u32 n × i32 count}`:
@@ -780,7 +788,7 @@ Full detail in [terrain.md](terrain.md).
     - The value is the voxel's index into the owner list. Voxel index = y + 40·(x + 40·z), the same as the edit
       mask.
   - The client lists builders (FUN_143603e50: OwnerName, OwnerCharacterGuid, OwnedVoxelCount, OwnedVoxelPct,
-    OwnerColor) and highlights each one's voxels. Server: `Game/Terrain/VoxelOwnership.cs`. Every edit's solid
+    OwnerColor) and highlights each one's voxels. Server: `EnvServer.Core/Terrain/VoxelOwnership.cs`. Every edit's solid
     voxels become the builder's; air, heals, digs and site removal clear them.
 - **WorldEditing 0x010C (u32 sub, relayed):** the client sends its build cursor whenever it changes and draws other
   players' cursors from the same packets (ClientWorldEditingEffectManager FUN_142fe3ae0, one effect per guid; it
@@ -789,7 +797,7 @@ Full detail in [terrain.md](terrain.md).
   u64 guid}`, 2 Sphere `{vec3, f32 radius, string, u64 guid}`, 3 Shape `{4 × vec4 transform, u32, string, u64 guid}`,
   4 Selection `{u32, 2 × vec4, string, u64 guid, u32}`, 5 PreviewSetup `{vec4, template records, vec4, string, u64
   guid, byte array}`, 6 PreviewUpdate `{vec4, 4 × vec4, bool, string, u64 guid}`, 7 Fill `{u32 n × vec4, string,
-  u64 guid}`. The guid is the builder's character guid (BaseClient +0x32508). Server: `Game/WorldEditing.cs` relays
+  u64 guid}`. The guid is the builder's character guid (BaseClient +0x32508). Server: `Game/Construction/WorldEditing.cs` relays
   to players within 160 m, newest per builder at most every 100 ms, clears for viewers leaving range or when the
   builder leaves, and drops packets whose guid is not the sender's.
 
@@ -820,7 +828,7 @@ Full detail in [terrain.md](terrain.md).
     pick the tab. `ExportedTemplates.txt` (ids 2-41, .otd names) is a separate definition manager the Designs window
     does not use.
 - **0x1B ExportToItemRequest (C→S)** `{u64 guid}` from Lua `ExportToItem` (FUN_14352a680): make a "Player Design" item
-  (2433) of a design (Game/DesignItems.cs: a copy of the design keyed by the new item's guid). A design bought in Player
+  (2433) of a design (Game/Construction/DesignItems.cs: a copy of the design keyed by the new item's guid). A design bought in Player
   Studio is refused with the system line 572728 "We ran into troubles trying to export your Design!" (an exported item
   is tradeable; wiki: purchased designs can't be traded). The receiving side is **0x11 AddOwnershipResponse** (reader
   FUN_143058780).
@@ -984,7 +992,7 @@ window.
   (client check FUN_142e9d0e0). Types 4-7 only occur in salvaging recipes.
 - **Stations:** CraftingStations.txt TYPE 1 generic, 5 salvaging (41, the Magical Monument: equipment → Lumens),
   6 repair (56/57, priced in Lumens per wear point; wear is the item record's +0x148 float, saved with the item and
-  kept through trades, mail and chests, Game/Durability.cs). Station 55 is the Lumen Station
+  kept through trades, mail and chests, Game/Items/Durability.cs). Station 55 is the Lumen Station
   (prop 2565, whose name text clashes with the salvager's).
 
 ## 12b. Chests: ChestBase 0xFF (u32 sub)
@@ -1090,7 +1098,7 @@ Client dispatcher FUN_142dad120; all readers re-read the u16 opcode and u32 sub 
   - 2 EnvironmentListResponse `{u32 n, n × 0x130-byte TemplateBasicData, u64}`. Send it (empty) at zone-in, or
     the Designs window shows a placeholder row and "0/0" storage.
   - Others: 3 save, 7 delete, 0x0B rename, 0x0C update, 0x11 ownership.
-- **Preferences 0x03 (both ways, `Game/Preferences.cs`):** `{u32 kind = 1, u32 len, char[len] xml}` (no terminator;
+- **Preferences 0x03 (both ways, `Game/Characters/Preferences.cs`):** `{u32 kind = 1, u32 len, char[len] xml}` (no terminator;
   client writer FUN_142c13420, reader FUN_142c4e700). The document is the client's preference store: `<Root
   Version="1.0"><World/><Zone/><Client><UI><Chat><ChatWindows IsList="1">` one `<ChatWindow>` per chat window (Top,
   Left, Width, Height) `</ChatWindows></Chat><ActionBar AreActionBarsLocked/></UI></Client></Root>`.
@@ -1105,7 +1113,7 @@ Client dispatcher FUN_142dad120; all readers re-read the u16 opcode and u32 sub 
     store, then deletes it). Moving or resizing a window alone is not saved until the next such call (client
     behaviour). Stored per character in `character_preference` (kind 1, at most 16 KB, must start with `<Root`),
     overwritten; no reply.
-- **Bag filters, zone 0xDD (u8 sub; `Game/InventoryFilters.cs`):** the Inventory window's named filters, kept per
+- **Bag filters, zone 0xDD (u8 sub; `Game/Items/InventoryFilters.cs`):** the Inventory window's named filters, kept per
   character in `character_inventory_filter` and sent back at login.
   - C→S sub 4 PlayerFilterUpdatePacket `{u32 FilterId, string FilterName, string FilterString, u32 op}` (writer
     FUN_142fc3d20, Zone channel). Op 0 = add or replace the filter with that id (Lua `ClientInventory.AddFilter(id,
@@ -1124,7 +1132,7 @@ Client dispatcher FUN_142dad120; all readers re-read the u16 opcode and u32 sub 
 - **UiBase 0x32 sub 0x17 (C→S):** UIEventTriggered `{u32 event id}` when a window opens (0x1A inventory, 0x18
   journal, 0x1C inbox, …). No reply.
 - **InGamePurchase:** 0x0B WalletInfoRequest → 0x0C `{u32 1, u8, u32, u32, string, string, u8}`.
-  - 5 StoreBundleBase (S→C, `Game/StoreBundles.cs`; handler FUN_143258f50 case 5 → FUN_143257d60): `{u32 type, u32
+  - 5 StoreBundleBase (S→C, `Game/Economy/StoreBundles.cs`; handler FUN_143258f50 case 5 → FUN_143257d60): `{u32 type, u32
     store id, …}`. Type 1 (PacketInGamePurchaseStoreBundles) creates or refills the store: `{u32, u32, u32, string,
     string, u32 n, n × {u32 bundle id, bundle}}` (FUN_14322c6f0, FUN_1432330d0); the packet must be consumed exactly.
     Type 2 adds one bundle, but only to a store that already exists; the client looks products up in store 1
@@ -1144,7 +1152,7 @@ Client dispatcher FUN_142dad120; all readers re-read the u16 opcode and u32 sub 
   from the native InGamePurchaseStoreScreen.PurchaseBundleWithInGameCurrency (0.695 FUN_1435e9400, writer FUN_1435ebe10,
   Zone channel). Answered with **PlayerUpdate 0x4B cPlayerInGamePurchaseResult** `{u32, u32, u32}` (reader
   FUN_142c4b300 → FUN_142c25490, read and dropped by the client): the request's two fields and a result code (1, 3, 4, 7
-  as the client's CanPurchaseStoreBundle FUN_143248df0; 0 other) [I meanings]. `Game/StoreBundles.HandlePurchase`.
+  as the client's CanPurchaseStoreBundle FUN_143248df0; 0 other) [I meanings]. `Game/Economy/StoreBundles.HandlePurchase`.
 - **TeleportBase 0xFC (u8 sub):** 2 RequestLocations → 3 Locations `{u32 n, n × world location, u32 k, k × entry}`
   (reader FUN_1430c4150; opens the Landscapes window), 4 Request, 8 IntraZone, 10 Managed,
   0x0B RandomUnderground.
@@ -1152,9 +1160,9 @@ Client dispatcher FUN_142dad120; all readers re-read the u16 opcode and u32 sub 
     client's current world (the one SendZoneDetails gave it, 2 here) or the window stays empty.
   - Zone: 7 × u32 `{zone id, name text, biome type (0 = shown under every filter), site count, capacity (f32 bits),
     tier, image id}`.
-  - 4 TeleportRequest (C→S) `{u32 world, u32 zone}`: the server re-zones the player (`Game/Travel.cs`). The client
+  - 4 TeleportRequest (C→S) `{u32 world, u32 zone}`: the server re-zones the player (`Game/World/Travel.cs`). The client
     keeps world and zone in its teleport manager (+0x30 / +0x34) for subs 6 / 7.
-  - Travel queue (`Game/TravelQueue.cs`, setting `LandscapeCapacity`): a full landscape answers sub 4 with zone packet
+  - Travel queue (`Game/World/TravelQueue.cs`, setting `LandscapeCapacity`): a full landscape answers sub 4 with zone packet
     **LoginQueueStatus 0xE0** `{u32 place (0-based), u32 members in queue, u32 non-members in queue, u32 member s per
     place, u32 non-member s per place, u8 is member, u32 × 4 unused}` (handler FUN_143171ae0 → queue data source in
     state 2: the "This location is currently full" dialog). When a place frees, **5 PostQueueNotify** (S→C) `{u32,
@@ -1165,7 +1173,7 @@ Client dispatcher FUN_142dad120; all readers re-read the u16 opcode and u32 sub 
     served only to a player editing a game, to a point on that game's site.
 - **ZoneSafeTeleportRequest 0x7C (C→S, no body):** Lua EvacLocalPlayerToSafepoint (player outside the zone's bounds)
   and TeleportToSafePoint. The server moves the player to the nearest respawn site (at most every 10 s).
-- **Teleport requests, Command 0x1E (C→S, u16 sub; all built by FUN_1433c80a0, `Game/TeleportRequests.cs`):**
+- **Teleport requests, Command 0x1E (C→S, u16 sub; all built by FUN_1433c80a0, `Game/World/TeleportRequests.cs`):**
   0x51 TeleportToLocation `{vec4 position}`, 0x52 TeleportToLocationEx `{vec4 position, vec4 heading quaternion, vec4}`
   (a new heading), 0x3F6 TeleportManagedToLocation `{vec4 position, u64 mover}` (player on a managed object). Sent by
   the Escape menu's **Evac to Safety** inside the zone (FUN_1435fdb70: on a build site, the site box's centre + its half
@@ -1178,7 +1186,7 @@ Client dispatcher FUN_142dad120; all readers re-read the u16 opcode and u32 sub 
 - **Player reports (C→S, u16 base + u16 sub 1):** BugSubmission 0x55 AddBug and ClaimReportSubmission 0x56 AddReport
   `{u32, string, u32, string XML}` (header writer FUN_14306db00). The XML is the client's TinyXML document
   (`<BugSubmission Category BugDescription><PlayerData …/>` / `<ClaimReport ReportDescription>`); the client shows its
-  own "submitted" message. Saved to Reports/bugs and Reports/sites (`Game/Reports.cs`).
+  own "submitted" message. Saved to Reports/bugs and Reports/sites (`Game/Operations/Reports.cs`).
 - **Informational client packets** (no reply): ClientMetrics, FotomatBase, SetLocale, RatingBase, PlayerUpdate
   Loading, ClientPcDataBase, ClientInitializationDetails.
 - **LootPinataBase 0xFB (u8 sub):**
@@ -1194,7 +1202,7 @@ Client dispatcher FUN_142dad120; all readers re-read the u16 opcode and u32 sub 
     NotifyOwnerlessLootClaimed `{u32 id, u64 claimer}` to every viewer. Every copy then flies to the claimer; the
     claimer's client sends the normal PickupLoot, the others drop their copy on arrival. Losing claims get no reply
     (a 3 or 2 would delete the pinata at once). Bags last `LootPinata.DecayAge` = 120 s.
-- **Placed props moved by the server** (moving platforms, `Game/Props.Platforms.cs`): PlayerUpdatePosition 0x7F for
+- **Placed props moved by the server** (moving platforms, `Game/Fixtures/Props.Platforms.cs`): PlayerUpdatePosition 0x7F for
   the prop's transient id, the same full movement body creatures get (position, quaternion, velocity). The client
   marks the prop moved (ProxiedProp +0x4F00) and re-registers its collision at most once a second. The prop must be
   spawned with control mode 2 and no owner (§4.2), or the client queues the updates (mode 0) or drops them (on the
@@ -1272,7 +1280,7 @@ Client dispatcher FUN_142dad120; all readers re-read the u16 opcode and u32 sub 
     (Emotes), the world / zone commands added one by one (DynamicCommands) and the gateway's list
     (GatewaySession.GatewayCommands) must not share a name: the world server checks this at start-up and logs an error
     for each duplicate (DynamicCommands.CheckUniqueNames).
-- **Emotes** (Game/Emotes.cs; audit 2026-10-18). AnimationSelection.txt "EmoteSingle" rows select a clip through
+- **Emotes** (Game/Characters/Emotes.cs; audit 2026-10-18). AnimationSelection.txt "EmoteSingle" rows select a clip through
   Emote_Index (AnimationSelectionVariables.txt; the 0.695 network's single-shot switches give 1-33: … Wave 17, No 18,
   Yes 19, Dance 20, Onod 21, UsePotion 22, Call 23, Cough 24, Flex 25, Give 26, Sneeze 27, Thanks 28, Welcome 29,
   Yawn 30, Come_Here 31, Stretch 32, Hug 33); "EmoteLoop" rows repeat until selection 253; stance rows
@@ -1305,7 +1313,7 @@ Client dispatcher FUN_142dad120; all readers re-read the u16 opcode and u32 sub 
   - Looping emotes (EmoteLoop rows 236 / 243 / 252 "talking" / 265) are remembered like moods: the player network's
     locomotion keeps its emoting branch while EmoteLoop > 0.5 (state machine node 206, transitions 1408 / 1415 / 1416),
     so walking never ends a loop; /stop (253) or any single-shot emote (EmoteLoop 0) does, and reaches everyone shown it.
-  - Held tools and weapons (Game/EmoteHolster.cs, setting `EmotesPutAwayHeldItem` / `EMOTES_PUT_AWAY_HELD_ITEM`, off by
+  - Held tools and weapons (Game/Characters/EmoteHolster.cs, setting `EmotesPutAwayHeldItem` / `EMOTES_PUT_AWAY_HELD_ITEM`, off by
     default = live; the full client path: trace/0695/emotes-client.md): every emote clip, mood and stance is under `StandPoses|Idle_Stand_2`
     child 0 `Stand`, and a held item's actor sets WeaponIdle 1, which picks child 1 `Weapon1` (220 nodes, weapon and
     tool idles only) [P, 0.695 PlayerAnimationNetwork64.mrn node 10129], so with anything in hand no emote shows. The
@@ -1321,7 +1329,7 @@ Client dispatcher FUN_142dad120; all readers re-read the u16 opcode and u32 sub 
   bool}`, 2 SetHeroicMovement `{bool}`, 3 SwimmingUpdate `{u8 flags, f32 depth, [flags & 0x40: f32, f32]}` (writer
   FUN_14358bc70, sent when the swim state changes and once around zone-in with all zeros; 0x80 = dive), 4
   TerminateGrappleHookEffects `{}`, 5 HeroicMovement `{u32}` (a grapple pull arrived; no client reads it). The pull is
-  client physics (stats 18-21); no sub is answered. The server (Game/HeroicMovement.cs) relays 1-4 to players within
+  client physics (stats 18-21); no sub is answered. The server (Game/Combat/HeroicMovement.cs) relays 1-4 to players within
   200 m with the entity set to the sender (the client ignores ones about itself) and not to viewers mid re-zone,
   SwimmingUpdates at most every 250 ms per swimmer and only when changed after rounding (depth to 1/64 of the
   character's height, the two heights to 0.05 m; a non-zero value never rounds to 0). The client sends on any exact
@@ -1334,7 +1342,7 @@ Client dispatcher FUN_142dad120; all readers re-read the u16 opcode and u32 sub 
   OPEN-LEADS L166 the packets reached no handler ("unreadable") and nothing was relayed.
 - **ToolBase 0x0117 sub 1 ToolPacketActivate (C→S):** build tool switched: `{u8 by item, u32 item id, u32 ToolTypes
   id}` (writer FUN_143452550 in 0.695); no reply. The server remembers the tool per player for the edit effect other
-  players see (docs/terrain.md "Tool switch", Game/Building.Tools.cs).
+  players see (docs/terrain.md "Tool switch", Game/Construction/Building.Tools.cs).
 - **Mail (MailBase 0xF8, u32 sub; 0.695 numbers, §1.6):**
   - C→S: 1 Compose `{u64, u32 n × PlayerName to, u32 m × PlayerName, string subject, string body, u32 k ×
     attachment}`, 7 InboxListRequest, 9 ReadMessage `{u64 id}`, 0xB Delete `{u64 id}`, 0x10 ConsumeAttachment
@@ -1354,7 +1362,7 @@ Client dispatcher FUN_142dad120; all readers re-read the u16 opcode and u32 sub 
   - Result codes: client string table at 0x14521a980 (0 Success, 1 unable to find user, 2 attachment to self,
     5 attachment invalid, 7 item no longer exists, 0xB attachments to several people, 0xC too many attachments,
     0xD inbox full, 0xE sent too many, 0x14 message not found, 0x1A attachment not found, 0x1C inventory full…).
-- **Projectiles 0xEE (wire `EE 00`, i16 sub; `Game/Projectiles.cs`, OPEN-LEADS L138 / L156):** the client draws a shot
+- **Projectiles 0xEE (wire `EE 00`, i16 sub; `Game/Combat/Projectiles.cs`, OPEN-LEADS L138 / L156):** the client draws a shot
   (model, trail) only when the server sends it: this family's handler (FUN_14318fbe0) is the client's only reader of
   ProjectileDefinitions.txt. The shot is visual; the client sends nothing back and the server keeps the hit timing
   (distance / the definition's SPEED).
@@ -1368,7 +1376,7 @@ Client dispatcher FUN_142dad120; all readers re-read the u16 opcode and u32 sub 
   - 2 Update (FUN_14318d480): `u32 id, vec3, vec3` (a new course). 3 Delete (FUN_14318d320): `u32 id, f32 × 4 impact
     point (x, y, z, 1), u32, bool hit, u64 target`.
   - Positions are in the local frame. One Create and one Delete per shot, to the players who can see it.
-- **The Crimson Parlor: CharacterCustomization 0x11C (u8 sub; `Game/Barbershop.cs`):**
+- **The Crimson Parlor: CharacterCustomization 0x11C (u8 sub; `Game/Characters/Barbershop.cs`):**
   - 3 EquippedAttachmentRequest (C→S) `{u64 character, -1 = self}` when the Parlor opens → 4 EquippedAttachmentReply
     (S→C, reader FUN_1430a0cc0) `{u32 n × attachment}`, one per visible equipment item, the same record as the
     attachment part of EquipmentSetCharacterEquipmentSlot: `{string model, string texture alias, string tint alias,
@@ -1404,7 +1412,7 @@ Client dispatcher FUN_142dad120; all readers re-read the u16 opcode and u32 sub 
   cards, redeem code). The server answers **CommerceSessionResponse 0x78** `{bool ok = false, string ""}` (reader
   FUN_142c4f100), so the client fails that request at once ("Failed to request commerce session.") instead of waiting.
   Nothing is ever paid with real money here.
-- **Voice 0xB9** (u16 base, u8 sub; `Network/Handlers/VoiceHandler.cs`). Live handed the client a Vivox login and
+- **Voice 0xB9** (u16 base, u8 sub; `Network/Handlers/Social/VoiceHandler.cs`). Live handed the client a Vivox login and
   channels, S→C only: sub 0 VoiceLogin (four strings, reader FUN_1430cb780: account name, account password, the Vivox
   server URL, one unused [P offsets, I Vivox names]), sub 1 VoiceJoinChannel (u8 channel type, then channel URI,
   password, display name; FUN_1430cada0), sub 2 VoiceLeaveChannel (u8 channel type). Channel types (FUN_143c6dff0): 0 Echo,
@@ -1429,7 +1437,7 @@ Client dispatcher FUN_142dad120; all readers re-read the u16 opcode and u32 sub 
 ### 14.0 Spire Local Travel: WarpNetwork 0x113 (opcode bytes 13 01, u32 sub)
 
 The Spire menu's "Local Travel" (Lua `Teleport:ActivateLocalTravelMap`) switches the camera to ControllerLocalTravel
-(mode 0x1E): a top-down map with the hint "Click a HUB or Portal Crystal destination". Server: `Game/WarpNetwork.cs`.
+(mode 0x1E): a top-down map with the hint "Click a HUB or Portal Crystal destination". Server: `Game/World/WarpNetwork.cs`.
 
 - **Request (C→S) sub 4:** `{u32 type, u32 zone, u32 world, u64 from, u64 to}`.
   - Type 1 is sent once, at the first ClientFinishedLoading; the server re-sends the network on every landscape

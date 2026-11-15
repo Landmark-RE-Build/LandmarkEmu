@@ -1,0 +1,21 @@
+# A tree felled and regrown in place (WorldTickGoldenTests.TreeRegrowsInPlace). Per tick, the packets each client got: index in its .hex file, opcode bytes.
+tick 1 @0.250s Alpha: #0 260058000000
+tick 1 @0.250s Bravo: #0 260058000000
+tick 2 @0.500s Alpha: #1-#47 260062000000 x47
+tick 2 @0.500s Bravo: #1-#47 260062000000 x47
+== Alpha walks to the nearest tree and fells it
+tick 5 @1.250s Bravo: #48 7F00
+tick 6 @1.500s Bravo: #49 7F00
+tick 7 @1.750s Bravo: #50 7F00
+tick 8 @2.000s Bravo: #51 7F00
+tick 9 @2.250s Bravo: #52 7F00
+tick 10 @2.500s Alpha: #48-#49 29000200 x2, #50 FB00, #51 B500, #52 C400
+tick 14 @3.500s Alpha: #53-#55 29000200 x3, #56 FB00, #57-#58 29000200 x2, #59 C400
+tick 18 @4.500s Alpha: #60-#63 29000200 x4, #64 FB00, #65 C400
+tick 22 @5.500s Alpha: #66-#68 29000200 x3, #69 FB00, #70 29000200, #71 C400
+tick 26 @6.500s Alpha: #72-#73 29000200 x2, #74 FB00, #75 260001000000
+tick 26 @6.500s Bravo: #53 260001000000
+== 31 minutes (10 s ticks): it regrows in place
+tick 30 @17.250s Alpha: #76-#80 FB00 x5
+tick 210 @1817.250s Alpha: #81 260062000000
+tick 210 @1817.250s Bravo: #54 260062000000

@@ -1,5 +1,3 @@
-using LandmarkEmulator.Internal.Social;
-
 namespace LandmarkEmulator.Internal.Login
 {
     /// <summary>

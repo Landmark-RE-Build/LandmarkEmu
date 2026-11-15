@@ -1,0 +1,11 @@
+# GriefBase 0xC0 from the grief system's entry points: show, set points, set level, reset (GriefGoldenTests).
+## packet 0: GriefBase (opcode bytes C000), 11 bytes
+00000000  C0 00 02 00 00 00 00 04 00 00 00
+## packet 1: ShowSystemMessage (opcode bytes 6900), 22 bytes
+00000000  69 00 0E DB 00 00 00 00 00 00 00 00 00 00 00 00
+00000010  00 00 00 00 00 00
+## packet 2: GriefBase (opcode bytes C000), 3 bytes
+00000000  C0 00 03
+## packet 3: ShowSystemMessage (opcode bytes 6900), 22 bytes
+00000000  69 00 0F DB 00 00 00 00 00 00 00 00 00 00 00 00
+00000010  00 00 00 00 00 00

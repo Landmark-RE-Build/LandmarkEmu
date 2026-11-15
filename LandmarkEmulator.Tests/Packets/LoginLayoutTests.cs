@@ -1,10 +1,6 @@
 using LandmarkEmulator.AuthServer.Network.Message.Model;
 using LandmarkEmulator.AuthServer.Network.Message.Model.Shared;
 using LandmarkEmulator.AuthServer.Network.Message.Static;
-using LandmarkEmulator.Shared.Network;
-using LandmarkEmulator.Tests.Support;
-using System.Linq;
-using Xunit;
 using Friend = LandmarkEmulator.AuthServer.Network.Message.Model.CharacterSelectInfoReply.Character.CharacterPayload.Friend;
 
 namespace LandmarkEmulator.Tests.Packets

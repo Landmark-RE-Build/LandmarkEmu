@@ -1,0 +1,7 @@
+# The parser's zone decoding of the Resources/PacketDumps files of one family: per dump the opcode line, then the model's JSON (ParserGoldenTests).
+== TerrainCellManifest.bin
+[Zone] TerrainCellModifiedCellManifest (0xEC000A00) | 1392521 bytes
+(JSON 1856708 characters, SHA-256 A6DA99EEF1B7B6E0B194C918FA2E884F18274025A8B72B886DD75D6AF59BB485; the first 60 lines, cut at 160 characters:)
+{
+  "Body": "gz8VAKGyw9QAIqJueNpMnXd8Tucbxk8itlaIXSNmqBV7E2KPiJXEjto7doaRSMy8I7UlQYhRtWJTRYQatcLPrhGjapWgNvV7r8tpXH9+P8/9fN/7Oc/93O85eU+1ykLDOJTdcPaNN8I/3792wRjtb ...
+}

@@ -1,0 +1,5 @@
+# A story creature's kept mood and stance (AbilityPlayAnim) to a player who newly sees it (LineAndPoseGoldenTests).
+## packet 0: AbilityPlayAnim (opcode bytes 27001200), 39 bytes
+00000000  27 00 12 00 12 00 00 00 00 00 00 CC 0B 80 7D 00
+00000010  00 00 00 DB 00 00 00 00 00 CE 42 00 80 7C 44 00
+00000020  00 D2 42 00 00 80 3F

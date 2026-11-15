@@ -1,0 +1,13 @@
+# Re-attach after a zone restart, step 3-ClientIsReady: what Alpha was sent (Rules/PlayerSessionEndGoldenTests.cs).
+## packet 0: AreaDefinitionSetDefinitions (opcode bytes EA000100), 19 bytes
+00000000  EA 00 01 00 00 00 00 00 00 00 00 00 00 00 00 00
+00000010  00 00 00
+## packet 1: TerrainCellModifiedCellManifest (opcode bytes EC000A00), 29 bytes
+00000000  EC 00 0A 00 00 00 13 00 00 00 A1 B2 C3 D4 00 00
+00000010  00 10 78 9C 63 60 40 05 00 00 10 00 01
+## packet 2: ClientUpdateDoneSendingPreloadCharacters (opcode bytes 29001B00), 5 bytes
+00000000  29 00 1B 00 00
+## packet 3: ZoneDoneSendingInitialData (opcode bytes 1100), 2 bytes
+00000000  11 00
+## packet 4: ClaimsBase (opcode bytes F900), 12 bytes
+00000000  F9 00 04 01 00 00 00 00 00 00 00 00

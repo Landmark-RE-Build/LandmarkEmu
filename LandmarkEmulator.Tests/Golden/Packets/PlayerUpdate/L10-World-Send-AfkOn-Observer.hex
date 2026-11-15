@@ -1,0 +1,3 @@
+# The same send: what another player on the landscape is sent (PlayerUpdateSendGoldenTests).
+## packet 0: PlayerUpdateAFKWire (opcode bytes 260057000000), 15 bytes
+00000000  26 00 57 00 00 00 01 0B 80 7D 00 00 00 00 01

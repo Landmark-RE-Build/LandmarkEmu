@@ -1,0 +1,3 @@
+# CharacterCustomizationBase 0x11C fed through the receive path: what the buyer is sent (BarbershopGoldenTests).
+## packet 0: CharacterCustomizationBase (opcode bytes 1C01), 7 bytes
+00000000  1C 01 04 00 00 00 00

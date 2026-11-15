@@ -1,0 +1,3 @@
+# Combat LastDamageTime 0x0D to the player who landed a hit, with their own guid (CombatGoldenTests).
+## packet 0: CombatBase (opcode bytes 2400), 12 bytes
+00000000  24 00 0D 00 01 01 90 7D 00 00 00 00

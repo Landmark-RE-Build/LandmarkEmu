@@ -1,15 +1,12 @@
-using LandmarkEmulator.Tests.Support;
-using LandmarkEmulator.WorldServer.Game;
-using System;
-using System.IO;
-using Xunit;
-
 namespace LandmarkEmulator.Tests.Rules
 {
-    /// <summary>ContentTables (AGENTS #22): load baked loot JSON; bad override keeps the previous good table.</summary>
+    /// <summary>
+    /// ContentTables (AGENTS #22): the baked tables are the loot definitions (data/definitions/loot, rewrite step S8), the
+    /// first start writes them as content files into an empty override folder, and a bad override keeps the previous
+    /// good table.
+    /// </summary>
     public class ContentTablesTests : IDisposable
     {
-        private readonly string baked;
         private readonly string overrideRoot;
         private readonly string prevBaked;
         private readonly string prevOverride;
@@ -18,14 +15,9 @@ namespace LandmarkEmulator.Tests.Rules
         {
             prevBaked = ContentTables.BakedRootOverride;
             prevOverride = ContentTables.OverrideRootOverride;
-            baked = Path.Combine(Path.GetTempPath(), "content-tables-baked-" + Guid.NewGuid().ToString("N"));
             overrideRoot = Path.Combine(Path.GetTempPath(), "content-tables-override-" + Guid.NewGuid().ToString("N"));
-            Directory.CreateDirectory(Path.Combine(baked, "loot"));
             Directory.CreateDirectory(Path.Combine(overrideRoot, "loot"));
-            string repoLoot = Path.Combine(Repo.Root, "LandmarkEmulator.WorldServer", "Resources", "Content", "loot");
-            foreach (string file in Directory.EnumerateFiles(repoLoot, "*.json"))
-                File.Copy(file, Path.Combine(baked, "loot", Path.GetFileName(file)), overwrite: true);
-            ContentTables.BakedRootOverride = baked;
+            ContentTables.BakedRootOverride = null;   // the definitions
             ContentTables.OverrideRootOverride = overrideRoot;
         }
 
@@ -33,7 +25,6 @@ namespace LandmarkEmulator.Tests.Rules
         {
             ContentTables.BakedRootOverride = prevBaked;
             ContentTables.OverrideRootOverride = prevOverride;
-            try { Directory.Delete(baked, true); } catch { /* temp */ }
             try { Directory.Delete(overrideRoot, true); } catch { /* temp */ }
         }
 
@@ -69,7 +60,7 @@ namespace LandmarkEmulator.Tests.Rules
         {
             ContentTables.Init();
             string path = Path.Combine(overrideRoot, "loot", "creature-kills.json");
-            string text = File.ReadAllText(Path.Combine(baked, "loot", "creature-kills.json"))
+            string text = File.ReadAllText(path)   // the content file Init wrote from the definitions
                 .Replace("\"campfireChance\": 0.05", "\"campfireChance\": 0.42");
             File.WriteAllText(path, text);
             Assert.Null(ContentTables.Reload());

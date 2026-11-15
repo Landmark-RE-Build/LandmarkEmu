@@ -1,0 +1,8 @@
+# LandmarkEmulator.WorldServer.Game.Items.ItemUses.siftedBags: the hard-coded table as recorded (Support/DefinitionsDump.cs explains the format)
+shape: dictionary, key: UInt32, comparer: default
+count: 3
+{
+  "1032": 2,
+  "1026": 3,
+  "1029": 4
+}

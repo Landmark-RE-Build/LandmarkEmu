@@ -1,5 +1,3 @@
-using System;
-
 namespace LandmarkEmulator.Database.Character.Model
 {
     /// <summary>

@@ -1,8 +1,4 @@
-﻿using System;
-using System.Collections.Generic;
-using System.Text;
-
-namespace LandmarkEmulator.Shared.Network
+﻿namespace LandmarkEmulator.Shared.Network
 {
     public class DataStreamBase
     {

@@ -1,10 +1,4 @@
-using NLog;
-using System;
-using System.Collections.Generic;
-using System.IO;
-using System.Linq;
-
-namespace LandmarkEmulator.WorldServer.Game.Terrain
+namespace LandmarkEmulator.EnvServer.Terrain
 {
     /// <summary>
     /// Pending heals of destroyed ground (trace/architecture/terrain-service.md §4.3; job type 4 Cell Temporary
@@ -157,7 +151,7 @@ namespace LandmarkEmulator.WorldServer.Game.Terrain
         /// too (<see cref="HealsInSites"/>).
         /// </summary>
         public static void Add(uint zone, (double X, double Y, double Z) centre, double radius, IEnumerable<ulong> cells, TimeSpan delay)
-            => Add(zone, centre, radius, cells, DateTime.UtcNow + delay, -1, HealsInSites);
+            => Add(zone, centre, radius, cells, GameClock.UtcNow + delay, -1, HealsInSites);
 
         /// <summary>
         /// A destruction of a vertical cylinder (global dm centre, radius across x / z, half height up and down): the
@@ -165,7 +159,7 @@ namespace LandmarkEmulator.WorldServer.Game.Terrain
         /// </summary>
         public static void AddCylinder(uint zone, (double X, double Y, double Z) centre, double radius, double halfHeight,
             IEnumerable<ulong> cells, TimeSpan delay, byte flags)
-            => Add(zone, centre, radius, cells, DateTime.UtcNow + delay, Math.Max(0, halfHeight), flags);
+            => Add(zone, centre, radius, cells, GameClock.UtcNow + delay, Math.Max(0, halfHeight), flags);
 
         /// <summary>Whole cells healing at <paramref name="due"/> (destruction from before the queue).</summary>
         public static void AddWholeCells(uint zone, IEnumerable<ulong> cells, DateTime due)
@@ -198,7 +192,7 @@ namespace LandmarkEmulator.WorldServer.Game.Terrain
         /// <summary>The entries due now, taken off the queue (oldest first); <see cref="Done"/> records them healed.</summary>
         public static List<Entry> TakeDue()
         {
-            long now = DateTimeOffset.UtcNow.ToUnixTimeMilliseconds();
+            long now = GameClock.UtcNowOffset.ToUnixTimeMilliseconds();
             lock (sync)
             {
                 int n = pending.FindIndex(e => e.DueMs > now);

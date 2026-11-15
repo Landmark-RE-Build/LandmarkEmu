@@ -1,0 +1,7 @@
+# LandmarkEmulator.WorldServer.Game.Production.Gathering.plantKinds: the hard-coded table as recorded (Support/DefinitionsDump.cs explains the format)
+shape: dictionary, key: Int32, comparer: default
+count: 2
+{
+  "50": [{"CommonModel":464,"Item":735,"LargeItem":735,"PerfectItem":735,"RareModel":470,"UncommonModel":471},{"CommonModel":472,"Item":736,"LargeItem":2803,"PerfectItem":2804,"RareModel":474,"UncommonModel":475},{"CommonModel":476,"Item":737,"LargeItem":737,"PerfectItem":737,"RareModel":478,"UncommonModel":479}],
+  "47": [{"CommonModel":480,"Item":738,"LargeItem":2811,"PerfectItem":2812,"RareModel":482,"UncommonModel":483},{"CommonModel":484,"Item":739,"LargeItem":2813,"PerfectItem":2814,"RareModel":486,"UncommonModel":487}]
+}

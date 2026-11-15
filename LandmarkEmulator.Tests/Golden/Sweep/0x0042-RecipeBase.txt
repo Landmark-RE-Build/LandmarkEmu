@@ -1,0 +1,230 @@
+# Sub sweep of family 0x0042 RecipeBase (u32 sub-opcode, width from: model): per case 'sub body: A <packets to the sender> B <packets to the observer> | unanswered | thrown | log levels | closed', then the packets (SubSweepGoldenTests).
+- base-only: A 0 B 0 | log W1
+0x00000001 empty: A 0 B 0 | thrown ArgumentException x1 | log D1 W1
+0x00000001 zero1: A 0 B 0 | thrown ArgumentException x1 | log D1 W1
+0x00000001 zero2: A 0 B 0 | thrown ArgumentException x1 | log D1 W1
+0x00000001 zero4: A 0 B 0 | thrown ArgumentException x1 | log D1 W1
+0x00000001 zero7: A 0 B 0 | thrown ArgumentException x1 | log D1 W1
+0x00000001 zero64: A 1 B 0 | log D1 I1
+  A 420002000000000E000000496E76616C696420636F756E742E
+0x00000001 ff64: A 1 B 0 | log D1 I1
+  A 420002000000000E000000496E76616C696420636F756E742E
+0x00000003 empty: A 1 B 0 | log D1
+  A 4200040000000000000000
+0x00000003 zero1: A 1 B 0 | log D1
+  A 4200040000000000000000
+0x00000003 zero2: A 1 B 0 | log D1
+  A 4200040000000000000000
+0x00000003 zero4: A 1 B 0 | log D1
+  A 4200040000000000000000
+0x00000003 zero7: A 1 B 0 | log D1
+  A 4200040000000000000000
+0x00000003 zero64: A 1 B 0 | log D1
+  A 4200040000000000000000
+0x00000003 ff64: A 1 B 0 | log D1
+  A 4200040000000000000000
+0x00000006 empty: A 1 B 0 | log D2
+  A 1E0053001B00000048756453746174654D616E616765723A4F6E536574437572736F72000000000000000000000000
+0x00000006 zero1: A 1 B 0 | log D2
+  A 1E0053001B00000048756453746174654D616E616765723A4F6E536574437572736F72000000000000000000000000
+0x00000006 zero2: A 1 B 0 | log D2
+  A 1E0053001B00000048756453746174654D616E616765723A4F6E536574437572736F72000000000000000000000000
+0x00000006 zero4: A 1 B 0 | log D2
+  A 1E0053001B00000048756453746174654D616E616765723A4F6E536574437572736F72000000000000000000000000
+0x00000006 zero7: A 1 B 0 | log D2
+  A 1E0053001B00000048756453746174654D616E616765723A4F6E536574437572736F72000000000000000000000000
+0x00000006 zero64: A 1 B 0 | log D2
+  A 1E0053001B00000048756453746174654D616E616765723A4F6E536574437572736F72000000000000000000000000
+0x00000006 ff64: A 1 B 0 | log D2
+  A 1E0053001B00000048756453746174654D616E616765723A4F6E536574437572736F72000000000000000000000000
+0x00000007 empty: A 0 B 0 | unanswered "Recipe" 0x07 x1 | log D2
+0x00000007 zero1: A 0 B 0 | unanswered "Recipe" 0x07 x1 | log D2
+0x00000007 zero2: A 0 B 0 | unanswered "Recipe" 0x07 x1 | log D2
+0x00000007 zero4: A 0 B 0 | unanswered "Recipe" 0x07 x1 | log D2
+0x00000007 zero7: A 0 B 0 | unanswered "Recipe" 0x07 x1 | log D2
+0x00000007 zero64: A 0 B 0 | unanswered "Recipe" 0x07 x1 | log D2
+0x00000007 ff64: A 0 B 0 | unanswered "Recipe" 0x07 x1 | log D2
+0x00000008 empty: A 0 B 0 | unanswered "Recipe" 0x08 x1 | log D2
+0x00000008 zero1: A 0 B 0 | unanswered "Recipe" 0x08 x1 | log D2
+0x00000008 zero2: A 0 B 0 | unanswered "Recipe" 0x08 x1 | log D2
+0x00000008 zero4: A 0 B 0 | unanswered "Recipe" 0x08 x1 | log D2
+0x00000008 zero7: A 0 B 0 | unanswered "Recipe" 0x08 x1 | log D2
+0x00000008 zero64: A 0 B 0 | unanswered "Recipe" 0x08 x1 | log D2
+0x00000008 ff64: A 0 B 0 | unanswered "Recipe" 0x08 x1 | log D2
+0x0000000A empty: A 0 B 0 | unanswered "Recipe" 0x0A x1 | log D2
+0x0000000A zero1: A 0 B 0 | unanswered "Recipe" 0x0A x1 | log D2
+0x0000000A zero2: A 0 B 0 | unanswered "Recipe" 0x0A x1 | log D2
+0x0000000A zero4: A 0 B 0 | unanswered "Recipe" 0x0A x1 | log D2
+0x0000000A zero7: A 0 B 0 | unanswered "Recipe" 0x0A x1 | log D2
+0x0000000A zero64: A 0 B 0 | unanswered "Recipe" 0x0A x1 | log D2
+0x0000000A ff64: A 0 B 0 | unanswered "Recipe" 0x0A x1 | log D2
+0x0000000B empty: A 0 B 0 | unanswered "Recipe" 0x0B x1 | log D2
+0x0000000B zero1: A 0 B 0 | unanswered "Recipe" 0x0B x1 | log D2
+0x0000000B zero2: A 0 B 0 | unanswered "Recipe" 0x0B x1 | log D2
+0x0000000B zero4: A 0 B 0 | unanswered "Recipe" 0x0B x1 | log D2
+0x0000000B zero7: A 0 B 0 | unanswered "Recipe" 0x0B x1 | log D2
+0x0000000B zero64: A 0 B 0 | unanswered "Recipe" 0x0B x1 | log D2
+0x0000000B ff64: A 0 B 0 | unanswered "Recipe" 0x0B x1 | log D2
+0x0000000C empty: A 0 B 0 | unanswered "Recipe" 0x0C x1 | log D2
+0x0000000C zero1: A 0 B 0 | unanswered "Recipe" 0x0C x1 | log D2
+0x0000000C zero2: A 0 B 0 | unanswered "Recipe" 0x0C x1 | log D2
+0x0000000C zero4: A 0 B 0 | unanswered "Recipe" 0x0C x1 | log D2
+0x0000000C zero7: A 0 B 0 | unanswered "Recipe" 0x0C x1 | log D2
+0x0000000C zero64: A 0 B 0 | unanswered "Recipe" 0x0C x1 | log D2
+0x0000000C ff64: A 0 B 0 | unanswered "Recipe" 0x0C x1 | log D2
+0x0000000D empty: A 0 B 0 | unanswered "Recipe" 0x0D x1 | log D2
+0x0000000D zero1: A 0 B 0 | unanswered "Recipe" 0x0D x1 | log D2
+0x0000000D zero2: A 0 B 0 | unanswered "Recipe" 0x0D x1 | log D2
+0x0000000D zero4: A 0 B 0 | unanswered "Recipe" 0x0D x1 | log D2
+0x0000000D zero7: A 0 B 0 | unanswered "Recipe" 0x0D x1 | log D2
+0x0000000D zero64: A 0 B 0 | unanswered "Recipe" 0x0D x1 | log D2
+0x0000000D ff64: A 0 B 0 | unanswered "Recipe" 0x0D x1 | log D2
+0x0000000E empty: A 0 B 0 | unanswered "Recipe" 0x0E x1 | log D2
+0x0000000E zero1: A 0 B 0 | unanswered "Recipe" 0x0E x1 | log D2
+0x0000000E zero2: A 0 B 0 | unanswered "Recipe" 0x0E x1 | log D2
+0x0000000E zero4: A 0 B 0 | unanswered "Recipe" 0x0E x1 | log D2
+0x0000000E zero7: A 0 B 0 | unanswered "Recipe" 0x0E x1 | log D2
+0x0000000E zero64: A 0 B 0 | unanswered "Recipe" 0x0E x1 | log D2
+0x0000000E ff64: A 0 B 0 | unanswered "Recipe" 0x0E x1 | log D2
+0x00000010 empty: A 0 B 0 | unanswered "Recipe" 0x10 x1 | log D2
+0x00000010 zero1: A 0 B 0 | unanswered "Recipe" 0x10 x1 | log D2
+0x00000010 zero2: A 0 B 0 | unanswered "Recipe" 0x10 x1 | log D2
+0x00000010 zero4: A 0 B 0 | unanswered "Recipe" 0x10 x1 | log D2
+0x00000010 zero7: A 0 B 0 | unanswered "Recipe" 0x10 x1 | log D2
+0x00000010 zero64: A 0 B 0 | unanswered "Recipe" 0x10 x1 | log D2
+0x00000010 ff64: A 0 B 0 | unanswered "Recipe" 0x10 x1 | log D2
+0x00000011 empty: A 0 B 0 | unanswered "Recipe" 0x11 x1 | log D2
+0x00000011 zero1: A 0 B 0 | unanswered "Recipe" 0x11 x1 | log D2
+0x00000011 zero2: A 0 B 0 | unanswered "Recipe" 0x11 x1 | log D2
+0x00000011 zero4: A 0 B 0 | unanswered "Recipe" 0x11 x1 | log D2
+0x00000011 zero7: A 0 B 0 | unanswered "Recipe" 0x11 x1 | log D2
+0x00000011 zero64: A 0 B 0 | unanswered "Recipe" 0x11 x1 | log D2
+0x00000011 ff64: A 0 B 0 | unanswered "Recipe" 0x11 x1 | log D2
+0x00000012 empty: A 0 B 0 | unanswered "Recipe" 0x12 x1 | log D2
+0x00000012 zero1: A 0 B 0 | unanswered "Recipe" 0x12 x1 | log D2
+0x00000012 zero2: A 0 B 0 | unanswered "Recipe" 0x12 x1 | log D2
+0x00000012 zero4: A 0 B 0 | unanswered "Recipe" 0x12 x1 | log D2
+0x00000012 zero7: A 0 B 0 | unanswered "Recipe" 0x12 x1 | log D2
+0x00000012 zero64: A 0 B 0 | unanswered "Recipe" 0x12 x1 | log D2
+0x00000012 ff64: A 0 B 0 | unanswered "Recipe" 0x12 x1 | log D2
+0x00000013 empty: A 0 B 0 | unanswered "Recipe" 0x13 x1 | log D2
+0x00000013 zero1: A 0 B 0 | unanswered "Recipe" 0x13 x1 | log D2
+0x00000013 zero2: A 0 B 0 | unanswered "Recipe" 0x13 x1 | log D2
+0x00000013 zero4: A 0 B 0 | unanswered "Recipe" 0x13 x1 | log D2
+0x00000013 zero7: A 0 B 0 | unanswered "Recipe" 0x13 x1 | log D2
+0x00000013 zero64: A 0 B 0 | unanswered "Recipe" 0x13 x1 | log D2
+0x00000013 ff64: A 0 B 0 | unanswered "Recipe" 0x13 x1 | log D2
+0x00000014 empty: A 0 B 0 | unanswered "Recipe" 0x14 x1 | log D2
+0x00000014 zero1: A 0 B 0 | unanswered "Recipe" 0x14 x1 | log D2
+0x00000014 zero2: A 0 B 0 | unanswered "Recipe" 0x14 x1 | log D2
+0x00000014 zero4: A 0 B 0 | unanswered "Recipe" 0x14 x1 | log D2
+0x00000014 zero7: A 0 B 0 | unanswered "Recipe" 0x14 x1 | log D2
+0x00000014 zero64: A 0 B 0 | unanswered "Recipe" 0x14 x1 | log D2
+0x00000014 ff64: A 0 B 0 | unanswered "Recipe" 0x14 x1 | log D2
+0x00000016 empty: A 0 B 0 | unanswered "Recipe" 0x16 x1 | log D2
+0x00000016 zero1: A 0 B 0 | unanswered "Recipe" 0x16 x1 | log D2
+0x00000016 zero2: A 0 B 0 | unanswered "Recipe" 0x16 x1 | log D2
+0x00000016 zero4: A 0 B 0 | unanswered "Recipe" 0x16 x1 | log D2
+0x00000016 zero7: A 0 B 0 | unanswered "Recipe" 0x16 x1 | log D2
+0x00000016 zero64: A 0 B 0 | unanswered "Recipe" 0x16 x1 | log D2
+0x00000016 ff64: A 0 B 0 | unanswered "Recipe" 0x16 x1 | log D2
+0x00000017 empty: A 0 B 0 | unanswered "Recipe" 0x17 x1 | log D2
+0x00000017 zero1: A 0 B 0 | unanswered "Recipe" 0x17 x1 | log D2
+0x00000017 zero2: A 0 B 0 | unanswered "Recipe" 0x17 x1 | log D2
+0x00000017 zero4: A 0 B 0 | unanswered "Recipe" 0x17 x1 | log D2
+0x00000017 zero7: A 0 B 0 | unanswered "Recipe" 0x17 x1 | log D2
+0x00000017 zero64: A 0 B 0 | unanswered "Recipe" 0x17 x1 | log D2
+0x00000017 ff64: A 0 B 0 | unanswered "Recipe" 0x17 x1 | log D2
+0x00000018 empty: A 0 B 0 | thrown ArgumentException x1 | log D1 W1
+0x00000018 zero1: A 0 B 0 | thrown ArgumentException x1 | log D1 W1
+0x00000018 zero2: A 0 B 0 | thrown ArgumentException x1 | log D1 W1
+0x00000018 zero4: A 0 B 0 | thrown ArgumentException x1 | log D1 W1
+0x00000018 zero7: A 0 B 0 | thrown ArgumentException x1 | log D1 W1
+0x00000018 zero64: A 0 B 0 | thrown NullReferenceException x1 | log D2
+0x00000018 ff64: A 0 B 0 | thrown EndOfStreamException x1 | log D1 W1
+0x00000019 empty: A 0 B 0 | thrown ArgumentException x1 | log D1 W1
+0x00000019 zero1: A 0 B 0 | thrown ArgumentException x1 | log D1 W1
+0x00000019 zero2: A 0 B 0 | thrown ArgumentException x1 | log D1 W1
+0x00000019 zero4: A 0 B 0 | thrown ArgumentException x1 | log D1 W1
+0x00000019 zero7: A 0 B 0 | thrown ArgumentException x1 | log D1 W1
+0x00000019 zero64: A 0 B 0 | thrown NullReferenceException x1 | log D2
+0x00000019 ff64: A 0 B 0 | thrown NullReferenceException x1 | log D2
+0x0000001A empty: A 0 B 0 | unanswered "Recipe" 0x1A x1 | log D2
+0x0000001A zero1: A 0 B 0 | unanswered "Recipe" 0x1A x1 | log D2
+0x0000001A zero2: A 0 B 0 | unanswered "Recipe" 0x1A x1 | log D2
+0x0000001A zero4: A 0 B 0 | unanswered "Recipe" 0x1A x1 | log D2
+0x0000001A zero7: A 0 B 0 | unanswered "Recipe" 0x1A x1 | log D2
+0x0000001A zero64: A 0 B 0 | unanswered "Recipe" 0x1A x1 | log D2
+0x0000001A ff64: A 0 B 0 | unanswered "Recipe" 0x1A x1 | log D2
+0x0000001C empty: A 1 B 0 | log D1
+  A 42001D00000000000000
+0x0000001C zero1: A 1 B 0 | log D1
+  A 42001D00000000000000
+0x0000001C zero2: A 1 B 0 | log D1
+  A 42001D00000000000000
+0x0000001C zero4: A 1 B 0 | log D1
+  A 42001D00000000000000
+0x0000001C zero7: A 1 B 0 | log D1
+  A 42001D00000000000000
+0x0000001C zero64: A 1 B 0 | log D1
+  A 42001D00000000000000
+0x0000001C ff64: A 1 B 0 | log D1
+  A 42001D00000000000000
+0x0000001D empty: A 0 B 0 | unanswered "Recipe" 0x1D x1 | log D2
+0x0000001D zero1: A 0 B 0 | unanswered "Recipe" 0x1D x1 | log D2
+0x0000001D zero2: A 0 B 0 | unanswered "Recipe" 0x1D x1 | log D2
+0x0000001D zero4: A 0 B 0 | unanswered "Recipe" 0x1D x1 | log D2
+0x0000001D zero7: A 0 B 0 | unanswered "Recipe" 0x1D x1 | log D2
+0x0000001D zero64: A 0 B 0 | unanswered "Recipe" 0x1D x1 | log D2
+0x0000001D ff64: A 0 B 0 | unanswered "Recipe" 0x1D x1 | log D2
+0x0000001E empty: A 0 B 0 | unanswered "Recipe" 0x1E x1 | log D2
+0x0000001E zero1: A 0 B 0 | unanswered "Recipe" 0x1E x1 | log D2
+0x0000001E zero2: A 0 B 0 | unanswered "Recipe" 0x1E x1 | log D2
+0x0000001E zero4: A 0 B 0 | unanswered "Recipe" 0x1E x1 | log D2
+0x0000001E zero7: A 0 B 0 | unanswered "Recipe" 0x1E x1 | log D2
+0x0000001E zero64: A 0 B 0 | unanswered "Recipe" 0x1E x1 | log D2
+0x0000001E ff64: A 0 B 0 | unanswered "Recipe" 0x1E x1 | log D2
+0x0000001F empty: A 0 B 0 | unanswered "Recipe" 0x1F x1 | log D2
+0x0000001F zero1: A 0 B 0 | unanswered "Recipe" 0x1F x1 | log D2
+0x0000001F zero2: A 0 B 0 | unanswered "Recipe" 0x1F x1 | log D2
+0x0000001F zero4: A 0 B 0 | unanswered "Recipe" 0x1F x1 | log D2
+0x0000001F zero7: A 0 B 0 | unanswered "Recipe" 0x1F x1 | log D2
+0x0000001F zero64: A 0 B 0 | unanswered "Recipe" 0x1F x1 | log D2
+0x0000001F ff64: A 0 B 0 | unanswered "Recipe" 0x1F x1 | log D2
+0x00000020 empty: A 0 B 0 | unanswered "Recipe" 0x20 x1 | log D2
+0x00000020 zero1: A 0 B 0 | unanswered "Recipe" 0x20 x1 | log D2
+0x00000020 zero2: A 0 B 0 | unanswered "Recipe" 0x20 x1 | log D2
+0x00000020 zero4: A 0 B 0 | unanswered "Recipe" 0x20 x1 | log D2
+0x00000020 zero7: A 0 B 0 | unanswered "Recipe" 0x20 x1 | log D2
+0x00000020 zero64: A 0 B 0 | unanswered "Recipe" 0x20 x1 | log D2
+0x00000020 ff64: A 0 B 0 | unanswered "Recipe" 0x20 x1 | log D2
+0x00000021 empty: A 0 B 0 | thrown ArgumentException x1 | log D1 W1
+0x00000021 zero1: A 0 B 0 | thrown ArgumentException x1 | log D1 W1
+0x00000021 zero2: A 0 B 0 | thrown ArgumentException x1 | log D1 W1
+0x00000021 zero4: A 0 B 0 | thrown ArgumentException x1 | log D1 W1
+0x00000021 zero7: A 0 B 0 | thrown ArgumentException x1 | log D1 W1
+0x00000021 zero64: A 1 B 0 | log D1
+  A 42002200000000
+0x00000021 ff64: A 1 B 0 | log D1
+  A 42002200000000
+0x00000022 empty: A 0 B 0 | unanswered "Recipe" 0x22 x1 | log D2
+0x00000022 zero1: A 0 B 0 | unanswered "Recipe" 0x22 x1 | log D2
+0x00000022 zero2: A 0 B 0 | unanswered "Recipe" 0x22 x1 | log D2
+0x00000022 zero4: A 0 B 0 | unanswered "Recipe" 0x22 x1 | log D2
+0x00000022 zero7: A 0 B 0 | unanswered "Recipe" 0x22 x1 | log D2
+0x00000022 zero64: A 0 B 0 | unanswered "Recipe" 0x22 x1 | log D2
+0x00000022 ff64: A 0 B 0 | unanswered "Recipe" 0x22 x1 | log D2
+0x00000023 empty: A 0 B 0 | thrown ArgumentException x1 | log D1 W1
+0x00000023 zero1: A 0 B 0 | thrown ArgumentException x1 | log D1 W1
+0x00000023 zero2: A 0 B 0 | thrown ArgumentException x1 | log D1 W1
+0x00000023 zero4: A 0 B 0 | log D1
+0x00000023 zero7: A 0 B 0 | log D1
+0x00000023 zero64: A 0 B 0 | log D1
+0x00000023 ff64: A 0 B 0 | log D1
+0x00000024 empty: A 0 B 0 | unanswered "Recipe" 0x24 x1 | log D2
+0x00000024 zero1: A 0 B 0 | unanswered "Recipe" 0x24 x1 | log D2
+0x00000024 zero2: A 0 B 0 | unanswered "Recipe" 0x24 x1 | log D2
+0x00000024 zero4: A 0 B 0 | unanswered "Recipe" 0x24 x1 | log D2
+0x00000024 zero7: A 0 B 0 | unanswered "Recipe" 0x24 x1 | log D2
+0x00000024 zero64: A 0 B 0 | unanswered "Recipe" 0x24 x1 | log D2
+0x00000024 ff64: A 0 B 0 | unanswered "Recipe" 0x24 x1 | log D2

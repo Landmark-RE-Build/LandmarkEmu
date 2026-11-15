@@ -1,0 +1,13 @@
+# Dev command cavetrip (usage: cavetrip <crystal|adventure> [client world id] [zone]): per line '> line: replies, A <packets to the admin> B <packets to the other player> | thrown | other log levels | closed', then replies, the dev commands' log lines and the packets (DevCommandGoldenTests).
+> cavetrip: replies 1, A 1, B 0
+  reply usage: cavetrip <crystal|adventure> [client world id] [zone]
+  log W Dev command (DevAlpha (golden)): usage: cavetrip <crystal|adventure> [client world id] [zone]
+  A 69005A8608000000000001000000070000006D6573736167653C00000075736167653A206361766574726970203C6372797374616C7C616476656E747572653E205B636C69656E7420776F726C642069645D205B7A6F6E655D000000000000000000000000
+> cavetrip crystal: replies 0, A 0, B 0
+  log I cavetrip DevAlpha: no other world reachable (GATEWAY=1 and a second world?)
+  log I cavetrip DevBravo: no other world reachable (GATEWAY=1 and a second world?)
+  log I Dev command run for 2 player(s): cavetrip crystal
+> cavetrip adventure 2 5: replies 0, A 0, B 0
+  log I cavetrip DevAlpha: no other world reachable with client id 2 (GATEWAY=1 and a second world?)
+  log I cavetrip DevBravo: no other world reachable with client id 2 (GATEWAY=1 and a second world?)
+  log I Dev command run for 2 player(s): cavetrip adventure 2 5

@@ -1,20 +1,8 @@
-using LandmarkEmulator.AuthServer.Network.Message;
-using LandmarkEmulator.AuthServer.Network.Message.Model;
 using LandmarkEmulator.AuthServer.Network.Message.Model.Shared;
-using LandmarkEmulator.Gateway.Network.Message;
-using LandmarkEmulator.Shared.Network;
-using LandmarkEmulator.Shared.Network.Cryptography;
-using LandmarkEmulator.Shared.Network.Message;
-using LandmarkEmulator.Shared.Network.Message.Model;
 using LandmarkEmulator.Shared.Network.Message.Model.Shared;
-using LandmarkEmulator.Shared.Network.Packets;
 using LandmarkEmulator.WorldServer.Network;
-using LandmarkEmulator.WorldServer.Network.Message;
-using LandmarkEmulator.WorldServer.Network.Message.Model;
-using System;
-using System.Collections.Generic;
-using System.Threading;
-using static LandmarkEmulator.WorldServer.Network.Message.Model.SendSelfToClient;
+using LandmarkEmulator.Protocol.Zone.Messages;
+using static LandmarkEmulator.Protocol.Zone.Messages.SendSelfToClient;
 
 namespace LandmarkEmulator.Parser
 {
@@ -291,7 +279,7 @@ namespace LandmarkEmulator.Parser
                 if (isClient || _gotWorldLocation)
                     return;
 
-                (ZoneMessageOpcode? zoneOpcode, int offset) = WorldSession.GetOpcode(data);
+                (ZoneMessageOpcode? zoneOpcode, int offset) = ZoneOpcodeCodec.GetOpcode(data);
                 if (zoneOpcode != ZoneMessageOpcode.SendSelfToClient)
                     return;
 

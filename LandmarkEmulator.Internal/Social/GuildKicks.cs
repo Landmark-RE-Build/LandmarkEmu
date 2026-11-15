@@ -1,12 +1,8 @@
-using System;
-using System.Collections.Generic;
-using System.IO;
-
 namespace LandmarkEmulator.Internal.Social
 {
     /// <summary>
     /// GuildKickPacket (GuildBase 0x83 sub 0x0C), shared by both places that carry it out — the world's own guild code
-    /// when the social service runs in-process (WorldServer Game/Guilds.cs) and the social service
+    /// when the social service runs in-process (WorldServer Game/Social/Guilds.cs) and the social service
     /// (SocialServer/GuildService.cs) when SOCIAL_ADDRESS is set — so both find the member the same way
     /// (docs/request-variants.md).
     /// <para>

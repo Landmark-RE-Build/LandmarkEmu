@@ -1,0 +1,8 @@
+# Zone handler and message table of the world server, one file per family: key (family, sub, direction) | legacy opcode | handler or message | attribute | declaring member (HandlerTableGoldenTests).
+ClientUpdate 0x29 sub 0x1 ToClient | - | message ZoneMessage(Direction=ToClient, Family=ClientUpdate, Sub=1) | ClientUpdateHitpoints : IReadable, IWritable
+ClientUpdate 0x29 sub 0x2 ToClient | - | message ZoneMessage(Direction=ToClient, Family=ClientUpdate, Sub=2) | ClientUpdateItemAdd : IReadable, IWritable
+ClientUpdate 0x29 sub 0x3 ToClient | - | message ZoneMessage(Direction=ToClient, Family=ClientUpdate, Sub=3) | ClientUpdateItemUpdate : IReadable, IWritable
+ClientUpdate 0x29 sub 0x6 ToClient | - | message ZoneMessage(Direction=ToClient, Family=ClientUpdate, Sub=6) | ClientUpdateUpdateStat : IReadable, IWritable
+ClientUpdate 0x29 sub 0x13 ToClient | - | message ZoneMessage(Direction=ToClient, Family=ClientUpdate, Sub=19) | ClientUpdateCoinCount : IReadable, IWritable
+ClientUpdate 0x29 sub 0x20 ToClient | - | message ZoneMessage(Direction=ToClient, Family=ClientUpdate, Sub=32) | ClientUpdateRespawnLocations : IReadable, IWritable
+ClientUpdate 0x29 sub 0x2C ToClient | - | message ZoneMessage(Direction=ToClient, Family=ClientUpdate, Sub=44) | ClientUpdateUpdateCalculatedStats : IReadable, IWritable

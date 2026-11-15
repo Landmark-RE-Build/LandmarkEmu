@@ -1,13 +1,3 @@
-using LandmarkEmulator.Shared.GameTable.Model;
-using LandmarkEmulator.Tests.Support;
-using LandmarkEmulator.WorldServer.Game;
-using LandmarkEmulator.WorldServer.Game.Inventory;
-using LandmarkEmulator.WorldServer.Network;
-using System;
-using System.Collections;
-using System.Reflection;
-using Xunit;
-
 namespace LandmarkEmulator.Tests.Rules
 {
     /// <summary>
@@ -28,9 +18,13 @@ namespace LandmarkEmulator.Tests.Rules
         {
             Type jobType = Private.Nested(typeof(Crafting), "Job");
             object job = Activator.CreateInstance(jobType, nonPublic: true)!;
-            void Set(string name, object value) => jobType.GetProperty(name)!.GetSetMethod(true)!.Invoke(job, new[] { value });
+            void Set(string name, object value)
+            {
+                PropertyInfo property = jobType.GetProperty(name)!;
+                property.GetSetMethod(true)!.Invoke(job, new[] { Private.As(property.PropertyType, value) });
+            }
             Set("Session", session);
-            Set("Recipe", new RecipeEntry { Id = 9001, ItemDefinitionId = item, ItemCount = perCraft });
+            Set("Recipe", new RecipesRow { Id = 9001, ItemDefinitionId = item, ItemCount = perCraft });
             Set("Count", count);
             Set("Done", DateTime.UtcNow.AddMinutes(5));
             ((IList)Private.Field(typeof(Crafting), "jobs")).Add(job);
@@ -47,9 +41,9 @@ namespace LandmarkEmulator.Tests.Rules
             {
                 Assert.True(ReferenceEquals(fresh, ZoneSessions.ReplacementOf(old)));
                 QueueCraft(old, Plank, 2, 3);
-                Crafting.Forget(old);
-                Assert.Equal(6u, fresh.Inventory.CountOf(Plank));
-                Assert.Equal(0u, old.Inventory.CountOf(Plank));
+                Crafting.Forget(old.Player);
+                Assert.Equal(6u, fresh.Player.Inventory.CountOf(Plank));
+                Assert.Equal(0u, old.Player.Inventory.CountOf(Plank));
             }
             finally
             {
@@ -67,8 +61,8 @@ namespace LandmarkEmulator.Tests.Rules
             {
                 Assert.Null(ZoneSessions.ReplacementOf(only));
                 QueueCraft(only, Plank, 1, 4);
-                Crafting.Forget(only);
-                Assert.Equal(4u, only.Inventory.CountOf(Plank));
+                Crafting.Forget(only.Player);
+                Assert.Equal(4u, only.Player.Inventory.CountOf(Plank));
             }
             finally
             {

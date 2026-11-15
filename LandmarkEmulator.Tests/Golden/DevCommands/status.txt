@@ -1,0 +1,13 @@
+# Dev command status (usage: status <name> [seconds]): per line '> line: replies, A <packets to the admin> B <packets to the other player> | thrown | other log levels | closed', then replies, the dev commands' log lines and the packets (DevCommandGoldenTests).
+> status: replies 1, A 1, B 0
+  reply usage: status <name> [seconds]
+  log W Dev command (DevAlpha (golden)): usage: status <name> [seconds]
+  A 69005A8608000000000001000000070000006D6573736167651E00000075736167653A20737461747573203C6E616D653E205B7365636F6E64735D000000000000000000000000
+> status Eruption 5: replies 0, A 0, B 0
+  log I DevAlpha status Eruption: applied.
+  log I DevBravo status Eruption: applied.
+  log I Dev command run for 2 player(s): status Eruption 5
+> status Nonsense: replies 0, A 0, B 0
+  log I status: unknown status 'Nonsense'.
+  log I status: unknown status 'Nonsense'.
+  log I Dev command run for 2 player(s): status Nonsense

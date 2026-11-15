@@ -1,0 +1,11 @@
+# LandmarkEmulator.Shared.Game.Cosmetics.Titles: the hard-coded table as recorded (Support/DefinitionsDump.cs explains the format)
+shape: list
+count: 6
+[
+  {"GrantId":61,"Id":900201,"Name":"Title: The Lumerian Lens","NameId":577697,"Source":"giveaway (577743?) [I]"},
+  {"GrantId":62,"Id":900202,"Name":"Title: Hero of Landmark","NameId":577727,"Source":"giveaway [I]"},
+  {"GrantId":63,"Id":900203,"Name":"Title: Landmark Explorer","NameId":577728,"Source":"Twitch giveaways (P6570) [I]"},
+  {"GrantId":64,"Id":900204,"Name":"Title: Holiday Hero","NameId":577729,"Source":"winter event [I]"},
+  {"GrantId":65,"Id":900205,"Name":"Title: Creator of Winter Wonderlands","NameId":577733,"Source":"Winter Holiday Island builders (577744) [I]"},
+  {"GrantId":66,"Id":900206,"Name":"Title: Icy Architect","NameId":577734,"Source":"Winter Holiday Island builders (577744) [I]"}
+]

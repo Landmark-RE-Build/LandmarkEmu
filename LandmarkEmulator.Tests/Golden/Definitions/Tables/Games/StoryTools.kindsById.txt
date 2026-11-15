@@ -1,0 +1,37 @@
+# LandmarkEmulator.WorldServer.Game.Games.StoryTools.kindsById: the hard-coded table as recorded (Support/DefinitionsDump.cs explains the format)
+shape: dictionary, key: UInt32, comparer: default
+count: 32
+{
+  "3003": {"Actions":[577598,573142,573143],"Events":[577597,573144,573145],"LockActions":[573142,573143],"LockEvents":[573144,573145],"Name":"reward chest","Toggle":false},
+  "3004": {"Actions":[577598,573142,573143],"Events":[577597,573144,573145],"LockActions":[573142,573143],"LockEvents":[573144,573145],"Name":"reward chest","Toggle":false},
+  "3005": {"Actions":[577598,573142,573143],"Events":[577597,573144,573145],"LockActions":[573142,573143],"LockEvents":[573144,573145],"Name":"reward chest","Toggle":false},
+  "3006": {"Actions":[577598,573142,573143],"Events":[577597,573144,573145],"LockActions":[573142,573143],"LockEvents":[573144,573145],"Name":"reward chest","Toggle":false},
+  "3007": {"Actions":[577598,573142,573143],"Events":[577597,573144,573145],"LockActions":[573142,573143],"LockEvents":[573144,573145],"Name":"reward chest","Toggle":false},
+  "3008": {"Actions":[577598,573142,573143],"Events":[577597,573144,573145],"LockActions":[573142,573143],"LockEvents":[573144,573145],"Name":"reward chest","Toggle":false},
+  "2325": {"Actions":[572961,572962,572963,572964,576091,576090,576092,576093,576094],"Events":[572953,572954,572956,572955,572957,572958,572959,572960],"LockActions":[],"LockEvents":[],"Name":"logic filter","Toggle":false},
+  "2330": {"Actions":[572992],"Events":[572991],"LockActions":[],"LockEvents":[],"Name":"travel point","Toggle":false},
+  "2344": {"Actions":[576243,576248,576252,576262,576255,577239],"Events":[577047,576251,576253,576263,576254,577246,577724,577725,577238],"LockActions":[],"LockEvents":[],"Name":"story node","Toggle":false},
+  "2345": {"Actions":[573036],"Events":[573027,573037],"LockActions":[],"LockEvents":[],"Name":"dice roll filter","Toggle":false},
+  "2367": {"Actions":[573096,573097,573098,576503],"Events":[573099,573100,573101,573102],"LockActions":[],"LockEvents":[],"Name":"timer filter","Toggle":false},
+  "2655": {"Actions":[],"Events":[574556,574557],"LockActions":[],"LockEvents":[],"Name":"starting location","Toggle":false},
+  "2898": {"Actions":[577080,577167],"Events":[577079,577169],"LockActions":[],"LockEvents":[],"Name":"focus node","Toggle":false},
+  "2899": {"Actions":[565554],"Events":[577070],"LockActions":[],"LockEvents":[],"Name":"damage node","Toggle":false},
+  "2939": {"Actions":[577157],"Events":[],"LockActions":[],"LockEvents":[],"Name":"sign","Toggle":false},
+  "2901": {"Actions":[577248,577249,577250,577251],"Events":[557290,565055,577247,577092],"LockActions":[],"LockEvents":[],"Name":"counting node","Toggle":false},
+  "3000": {"Actions":[577248,577249,577250,577251],"Events":[557290,565055,577247,577092],"LockActions":[],"LockEvents":[],"Name":"scoreboard","Toggle":false},
+  "2657": {"Actions":[577593],"Events":[577591],"LockActions":[],"LockEvents":[],"Name":"random link filter","Toggle":false},
+  "2659": {"Actions":[],"Events":[577252,577255,577256,577257,577258,577259],"LockActions":[],"LockEvents":[],"Name":"server time node","Toggle":false},
+  "2945": {"Actions":[],"Events":[577252,577255,577256,577257,577258,577259],"LockActions":[],"LockEvents":[],"Name":"server time node","Toggle":false},
+  "2701": {"Actions":[577530,577531],"Events":[577528,577529,574557],"LockActions":[],"LockEvents":[],"Name":"respawn point","Toggle":false},
+  "2940": {"Actions":[577242],"Events":[577162,577245],"LockActions":[],"LockEvents":[],"Name":"combat node","Toggle":false},
+  "3011": {"Actions":[577668,577684,577685,577686,577687],"Events":[577665,577666],"LockActions":[],"LockEvents":[],"Name":"score node","Toggle":false},
+  "3010": {"Actions":[577688,577689,577690,577691,577692],"Events":[],"LockActions":[],"LockEvents":[],"Name":"victory node","Toggle":false},
+  "1224": {"Actions":[577715],"Events":[577708],"LockActions":[],"LockEvents":[],"Name":"control point","Toggle":false},
+  "2976": {"Actions":[577627],"Events":[577629,577626,577625],"LockActions":[],"LockEvents":[],"Name":"IF gate","Toggle":false},
+  "2228": {"Actions":[577149],"Events":[],"LockActions":[],"LockEvents":[],"Name":"book","Toggle":false},
+  "2229": {"Actions":[577149],"Events":[],"LockActions":[],"LockEvents":[],"Name":"book","Toggle":false},
+  "2639": {"Actions":[577150],"Events":[],"LockActions":[],"LockEvents":[],"Name":"scroll","Toggle":false},
+  "2900": {"Actions":[577085],"Events":[],"LockActions":[],"LockEvents":[],"Name":"reset node","Toggle":false},
+  "2313": {"Actions":[577090],"Events":[573010,573011],"LockActions":[],"LockEvents":[],"Name":"adventure game","Toggle":false},
+  "1590": {"Actions":[577148,577221,577228,577723,577548,577549],"Events":[565950,565951,573163,573164,577722],"LockActions":[],"LockEvents":[],"Name":"linking area","Toggle":false}
+}

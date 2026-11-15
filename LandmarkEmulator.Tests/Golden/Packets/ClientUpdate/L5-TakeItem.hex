@@ -1,0 +1,5 @@
+# ClientUpdate 0x29 sub 4 ItemDelete, case TakeItem (ClientUpdateItemDeleteGoldenTests).
+## packet 0: ClientUpdateItemDelete (opcode bytes 29000400), 12 bytes
+00000000  29 00 04 00 01 00 00 50 00 00 00 00
+## packet 1: ClientUpdateItemDelete (opcode bytes 29000400), 12 bytes
+00000000  29 00 04 00 02 00 00 50 00 00 00 00

@@ -1,0 +1,5 @@
+# Dev command cavelands (usage: cavelands [zone]): per line '> line: replies, A <packets to the admin> B <packets to the other player> | thrown | other log levels | closed', then replies, the dev commands' log lines and the packets (DevCommandGoldenTests).
+> cavelands: replies 0, A 0, B 0
+  log I cavelands: Chaos Cavern landscapes: 0, outposts 0, preload False, worker idle; rotation off (OutpostRotationHours 0); 
+  log I Dev command run for 2 player(s): cavelands
+> cavelands 5: skipped (queues that landscape's outpost placement in the background (terrain edits and marker files))

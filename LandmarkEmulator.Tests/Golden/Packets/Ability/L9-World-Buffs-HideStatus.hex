@@ -1,0 +1,7 @@
+# Ability 0x27 EffectEnd 0xD, EffectStart 0xC, EffectInitialized 0x1C of the buff bar and client effects (AbilityGoldenTests).
+## packet 0: AbilityEffectEnd (opcode bytes 27000D00), 67 bytes
+00000000  27 00 0D 00 0D 00 00 00 00 00 00 01 05 90 7D 00
+00000010  00 00 00 00 00 00 00 87 4E A1 2E 00 00 00 00 00
+00000020  00 00 00 00 00 00 00 01 05 90 7D 00 00 00 00 00
+00000030  00 00 00 00 00 00 00 06 00 00 00 00 00 00 00 00
+00000040  00 00 00

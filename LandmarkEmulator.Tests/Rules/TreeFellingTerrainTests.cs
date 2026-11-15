@@ -1,16 +1,3 @@
-using LandmarkEmulator.Tests.Support;
-using LandmarkEmulator.WorldServer.Game;
-using LandmarkEmulator.WorldServer.Game.Terrain;
-using LandmarkEmulator.WorldServer.Network.Message;
-using LandmarkEmulator.WorldServer.Network.Message.Model;
-using System;
-using System.Collections;
-using System.Collections.Generic;
-using System.Linq;
-using System.Numerics;
-using System.Reflection;
-using Xunit;
-
 namespace LandmarkEmulator.Tests.Rules
 {
     /// <summary>
@@ -89,8 +76,7 @@ namespace LandmarkEmulator.Tests.Rules
             var spawn = Get<PlayerUpdateAddLightweightProp>(tree, "Spawn");
             var at = new Vector3(spawn.Position.X, spawn.Position.Y, spawn.Position.Z);
             var session = world.Session(0x7100_0000_0000_0001, "Feller");
-            var character = (LandmarkEmulator.Database.Character.Model.CharacterModel)typeof(LandmarkEmulator.WorldServer.Network.WorldSession)
-                .GetField("currentCharacter", BindingFlags.NonPublic | BindingFlags.Instance)!.GetValue(session);
+            LandmarkEmulator.Database.Character.Model.CharacterModel character = session.CharacterForTests;
             character.ZoneId = zone;
             (character.PositionX, character.PositionY, character.PositionZ) = (at.X + 2f, at.Y, at.Z);
             string before = TerrainState();
@@ -98,7 +84,7 @@ namespace LandmarkEmulator.Tests.Rules
 
             // Until it falls: 5 swings under TreeHealth=hits, its health / the axe's damage under TreeHealth=health.
             for (int i = 0; i < 100 && Get<bool>(tree, "Standing"); i++)
-                Assert.True(Gathering.Chop(session, Get<ulong>(tree, "Guid"), at));
+                Assert.True(Gathering.Chop(session.Player, Get<ulong>(tree, "Guid"), at));
 
             Assert.False(Get<bool>(tree, "Standing"));
             Assert.Equal(before, TerrainState());

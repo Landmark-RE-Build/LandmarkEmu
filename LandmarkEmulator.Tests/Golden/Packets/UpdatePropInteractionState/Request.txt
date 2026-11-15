@@ -1,0 +1,9 @@
+# UpdatePropInteractionState 0xFD settings changes through the receive path: packets sent, PropSettings' log lines (UpdatePropInteractionStateGoldenTests).
+other-behaviour: sent 0 | INFO Owner: prop interaction state type 1: 01-00-4F-7D-00-00-00-00-01-00-00-00-A2-20-3E-DF-07-00-00-00-FF-FF-FF-FF-00-00-00-00-00-00-00-00-00-00-00-00-00
+other-behaviour-over-long: sent 0 | INFO Owner: prop interaction state type 5: 01-00-4F-7D-00-00-00-00-05-00-00-00-A2-20-3E-DF-08-00-00-00-FF-FF-FF-FF-00-00-00-00-00-00-00-00-00-00-00-00-00-01-02-03-04-05
+unknown-prop: sent 0 | INFO Owner: setting -549576542 on 0x7D4F0099 refused.
+zero-prop: sent 0 | INFO Owner: setting -1589401098 on 0x0 refused.
+exactly-20: sent 0 | INFO Owner: setting -549576542 on 0x7D4F0099 refused.
+over-long: sent 0 | INFO Owner: setting -549576542 on 0x7D4F0099 refused.
+short: sent 0
+empty: sent 0

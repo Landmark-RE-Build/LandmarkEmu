@@ -1,0 +1,15 @@
+{
+  "$schema": "../../schemas/creature-dev-kinds.schema.json",
+  "kind": "creature-dev-kinds",
+  "schemaVersion": 1,
+  "meta": {"notes": "One entry per named creature alias of the admin menu, in its order: id (the dev command \"creature <id>\" argument; Creatures.DevKind builds the kind on first use) and name (what the menu shows). An id that is also a creature-kinds entry is listed once, as that kind. Spawner props via p<id> stay on the Any command (too many to list). The S0 golden Golden/Definitions/Tables/Npc/Creatures.namedDevKinds.txt pins the loaded rows.", "provenance": "Ours (the server's admin menu); the names are the creature props' own (prop dump).", "source": "the server's admin menu (until rewrite step S6 the namedDevKinds table of Game/Npc/Creatures.cs)"},
+  "envelope": {},
+  "entries": [
+    {"id":"fungus","name":"Fiery Fungus"},
+    {"id":"abomination","name":"Abomination"},
+    {"id":"chomper","name":"Forest Chomper"},
+    {"id":"woodslaug","name":"Wood Slaug"},
+    {"id":"catapult","name":"Highfall Catapult"},
+    {"id":"healer","name":"Healer"}
+  ]
+}

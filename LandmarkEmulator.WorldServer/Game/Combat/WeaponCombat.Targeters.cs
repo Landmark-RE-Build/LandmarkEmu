@@ -1,11 +1,3 @@
-using LandmarkEmulator.WorldServer.Game.Inventory;
-using LandmarkEmulator.WorldServer.Network;
-using LandmarkEmulator.WorldServer.Network.Message.Model;
-using System;
-using System.Collections.Generic;
-using System.Linq;
-using System.Numerics;
-
 namespace LandmarkEmulator.WorldServer.Game.Combat
 {
     /// <summary>
@@ -80,7 +72,7 @@ namespace LandmarkEmulator.WorldServer.Game.Combat
         /// <summary>The setting MeleeTargeters unless the dev command switched it.</summary>
         public static bool MeleeTargeters
         {
-            get => meleeTargeters ?? LandmarkEmulator.Shared.Configuration.ConfigurationManager<WorldServerConfiguration>.Instance.Config?.MeleeTargeters ?? true;
+            get => meleeTargeters ?? WorldConfig.Current?.MeleeTargeters ?? true;
             set => meleeTargeters = value;
         }
 
@@ -172,17 +164,17 @@ namespace LandmarkEmulator.WorldServer.Game.Combat
         }
 
         /// <summary>Is a swing of this cast waiting for its client sweep (then nothing else may strike for it now)?</summary>
-        public static bool AwaitingSweep(WorldSession p, AbilityCastAttempt cast)
+        public static bool AwaitingSweep(Player p, AbilityCastAttempt cast)
         {
             lock (sync)
                 return sweeps.Any(s => s.Swing.Player == p && s.CastGuid == cast.CastGuid && s.CastHash == cast.CastHash && !s.Done);
         }
 
-        private static PendingSweep FindSweep(WorldSession p, ulong castGuid, uint castHash)
+        private static PendingSweep FindSweep(Player p, ulong castGuid, uint castHash)
             => sweeps.FirstOrDefault(s => s.Swing.Player == p && s.CastGuid == castGuid && s.CastHash == castHash && !s.Done);
 
         /// <summary>ClientTargeterFindTarget 0x27/0x24: the client's sweep hit a character; strike it if the server's cone agrees.</summary>
-        public static void SweepFoundTarget(WorldSession p, AbilityClientTargeterFindTarget msg)
+        public static void SweepFoundTarget(Player p, AbilityClientTargeterFindTarget msg)
         {
             PendingSweep s;
             lock (sync)
@@ -221,7 +213,7 @@ namespace LandmarkEmulator.WorldServer.Game.Combat
         }
 
         /// <summary>ClientTargeterEnd 0x27/0x23: the client's sweep is over; the swing is closed.</summary>
-        public static void SweepEnded(WorldSession p, AbilityClientTargeterEnd msg)
+        public static void SweepEnded(Player p, AbilityClientTargeterEnd msg)
         {
             PendingSweep s;
             lock (sync)
@@ -253,7 +245,7 @@ namespace LandmarkEmulator.WorldServer.Game.Combat
                 s.Done = true;
                 sweeps.Remove(s);
             }
-            WorldSession p = s.Swing.Player;
+            Player p = s.Swing.Player;
             if (p.Disconnected)
                 return;
             if (!s.Reported)
@@ -266,7 +258,7 @@ namespace LandmarkEmulator.WorldServer.Game.Combat
             log.Info($"{p.CharacterName} sweep of cast 0x{s.CastGuid:X} {(timedOut ? "timed out" : "ended")}: {s.Swing.Hits.Count} hit, {s.Refused} refused.");
         }
 
-        private static void ForgetSweeps(WorldSession p)
+        private static void ForgetSweeps(Player p)
         {
             lock (sync)
                 sweeps.RemoveAll(s => s.Swing.Player == p);

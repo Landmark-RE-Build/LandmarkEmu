@@ -1,0 +1,10 @@
+# What the players are sent for PropBase 0xED requests, case PickUp (PropGoldenTests).
+## packet 0: PlayerUpdateRemovePlayerWire (opcode bytes 260001000000), 16 bytes
+00000000  26 00 01 00 00 00 00 00 01 00 8F 7D 00 00 00 00
+## packet 1: PropBase (opcode bytes ED00), 20 bytes
+00000000  ED 00 06 01 00 80 7D 00 00 00 00 01 01 00 8F 7D
+00000010  00 00 00 00
+## packet 2: PlayerUpdateRemovePlayerWire (opcode bytes 260001000000), 16 bytes
+00000000  26 00 01 00 00 00 00 00 01 00 8F 7D 00 00 00 00
+## packet 3: PlayerUpdateRemovePlayerWire (opcode bytes 260001000000), 16 bytes
+00000000  26 00 01 00 00 00 00 00 01 00 8F 7D 00 00 00 00

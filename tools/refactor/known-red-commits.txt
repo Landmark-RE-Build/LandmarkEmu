@@ -1,0 +1,27 @@
+# known-red-commits.txt: the commits of the rewrite branch that fail a test, each with the one test it fails and the
+# commit that makes it green again (docs/refactor-plan.md, "Phase 3, track 3B" W0.7 and "Handlers"; the rule that reads
+# this file: tools/refactor/README.md, "The per-commit check"). History is not rewritten, so these stay red.
+#
+# Five are product commits of the core chain that changed the zone attributes, followed by a tests-only commit
+# that re-recorded the handler-table golden (then one file, Golden/Handlers/HandlerTable.txt). Since the pre-Phase-4
+# fixups commit B of a family records the handler-table files itself, so no commit is added to this list (and none
+# leaves it: history stays).
+#
+# Columns (tab-separated): the red commit, the fully qualified test method it fails (every case of a theory), the
+# commit that greens it (its next first-parent commit), what happened.
+# The last three (found by the Phase 6 per-commit check) are Phase 1 integration commits: the sweep golden harness read
+# WorldSession's private event queue by reflection, which the test-seam check refuses, and one of them grew WorldSession.cs
+# two lines past its size ceiling; febaad4f moved the sweep onto the test seams and is green. Their next first-parent commit
+# is red too, so greened_by names the first green commit after them. A commit may have one row per failing test method.
+#
+commit	test	greened_by	note
+1bdadbc199d9adec926695f3e5d6732a382153b0	LandmarkEmulator.Tests.Handlers.HandlerTableGoldenTests.HandlerTable_MatchesTheGolden	d07b71414e57da59281af97678b551b6019ff618	H2: 14 handlers moved to forwarders; the golden re-recorded in the next commit
+4242b0e39719c26bff198321d177e93bf8f8f01a	LandmarkEmulator.Tests.Handlers.HandlerTableGoldenTests.HandlerTable_MatchesTheGolden	33d035ed48cc38c827be338b0c06092db3e1b68f	H3a: MiscHandler and InteractionHandler split; the golden re-recorded in the next commit
+bd989f7c59878a8bca01ae8891174c9f8c8efe69	LandmarkEmulator.Tests.Handlers.HandlerTableGoldenTests.HandlerTable_MatchesTheGolden	95d7a2b72db3a74eea45a25cdafa9cd695a27b96	H4: pre-dispatch handlers registered; the golden re-recorded in the next commit
+7ac97985180ae3a8b4827a05ca8fc62f7ea3e5e1	LandmarkEmulator.Tests.Handlers.HandlerTableGoldenTests.HandlerTable_MatchesTheGolden	529095ac1890ff9f13bde101f1b42626233ef768	W0.7 ShowSystemMessage commit B; the golden re-recorded in commit B'
+64b029eecdc50d157a05bb7d9381c1d37e1ebf1b	LandmarkEmulator.Tests.Handlers.HandlerTableGoldenTests.HandlerTable_MatchesTheGolden	e173f404aae1bee87d84e7046e12af9fc3b9c07b	W0.7 Ignore commit B; the golden re-recorded in commit B'
+74c0b4290952b43e5f5a61792053c37deab3c655	LandmarkEmulator.Tests.Architecture.TestSeamTests.Tests_DoNotReflectOnWorldSessionPrivates	febaad4f868ed19ae1d2d3f0d0b2cfbcb3cefdb0	Phase 1 integrate: the sweep golden harness reads WorldSession privates by reflection (fixed by the test seams in febaad4f)
+fdf009947e77fb3529b690860b258771e10a873c	LandmarkEmulator.Tests.Architecture.TestSeamTests.Tests_DoNotReflectOnWorldSessionPrivates	febaad4f868ed19ae1d2d3f0d0b2cfbcb3cefdb0	Phase 1 integrate: as 74c0b429
+fdf009947e77fb3529b690860b258771e10a873c	LandmarkEmulator.Tests.Architecture.SourceSizeTests.AllowListedFiles_DoNotGrowPastTheirCeiling	febaad4f868ed19ae1d2d3f0d0b2cfbcb3cefdb0	Phase 1 integrate: WorldSession.cs 1930 lines against its ceiling 1928 (back under it in febaad4f)
+b8738164e8ad8b3195754f7102d1bb8d09b649c0	LandmarkEmulator.Tests.Architecture.TestSeamTests.Tests_DoNotReflectOnWorldSessionPrivates	febaad4f868ed19ae1d2d3f0d0b2cfbcb3cefdb0	Phase 1 integrate (docs): as 74c0b429
+b8738164e8ad8b3195754f7102d1bb8d09b649c0	LandmarkEmulator.Tests.Architecture.SourceSizeTests.AllowListedFiles_DoNotGrowPastTheirCeiling	febaad4f868ed19ae1d2d3f0d0b2cfbcb3cefdb0	Phase 1 integrate (docs): as fdf00994

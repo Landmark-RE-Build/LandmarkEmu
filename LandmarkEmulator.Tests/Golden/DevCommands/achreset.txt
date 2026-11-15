@@ -1,0 +1,7 @@
+# Dev command achreset (usage: achreset <achievement id>): per line '> line: replies, A <packets to the admin> B <packets to the other player> | thrown | other log levels | closed', then replies, the dev commands' log lines and the packets (DevCommandGoldenTests).
+> achreset: replies 1, A 1, B 0
+  reply usage: achreset <achievement id>
+  log W Dev command (DevAlpha (golden)): usage: achreset <achievement id>
+  A 69005A8608000000000001000000070000006D6573736167652000000075736167653A206163687265736574203C616368696576656D656E742069643E000000000000000000000000
+> achreset 1: replies 0, A 0, B 0
+  log I Dev command run for 2 player(s): achreset 1

@@ -1,0 +1,4 @@
+# What the player is sent for ActionManager 0x9A sub 2, case SetItem (ActionManagerGoldenTests).
+## packet 0: ActionManagerBase (opcode bytes 9A00), 23 bytes
+00000000  9A 00 05 00 00 00 00 09 00 00 00 02 00 00 00 01
+00000010  00 00 50 00 00 00 00

@@ -1,0 +1,11 @@
+# Zone handler and message table of the world server, one file per family: key (family, sub, direction) | legacy opcode | handler or message | attribute | declaring member (HandlerTableGoldenTests).
+FirstTimeEvent 0x6D | - | handler ZoneSubFallback() | LandmarkEmulator.WorldServer.Network.Handlers.FirstTimeEventHandler.Other(WorldSession, SubMessage)
+FirstTimeEvent 0x6D | - | message ZoneFamily(Family=FirstTimeEvent) | FirstTimeEventHandler
+FirstTimeEvent 0x6D sub 0x1 ToServer | - | handler ZoneMessageHandler() | LandmarkEmulator.WorldServer.Network.Handlers.FirstTimeEventHandler.TriggerRequest(WorldSession, FirstTimeEventTriggerRequest)
+FirstTimeEvent 0x6D sub 0x1 ToServer | - | message ZoneMessage(Direction=ToServer, Family=FirstTimeEvent, Sub=1) | FirstTimeEventTriggerRequest : IReadable, IWritable
+FirstTimeEvent 0x6D sub 0x2 ToClient | - | message ZoneMessage(Direction=ToClient, Family=FirstTimeEvent, Sub=2) | FirstTimeEventState : IReadable, IWritable
+FirstTimeEvent 0x6D sub 0x3 ToServer | - | handler ZoneMessageHandler() | LandmarkEmulator.WorldServer.Network.Handlers.FirstTimeEventHandler.ClearRequest(WorldSession, FirstTimeEventClearRequest)
+FirstTimeEvent 0x6D sub 0x3 ToServer | - | message ZoneMessage(Direction=ToServer, Family=FirstTimeEvent, Sub=3) | FirstTimeEventClearRequest : IReadable, IWritable
+FirstTimeEvent 0x6D sub 0x4 ToServer | - | handler ZoneMessageHandler() | LandmarkEmulator.WorldServer.Network.Handlers.FirstTimeEventHandler.Enable(WorldSession, FirstTimeEventEnable)
+FirstTimeEvent 0x6D sub 0x4 ToServer | - | message ZoneMessage(Direction=ToServer, Family=FirstTimeEvent, Sub=4) | FirstTimeEventEnable : IReadable, IWritable
+FirstTimeEvent 0x6D sub 0x5 ToClient | - | message ZoneMessage(Direction=ToClient, Family=FirstTimeEvent, Sub=5) | FirstTimeEventScript : IReadable, IWritable

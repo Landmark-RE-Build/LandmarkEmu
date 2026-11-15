@@ -1,0 +1,50 @@
+# EF Core model of WorldContext entity DefinitionHistoryModel (table definition_history): IEntityType.ToDebugString(LongDefault) of the design-time model, MySQL provider, MariaDB 11.4. Tests/Database/ModelTests.cs.
+EntityType: DefinitionHistoryModel
+  Properties: 
+    Id (ulong) Required PK AfterSave:Throw ValueGenerated.OnAdd
+      Annotations: 
+        MySql:ValueGenerationStrategy: IdentityColumn
+        Relational:ColumnName: id
+        Relational:ColumnType: bigint(20) unsigned
+    Action (string) Required ValueGenerated.OnAdd
+      Annotations: 
+        Relational:ColumnName: action
+        Relational:ColumnType: varchar(32)
+        Relational:DefaultValue: 
+    ChangedAt (DateTime) Required
+      Annotations: 
+        Relational:ColumnName: changedAt
+        Relational:ColumnType: datetime
+    ChangedBy (string) Required ValueGenerated.OnAdd
+      Annotations: 
+        Relational:ColumnName: changedBy
+        Relational:ColumnType: varchar(64)
+        Relational:DefaultValue: 
+    DefKey (string) Required Index ValueGenerated.OnAdd
+      Annotations: 
+        Relational:ColumnName: defKey
+        Relational:ColumnType: varchar(191)
+        Relational:DefaultValue: 
+    Kind (string) Required Index
+      Annotations: 
+        Relational:ColumnName: kind
+        Relational:ColumnType: varchar(64)
+    NewData (string)
+      Annotations: 
+        Relational:ColumnName: newData
+        Relational:ColumnType: longtext
+    OldData (string)
+      Annotations: 
+        Relational:ColumnName: oldData
+        Relational:ColumnType: longtext
+  Keys: 
+    Id PK
+      Annotations: 
+        Relational:Name: PRIMARY
+  Indexes: 
+    Kind, DefKey
+      Annotations: 
+        Relational:Name: kindKey
+  Annotations: 
+    Relational:Schema: 
+    Relational:TableName: definition_history

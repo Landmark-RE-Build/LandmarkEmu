@@ -24,7 +24,7 @@ separate services, and each can run in its own container here (opt-in, still bei
 |---|---|
 | `setup` | Copies the data tables the servers read from your Landmark folder (`GAME_DIR`, mounted read-only) into `server-data/gamedata`, plus `data/` and the terrain heights if `LandmarkEmu-terrain-heights.zip` is in the project folder (`docker/setup.sh`). Runs on every start, then exits; the servers wait for it. |
 | `icons` | Exports the item icons of the world's web pages (Showcase store) from your Landmark folder (read-only) into `server-data/gamedata/icons`, with the world server's own exporter (`--export-icons`, docs/showcase.md "Icons"). The first start takes about 2 minutes; later starts keep what is there and return at once while the game files are unchanged. Nothing waits for it, and a failed export only leaves the pages without icons (`docker compose logs icons`). |
-| `db` | MariaDB: the accounts and server list (`lmemu_auth`), the shared characters (`lmemu_character`), and each world's own database (`lmemu_world_<key>`) |
+| `db` | MariaDB: the accounts and server list (`lmemu_auth`), the shared characters (`lmemu_character`), and each world's own database (`lmemu_world_<WORLD_ID>`) |
 | `auth` | The login server and the account service LaunchPad and the website talk to |
 | `web` | The account sign-up website (nginx; see below) |
 | `social` | Optional (compose profile `social`): presence, friends, ignore lists, guilds, chat routing and mail shared by every world; see "Social service" below |
@@ -34,8 +34,9 @@ separate services, and each can run in its own container here (opt-in, still bei
 
 The service definitions are in `docker/auth`, `docker/world`, `docker/social`, `docker/commerce` and
 `docker/envserver` (one `docker-compose.yml` each); the project file puts them together (`extends`). `docker/gateway`
-and `docker/worldchannel` are run per world beside it (below). Without a `Database:Zone` setting a world server keeps
-everything in the character database (the older way of running it directly on Windows).
+and `docker/worldchannel` are run per world beside it (below). The compose file gives each world its database
+(`Database__World__ConnectionString`, `lmemu_world_<WORLD_ID>`); a world server run without that setting (or its old
+name `Database:Zone`) keeps its world tables in `lmemu_world_<ZoneServerId>` on the character database's server.
 
 ## Settings (.env)
 
@@ -48,7 +49,7 @@ everything in the character database (the older way of running it directly on Wi
 | `GAME_DIR` | Your Landmark folder |
 | `GAME_DATA_DIR` | The server's copy of the client data tables (mounted read-only as `/gamedata`). It must be the same build as the players' client: the client's `Resources\*.txt` tables plus `Locale\en_us_data.dat`, with the server's own files (terrain heights, item dumps). For 0.695 clients use the 0.695 tables: 57 of them changed since 0.589 (Parlor prices, props, recipes, game rules, text). |
 | `DB_ROOT_PASSWORD`, `DB_PASSWORD` | The database passwords, used only between the containers. Set them before the first start: the database keeps the ones it was created with. |
-| `WORLD_KEY`, `WORLD_ID`, `WORLD_NAME_ID`, `ADMIN_ACCOUNT`, `ADMIN_2`, `ADMIN_3`, `ADMINS` | The first world: its database and folder name, server-list id and name (default 560916 Serenity), and admins (`account:<name>` or `character:<name>`, docs/admin.md; `ADMINS`: any number more, comma separated) |
+| `WORLD_KEY`, `WORLD_ID`, `WORLD_NAME_ID`, `ADMIN_ACCOUNT`, `ADMIN_2`, `ADMIN_3`, `ADMINS` | The first world: its folder name (`server-data/worlds/<WORLD_KEY>`), server-list id (which also names its database, `lmemu_world_<WORLD_ID>`) and name (default 560916 Serenity), and admins (`account:<name>` or `character:<name>`, docs/admin.md; `ADMINS`: any number more, comma separated) |
 | `CLIENT_WORLD_NAME_TEXT`, `CLIENT_WORLD_ID` | The world's name and id in game. `0` (default) = as live: the name follows `WORLD_NAME_ID` when that is a live world name (560911-560926), else Liberation; the id is 2. Only worlds sharing one gateway need their own id |
 | `MAX_PLAYERS`, `LANDSCAPE_CAPACITY` | Players per world (more wait in the login queue, members first) and per landscape (more wait in the travel queue); 0 = no limit (live had both queues, their numbers are not known) |
 | `MOTD_SUBJECT`, `MOTD_BODY` | Message of the day, once per login (both empty = none) |
@@ -134,16 +135,20 @@ override; deleting the file (world stopped) removes them all. Network, ports, id
 list stay `.env`-only (docs/admin.md "Settings page").
 
 **Tunable content** (loot / drop tables, AGENTS #22) lives beside that file under
-`server-data/worlds/<WORLD_KEY>/content/` → `/data/content/` (same world volume). Baked defaults ship in the image as
-`Resources/Content/` (see `Resources/Content/README.md`). On first start the world seeds empty `content/loot/*.json`
-from those defaults without overwriting host edits. Edit on the host, then `loot reload` or `content reload` in a
-dev/admin console — no world restart. A bad file keeps the previous good table.
+`server-data/worlds/<WORLD_KEY>/content/` → `/data/content/` (same world volume). The defaults ship in the image as the
+loot definitions, `data/definitions/loot/` (since rewrite step S8; `LandmarkEmulator.WorldServer/Resources/Content/README.md`
+has the file names). On first start the world writes the missing `content/loot/*.json` from those definitions, in the
+content format with every field and a `_meta` line (the same tables as the files shipped before S8, not their exact
+text), without overwriting host edits. Edit on the host, then `loot reload` or `content reload` in a dev/admin console —
+no world restart. A bad file keeps the previous good table. With `Definitions__Source=Database` the world instead
+takes the override files in as patches of its definition rows on the first start and renames the folder to
+`content.imported/`.
 
 ## More worlds
 
 1. Copy `docker/worlds/extra-world.env.example` to e.g. `docker/worlds/liberation.env` and set:
-   - `WORLD_KEY=liberation`, which gives the database `lmemu_world_liberation` and the folder `server-data/worlds/liberation`.
-   - `WORLD_ID=2`, unique and never reused.
+   - `WORLD_KEY=liberation`, which gives the folder `server-data/worlds/liberation`.
+   - `WORLD_ID=2`, unique and never reused, which gives the database `lmemu_world_2`.
    - `WORLD_NAME_ID=560912`, which shows as "Liberation" in the server list and, as on live, in game (the client's server
      names are listed in `.env.example`).
    - `WORLD_PORT=19010` and `WEB_PAGES_PORT=19011`: free ports of its own.
@@ -480,30 +485,114 @@ inside the container instead: `docker exec -it landmarkemu-db-1 mariadb -ulandma
 
 Earlier versions ran the servers directly on Windows with MariaDB installed. To move such a server to Docker:
 
-1. **Back up.** Dump `lmemu_auth` and `lmemu_character` with `mariadb-dump --single-transaction --databases ...`.
+1. **Back up.** Dump `lmemu_auth` and `lmemu_character` with `mariadb-dump --single-transaction --databases ...`
+   (and the world's own database too, if the old world server had one: its `Database:Zone` setting).
    Archive the world server's folders (`TerrainEdits`, `SiteImages`, `Contests`, `Reports`, `Portraits`,
    `TemplateImages`, `TemplateProps`) and its `felled_trees.txt` and `gathered_nodes.txt`.
 2. **Import both dumps into the Docker database, as bytes.** They contain binary data.
    - Windows MariaDB writes table names in lower case, but on Linux EF needs `__EFMigrationsHistory`. Rename it in the
      dumps.
    - Check first that both sides have the same migrations.
-3. **Copy the world's own rows into `lmemu_world_<key>`,** after its first start (which creates the schema): `claim`,
-   `claim_permission`, `claim_vendor_item`, `world_prop`, `world_prop_binding`, `world_prop_setting`, `world_area`,
-   `chest_item` and `site_template_instance`.
-   The old servers kept them in the character database; a Docker world reads them from its own.
+3. **The world's own rows move by themselves.** The old servers kept the build sites, props, chests and the rest of
+   the world tables in the character database. On the first start the character migrations rename those tables to
+   `legacy_claim`, `legacy_world_prop` and so on (nothing is dropped), and the first world (`WORLD_ID=1`) copies their
+   rows into its new `lmemu_world_1` once, in one transaction, then the gallery comments the same way. The world's
+   log names every table it copied and how many rows. If the old world server had a database of its own
+   (`Database:Zone`), import that dump under the name `lmemu_world_<WORLD_KEY>` (or name it in `LEGACY_WORLD_DB`)
+   instead: the world then moves its tables into `lmemu_world_<WORLD_ID>` (below).
 4. **Unpack the world files into the world's data folder** (`server-data/worlds/<WORLD_KEY>`), stop the old
    servers, and run `docker compose up -d`.
 
+## Upgrading an existing Docker world to the split databases
+
+A Docker world made before the database split keeps its build sites, props and chests in `lmemu_world_<WORLD_KEY>`.
+On its first start with this version the world moves those tables into its own database, `lmemu_world_<WORLD_ID>`
+(how: "How the world split works" below). The step changes the databases for good, so go through this list:
+
+1. **Back up first: all four databases** (`lmemu_auth`, `lmemu_character`, `lmemu_social` and the world's
+   `lmemu_world_<WORLD_KEY>`; every world's, if you run more than one), and the `server-data` folder. From Git Bash or
+   Linux (PowerShell's `>` re-encodes the dump, which holds binary data):
+   ```
+   docker exec landmarkemu-db-1 sh -c 'mariadb-dump -uroot -p"$MARIADB_ROOT_PASSWORD" --single-transaction --routines --triggers --databases lmemu_auth lmemu_character lmemu_social lmemu_world_main' > before-split.sql
+   ```
+   (`lmemu_world_main` stands for `lmemu_world_<WORLD_KEY>`; leave out `lmemu_social` if it does not exist.)
+2. **Check that `lmemu_world_<WORLD_ID>` does not exist yet** (`SHOW DATABASES;` in
+   `docker exec -it landmarkemu-db-1 mariadb -uroot -p`). The move only goes into a missing or empty database. If it
+   exists, for example from an earlier try with a wrong name, the world skips the move and logs a warning (step 6).
+3. **Check the names** in `.env` (and in each `docker/worlds/*.env`):
+   - `WORLD_ID`: gives the new database `lmemu_world_<WORLD_ID>`; unique per world and never reused;
+   - `WORLD_KEY`: the old database is `lmemu_world_<WORLD_KEY>`;
+   - `LEGACY_WORLD_DB`: set it only when the old database has another name. Compare the names with the backup.
+4. **Use this version's docker compose files, not only its image.** Update the whole checkout in place: the compose
+   files mount folders relative to themselves. The old `docker/world/docker-compose.yml` points
+   `Database__Zone__ConnectionString` at the old database and sets no `Database__LegacyWorld`. With it, the new world
+   server adopts the old database in place under its old name, and `lmemu_world_<WORLD_ID>` is never made.
+5. **Check the grant.** The world creates `lmemu_world_<WORLD_ID>` and moves the tables into it as the `landmarkemu`
+   user. That user needs:
+   ```
+   GRANT ALL PRIVILEGES ON `lmemu\_world\_%`.* TO 'landmarkemu'@'%';
+   ```
+   `docker/db-init/01-databases.sql` sets it, but only on the database container's very first start. Run it as root
+   if your database is older; running it twice does no harm.
+6. **Start the world and read its log** (`docker compose logs world`). A good first start shows:
+   - `World database lmemu_world_<WORLD_ID>: MoveThenAdopt (the pre-split world database lmemu_world_<WORLD_KEY> exists).`
+   - one `Moved lmemu_world_<WORLD_KEY>.<table> to lmemu_world_<WORLD_ID>.<table> (<n> row(s)).` line per table;
+     compare the row counts of `claim`, `world_prop` and `chest_item` with the backup;
+   - `Adopted lmemu_world_<WORLD_ID>: ... recorded as applied.`
+
+   The old database is left empty, not dropped.
+
+   **If you see `FreshThenImport`, no `Moved` line at all**, or the warning that `lmemu_world_<WORLD_KEY>` "still
+   holds" tables that "were NOT moved", the world did not take your old data. Recover before anyone plays:
+   1. stop the world;
+   2. drop the new `lmemu_world_<WORLD_ID>` (back it up first if anyone built on it since: that is lost);
+   3. fix the name (`WORLD_KEY` or `LEGACY_WORLD_DB`);
+   4. start again.
+7. **A start that stops with a reason** (for example "holds tables but no migration history EF knows") has already
+   applied the character database's migrations: its world tables are renamed `legacy_*`, and so is `gallery_comment`.
+   Fix the cause and start again. To go back instead, restore the dumps.
+8. **Definitions.** With `Definitions__Source=Database`, the first start also takes the world's `content/` override
+   files in as patches of its definition rows. It then renames the folder to `content.imported`
+   (`server-data/worlds/<WORLD_KEY>/content.imported`), so `content/` disappearing is expected. The default `Files`
+   source leaves the folder as it is.
+9. **Going back to an older version means restoring the dumps.** The older servers cannot read the split layout: the
+   character database's tables were renamed and the world's tables moved. Drop `lmemu_world_<WORLD_ID>` as well.
+
 ## How the world split works (code)
 
-- `CharacterDatabase.SeparateWorld` is true when `Database:Zone` is set.
-- World tables (`claim`, `claim_permission`, `claim_vendor_item`, `world_prop`, `world_prop_binding`, `world_prop_setting`, `world_area`, `chest_item`, `site_template_instance`) are read and written through `NewWorldContext()` / `SaveWorld()`.
-  - Callers: `Claims`, `ClaimInventory`, `Chests`, `Props`, `Vendors`, `PropSettings`, `StoryTools`, `AreaDefinitions`, `TemplateInstances`, `Landscapes.EventExpiry`.
-  - Everything else uses the shared database.
-  - Both databases are created by the same migrations; each uses its own part.
-- IDs that servers pick themselves are allocated per world, so two running worlds never collide:
+Every world keeps its own data in a database of its own, `lmemu_world_<WORLD_ID>` (the rework's database split,
+docs/refactor-plan.md "Database split"; tables in the wiki's Database: World page). Characters, accounts and the
+server list stay shared, so several worlds can use one character database.
+
+- **The code.** `LandmarkEmulator.Database.World`: the `WorldContext` (the world tables: `claim`, `claim_permission`,
+  `claim_vendor_item`, `world_prop`, `world_prop_binding`, `world_prop_setting`, `world_area`, `chest_item`,
+  `site_template_instance`, `gallery_comment` and the definition tables `definition_kind`, `definition`,
+  `definition_history`), its own migrations, and `WorldDatabase`. The world server reaches it only as `Db.World`
+  (`LandmarkEmulator.WorldServer/Database/Db.cs`), the characters as `Db.Characters` and the accounts as `Db.Auth`.
+  The character context no longer has any world table.
+- **Which database.** `Database:World` (`Database__World__ConnectionString`, set by `docker/world`); else its old name
+  `Database:Zone`, read as it and logged; else derived from the character connection: the same server, database
+  `lmemu_world_<ZoneServerId>` (`DatabaseConfig.ResolveWorld`).
+- **At start**, after the auth and character migrations and under a database lock, the world adopts what it finds
+  (`Legacy/WorldAdoption.cs`; nothing is ever dropped, and a shape it does not recognise stops the start with the
+  reason):
+  - a world database the split already made: only its new migrations run;
+  - none yet, and nothing to bring over: the migrations create it;
+  - **a world database from before the split** (made by the character migrations: every Docker world and LandmarkLocal
+    before it): adopted in place; the character-only tables it held (empty there) are renamed to `legacy_*`;
+  - **this world's database missing or empty, and its pre-split database present** (`Database:LegacyWorld`: Docker
+    sets `lmemu_world_<WORLD_KEY>`, or `LEGACY_WORLD_DB`): its tables are moved over (`RENAME TABLE`, same server),
+    then it is adopted as above. The old database is left empty, not dropped;
+  - **a bare install** (no world database before the split, its world rows in the character database): the character
+    migration renamed them to `legacy_*` there, and the world with id 1 copies their rows once into its new database,
+    in one transaction, with a marker in its migration history so it never runs twice.
+- **Ids that servers pick themselves** are allocated per world when the world's database is configured
+  (`WorldDatabase.SeparateWorld`), so two running worlds never collide:
   - Item guids: world n uses n × 2^28 up to the next.
   - Guild ids: world n × 2^20.
+
+  A world database derived from the character connection (one world, no setting) numbers them as single-world
+  installs always did.
 - `WorldServer.json`:
   - `WorldNameId` and `PublicAddress` give the server-list entry (`AuthDatabase.RegisterZoneServer` at start).
   - `WebPagesPort` and `WebPagesUrl` give the in-game web pages.

@@ -1,10 +1,4 @@
-﻿using LandmarkEmulator.Shared.Network.Cryptography;
-using NLog;
-using System;
-using System.Buffers.Binary;
-using System.Collections.Generic;
-
-namespace LandmarkEmulator.Shared.Network
+﻿namespace LandmarkEmulator.Shared.Network
 {
     public class DataStreamOutput : DataStreamBase
     {
@@ -140,7 +134,7 @@ namespace LandmarkEmulator.Shared.Network
         /// <summary>Record that a reliable Data/DataFragment with this sequence hit UDP.</summary>
         private void NotifySentLocked(ushort sequence)
         {
-            long now = DateTime.UtcNow.Ticks;
+            long now = GameClock.UtcNow.Ticks;
             DataPacket cached = DataPackets[sequence];
             if (cached != null)
             {
@@ -294,7 +288,7 @@ namespace LandmarkEmulator.Shared.Network
             DataPacket pkt = DataPackets[seq];
             if (pkt != null && pkt.SendCount == 1 && pkt.FirstSendTicks > 0)
             {
-                int rttMs = (int)((DateTime.UtcNow.Ticks - pkt.FirstSendTicks) / TimeSpan.TicksPerMillisecond);
+                int rttMs = (int)((GameClock.UtcNow.Ticks - pkt.FirstSendTicks) / TimeSpan.TicksPerMillisecond);
                 if (rttMs < 0)
                     rttMs = 0;
                 AckPingMs = (rttMs + 3 * AckPingMs) / 4;
@@ -434,7 +428,7 @@ namespace LandmarkEmulator.Shared.Network
             if (!HighestSentSequence.HasValue)
                 return false;
 
-            long now = DateTime.UtcNow.Ticks;
+            long now = GameClock.UtcNow.Ticks;
             long rtoTicks = TimeSpan.FromMilliseconds(CurrentRtoMs).Ticks;
             long oldestTimeoutTicks = TimeSpan.FromMilliseconds(OldestUnackedTimeoutMs).Ticks;
 

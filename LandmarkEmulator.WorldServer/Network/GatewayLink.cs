@@ -1,15 +1,4 @@
 using LandmarkEmulator.Database.Auth.Model;
-using LandmarkEmulator.Database.Character.Model;
-using LandmarkEmulator.Gateway.Network.Message;
-using LandmarkEmulator.Internal;
-using LandmarkEmulator.Shared.Database;
-using LandmarkEmulator.Shared.Network;
-using NLog;
-using System;
-using System.Collections.Concurrent;
-using System.Collections.Generic;
-using System.Linq;
-using System.Threading.Tasks;
 
 namespace LandmarkEmulator.WorldServer.Network
 {
@@ -26,7 +15,7 @@ namespace LandmarkEmulator.WorldServer.Network
     /// saved); the gateway holds the clients and re-attaches them when a zone registers again (isReattach,
     /// <see cref="WorldSession.OnReattach"/>).
     /// </summary>
-    public static class GatewayLink
+    public static partial class GatewayLink
     {
         private static readonly ILogger log = LogManager.GetCurrentClassLogger();
 
@@ -108,7 +97,7 @@ namespace LandmarkEmulator.WorldServer.Network
                         case TunnelFromExternal tunnel:
                             OnReceived(tunnel);
                             break;
-                        case ServicePacket status when Game.ServiceStatuses.TryTake(status):
+                        case ServicePacket status when Game.Operations.ServiceStatuses.TryTake(status):
                             break;
                         case ServicePacket packet when Internal.Login.LoginMessages.Parse(packet) is Internal.Login.NoteRelogin note:
                             work.Enqueue(() => Game.Inventory.ItemDefinitionManager.NoteRelogin(note.AccountId, note.SessionKey));
@@ -158,7 +147,7 @@ namespace LandmarkEmulator.WorldServer.Network
                 // registered, and back here while none is.
                 ChannelMask = 0x0F, Name = Environment.MachineName, BuildStamp = 0,
                 // What other worlds' Landscapes windows list this one as (cross-world travel, B.10).
-                ClientWorldId = Game.Landscapes.WorldId, WorldNameText = Game.Landscapes.WorldNameText
+                ClientWorldId = Game.World.Landscapes.WorldId, WorldNameText = Game.World.Landscapes.WorldNameText
             });
             lock (sync)
                 link = newLink;
@@ -169,7 +158,7 @@ namespace LandmarkEmulator.WorldServer.Network
         {
             switch (message)
             {
-                case ServicePacket status when Game.ServiceStatuses.TryTake(status):
+                case ServicePacket status when Game.Operations.ServiceStatuses.TryTake(status):
                     break;
                 case AttachConnection attach:
                     Attach(attach);
@@ -182,7 +171,7 @@ namespace LandmarkEmulator.WorldServer.Network
                     });
                     break;
                 case WorldsReachable reachable:
-                    Game.Landscapes.SetReachableWorlds(reachable.Worlds, worldId);
+                    Game.World.Landscapes.SetReachableWorlds(reachable.Worlds, worldId);
                     break;
                 case ConnectionClosed closed:
                     work.Enqueue(() =>
@@ -225,9 +214,9 @@ namespace LandmarkEmulator.WorldServer.Network
                 attaching[attach.ConnectionId] = serial;
             Task.Run(async () =>
             {
-                AccountModel account = await DatabaseManager.Instance.AuthDatabase.GetAccountByUsername(attach.AccountName);
+                AccountModel account = await Db.Auth.GetAccountByUsername(attach.AccountName);
                 List<CharacterModel> characters = account != null
-                    ? await DatabaseManager.Instance.CharacterDatabase.GetCharacters(account.Id) : new List<CharacterModel>();
+                    ? await Db.Characters.GetCharacters(account.Id) : new List<CharacterModel>();
                 CharacterModel character = characters.SingleOrDefault(c => c.Id == attach.CharacterGuid);
                 work.Enqueue(() =>
                 {
@@ -260,9 +249,9 @@ namespace LandmarkEmulator.WorldServer.Network
                         session.OnCharacterLogin(character);
                     Send(new ConnectionAttached
                     {
-                        ConnectionId = attach.ConnectionId, ZoneId = session.ZoneId, TransientId = session.TransientId,
-                        OffsetX = WorldSession.RemoteFrameOffset.X, OffsetY = WorldSession.RemoteFrameOffset.Y,
-                        OffsetZ = WorldSession.RemoteFrameOffset.Z, X = character.PositionX, Y = character.PositionY, Z = character.PositionZ
+                        ConnectionId = attach.ConnectionId, ZoneId = session.Player.ZoneId, TransientId = session.Player.TransientId,
+                        OffsetX = WorldFrame.RemoteOffset.X, OffsetY = WorldFrame.RemoteOffset.Y,
+                        OffsetZ = WorldFrame.RemoteOffset.Z, X = character.PositionX, Y = character.PositionY, Z = character.PositionZ
                     });
                 });
             });
@@ -280,8 +269,8 @@ namespace LandmarkEmulator.WorldServer.Network
                 return;
             Send(new ZoneChanged
             {
-                ConnectionId = remote.ConnectionId, ZoneId = session.ZoneId, OffsetX = WorldSession.RemoteFrameOffset.X,
-                OffsetY = WorldSession.RemoteFrameOffset.Y, OffsetZ = WorldSession.RemoteFrameOffset.Z
+                ConnectionId = remote.ConnectionId, ZoneId = session.Player.ZoneId, OffsetX = WorldFrame.RemoteOffset.X,
+                OffsetY = WorldFrame.RemoteOffset.Y, OffsetZ = WorldFrame.RemoteOffset.Z
             });
         }
 
@@ -311,16 +300,7 @@ namespace LandmarkEmulator.WorldServer.Network
             if (!Enabled)
                 return;
             while (work.TryDequeue(out Action action))
-            {
-                try
-                {
-                    action();
-                }
-                catch (Exception e)
-                {
-                    log.Error(e, "Gateway work item failed.");
-                }
-            }
+                log.Try(action, "Gateway work item failed.");
             List<WorldSession> sessions;
             lock (sync)
                 sessions = byConnection.Values.ToList();
@@ -332,7 +312,7 @@ namespace LandmarkEmulator.WorldServer.Network
                 }
                 catch (Exception e)
                 {
-                    log.Error(e, $"Sending to {session.CharacterName} failed.");
+                    log.Error(e, $"Sending to {session.Player.CharacterName} failed.");
                 }
             }
             // This tick's movement, one list packet per mover (gateway-service.md §3.8).
@@ -364,7 +344,7 @@ namespace LandmarkEmulator.WorldServer.Network
             saved.ContinueWith(t =>
             {
                 if (t.IsFaulted)
-                    log.Error(t.Exception, $"Saving {session.CharacterName} for the move to world {targetWorld} failed; handing over anyway.");
+                    log.Error(t.Exception, $"Saving {session.Player.CharacterName} for the move to world {targetWorld} failed; handing over anyway.");
                 Send(new HandOver
                 {
                     ConnectionId = connection, TargetZoneId = zoneId, TargetWorldId = targetWorld, ArriveNear = arriveNear, JoinGame = joinGame,

@@ -1,0 +1,9 @@
+# Sub sweep of family 0x0107 MarketplaceImageBase (u16 sub-opcode, width from: model): per case 'sub body: A <packets to the sender> B <packets to the observer> | unanswered | thrown | log levels | closed', then the packets (SubSweepGoldenTests).
+- base-only: A 0 B 0 | log W1
+0x0001 empty: A 0 B 0 | thrown ArgumentException x1 | log D2
+0x0001 zero1: A 0 B 0 | thrown ArgumentException x1 | log D2
+0x0001 zero2: A 0 B 0 | thrown ArgumentException x1 | log D2
+0x0001 zero4: A 0 B 0 | thrown ArgumentException x1 | log D2
+0x0001 zero7: A 0 B 0 | thrown ArgumentException x1 | log D2
+0x0001 zero64: A 0 B 0 | log D2
+0x0001 ff64: A 0 B 0 | thrown EndOfStreamException x1 | log D2

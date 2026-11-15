@@ -1,0 +1,4 @@
+# ArtDataTintDefinitionManagerData 0x116 at the first ClientIsReady, by length, hash and first bytes (ZoneInGoldenTests).
+length 735808
+sha256 761A74213347FCEF2C48AE879B10CFF3F7A4AA4281C224E2DDD0E5FF70B7807E
+head 16015A040000EBD00CBB0B0000004765

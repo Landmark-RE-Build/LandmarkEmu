@@ -1,6 +1,3 @@
-using System.Collections.Generic;
-using System.Linq;
-
 namespace LandmarkEmulator.Internal.Social
 {
     /// <summary>What an accepted friend request changes (<see cref="FriendAccept.Decide"/>).</summary>
@@ -17,7 +14,7 @@ namespace LandmarkEmulator.Internal.Social
 
     /// <summary>
     /// The answer to a friend request (ConfirmFriendResponse 0x1E/0x14, accepted), shared by both places that carry it
-    /// out — the world's own friends code when the social service runs in-process (Game/Friends.cs) and the social
+    /// out — the world's own friends code when the social service runs in-process (Game/Social/Friends.cs) and the social
     /// service (SocialServer/FriendService.cs) — so the two give the same answers.
     /// <para><b>Mutual (live, the default).</b> An accepted request makes the friendship mutual: each of the two gets the
     /// other. [W] wiki "Friends List": the Friends section is "a list of people that you either sent friend requests to or

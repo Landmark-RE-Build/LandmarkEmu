@@ -1,0 +1,12 @@
+# Dev command creatureweapon (usage: creatureweapon <creature guid hex|near> [Wield_*.adr|off] [tint alias]): per line '> line: replies, A <packets to the admin> B <packets to the other player> | thrown | other log levels | closed', then replies, the dev commands' log lines and the packets (DevCommandGoldenTests).
+> creatureweapon: replies 1, A 1, B 0
+  reply usage: creatureweapon <creature guid hex|near> [Wield_*.adr|off] [tint alias]
+  log W Dev command (DevAlpha (golden)): usage: creatureweapon <creature guid hex|near> [Wield_*.adr|off] [tint alias]
+  A 69005A8608000000000001000000070000006D6573736167654D00000075736167653A206372656174757265776561706F6E203C63726561747572652067756964206865787C6E6561723E205B5769656C645F2A2E6164727C6F66665D205B74696E7420616C6961735D000000000000000000000000
+> creatureweapon near Wield_Sword.adr Red: replies 0, A 0, B 0 | thrown DirectoryNotFoundException x1 | log W1
+  log I creatureweapon near Wield_Sword.adr Red: no such creature
+  log I creatureweapon near Wield_Sword.adr Red: no such creature
+  log I Dev command run for 2 player(s): creatureweapon near Wield_Sword.adr Red
+> creatureweapon 1A off: replies 0, A 0, B 0
+  log I creatureweapon 1A off: no such creature
+  log I Dev command run for 2 player(s): creatureweapon 1A off

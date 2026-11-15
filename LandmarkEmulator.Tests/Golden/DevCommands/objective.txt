@@ -1,0 +1,7 @@
+# Dev command objective (usage: objective <id> [amount]): per line '> line: replies, A <packets to the admin> B <packets to the other player> | thrown | other log levels | closed', then replies, the dev commands' log lines and the packets (DevCommandGoldenTests).
+> objective: replies 1, A 1, B 0
+  reply usage: objective <id> [amount]
+  log W Dev command (DevAlpha (golden)): usage: objective <id> [amount]
+  A 69005A8608000000000001000000070000006D6573736167651E00000075736167653A206F626A656374697665203C69643E205B616D6F756E745D000000000000000000000000
+> objective 1 2: replies 0, A 0, B 0
+  log I Dev command run for 2 player(s): objective 1 2

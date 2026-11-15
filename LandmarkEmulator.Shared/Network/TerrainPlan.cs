@@ -1,5 +1,3 @@
-using System.Collections.Generic;
-
 namespace LandmarkEmulator.Shared.Network
 {
     /// <summary>How the edge paces CellsUpdate delivery after the first multi.</summary>

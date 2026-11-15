@@ -1,0 +1,3 @@
+# Dev command pioneer (usage: pioneer): per line '> line: replies, A <packets to the admin> B <packets to the other player> | thrown | other log levels | closed', then replies, the dev commands' log lines and the packets (DevCommandGoldenTests).
+> pioneer: replies 0, A 0, B 0 | log W2
+  log I Dev command run for 2 player(s): pioneer

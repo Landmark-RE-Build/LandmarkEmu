@@ -1,0 +1,15 @@
+{
+  "$schema": "../../schemas/tint-group-unlocks.schema.json",
+  "kind": "tint-group-unlocks",
+  "schemaVersion": 1,
+  "meta": {"notes":"The client's ArtTintGroupUnlock rows (a tint group and the item that unlocks it) with their ArtTintGroupUnlockTint rows (the group's ArtTint ids); the Parlor unlockers give the tints of their item's groups (Unlockers.Ensure). The two tables are not in the server's game data folder, so the server keeps its own copy. The order is the table's. The S0 goldens Golden/Definitions/Tables/Items/Unlockers.tintGroupItem.txt and Unlockers.tintGroupTints.txt pin the loaded rows.","provenance":"[P] the 0.695 ArtTintGroupUnlock.txt (ID, DESCRIPTION, UNLOCKING_ITEM_ID): every row unlocks with item 4419, the Fantasy Parlor pack; [P] the 0.695 ArtTintGroupUnlockTint.txt (ID 54-118, ART_TINT_ID, UNLOCK_GROUP_ID), 45 rows.","source":"client tables the server cannot read: ArtTintGroupUnlock and ArtTintGroupUnlockTint (until rewrite step S6 the tintGroupItem and tintGroupTints tables of Unlockers.cs)"},
+  "envelope": {},
+  "entries": [
+    {"group":2,"unlockingItemId":4419,"tints":[1209,1210],"note":"landmark_v2: customization: skintone: fantasy 01"},
+    {"group":5,"unlockingItemId":4419,"tints":[1166,1167,1168,1169,1170,1171,1172,1173,1174,1175],"note":"landmark_v2: customization: skintone: fantasy 01"},
+    {"group":6,"unlockingItemId":4419,"tints":[1186,1187,1188,1189,1190,1191,1192,1193,1194,1195],"note":"landmark_v2: customization: skintone: fantasy 01"},
+    {"group":7,"unlockingItemId":4419,"tints":[1196,1197,1198,1199,1200,1201,1202,1203,1204,1205],"note":"landmark_v2: customization: skintone: fantasy 01"},
+    {"group":8,"unlockingItemId":4419,"tints":[1206,1207,1208],"note":"landmark_v2: customization: skintone: fantasy 01"},
+    {"group":9,"unlockingItemId":4419,"tints":[1176,1177,1178,1179,1180,1181,1182,1183,1184,1185],"note":"landmark_v2: customization: skintone: fantasy 01"}
+  ]
+}

@@ -1,0 +1,60 @@
+# EF Core model of CharacterContext entity MailModel (table mail): IEntityType.ToDebugString(LongDefault) of the design-time model, MySQL provider, MariaDB 11.4. Tests/Database/ModelTests.cs.
+EntityType: MailModel
+  Properties: 
+    Id (ulong) Required PK AfterSave:Throw ValueGenerated.OnAdd
+      Annotations: 
+        MySql:ValueGenerationStrategy: IdentityColumn
+        Relational:ColumnName: id
+        Relational:ColumnType: bigint(20) unsigned
+    Attachments (string) Required ValueGenerated.OnAdd
+      Annotations: 
+        Relational:ColumnName: attachments
+        Relational:ColumnType: varchar(256)
+        Relational:DefaultValue: 
+    Body (string) Required ValueGenerated.OnAdd
+      Annotations: 
+        Relational:ColumnName: body
+        Relational:ColumnType: varchar(4096)
+        Relational:DefaultValue: 
+    IsRead (bool) Required ValueGenerated.OnAdd
+      Annotations: 
+        Relational:ColumnName: isRead
+        Relational:ColumnType: tinyint(1)
+        Relational:DefaultValue: False
+    Kind (uint) Required
+      Annotations: 
+        Relational:ColumnName: kind
+        Relational:ColumnType: int(10) unsigned
+    RecipientGuid (ulong) Required Index
+      Annotations: 
+        Relational:ColumnName: recipientGuid
+        Relational:ColumnType: bigint(20) unsigned
+    SenderGuid (ulong) Required
+      Annotations: 
+        Relational:ColumnName: senderGuid
+        Relational:ColumnType: bigint(20) unsigned
+    SenderName (string) Required ValueGenerated.OnAdd
+      Annotations: 
+        Relational:ColumnName: senderName
+        Relational:ColumnType: varchar(64)
+        Relational:DefaultValue: 
+    SentAt (DateTime) Required
+      Annotations: 
+        Relational:ColumnName: sentAt
+        Relational:ColumnType: datetime
+    Subject (string) Required ValueGenerated.OnAdd
+      Annotations: 
+        Relational:ColumnName: subject
+        Relational:ColumnType: varchar(128)
+        Relational:DefaultValue: 
+  Keys: 
+    Id PK
+      Annotations: 
+        Relational:Name: PRIMARY
+  Indexes: 
+    RecipientGuid
+      Annotations: 
+        Relational:Name: recipientGuid
+  Annotations: 
+    Relational:Schema: 
+    Relational:TableName: mail

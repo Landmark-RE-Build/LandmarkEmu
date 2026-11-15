@@ -1,0 +1,5 @@
+# Dev command creatures (usage: creatures): per line '> line: replies, A <packets to the admin> B <packets to the other player> | thrown | other log levels | closed', then replies, the dev commands' log lines and the packets (DevCommandGoldenTests).
+> creatures: replies 0, A 0, B 0 | thrown DirectoryNotFoundException x1 | log W1
+  log I  | regions sent 0 | caverns sent 0, nearest cavern -1 m | at <10, 20, 30> arriving False home True
+  log I  | regions sent 0 | caverns sent 0, nearest cavern -1 m | at <12, 20, 30> arriving False home True
+  log I Dev command run for 2 player(s): creatures

@@ -1,9 +1,3 @@
-using System;
-using System.Collections.Generic;
-using System.IO;
-using System.Linq;
-using System.Text;
-
 namespace LandmarkEmulator.Parser
 {
     /// <summary>
@@ -472,9 +466,7 @@ namespace LandmarkEmulator.Parser
                             resolvedPacketDumpsRaw++;
                         }
                         else
-                        {
                             stillPending.Add(id);
-                        }
                     }
 
                     pending = stillPending;
@@ -529,9 +521,7 @@ namespace LandmarkEmulator.Parser
                         resolvedScanAll++;
                     }
                     else
-                    {
                         stillPending.Add(id);
-                    }
                 }
 
                 pending = stillPending;
@@ -647,7 +637,7 @@ namespace LandmarkEmulator.Parser
             sb.AppendLine();
             sb.AppendLine("Rebuild:");
             sb.AppendLine("```powershell");
-            sb.AppendLine($"dotnet run --project LandmarkEmulator.Parser -c Release -- pack-terrain NetworkCaptures/_parsed/{captureStem}/bins LandmarkEmulator.WorldServer/Resources/PacketDumps");
+            sb.AppendLine($"dotnet run --project LandmarkEmulator.Parser -c Release -- pack-terrain NetworkCaptures/_parsed/{captureStem}/bins LandmarkEmulator.Tests/Data/PacketDumps");
             sb.AppendLine("```");
             sb.AppendLine();
             sb.AppendLine("See [`docs/packet-dumps-terrain.md`](../../../docs/packet-dumps-terrain.md).");

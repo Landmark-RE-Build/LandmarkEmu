@@ -1,0 +1,38 @@
+# Zone handler and message table of the world server, one file per family: key (family, sub, direction) | legacy opcode | handler or message | attribute | declaring member (HandlerTableGoldenTests).
+PlayerUpdate 0x26 sub 0x3 ToClient | - | message ZoneMessage(Direction=ToClient, Family=PlayerUpdate, Sub=3) | PlayerUpdateUpdateHitpoints : IReadable, IWritable
+PlayerUpdate 0x26 sub 0x9 ToClient | - | message ZoneMessage(Direction=ToClient, Family=PlayerUpdate, Sub=9) | PlayerUpdateUpdateTemporaryAppearance : IReadable, IWritable
+PlayerUpdate 0x26 sub 0xA ToServer | - | handler ZoneMessageHandler() | LandmarkEmulator.WorldServer.Network.Handlers.PlayerUpdateHandler.HandleRemoveTemporaryAppearance(WorldSession, PlayerUpdateRemoveTemporaryAppearanceRequest)
+PlayerUpdate 0x26 sub 0xA ToServer | - | message ZoneMessage(Direction=ToServer, Family=PlayerUpdate, Sub=10) | PlayerUpdateRemoveTemporaryAppearanceRequest : IReadable, IWritable
+PlayerUpdate 0x26 sub 0xA ToClient | - | message ZoneMessage(Direction=ToClient, Family=PlayerUpdate, Sub=10) | PlayerUpdateRemoveTemporaryAppearance : IReadable, IWritable
+PlayerUpdate 0x26 sub 0x14 ToClient | - | message ZoneMessage(Direction=ToClient, Family=PlayerUpdate, Sub=20) | PlayerUpdateSetDisposition : IReadable, IWritable
+PlayerUpdate 0x26 sub 0x18 ToServer | - | handler ZoneMessageHandler() | LandmarkEmulator.WorldServer.Network.Handlers.PlayerUpdateHandler.HandleRequestStripEffect(WorldSession, PlayerUpdateRequestStripEffect)
+PlayerUpdate 0x26 sub 0x18 ToServer | - | message ZoneMessage(Direction=ToServer, Family=PlayerUpdate, Sub=24) | PlayerUpdateRequestStripEffect : IReadable, IWritable
+PlayerUpdate 0x26 sub 0x1A ToServer | - | handler ZoneMessageHandler() | LandmarkEmulator.WorldServer.Network.Handlers.PlayerUpdateHandler.HandlePreferredLanguages(WorldSession, PlayerUpdatePreferredLanguages)
+PlayerUpdate 0x26 sub 0x1A ToServer | - | message ZoneMessage(Direction=ToServer, Family=PlayerUpdate, Sub=26) | PlayerUpdatePreferredLanguages : IReadable, IWritable
+PlayerUpdate 0x26 sub 0x1B ToClient | - | message ZoneMessage(Direction=ToClient, Family=PlayerUpdate, Sub=27) | PlayerUpdateCustomizationChange : IReadable, IWritable
+PlayerUpdate 0x26 sub 0x3D ToServer | - | handler ZoneMessageHandler() | LandmarkEmulator.WorldServer.Network.Handlers.PlayerUpdateHandler.HandleReadyToReviveResponse(WorldSession, PlayerUpdateReadyToReviveResponse)
+PlayerUpdate 0x26 sub 0x3D ToServer | - | message ZoneMessage(Direction=ToServer, Family=PlayerUpdate, Sub=61) | PlayerUpdateReadyToReviveResponse : IReadable, IWritable
+PlayerUpdate 0x26 sub 0x49 ToClient | - | message ZoneMessage(Direction=ToClient, Family=PlayerUpdate, Sub=73) | PlayerUpdateCurrencyChange : IReadable, IWritable
+PlayerUpdate 0x26 sub 0x4C ToServer | - | handler ZoneMessageHandler() | LandmarkEmulator.WorldServer.Network.Handlers.PlayerUpdateHandler.HandleSafeEject(WorldSession, PlayerUpdateSafeEjectRequest)
+PlayerUpdate 0x26 sub 0x4C ToServer | - | message ZoneMessage(Direction=ToServer, Family=PlayerUpdate, Sub=76) | PlayerUpdateSafeEjectRequest : IReadable, IWritable
+PlayerUpdate 0x26 sub 0x57 ToClient | - | message ZoneMessage(Direction=ToClient, Family=PlayerUpdate, Sub=87) | PlayerUpdateAFK : IReadable, IWritable
+PlayerUpdate 0x26 sub 0x58 ToClient | - | message ZoneMessage(Direction=ToClient, Family=PlayerUpdate, Sub=88) | PlayerUpdateAddLightweightPc : IReadable, IWritable
+PlayerUpdate 0x26 sub 0x59 ToClient | - | message ZoneMessage(Direction=ToClient, Family=PlayerUpdate, Sub=89) | PlayerUpdateAddLightweightNpc : IReadable, IWritable
+PlayerUpdate 0x26 sub 0x5B ToClient | - | message ZoneMessage(Direction=ToClient, Family=PlayerUpdate, Sub=91) | PlayerUpdateLightweightToFullPc : IReadable, IWritable
+PlayerUpdate 0x26 sub 0x5C ToClient | - | message ZoneMessage(Direction=ToClient, Family=PlayerUpdate, Sub=92) | PlayerUpdateLightweightToFullNpc : IReadable, IWritable
+PlayerUpdate 0x26 sub 0x5E ToServer | - | handler ZoneMessageHandler() | LandmarkEmulator.WorldServer.Network.Handlers.PlayerUpdateHandler.HandleFullCharacterDataRequest(WorldSession, PlayerUpdateFullCharacterDataRequest)
+PlayerUpdate 0x26 sub 0x5E ToServer | - | message ZoneMessage(Direction=ToServer, Family=PlayerUpdate, Sub=94) | PlayerUpdateFullCharacterDataRequest : IReadable, IWritable
+PlayerUpdate 0x26 sub 0x65 ToClient | - | message ZoneMessage(Direction=ToClient, Family=PlayerUpdate, Sub=101) | PlayerUpdateRequestAnimationSelection : IReadable, IWritable
+PlayerUpdate 0x26 sub 0x67 ToClient | - | message ZoneMessage(Direction=ToClient, Family=PlayerUpdate, Sub=103) | PlayerUpdatePlayerCombatResourceEvent : IReadable, IWritable
+PlayerUpdate 0x26 sub 0x69 ToServer | - | handler ZoneMessageHandler() | LandmarkEmulator.WorldServer.Network.Handlers.PlayerUpdateHandler.HandleInteractionInfoRequest(WorldSession, InteractionInfoRequest)
+PlayerUpdate 0x26 sub 0x69 ToServer | - | message ZoneMessage(Direction=ToServer, Family=PlayerUpdate, Sub=105) | InteractionInfoRequest : IReadable, IWritable
+PlayerUpdate 0x26 sub 0x6B ToClient | - | message ZoneMessage(Direction=ToClient, Family=PlayerUpdate, Sub=107) | DynamicInteractionFlagging : IReadable, IWritable
+PlayerUpdate 0x26 sub 0x6C ToServer | - | handler ZoneMessageHandler() | LandmarkEmulator.WorldServer.Network.Handlers.PlayerUpdateHandler.HandleLoading(WorldSession, PlayerUpdateLoading)
+PlayerUpdate 0x26 sub 0x6C ToServer | - | message ZoneMessage(Direction=ToServer, Family=PlayerUpdate, Sub=108) | PlayerUpdateLoading : IReadable, IWritable
+PlayerUpdate 0x26 sub 0x71 ToServer | - | handler ZoneMessageHandler() | LandmarkEmulator.WorldServer.Network.Handlers.PlayerUpdateHandler.HandleBindingCustomization(WorldSession, PlayerUpdateBindingCustomization)
+PlayerUpdate 0x26 sub 0x71 ToServer | - | message ZoneMessage(Direction=ToServer, Family=PlayerUpdate, Sub=113) | PlayerUpdateBindingCustomization : IReadable, IWritable
+PlayerUpdate 0x26 sub 0x77 ToServer | - | handler ZoneMessageHandler() | LandmarkEmulator.WorldServer.Network.Handlers.PlayerUpdateHandler.HandleEmoteStringById(WorldSession, PlayerUpdateEmoteStringById)
+PlayerUpdate 0x26 sub 0x77 ToServer | - | message ZoneMessage(Direction=ToServer, Family=PlayerUpdate, Sub=119) | PlayerUpdateEmoteStringById : IReadable, IWritable
+PlayerUpdate 0x26 sub 0x7A ToClient | - | message ZoneMessage(Direction=ToClient, Family=PlayerUpdate, Sub=122) | PlayerUpdateSetPropTint : IReadable, IWritable
+PlayerUpdate 0x26 sub 0x80 ToServer | - | handler ZoneMessageHandler() | LandmarkEmulator.WorldServer.Network.Handlers.PlayerUpdateHandler.PlayerSetPlayerBio(WorldSession, PlayerUpdateSetPlayerBio)
+PlayerUpdate 0x26 sub 0x80 ToServer | - | message ZoneMessage(Direction=ToServer, Family=PlayerUpdate, Sub=128) | PlayerUpdateSetPlayerBio : IReadable, IWritable

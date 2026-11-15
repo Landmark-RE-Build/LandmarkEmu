@@ -1,0 +1,5 @@
+# InstancedGame 0x10D sent to the two players of a hand-made game, case PropStates (InstancedGameGoldenTests).
+## packet 0: InstancedGameBase (opcode bytes 0D01), 48 bytes
+00000000  0D 01 12 00 00 00 01 01 00 00 00 00 00 00 00 00
+00000010  00 00 00 05 00 00 00 4E 6F 72 74 68 C1 00 D0 10
+00000020  00 00 00 00 02 00 00 00 00 00 00 00 00 00 00 00

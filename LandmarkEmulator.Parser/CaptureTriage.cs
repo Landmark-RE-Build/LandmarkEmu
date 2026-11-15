@@ -1,15 +1,3 @@
-using LandmarkEmulator.Shared.Network;
-using LandmarkEmulator.Shared.Network.Message;
-using LandmarkEmulator.Shared.Network.Message.Model;
-using LandmarkEmulator.Shared.Network.Packets;
-using Newtonsoft.Json;
-using System;
-using System.Collections.Generic;
-using System.IO;
-using System.Linq;
-using System.Text;
-using System.Threading;
-
 namespace LandmarkEmulator.Parser
 {
     public static class CaptureTriage

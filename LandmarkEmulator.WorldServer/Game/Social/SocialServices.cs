@@ -1,6 +1,3 @@
-using NLog;
-using System;
-
 namespace LandmarkEmulator.WorldServer.Game.Social
 {
     /// <summary>
@@ -11,7 +8,7 @@ namespace LandmarkEmulator.WorldServer.Game.Social
     /// five on one <see cref="LocalSocialService"/>, exactly as before (and the remote-only Game Finder and groups
     /// across worlds null).
     /// </summary>
-    public static class SocialServices
+    public static partial class SocialServices
     {
         private static readonly ILogger log = LogManager.GetCurrentClassLogger();
 
@@ -40,7 +37,7 @@ namespace LandmarkEmulator.WorldServer.Game.Social
 
         /// <summary>
         /// Groups across worlds (TASKS B.9, social-service.md §10): the remote service, or null in-process, where
-        /// <see cref="Game.Groups"/> keeps this world's groups itself exactly as before.
+        /// <see cref="Game.Social.Groups"/> keeps this world's groups itself exactly as before.
         /// </summary>
         public static IGroupService Groups { get; private set; }
 

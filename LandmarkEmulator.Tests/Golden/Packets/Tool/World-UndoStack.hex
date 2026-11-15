@@ -1,0 +1,19 @@
+# ToolBase 0x117 sub 2 UndoStackChange after two prop moves, a refused undo and a refused redo (ToolGoldenTests).
+## packet 0: ToolBase (opcode bytes 1701), 28 bytes
+00000000  17 01 02 01 00 00 00 00 00 00 00 01 00 00 00 09
+00000010  00 00 00 4D 6F 76 65 20 50 72 6F 70
+## packet 1: ToolBase (opcode bytes 1701), 41 bytes
+00000000  17 01 02 02 00 00 00 00 00 00 00 02 00 00 00 09
+00000010  00 00 00 4D 6F 76 65 20 50 72 6F 70 09 00 00 00
+00000020  4D 6F 76 65 20 50 72 6F 70
+## packet 2: VoxelConstructionBase (opcode bytes F400), 12 bytes
+00000000  F4 00 07 03 00 00 00 0E 00 00 00 00
+## packet 3: ToolBase (opcode bytes 1701), 28 bytes
+00000000  17 01 02 01 00 00 00 01 00 00 00 01 00 00 00 09
+00000010  00 00 00 4D 6F 76 65 20 50 72 6F 70
+## packet 4: VoxelConstructionBase (opcode bytes F400), 12 bytes
+00000000  F4 00 07 03 00 00 00 0E 00 00 00 00
+## packet 5: ToolBase (opcode bytes 1701), 41 bytes
+00000000  17 01 02 02 00 00 00 00 00 00 00 02 00 00 00 09
+00000010  00 00 00 4D 6F 76 65 20 50 72 6F 70 09 00 00 00
+00000020  4D 6F 76 65 20 50 72 6F 70

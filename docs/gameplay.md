@@ -9,7 +9,7 @@ What each part of `LandmarkEmulator.WorldServer` does, which packets it uses (la
   - It builds `SendSelfToClient` from the database (position, rotation, appearance, inventory, hotbars, recipes,
     currencies).
   - It saves the position periodically and on disconnect.
-- `Game/PlayerManager.cs` runs zone-in. Each player gets:
+- `Game/Sessions/PlayerManager.cs` runs zone-in. Each player gets:
   - other players (`AddLightweightPc` + their visible equipment), and it is shown to them, when its login loading
     screen drops (PlayerUpdate ClientLoading 0x6C {0}, `PlayerManager.LoadingScreenLeft`; 90 s at most). That is
     15-25 s after `ClientFinishedLoading`, which only ends WaitForWorldReady: the screen then waits for the terrain.
@@ -23,7 +23,7 @@ What each part of `LandmarkEmulator.WorldServer` does, which packets it uses (la
   (`Props.SendArrival`), the Spire's deck (all its props when arriving on the platform), and the data the screen
   needs (SendSelf, preload characters, ZoneDoneSendingInitialData, area definitions, the cell manifest, PropBase,
   tints, achievements, templates, claims, the store). Creatures, trees and gathering nodes, loot chests, outposts,
-  graveyards, landmarks and pets (`WorldSession.StreamsOnHold`), the rest of the placed props, the Spire's stations and
+  graveyards, landmarks and pets (`Player.StreamsOnHold`), the rest of the placed props, the Spire's stations and
   chests and the underground warp crystals wait for the screen's ClientLoading `{0}` (a re-zone's own, after its
   zone-in), or the limit (from the login's world entry, or from the re-zone's zone-in; 3 min for a re-zone that never
   zones in). Then they go at once, nearest props first: the same packets as before, later. The log says
@@ -31,7 +31,7 @@ What each part of `LandmarkEmulator.WorldServer` does, which packets it uses (la
   with 16+ threads (docs/terrain.md "Slow loading screen: allocator slots"). A logout or timeout ends the hold; a
   re-zone during it starts the re-zone's own; nothing is sent while a re-zone is in flight.
 - Players whose heartbeat timed out are pruned every second, so friends/guilds see them go offline.
-- **Logout to character select** (`Network/Handlers/CharacterSelectHandler.cs`):
+- **Logout to character select** (`Network/Handlers/Sessions/CharacterSelectHandler.cs`):
   1. The client asks for a character-select session; the server stores a fresh login session key.
   2. The client sends `ClientLogout`; the server closes the connection immediately.
   3. The client reconnects to the login server with the new key.
@@ -41,16 +41,16 @@ What each part of `LandmarkEmulator.WorldServer` does, which packets it uses (la
 - `Game/Inventory/Inventory.cs` holds the containers: bag (0), equipped (2), plus materials/resources, all persisted
   per character. `InventoryDefinition.txt` maps equipment slot ids to container slots (main hand 2 → 2, feet 4 → 7,
   chest 8 → 9, …). `Fits` checks an item may sit in a slot.
-- `Network/Handlers/InventoryHandler.cs`:
+- `Network/Handlers/Inventory/InventoryHandler.cs` (the requests' rules in `Game/Inventory/InventoryRequests.cs`):
   - transfers: dragging, right-click equip/unequip, picking a tool from the hotbar;
   - delete, activate (use an item: place its prop, learn its recipe, …);
   - tooltips;
   - equip/unequip packets.
   - Every transfer is answered. Equipment changes go out to everyone as `SetCharacterEquipmentSlot`.
-- `Network/Handlers/ActionBarHandler.cs`: hotbar slot set/clear, saved in `character_action_slot`. The session keeps
+- `Network/Handlers/Inventory/ActionManagerHandler.cs` (ActionManager 0x9A): hotbar slot set/clear, saved in `character_action_slot`. The session keeps
   a copy of the bars as the client has them (`WorldSession.actionSlots`, from SendSelf and every confirmed change):
   a right-clicked bag tool (0.695 sends only the equip) is put on the first free slot by the server
-  (`InventoryHandler.IsRightClickEquip` -> `WorldSession.PlaceOnActionBar`), as the 0.589 client did by itself:
+  (`InventoryHandler.IsRightClickEquip` -> `Player.PlaceOnActionBar`), as the 0.589 client did by itself:
   bar 0 first (the client never sends which bar is shown), nothing when a slot already holds it — by guid, or a
   definition slot of a non-stacking item, which the client shows as that item (FUN_14344daa0)
   (client-to-server-shifts.md §3).
@@ -63,7 +63,7 @@ What each part of `LandmarkEmulator.WorldServer` does, which packets it uses (la
   at all (a relog repaired everything).
 - Overflow (container 7, items that didn't fit the bag) expires: `OVERFLOW_EXPIRY_HOURS` (default 24, wiki Inventory)
   after an item arrives it is deleted (`character_item.expiresAt`; online players checked each minute,
-  `Game/OverflowExpiry.cs`, offline ones at login). The item record's timed-delete seconds (+0x138) carry the time
+  `Game/Items/OverflowExpiry.cs`, offline ones at login). The item record's timed-delete seconds (+0x138) carry the time
   left, and the client titles the tab "Overflow: Items expire in H:MM:SS" (0.695 FUN_142f258f0 "ExpirationTime",
   Inventory SWF). While items expire an arrival tops up only an overflow stack of the same item that arrived within
   the last minute (its end at most 1 min before the arrival's, which it keeps), else it takes its own stack and
@@ -76,7 +76,7 @@ What each part of `LandmarkEmulator.WorldServer` does, which packets it uses (la
 - Vault items move (TransferItem, right-click Equip, chest deposit, mail attachment) only while a vault is open within
   reach, whichever locations the request names.
 
-## Abilities, tools and mining (`Game/Abilities.cs`)
+## Abilities, tools and mining (`Game/Combat/Abilities.cs`)
 
 - **Caster info:**
   - Holding an item makes the client ask for its abilities.
@@ -91,11 +91,11 @@ What each part of `LandmarkEmulator.WorldServer` does, which packets it uses (la
   2. It must be within reach and not inside someone else's claim.
   3. A sphere is carved (radius by pick tier) as an overlay with smoothed offsets.
   4. The yield is the ground material, or ore in vein cells (see terrain.md).
-  5. Chunks are spawned as loot piñatas that fly to the player (`Game/LootPinatas.cs`).
+  5. Chunks are spawned as loot piñatas that fly to the player (`Game/Npc/LootPinatas.cs`).
   - Every cast is answered, even refusals.
-- **Weapons:** combo casts become melee swings resolved by aim point (`Game/Creatures.cs`); melee swings run as the
+- **Weapons:** combo casts become melee swings resolved by aim point (`Game/Npc/Creatures.cs`); melee swings run as the
   client's Sweep (see "Weapon combat").
-- **Sprint, leaps, double jump and glide** (`Game/MovementEffects.cs`; OPEN-LEADS L160, L168): the movement is the
+- **Sprint, leaps, double jump and glide** (`Game/Combat/MovementEffects.cs`; OPEN-LEADS L160, L168): the movement is the
   client's, but the 0.695 client starts it only from the movement effects listed in the ability's caster info
   (ClientExecutedEffectData, protocol.md §7); its own sprint path is for admin clients only. With the list empty (before
   2026-10-18) Shift and the boots were cast and answered but nothing moved. The server sends:
@@ -115,7 +115,7 @@ What each part of `LandmarkEmulator.WorldServer` does, which packets it uses (la
     refuses what it can't pay itself, and kept by the server (CastFail): Cloud Burst 50 Energy / 5 s, Charged Leap
     100 / 5 s, Explosive Leap 80 / 10 s, Electric Charge 75 / 10 s, Immediate Delivery 40 Energy a second / 10 s;
     Shift's sprint and the glide cost nothing [I].
-  - **Dash Soles and Roll Wraps** (`Game/BootAbilities.cs`, OPEN-LEADS L168): no movement effect moves a player
+  - **Dash Soles and Roll Wraps** (`Game/Combat/BootAbilities.cs`, OPEN-LEADS L168): no movement effect moves a player
     sideways, so the dash and the roll are root-motion animations. Each cast id is one direction (the boots' input
     groups 82 / 153: forward, back, left, right and the diagonals; Shift alone = back); its CastSuccess carries the
     player network's evade in that direction (`Action|Action|Evade_Roll`, AbilityIndex in the order Front, Right, Left,
@@ -128,13 +128,13 @@ What each part of `LandmarkEmulator.WorldServer` does, which packets it uses (la
     pages searched; trace/0695/phaseE2-combat.md L168), so the 2014 post's numbers stay.
   - Setting `MovementEffects` (Docker `MOVEMENT_EFFECTS`, default true = live; off answers every movement cast at once
     with no effects, costs or cooldowns); dev `movementeffects on|off` (new caster info only).
-- **Character stats** (`Game/CharacterStats.cs`; L162): the movement tuning live sent every player, from the live login
+- **Character stats** (`Game/Combat/CharacterStats.cs`; L162): the movement tuning live sent every player, from the live login
   capture: backpedal 0.65, strafe 0.75, crouch 0.25, sprint 1.0, the eight acceleration / deceleration times (0.2 /
   0.15 s), waist twist 48 and the rest of the capture's 37 stats (ClientUpdate UpdateStat at login). Other players get
   the eight times inside LightweightToFullPc (the stats the client table marks SEND_TO_REMOTE_CLIENT), which the client
   copies into each character's animation, so their start / stop blends are no longer instant. No extra packet. Setting
   `LiveCharacterStats` (Docker `LIVE_CHARACTER_STATS`, default true = live); dev `charstats on|off`.
-- **Off hand** (`WorldSession.BuildSecondarySlot`, OPEN-LEADS L192 (i)): a main-hand item with a second model — the
+- **Off hand** (`Player.BuildSecondarySlot`, OPEN-LEADS L192 (i)): a main-hand item with a second model — the
   shield of Flame Bound Bastion / Armament of Unrelenting Vengeance / Avenging Champion's Exaltation / Blight-Warden's
   Pain, the quiver of the bows, the left gun / dagger / katana / bottle of the pairs — shows it in slot 11 "Off Hand"
   (the client's SecondaryWeaponSlotName). The item definition carries the model (secondaryModelName), but the client's
@@ -155,10 +155,10 @@ What each part of `LandmarkEmulator.WorldServer` does, which packets it uses (la
   60 s was the Cozy Campfire's caster info (ability 1098), copied as the template. `TravelCooldownSeconds`
   (`TRAVEL_COOLDOWN_SECONDS`, default 0) adds one per cast (185 and 186 each), sent in their caster info the same way.
   A friend who is offline (on no world) gets the client's own text 560709 "[player] is not online at this." as a
-  system line with the friend's name (`Game/TargetNotOnline.cs`; the same line answers a trade invitation or Inspect
+  system line with the friend's name (`Game/Social/TargetNotOnline.cs`; the same line answers a trade invitation or Inspect
   aimed at a player who left). `TargetNotOnlinePacket` (`TARGET_NOT_ONLINE_PACKET`, default false) sends the client's
   PacketTargetClientNotOnline 0x1A `{u64, string}` instead, whose line shows the reader's own name (client quirk).
-- **Underground Adventure** (`Game/Caves.cs`, `Game/Travel.cs`): a random landscape with cavern graveyards, then a
+- **Underground Adventure** (`Game/World/Caves.cs`, `Game/World/Travel.cs`): a random landscape with cavern graveyards, then a
   random cavern graveyard on it (user decision 2026-10-17, OPEN-LEADS L51 / L129). The graveyards are the client's
   type-3 "cave beginning locations" (`.cpa` tile record byte 32 set, byte 38 = 3: the 81 Graveyard01 pieces of each
   island); the client's own roll among them (CaveManager GetRandomCaveBeginningLocation, 0.695 FUN_143f84420) never
@@ -168,7 +168,7 @@ What each part of `LandmarkEmulator.WorldServer` does, which packets it uses (la
   Pioneer lands have only type-2 locations and are never picked. A landscape whose outposts or cavern graveyards
   aren't ready yet (laid out and stamped in the background on first use) is queued and a ready one is picked; with
   none ready the trip goes to a random cavern as before.
-  - **Where the arrival is** (`Game/Graveyards.Arrivals.cs`; checked on all 1,944 island graveyards, dev
+  - **Where the arrival is** (`Game/World/Graveyards.Arrivals.cs`; checked on all 1,944 island graveyards, dev
     `cavecheck all`): each island has 81 type-3 locations, all Graveyard01 pieces with rotation 0, each with one
     graveyard_launch placement whose box minimum is (−22.0, −26.4, −6.4) m from the piece whatever its quarter turn.
     The plinth top is 22.0 m below the piece on every graveyard; the arrival (the area's offset (0, ·, 6) from the
@@ -183,16 +183,16 @@ What each part of `LandmarkEmulator.WorldServer` does, which packets it uses (la
     ones that worked at most 1,419 m) [I], more than 100 m below it, the client's own floor at most 6 m under the
     arrival. 1,568 of the 1,944 island graveyards pass (125 are below −650, 251 too deep below the ground); the cavern
     fallback trip uses the same two depth rules.
-  - **Fall guard** (`Game/CavernArrivalGuard.cs`; setting `CavernArrivalRescue`, Docker `CAVERN_ARRIVAL_RESCUE`,
+  - **Fall guard** (`Game/World/CavernArrivalGuard.cs`; setting `CavernArrivalRescue`, Docker `CAVERN_ARRIVAL_RESCUE`,
     default on; ours): in the first 30 s after a trip's loading screen dropped, a player reported more than 12 m below
     the arrival within 60 m of it has fallen through the world (nothing there is that low) and is re-zoned back to the
     arrival; a second fall goes to the landscape's shallowest open graveyard; a third is only logged. Positions from
     behind the loading screen never count.
-- **Right-click menus** (`Game/RightClickMenus.cs`): the server chooses the buttons for players, friends, party and
+- **Right-click menus** (`Game/ClientUi/RightClickMenus.cs`): the server chooses the buttons for players, friends, party and
   guild members, props and chat tabs, from the client's RadialMenuButtons.txt, per target (Inspect, Revive on a dead
   player, party Kick / Make Leader while leading, Ignore or Stop Ignoring); every row and its Lua call in
   request-variants.md.
-  - **Prop name while the menu is open** (`Game/Props.MenuName.cs`; setting `BuildMenuPropName`, Docker
+  - **Prop name while the menu is open** (`Game/Fixtures/Props.MenuName.cs`; setting `BuildMenuPropName`, Docker
     `BUILD_MENU_PROP_NAME`, default on): right-clicking a prop in build mode puts its name over it (the owner's own
     name for it, else the prop's name) for that player only, with PlayerUpdate 0x7C UpdatePropName; no respawn, so
     movers and platforms keep running. The client sends nothing when the menu closes (the X, Escape, clicking away
@@ -202,12 +202,12 @@ What each part of `LandmarkEmulator.WorldServer` does, which packets it uses (la
     everyone: a renamed prop's name, a mover part's blank " ", else " " (an empty 0x7C name makes the client look up
     the spawn's name text id instead). Area Tool props (client-named "area") are left as they are.
 
-## Gathering (`Game/Gathering.cs`)
+## Gathering (`Game/Production/Gathering.cs`)
 
 - **Trees:**
   - They are server entities, generated per 64 m region from a seed. The forest type depends on the biome; slopes,
     the sea and build sites are skipped.
-  - **Stream range** (`Game/Gathering.Stream.cs`; setting `TreeStreamRange`, Docker `TREE_STREAM_RANGE`, default
+  - **Stream range** (`Game/Production/Gathering.Stream.cs`; setting `TreeStreamRange`, Docker `TREE_STREAM_RANGE`, default
     400 m, 64-1000). A player is sent the regions whose nearest edge is within the range, nearest first: those within
     160 m at once (the whole set before 2026-11-01), the rest at most 32 regions a second, and only while that second
     has sent fewer than 200 trees; regions more than 80 m beyond the range are removed (RemovePlayer, 16 B a tree).
@@ -234,7 +234,7 @@ What each part of `LandmarkEmulator.WorldServer` does, which packets it uses (la
     else Plain). Tree Fiber is a chance per hit. Sap and finds: under the health model a chance on every swing, scaled to
     the swing's damage (80 gives the old 5-hit tree's rate; live rolled Discovery per swing on trees), under `hits` with
     the felling hit. The Hotfoot speed burst comes with the felling hit.
-  - **Tree health** (`Game/Gathering.Health.cs`; setting `TreeHealth`, Docker `TREE_HEALTH`): `health` (default, live)
+  - **Tree health** (`Game/Production/Gathering.Health.cs`; setting `TreeHealth`, Docker `TREE_HEALTH`): `health` (default, live)
     gives each tree the client's Health row for its size (Resources.txt: Very Small 350, Small 750, Medium 1500, Large
     2250, Very Large 3000; the size is read from the model's name and footprint, which is ours: live's tree → size table
     was server data). Each swing takes the axe's Harvesting Damage (stat 12: 80 for the Adventurer's Axe as on live, 1.5 ×
@@ -246,7 +246,7 @@ What each part of `LandmarkEmulator.WorldServer` does, which packets it uses (la
     that player only (about 110 bytes a swing) and stays above the client's 0 % until the tree falls. `hits` = the older
     5 swings (8 for large trees), no bar.
   - What happens to a felled tree is the respawn model (below); felled trees are saved.
-- **Placement sets** (`Game/ProceduralPlacement.cs`, when switched on): on Desert, Tropical, Old Growth and Tundra ground the trees come
+- **Placement sets** (`Game/World/ProceduralPlacement.cs`, when switched on): on Desert, Tropical, Old Growth and Tundra ground the trees come
   from the client's own placement rules (gameData `ProceduralPlacementSets`, `…SetEntities`, `…SetsSetEntities`,
   `…SetMaterials`, and the mask bitmaps in `CommonData/ProceduralPlacementTool/Masks`). The client never reads these;
   the live server did.
@@ -273,7 +273,7 @@ What each part of `LandmarkEmulator.WorldServer` does, which packets it uses (la
     `ProceduralPlacementDecor` (default off; also places the sets' rocks, bushes and flowers, which can't be
     gathered), `ProceduralPlacementMasks` (default on).
   - Details and the density check: research/trace/0695/procedural-placement-695.md.
-- **Respawn model** (`Game/Gathering.Respawn.cs`; setting `ProceduralRespawn`, Docker `PROCEDURAL_RESPAWN`):
+- **Respawn model** (`Game/Production/Gathering.Respawn.cs`; setting `ProceduralRespawn`, Docker `PROCEDURAL_RESPAWN`):
   - `minmax` (default) is live's model, from a developer's forum post on respawns (forum 55352, 19 Jun 2015): every
     spawnable type has a minimum and a maximum per island, per layer and per biome; at start a random count between them
     stands on random allowed spots; a cut tree changes nothing while its type is above the minimum; below it another one
@@ -307,7 +307,7 @@ What each part of `LandmarkEmulator.WorldServer` does, which packets it uses (la
 - **Plants** (sickles 153–157) are entities too. A swing gathers the plant nearest the aim point and gives the
   plant item (common, large or perfect variant).
 
-## Building (`Game/Building.cs`, `Game/Terrain/*`)
+## Building (`Game/Construction/Building.cs`, `Game/Terrain/*`)
 
 - Handles `ApplyDiffRequest` from every brush (add, remove, smooth, paint, fill, …):
   - per-voxel claim permission check;
@@ -318,7 +318,7 @@ What each part of `LandmarkEmulator.WorldServer` does, which packets it uses (la
 - Voxel material → item: the material's CURRENCY_ID (dirt, sand, stone, woods, metals, …) gives the item. Raw items
   are used for dirt, sand and stone; processed ones (cut wood, smelted metal) for the rest.
 - Player Studio designs (live's "template instances", client text 563373): a bought design goes only on the player's
-  own sites, and each placement is recorded (`site_template_instance`, `Game/TemplateInstances.cs`). Copy and Save
+  own sites, and each placement is recorded (`site_template_instance`, `Game/Construction/TemplateInstances.cs`). Copy and Save
   Design by anyone but the site's owner are refused (0x1A) where the box overlaps one, even with Get Inspired. A record
   lasts while its site exists ([I]: undo / recycle don't clear it; dev `psinstances clear` does). A bought design
   can't be exported to an item either.
@@ -388,9 +388,9 @@ part in it after one reply per design.
   the unwind release were found); `MaxVoxelsForPreview` (console int, default 41,500, FUN_14219be10) has no reader
   in the 0.695 code found so far.
 
-## Claims / build sites (`Game/Claims.cs`)
+## Claims / build sites (`Game/Sites/Claims.cs`)
 
-- **The Spire area** (`Game/Spire.cs`; setting `SpireArea`, Docker `SPIRE_AREA`, default on; trace/0695/spire-claims.md):
+- **The Spire area** (`Game/World/Spire.cs`; setting `SpireArea`, Docker `SPIRE_AREA`, default on; trace/0695/spire-claims.md):
   the client's own GlobalAreas 3, a 90 m sphere round each Spire's Hub, as live after the 6 Oct 2014 hotfix (P1829-P1832:
   the area suppresses procedural props, no mining or harvesting, no claims). The Hub's spawn names it (StaticAreaId 3, a
   unique area guid, a one-space name), so the client refuses a site there itself — cursor red, "Claims.InvalidClaimLocation"
@@ -423,7 +423,7 @@ part in it after one reply per design.
   building and props; chests, prop use / moving, copying and Play Mode switching test their own bits.
 - **Management window:** management data, upkeep data, rename, description, permissions, delete.
   - Delete reverts the site's terrain and returns its props (no flag comes back: sites are slots).
-  - A site's inventory (`Game/ClaimInventory.cs`) is the props on it that were placed from bag items, plus items an
+  - A site's inventory (`Game/Sites/ClaimInventory.cs`) is the props on it that were placed from bag items, plus items an
     admin added with `/item claimAddItem`; `/item claimItemToInventory` moves one to a player. Deleting a site
     returns the added items too (bag, then overflow). When the Environment Server is away a delete or a build edit is
     refused with the client's "Connection to the Build SiteServer is unavailable" (Claims 0x12).
@@ -449,14 +449,14 @@ part in it after one reply per design.
   player is on that site or within 4 m of its box: at the border the server's position can be one movement update
   behind the client's. Reports for a site the player is nowhere near are ignored.
 - Pioneer lands (zones 464-468, see "Landscapes") take hand-placed sites (29 Sep 2016 update; 0.589 refused them).
-  They hold the sites given to new players (`Game/Pioneer.cs`): a character logging in for the first time (no saved
+  They hold the sites given to new players (`Game/Sites/Pioneer.cs`): a character logging in for the first time (no saved
   position, no site) gets a site on the Pioneer land with the fewest sites, on the free 390 m grid spot nearest its centre with dry, gentle ground, and
   starts in its middle. This needs that land's baked heights (`tools/terrain`); without any, new players start at the
   Spire. When the Pioneer surfaces are full, the site goes into one of a Pioneer land's isolated caverns, at most one
   site per cavern (the client's type-2 cave beginning locations; docs/terrain.md "Isolated caverns"), and after that
   onto a classic landscape.
 
-## Props and crafting (`Game/Props.cs`, `Game/Crafting.cs`, `Game/CraftingStations.cs`, `Game/RecipeBook.cs`)
+## Props and crafting (`Game/Fixtures/Props.cs`, `Game/Production/Crafting.cs`, `Game/Production/CraftingStations.cs`, `Game/Production/RecipeBook.cs`)
 
 - **Props:**
   - Placed from the build palette or by using a prop item, and paid for with the prop's recipe components.
@@ -467,7 +467,7 @@ part in it after one reply per design.
     floor near the bottom, or above the player with no room below; `Props.PlacementSpawnPoint`), and a Save that would
     move a placed prop into another site is refused. Before 2026-10-26 a player in the bottom 20 m of their site's box
     got a prop that could not be put down anywhere.
-  - **Placing from the bag opens Build Mode** (`Game/BuildModeHolster.cs`; setting `PlaceOpensBuildMode` /
+  - **Placing from the bag opens Build Mode** (`Game/Construction/BuildModeHolster.cs`; setting `PlaceOpensBuildMode` /
     `PLACE_OPENS_BUILD_MODE`, default `true` at the user's request — **live did not do this**, `false` = live). When a
     prop item's placement starts (the bag's right-click → InventoryPacketActivateItem → `Props.BeginPlacement`), the
     server runs the client's own `Voxel.SetEnableBuildingMode(true)` through client Lua, guarded by
@@ -483,7 +483,7 @@ part in it after one reply per design.
     Voxel.ToggleBuildingMode / SetEnableBuildingMode, the Tab key command and the zone-in restore from SendSelf
     +0x286 — no server packet turns it on mid-session, and neither the bag's ActivateItem (FUN_1435dd400) nor the
     placement start calls it.
-  - **Streamed by region** (`Game/Props.Stream.cs`, bandwidth audit 2026-10-18 R8). Each landscape's placed props are
+  - **Streamed by region** (`Game/Fixtures/Props.Stream.cs`, bandwidth audit 2026-10-18 R8). Each landscape's placed props are
     listed by the 64 m square their origin stands in; a mover pack's parts in every part's square, so the whole pack
     comes and goes together. A player is sent the props of the squares within `PropStreamRange` (Docker
     `PROP_STREAM_RANGE`, default 400 m) at zone-in and after every re-zone (nearest square first, all at once), then
@@ -504,7 +504,7 @@ part in it after one reply per design.
     their trigger runs on the server, the client needs a Linking Area's prop only to edit it with the Area Tool.
   - Dev `propstream [<metres>|off]`: sets the range until the restart (applied on each player's next tick) and logs
     each targeted player's stream (squares held, props streamed / placed on the landscape).
-  - Moving platforms (Magical, Glass, Three-dock; `Game/Props.Platforms.cs`) travel from dock to dock: speed =
+  - Moving platforms (Magical, Glass, Three-dock; `Game/Fixtures/Props.Platforms.cs`) travel from dock to dock: speed =
     the "Speed Adjustment" setting × 0.01 m/s (160 → 1.6 m/s), a rest of "Delay Adjustment" whole seconds (2) at each
     dock. Players within 120 m get a position update at each start and stop and, while it moves, every 1 s on a leg
     without a turn (the client extrapolates along the record's velocity with no limit: Network.ExtrapolationLimit 0 →
@@ -553,7 +553,7 @@ part in it after one reply per design.
     recipes whose Replicator goal exists in the live capture; the other 177 tracker ids (free recipes such as Smelted
     Copper; the 20 Apr 2015 notes stopped tracking free recipes) have no goal, so the button stays disabled. A goal
     that completes (crafting the recipe once) leaves the tracked set, as it does in the client.
-- **Creature props** (`Game/BarrenRecipes.cs`): the twelve non-elite Barren creatures are not innate (wiki "Innate:
+- **Creature props** (`Game/Production/BarrenRecipes.cs`): the twelve non-elite Barren creatures are not innate (wiki "Innate:
   No"). The server builds twelve "Recipe: Barren …" items from the client's own texts (574376-574399; own ids
   900701-900712, a copy of 3561 "Recipe: Elite Barren Captain" with the creature's icon). They are in every random
   recipe drop, and killing a Barren (Outpost garrisons, props 2702-2706) also has a 1 % chance of one the killer
@@ -577,7 +577,7 @@ part in it after one reply per design.
   for Colonist's Elegant Robe (Teal): 2631 is a goal reward ("Roll for Initiative!") and 4165 is sold at the Lumen
   Station. Both have a route.
 
-## Founder's Pack and other account items (`Game/Entitlements.cs`; TASKS 6.59)
+## Founder's Pack and other account items (`Game/Progression/Entitlements.cs`; TASKS 6.59)
 
 Live gave some items to accounts, not for playing: the Founder's Packs (2014 alpha / beta), the Year Zero gifts (mailed
 on the alpha's first anniversary) and 2014 giveaways / Fan Faire souvenirs. This server gives them to **every
@@ -616,7 +616,7 @@ replies. PropDefs 898 is not placed —
 the template only has 884. The mailbox is read once per click off the world tick, and a second founder restore within
 5 s is ignored. Dev `resupply` (full chest) / `founderchest` (founder path only).
 
-## Storage chests (`Game/Chests.cs`)
+## Storage chests (`Game/Fixtures/Chests.cs`)
 
 - Craftable chest props (PropDefs with a prop recipe and "Chest" in the name) hold items: small 10 slots, large 30,
   the rest 20. Contents are in `chest_item`.
@@ -664,7 +664,7 @@ the template only has 884. The mailbox is read once per click off the world tick
   (ConsumeAttachmentZoneRequest / Response), then marks them taken. The reading window's packet is written by the
   zone (`Mail.SendRead`) from the service's MailReadData, since it carries item records. Inventory changes from the
   link run on the world thread (`SocialServices.Update`).
-- `Game/Chat.cs`: wire channel = ChatChannels.txt row − 1 (0 Say, 1 Tell, 3 Shout, 4 Emote, 5 Guild, 6 Officers,
+- `Game/Social/Chat.cs`: wire channel = ChatChannels.txt row − 1 (0 Say, 1 Tell, 3 Shout, 4 Emote, 5 Guild, 6 Officers,
   8 Party, 9 Public, 10 player rooms). Say and emote lines reach 100 m, shouts 500 m in the same landscape, party
   the group, guild the guild, officers the guild ranks holding JoinOfficerChat, rooms the room, General (public
   channel 0) everyone who has not left it (`PublicChannels`, ChatChannelOff / On; for the session), the rest everyone.
@@ -684,12 +684,12 @@ the template only has 884. The mailbox is read once per click off the world tick
   sends coins or asks for cash on delivery is refused with 0xA (no-trade item). `LUMEN_TRADING=true` allows both.
 - Trades end when a trader changes landscape (TradeCanceled) or enters a running site game (codes 8 / 9). The bag
   check counts stacking onto the receiver's own stacks.
-- Emotes and stances (`Game/Emotes.cs`; wire in docs/protocol.md "Sitting"): /sit is the client's own, the stances
+- Emotes and stances (`Game/Characters/Emotes.cs`; wire in docs/protocol.md "Sitting"): /sit is the client's own, the stances
   (/kneel, /dance, /skip, /drunk, /sneak, /playdead) and /stand are the server's. **With a tool or weapon in the hand
   (a pick, an axe, a sword ...) no sit or stance shows**, on the player's screen or anyone else's, although /sit still
   prints "You sit down.": the held item puts the character's animation network in its weapon / tool idle, which has
   no stances (client rule, so live did the same; protocol.md). Put the item away first, then /sit.
-- `Game/Friends.cs` (and the social service's `FriendService.cs`): friend lists with online/offline notices, stored
+- `Game/Social/Friends.cs` (and the social service's `FriendService.cs`): friend lists with online/offline notices, stored
   per direction in `character_friend` (`friend` in lmemu_social). A request ("/friend add Name" or the player
   menu) shows the other player the Friend Invite popup; **accepting makes both friends**: the asker's list gets the one
   who accepted ("[player] has accepted your friend request."), the accepter's list gets the asker ("[player] has been
@@ -705,8 +705,8 @@ the template only has 884. The mailbox is read once per click off the world tick
   you" text). Admin `/friend forceadd` stays one-way. Rules: `Internal/Social/FriendAccept.cs`,
   `Internal/Social/FriendRemoveRequest.cs`. Friendships made before mutual requests (2026-10-18) stay one-way until
   asked again.
-- `Game/Groups.cs`: invites (the popup's Accept / Decline come back as a GroupsBase Join), the party window, leader, kick, leave, disband.
-- `Game/Guilds.cs` (and the social service's `GuildService.cs`): create, invite, ranks with permissions, MOTD, online
+- `Game/Social/Groups.cs`: invites (the popup's Accept / Decline come back as a GroupsBase Join), the party window, leader, kick, leave, disband.
+- `Game/Social/Guilds.cs` (and the social service's `GuildService.cs`): create, invite, ranks with permissions, MOTD, online
   flags, persisted (`guild`, `guild_member`). The invitee's client queues the invitation popup (GAQGuildInvite, with the
   guild's and inviter's names) itself from the invitation (type 1, addressed to it) in UpdateInvitation 0x83/0x17.
   Invitations live 5 minutes on the server. When the client's UI shuts down (logout, idle logout, exit) it sends its
@@ -715,9 +715,9 @@ the template only has 884. The mailbox is read once per click off the world tick
   list (a still-valid invitation comes back with its popup). A player in no guild gets an empty GuildDataFull 0x83/0x12
   at entry (empties a guild kept from before a relog). When the News tab's 100-row cap drops old rows, online members
   get GuildRemoveLogUpdate 0x83/0x1B for them.
-- `Game/Mail.cs`: player and system mail with items, coins and cash on delivery; vendor sales pay sellers by mail.
+- `Game/Social/Mail.cs`: player and system mail with items, coins and cash on delivery; vendor sales pay sellers by mail.
 
-## Goals and achievements (`Game/Achievements.cs`)
+## Goals and achievements (`Game/Progression/Achievements.cs`)
 
 - The Goals tracker, the journal, recipe discoveries and replicator lists are all **achievements** with
   objectives (AchievementBase 0x92; packet layouts in protocol.md).
@@ -742,7 +742,7 @@ the template only has 884. The mailbox is read once per click off the world tick
     "<prop> placed", "<material> blocks placed / removed", "<achievement> completed".
 - Dev command `objective <id> [n]` counts any objective.
 
-## Health, death and creatures (`Game/Health.cs`, `Game/Creatures.cs`)
+## Health, death and creatures (`Game/Combat/Health.cs`, `Game/Npc/Creatures.cs`)
 
 - The health bar is a Resources record. Regeneration is 50/s server-side. The death window offers revive options.
   There is no fall damage in 0.589.
@@ -751,7 +751,7 @@ the template only has 884. The mailbox is read once per click off the world tick
   cave-only):
   - The surface has scattered Fiery Fungus.
   - Each Chaos Cavern holds a group around the floor under its middle, streamed by 3D distance (150 m in, 200 m out).
-    The cavern list comes from the client's Underground cave placements (`Game/Caves.cs`).
+    The cavern list comes from the client's Underground cave placements (`Game/World/Caves.cs`).
   - A group is the cave biome's Chomper and Slaug variants, an Abomination and two Fiery Fungus. The variants are
     picked from VoxelLayerPropertyGroups → VoxelBiomes: 41 Ancient Forest → Forest / Wood, 62 Deciduous → Putrid /
     Rotten, 63 Volcanic → Scorched / Magma, 45 Crystal → Frozen / Pale.
@@ -765,8 +765,9 @@ the template only has 884. The mailbox is read once per click off the world tick
   - Slaugs chase and hit.
 - Cavern creatures walk the cave floor and react to 3D distance, so players on the surface above don't wake them.
   Health, damage and loot are ours: live's were server data. Loot is Monster Essence, the affinity essence and
-  Adventure Essence (tunable under `Resources/Content/loot/` / host `/data/content/loot/`; `loot reload`).
-- **Creature pathing** (`Game/Pathing.cs`, TASKS 6.61; research/trace/architecture/pathing.md). Live ran a pathing system with
+  Adventure Essence (tunable: the loot definitions `data/definitions/loot/`, host overrides `/data/content/loot/`;
+  `loot reload`).
+- **Creature pathing** (`Game/World/Pathing.cs`, TASKS 6.61; research/trace/architecture/pathing.md). Live ran a pathing system with
   navigation meshes built from the voxel terrain (the client's admin page 32 "Pathing Information - Zone": NavMeshCells,
   stitch sections, silhouettes, avoidance obstacles, nav-mesh jobs); its format was server-only. Ours is a walkable
   column grid, built from data the server already has:
@@ -832,7 +833,7 @@ the template only has 884. The mailbox is read once per click off the world tick
   spawn, after the full data — which wipes the records — and on changes) and takes it back with ResourcesBase sub 1
   (no records) when they move 10 m beyond it; checked once a second after streaming. Bosses keep theirs. 2016 footage
   shows full bars out to about where the names fade [I distances]; 0 = as far as creatures stream; values from 1 to 49 count as 50 (the client drops a locked target without Life within its 50 m lock range, FUN_14332d590).
-- **Creature weapons** (`Game/CreatureWeapons.cs`; OPEN-LEADS L95, on by default): a weapon model in a creature's main
+- **Creature weapons** (`Game/Npc/CreatureWeapons.cs`; OPEN-LEADS L95, on by default): a weapon model in a creature's main
   hand, EquipmentSetCharacterEquipmentSlot (slot 2) for the creature's guid, sent once to each player right after the
   creature's full NPC data (the client finds only full entities by guid) and again when a story creature's weapons are
   Equipped / Sheathed (Story Node "Weapon Visuals", spawner "Spawn With Weapons Equipped", the Equip / Unequip Links);
@@ -942,7 +943,7 @@ the generic "Basic Attack" / "Power Attack" and its affinity's main state.
     +30 with Sigil of Piercing Floods (its description: Flow grants more), sent as the Energy
     resource's MAX_VALUE variable on every Energy update while Flow lasts and dropped when it ends
     (`WeaponAttacks.EnergyCap`). Spite Etched Bracer marks a target when Siphon happens.
-- **Ranged shots** (`Game/Projectiles.cs`): each shot is a Projectiles 0xEE Create / Delete pair (protocol.md §14) for
+- **Ranged shots** (`Game/Combat/Projectiles.cs`): each shot is a Projectiles 0xEE Create / Delete pair (protocol.md §14) for
   the players who see it, with the client's ProjectileDefinitions row for the weapon (OPEN-LEADS L157; matched by the
   rows' bones and effect ids [I]): the Supercooled Power Cannon and the Raygun fire from the shoulder (Water 115 / 114
   large, Affliction 93 lob / 99 large), the Gunslinger's Six-Shooters alternate right 117 / left 118, the Recon Blaster
@@ -994,7 +995,7 @@ the generic "Basic Attack" / "Power Attack" and its affinity's main state.
   `revive`, `god on|off`. Checked in the client with scripted weapon-kit and charge runs (presses and releases through
   FUN_142d71800).
 
-## Grief (`Game/Grief.cs`; OPEN-LEADS L144)
+## Grief (`Game/Combat/Grief.cs`; OPEN-LEADS L144)
 
 The client keeps PlanetSide 2's grief system: grief points, damage points and a level (1-3 warnings, 4 equipment lock,
 5 suspension). Its warnings say what earns grief — text 56075 "You have been firing on ally forces. Exercise more
@@ -1019,7 +1020,7 @@ no Landmark source names an amount, so all numbers are ours.
 - **Admin**: the client's admin grief commands (GriefAdmin 0x1E / 0x4DA: set damage points, set level, reset) act on
   the admin; dev `grief level <n> | points <n> | damage <n> | award <damage> | show | reset`.
 
-## Landscapes (`Game/Landscapes.cs`, `Game/Travel.cs`)
+## Landscapes (`Game/World/Landscapes.cs`, `Game/World/Travel.cs`)
 
 - The Landscapes window lists the islands (391-416) and Pioneer lands (464-468) from the client's StaticZoneData,
   with their real names and site counts. Travelling re-zones the player (`Teleport.Rezone`).
@@ -1053,7 +1054,7 @@ no Landmark source names an amount, so all numbers are ours.
   ground follows the lowest neighbouring 16 m column; found by digging or a prospecting tool; `off` = none). Live had
   them as flush patches (wiki "All landscape surfaces"; the exact ground is lead L265). Surface iron is not on the
   Pioneer lands, as live from 26 Apr 2016 (`PioneerSurfaceIron`, default false). Cave veins are unchanged.
-- **The slate slab under a new Pioneer site** (`Game/Pioneer.Slab.cs`; OPEN-LEADS L180 / L260; the live evidence with
+- **The slate slab under a new Pioneer site** (`Game/Sites/Pioneer.Slab.cs`; OPEN-LEADS L180 / L260; the live evidence with
   its sources: `trace/0695/pioneer-slab-live.md`). Live (2016): new characters' Pioneer sites had a slate slab (21 Mar
   notes; the 30 Jun notes "Corrected some issues with the slate slab placement on new player claims"). Four 2016 videos
   and the wiki's 1 Jul 2016 desert screenshot show a plain full square exactly filling the floor of the 210 m site box
@@ -1105,7 +1106,7 @@ no Landmark source names an amount, so all numbers are ours.
     other props standing on the old ground stay where they are, inside, under or above the slab, so the owner moves
     them afterwards.
 
-### Teleports (`Game/Teleport.cs`, `Game/TeleportRequests.cs`, `Game/Props.Movers.cs`)
+### Teleports (`Game/World/Teleport.cs`, `Game/World/TeleportRequests.cs`, `Game/Fixtures/Props.Movers.cs`)
 
 - **Re-zone or move in place.** Every teleport re-zones (loading screen) unless it stays on the landscape and is no
   longer than `ShortTeleportDistance` (Docker `SHORT_TELEPORT_DISTANCE`, default 60 m; 0 = always re-zone). Plain
@@ -1133,7 +1134,7 @@ no Landmark source names an amount, so all numbers are ours.
   above it, and tells the client to ignore the arrival pad for 2.5 s (TeleportToLocation +0x48 / +0x50 with the pad's
   prop guid, protocol.md §14), so the player isn't sent straight back. Before 2026-10-18 the area guid was sent there,
   which the client never matched.
-- **Flingers, launchers and thrust pads** (`Game/SafeEject.cs`): the client throws the player itself (Spring-loaded
+- **Flingers, launchers and thrust pads** (`Game/World/SafeEject.cs`): the client throws the player itself (Spring-loaded
   Flinger area 24 ChainThrustPad, Launcher area 32 Thrower, AntiGravThrust area 12, and the server-sent thrust pads 0xCF)
   and at that moment sets its own entity state bit 26 ("launched") and sends PlayerUpdate SafeEject 0x26/0x4C `{u8 1}`
   once (protocol.md 4.1). It is not an unstuck request (that is Evac to Safety above). The client never clears the bit
@@ -1148,10 +1149,11 @@ no Landmark source names an amount, so all numbers are ours.
   at ClientIsReady (the rest of the stream range follows the flags) and holds the zone-done flags 4 s, so the player can't move before the bodies exist; the Spire does the
   same with 6 s (docs/terrain.md "Voxel templates", the Spire's arrival).
 
-### Creature kill and chest loot tables (`Game/ContentTables.cs`)
+### Creature kill and chest loot tables (`Game/Content/ContentTables.cs`)
 
-Kill bags, cavern resource rolls, cave treasure, Lost Chest and Lost Crystal loot live in JSON under
-`Resources/Content/loot/` (baked) with host overrides at `server-data/worlds/<WORLD_KEY>/content/` → `/data/content/`
+Kill bags, cavern resource rolls, cave treasure, Lost Chest and Lost Crystal loot are definitions,
+`data/definitions/loot/*.json` (the shipped defaults since rewrite step S8; before it the content files under
+`Resources/Content/loot/`), with host overrides at `server-data/worlds/<WORLD_KEY>/content/` → `/data/content/`
 (docs/docker.md). Soft-calibrated from Courage combat capture bag previews (`NetworkCaptures/_research/combat-loot-probe/loot-outcomes.md`)
 and forum loot-chat inventories (`forum-loot.md`): confirm Lumens / essences / rare campfire+recipe on kills; nudged
 `default_humanoid` + `highfall_catapult` toward essence-forward bags; chests get a richer item mix (Lightstone,
@@ -1160,7 +1162,7 @@ Reload with `loot reload` / `content reload` (no world restart). Full multi-item
 inventory-after-pickup capture; clean chest-open capture still desired to separate dig auto-loot from true chest bags.
 Quiver / creature weapons stay out of loot.
 
-### Rare and seasonal drops (`Game/RareDrops.cs`)
+### Rare and seasonal drops (`Game/Npc/RareDrops.cs`)
 
 Rates are ours; the patch notes only say "rare" or "a chance".
 
@@ -1175,7 +1177,7 @@ Rates are ours; the patch notes only say "rare" or "a chance".
   Dec, Winter 6 Dec - 10 Jan; the end day is ours), `halloween`, `winter`, `off`. The 2016 Green / Blue Holiday Sweaters
   were giveaways, never drops; they use the green and blue tints (GreenGreen00, Colony_Light_09).
 
-### Chaos Caverns on every landscape (`Game/Caves.cs`, `Game/Outposts.cs`; TASKS 3.14 F2)
+### Chaos Caverns on every landscape (`Game/World/Caves.cs`, `Game/World/Outposts.cs`; TASKS 3.14 F2)
 
 - Live (patch notes): Underground Adventure could send players to the Chaos Caverns of any zone, as the Lost Crystals
   already did (30 Jun 2016, P5927); Lost Crystals could send them to other worlds and biomes (7 Jun 2016, P5734); from a Pioneer landscape a trip goes to a non-Pioneer one (P5928 / P6092); Pioneer lands have no
@@ -1202,13 +1204,13 @@ Rates are ours; the patch notes only say "rare" or "a chance".
   (other worlds and biomes, P5734, after players kept landing in the same cavern; the order is ours), and each use queues one random unplaced landscape (ours); both trips may first go
   to another world (below). Group follow (P5188)
   goes to the same landscape and spot.
-- In the background each landscape also gets its cavern floors, its treasure chest sites (`Game/LootChests.cs`, surface
-  caves and caverns) and line-of-sight grids (`Game/Sight.cs`). Creatures stream a landscape's cavern groups even
+- In the background each landscape also gets its cavern floors, its treasure chest sites (`Game/Fixtures/LootChests.cs`, surface
+  caves and caverns) and line-of-sight grids (`Game/Sessions/Sight.cs`). Creatures stream a landscape's cavern groups even
   where its surface heights aren't baked.
 - **Settings:** `CavernLandscapes` (Docker `CAVERN_LANDSCAPES`): `all` (default), `home` (the home continent only, as
   before), or zone ids; `OutpostPreload` (`OUTPOST_PRELOAD`, off): stamp the unvisited landscapes too, one after
   another.
-- **Local Travel on every cave landscape** (`Game/WarpNetwork.cs`, OPEN-LEADS L130) [I]: each landscape with caverns
+- **Local Travel on every cave landscape** (`Game/World/WarpNetwork.cs`, OPEN-LEADS L130) [I]: each landscape with caverns
   gets its own warp network (WarpNetworkZoneNetwork 0x113 sub 2, filed by the client per (world, landscape)): its
   Spire's hub plus the 81 underground portal crystals of its own Underground `.cpa` (Graveyard01 pieces, tile 111, as on
   406), read in the background on the first visit and pushed to the players there. The home continent's crystal ids
@@ -1231,14 +1233,14 @@ Rates are ours; the patch notes only say "rare" or "a chance".
   world: the player is handed over (HandOver / AttachConnection with the optional trailing `CavernTrip` byte: 1 Lost
   Crystal, 2 Underground Adventure) to one of its Chaos Cavern landscapes, and that world picks the cavern — an outpost
   whose crystal they can still loot on that landscape, else elsewhere there (crystal); its own landscape-then-graveyard
-  roll (button). The arrival is always a real re-zone (`WorldSession.FullRezoneNext`), since only ClientBeginZoning
+  roll (button). The arrival is always a real re-zone (`Player.FullRezoneNext`), since only ClientBeginZoning
   carries the new world id. Group follow works across worlds: members using the same crystal go to the same world and
   landscape and, there, the same outpost (P5203); members left behind by a button trip get the usual prompt and arrive
   beside the member they follow (P5188). Nobody is brought back (no source says so): the next trip, the Landscapes
   window or the next login moves them on. Crystal lockouts are the character's and carry their outpost index only, so
   they count on every world [I]. Dev: `cavetrip <crystal|adventure> [client world id] [zone]`.
 
-### Outposts change caverns (`Game/Outposts.Rotation.cs`; audit F8, off by default)
+### Outposts change caverns (`Game/World/Outposts.Rotation.cs`; audit F8, off by default)
 
 - Sources: the client's help page "Outposts exist in the open world and change regularly" (ChaosCavern_2Outpost_FTE;
   it can also mean the shared garrison state, which is built), the 26 Apr 2016 notes (every Chaos Cavern always has an
@@ -1260,7 +1262,7 @@ Rates are ours; the patch notes only say "rare" or "a chance".
   finish a replacement a shutdown interrupted.
 - Dev `outpostrotate [zone|here] [count]`: one rotation now, whatever the setting says.
 
-### Outpost walk-on banner (`Game/OutpostSites.cs`; features audit #60, OPEN-LEADS L102)
+### Outpost walk-on banner (`Game/World/OutpostSites.cs`; features audit #60, OPEN-LEADS L102)
 
 - Wiki "Outposts": nearing an Outpost shows its creator's name and the date it was made, again after backing out and
   coming back — the client's build-site walk-on window (ClaimWalkOnTextWindow; 0.695
@@ -1277,7 +1279,7 @@ Rates are ours; the patch notes only say "rare" or "a chance".
 
 ## World
 
-- `Game/WorldClock.cs`: one shared time of day for all players ("Island Time"), 8× real time (wiki: a day lasts 3 real
+- `Game/World/WorldClock.cs`: one shared time of day for all players ("Island Time"), 8× real time (wiki: a day lasts 3 real
   hours; setting `DayCycleSpeed` / `DAY_CYCLE_SPEED`). It follows real UTC time × the speed, so it carries on across
   restarts and is the same in every server process (until 2026-10-18 it restarted at 09:00, so a dev world restarted
   often never reached night). The client asks for the time every ~11 s (GameTimeSync 0x37) and runs its own copy at the
@@ -1288,12 +1290,12 @@ Rates are ours; the patch notes only say "rare" or "a chance".
 - Build site time (Advanced Build Settings, `Claims.SetTime`): owner and visitor settings, hour -1 = the world clock
   ("Game Time" / "Custom Speed"), 0-23 = stopped at that hour, -2 = the visitor's PC clock (client-supported, no
   menu entry); speed 0.25-1000 as the client clamps it (the slider runs 1-1000).
-- `Game/Spire.cs`: the teleporter hub of every landscape (the client's Spire template, model 596 and its props): nearest
+- `Game/World/Spire.cs`: the teleporter hub of every landscape (the client's Spire template, model 596 and its props): nearest
   level ground to the zone centre (home included; deck ≤ 17 m relief ≈ plinth height); deck seated into the landscape
   (no air-box stamp / fill; docs/terrain.md "Voxel templates"). Usable props: Replicator, Repair Station, Mailbox, Crimson Parlor, Portal Crystal,
   Resupply Chest 884 (missing starter tools and Founder's Pack items back; one template prop, not a second spawn).
-- `Game/Teleport.cs`: moves a player, snapped to the ground.
-- `Game/Templates.cs`: designs (save, list, place, rename, delete); design items add the client's .otd templates
+- `Game/World/Teleport.cs`: moves a player, snapped to the ground.
+- `Game/Construction/Templates.cs`: designs (save, list, place, rename, delete); design items add the client's .otd templates
   as designer templates (Designs tab "Collected"). Starter Castle: the 27 castle pieces with a client .otd file are
   served by guid ("ST" + index), never stored. Every character has 6 defaults (Courtyard, Hallway - Long, Tower -
   Inline, Wall - Corner, Wall - Medium, Wall Entry) and, for now, the 8 Modular Castle pieces; the other 13 come from
@@ -1305,11 +1307,11 @@ Rates are ours; the patch notes only say "rare" or "a chance".
   the character, which becomes their author where the deleted character was (`DESIGNS_FOLLOW_ACCOUNT`, default true).
   **Player Studio designs take no storage** (bought copies, and a creator's designs while on Player Studio; live: wiki
   Designs, hotfix notes 17 Oct 2014; `PLAYER_STUDIO_DESIGNS_FREE_STORAGE`, default true): the "free" column shows it.
-- `Game/WebPages.cs`: a small web server for the client's embedded browser (Showcase / Gallery) on `WebPagesPort`
+- `Game/ClientUi/WebPages.cs`: a small web server for the client's embedded browser (Showcase / Gallery) on `WebPagesPort`
   (19001); LaunchPad writes its address as `MarketplaceUrl` in `ClientConfig.ini` on PLAY. Without it the browser
   retries a dead URL and stalls the client.
 
-## Developer commands (`Game/DevCommands.cs`)
+## Developer commands (`Game/Operations/DevCommands.cs`)
 
 Write lines to the world's `dev_commands.txt` (next to the server executable; in Docker
 `server-data/worlds/<WORLD_KEY>/dev_commands.txt`); it is read every second. Useful ones:
@@ -1332,7 +1334,7 @@ Write lines to the world's `dev_commands.txt` (next to the server executable; in
 | `creatureweapon <guid hex\|near> <Wield_*.adr\|off> [tint]` | Put a weapon actor in a creature's main hand (or empty it), for players that have it as a full entity. |
 | `sight`, `pathing [on\|off]` | Line of sight of the creatures near the player; creature navigation at the player's spot and each nearby creature's walk state (on / off until the restart). |
 | `testcell`, `livecell`, `blockcell`, `blockdmg` | Terrain packet experiments. |
-| `grief level <n>\|points <n>\|damage <n>\|award <damage>\|show\|reset` | Grief state (`Game/Grief.cs`): set it, count ally damage as friendly fire would (also with GRIEF_AWARDS off), make the client print the points it holds, clear it. |
+| `grief level <n>\|points <n>\|damage <n>\|award <damage>\|show\|reset` | Grief state (`Game/Combat/Grief.cs`): set it, count ally damage as friendly fire would (also with GRIEF_AWARDS off), make the client print the points it holds, clear it. |
 | `graveyard [go] [cavern\|surface]` | The landscape's graveyards, the player's layer, whether they stand in a buffer zone, the nearest graveyard; `go` moves there. |
 | `safeeject [clear\|on\|off]` | Launches reported by SafeEject (flinger / launcher / thrust pad) and not ended yet, in the log; `clear` ends the targeted players' launches now (clears their entity state bit 26); `on` / `off` switches SafeEjectReset until the restart. |
 | `blockvisible on\|off`, `blockstances` | Show blocking stances to the other clients (setting BlockStanceVisible) until the restart; list the stances up now and how many clients were told (log). Put a player in the stance with `status Block [seconds]`. |
@@ -1349,7 +1351,7 @@ Write lines to the world's `dev_commands.txt` (next to the server executable; in
 | `spirefull on\|off` | Push each Spire prop's full data with the prop, unasked (off by default: the client asks, as for every prop; it does nothing for collision). |
 | `gamelabels on\|off` | Site games' control-point labels and capture bars (PropState / PropInteraction) on or off, for isolating client problems. |
 
-The full list is the `switch` in `DevCommands.cs`.
+The full list is the `switch` of each command group, `DevCommands.<Group>.cs` (one per page of the wiki's command reference).
 
 ## Not built yet
 
@@ -1361,7 +1363,7 @@ The full list is the `switch` in `DevCommands.cs`.
 - Features that are built but not yet checked in game are marked "untested in game" in the feature list
   (`research/trace/0695/FEATURES.md`).
 
-## Graveyards (`Game/Graveyards.cs`, `Game/Graveyards.Landscape.cs`; FEATURES #47, 2026-10-17)
+## Graveyards (`Game/World/Graveyards.cs`, `Game/World/Graveyards.Landscape.cs`; FEATURES #47, 2026-10-17)
 
 Full write-up with sources: research/trace/0695/agent-graveyards.md.
 
@@ -1417,7 +1419,7 @@ Full write-up with sources: research/trace/0695/agent-graveyards.md.
   1. its state bit 7 is set (character-state field entity +0xa20, FUN_142e0b7a0), and
   2. it holds RevivePoints above 0 (resource type 12; Resources.txt ids 29 and 112, 50 points, FUN_143ad04e0).
   The client then whispers "I am reviving you!" to the target.
-- Server side (Game/Health.cs): a death sends the dead player's RevivePoints (resource 29) to everyone on the landscape
+- Server side (Game/Combat/Health.cs): a death sends the dead player's RevivePoints (resource 29) to everyone on the landscape
   (and to newcomers), and cast 246 at a dead player within 8 m starts a revive: StartRevive (0x42 {u64 dead, u64
   reviver, u32 duration ms}, 3000 ms, our length) to players within 100 m of the body (every client records the reviver
   on the dead entity, FUN_142e2abe0; the reviver's client shows the HUD revive bar, FUN_142ea2cc0 mode 2), then
@@ -1428,7 +1430,7 @@ Full write-up with sources: research/trace/0695/agent-graveyards.md.
   the body: AnimationSelection 840 {AbilityIndex 1, Interacting 1} = the network's `Idle_Pass|Interaction` child 1
   "ReviveAlly", ended by 841 (done) or 837 "Cancel" (broken off, declined), to the reviver and the players within 80 m
   (OPEN-LEADS L192 (h); the client plays nothing for StartRevive itself) [P clips, I that live's ability used them].
-- **Drinks and dynamite** (`Game/Consumables.cs`, L192 (f)): the healing potions and the three brews play
+- **Drinks and dynamite** (`Game/Items/Consumables.cs`, L192 (f)): the healing potions and the three brews play
   UsePotion (287, Biped_Core_Utility_UsePotion_01, the network's only drinking clip; empty hands only, like every emote
   clip); High Yield Dynamite plays the throw (Class 7 Enter 41 / Release 42, Biped_Core_Harvesting_Throw_F01) towards
   the blast, for the player and the others within 80 m (it was the pick swing before) [P clips, I live's choice].
@@ -1451,7 +1453,7 @@ Full write-up with sources: research/trace/0695/agent-graveyards.md.
   the same logic as 0.589's FUN_142e280f0) reads no state bit; the 2026-10-12 test that lost the entity sent the
   whole-word UpdateCharacterState 0x0F, which also wipes the bits the client keeps itself. The body's pose on every
   client comes from bit 7 alone (the animation network's State_Dead, set every frame from FUN_142ea9ef0 by
-  FUN_142eb1950), so the server now sets it on the others' copies with UpdateCharacterStateDelta (Game/DeadBodies,
+  FUN_142eb1950), so the server now sets it on the others' copies with UpdateCharacterStateDelta (Game/Combat/DeadBodies,
   DEAD_BODIES_VISIBLE; never on the dead player's own client). Two-client check: docs/observer-sync.md item 10.
 - After a teleport the other players on the landscape now get the player's new position at once
   (PlayerManager.ShowPosition); before, someone who stood still after travelling stayed at the old spot on other screens.

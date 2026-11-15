@@ -1,0 +1,3 @@
+# InventoryBase 0x2D sub 0x18 GrapplingHookEquipped {bool} as the first ClientIsReady sends it (Game/Sessions/ZoneIn.cs; InventoryGoldenTests).
+## packet 0: InventoryBase (opcode bytes 2D00), 5 bytes
+00000000  2D 00 18 00 01

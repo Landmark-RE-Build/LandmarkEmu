@@ -1,0 +1,5 @@
+# Dev command dig (usage: dig [dx dy dz]): per line '> line: replies, A <packets to the admin> B <packets to the other player> | thrown | other log levels | closed', then replies, the dev commands' log lines and the packets (DevCommandGoldenTests).
+> dig: replies 0, A 0, B 0 | thrown ArgumentNullException x1
+  log E Dev command failed (DevAlpha (golden)): dig
+> dig 1 -1 0: replies 0, A 0, B 0 | thrown ArgumentNullException x1
+  log E Dev command failed (DevAlpha (golden)): dig 1 -1 0

@@ -1,0 +1,41 @@
+# EF Core model of CharacterContext entity ShowcaseFollowModel (table showcase_follow): IEntityType.ToDebugString(LongDefault) of the design-time model, MySQL provider, MariaDB 11.4. Tests/Database/ModelTests.cs.
+EntityType: ShowcaseFollowModel
+  Properties: 
+    Id (ulong) Required PK AfterSave:Throw ValueGenerated.OnAdd
+      Annotations: 
+        MySql:ValueGenerationStrategy: IdentityColumn
+        Relational:ColumnName: id
+        Relational:ColumnType: bigint(20) unsigned
+    CreatorGuid (ulong) Required Index
+      Annotations: 
+        Relational:ColumnName: creatorGuid
+        Relational:ColumnType: bigint(20) unsigned
+    CreatorName (string) Required ValueGenerated.OnAdd
+      Annotations: 
+        Relational:ColumnName: creatorName
+        Relational:ColumnType: varchar(64)
+        Relational:DefaultValue: 
+    FollowedAt (DateTime) Required
+      Annotations: 
+        Relational:ColumnName: followedAt
+        Relational:ColumnType: datetime
+    FollowerGuid (ulong) Required Index
+      Annotations: 
+        Relational:ColumnName: followerGuid
+        Relational:ColumnType: bigint(20) unsigned
+    Tags (string) Required Index ValueGenerated.OnAdd
+      Annotations: 
+        Relational:ColumnName: tags
+        Relational:ColumnType: varchar(160)
+        Relational:DefaultValue: 
+  Keys: 
+    Id PK
+      Annotations: 
+        Relational:Name: PRIMARY
+  Indexes: 
+    FollowerGuid, CreatorGuid, Tags Unique
+      Annotations: 
+        Relational:Name: follow
+  Annotations: 
+    Relational:Schema: 
+    Relational:TableName: showcase_follow

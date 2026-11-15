@@ -1,6 +1,3 @@
-using System;
-using System.Collections.Generic;
-
 namespace LandmarkEmulator.Parser
 {
     public class TriageReport
@@ -163,6 +160,12 @@ namespace LandmarkEmulator.Parser
         public bool DumpAllEc { get; set; }
         public int? DumpLargeMinBytes { get; set; }
         public bool DumpAnchors { get; set; } = true;
+
+        /// <summary>
+        /// The <c>conformance</c> verb's list (rewrite step W3.7): when set, every zone packet is also checked by
+        /// <see cref="ZoneConformance.Check"/> and its result added here. Null (the default) checks nothing.
+        /// </summary>
+        public List<ConformanceResult> Conformance { get; set; }
     }
 
     public class DumpIndexEntry

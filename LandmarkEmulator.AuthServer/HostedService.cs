@@ -1,19 +1,8 @@
 using LandmarkEmulator.AuthServer.Command;
-using LandmarkEmulator.AuthServer.Network;
-using LandmarkEmulator.AuthServer.Network.Message;
 using LandmarkEmulator.AuthServer.Zone;
-using LandmarkEmulator.Database.Configuration;
-using LandmarkEmulator.Shared;
 using LandmarkEmulator.Shared.Command;
-using LandmarkEmulator.Shared.Configuration;
-using LandmarkEmulator.Shared.Database;
-using LandmarkEmulator.Shared.GameTable;
-using LandmarkEmulator.Shared.Network;
-using LandmarkEmulator.Shared.Network.Message;
 using Microsoft.Extensions.Hosting;
-using NLog;
 using System.Threading;
-using System.Threading.Tasks;
 
 namespace LandmarkEmulator.AuthServer
 {
@@ -36,8 +25,10 @@ namespace LandmarkEmulator.AuthServer
             TunnelDataManager.Instance.Initialise();
 
             AuthAssetManager.Instance.Initialise();
-            // Equipped items' looks for the character list: dump definitions + Cosmetics outfits (ItemAppearances).
-            Shared.Game.ItemAppearances.Load(System.IO.Path.Combine(System.AppContext.BaseDirectory, "Resources", "PacketDumps", "44-CommandBase"));
+            // Equipped items' looks for the character list: the item definitions of the Definitions settings' source (the
+            // files of data/definitions beside the program by default) + Cosmetics outfits (ItemAppearances).
+            Definitions.DefinitionStore.Open(ConfigurationManager<AuthServerConfiguration>.Instance.Config.Definitions);
+            Definitions.ItemAppearances.Load(Definitions.DefinitionStore.Current<Protocol.Zone.Records.ItemDefinitionRecord>());
 
             ThreadManager.Instance.Initialise(lastTick =>
             {

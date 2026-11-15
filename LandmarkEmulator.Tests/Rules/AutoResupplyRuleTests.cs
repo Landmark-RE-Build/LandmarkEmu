@@ -1,16 +1,3 @@
-using LandmarkEmulator.Database.Character.Model;
-using LandmarkEmulator.Shared.Network;
-using LandmarkEmulator.Tests.Support;
-using LandmarkEmulator.WorldServer.Game.Inventory;
-using LandmarkEmulator.WorldServer.Network;
-using LandmarkEmulator.WorldServer.Network.Handlers;
-using LandmarkEmulator.WorldServer.Network.Message.Model;
-using LandmarkEmulator.WorldServer.Network.Message.Model.Shared;
-using System;
-using System.Collections.Generic;
-using System.Linq;
-using Xunit;
-
 namespace LandmarkEmulator.Tests.Rules
 {
     /// <summary>
@@ -37,14 +24,12 @@ namespace LandmarkEmulator.Tests.Rules
         private WorldSession Player(params CharacterItemModel[] items) => world.Session(++nextGuid, "Player", items);
 
         /// <summary>The request as the client writes it: u16 sub 0x0D, u64 item guid, u8 on (after the u16 family).</summary>
-        private static InventoryRequest Toggle(ulong guid, bool on)
+        private static byte[] Toggle(ulong guid, bool on)
         {
-            var bytes = new List<byte>(BitConverter.GetBytes(InventoryRequest.ToggleAutoResupply));
+            var bytes = new List<byte>(BitConverter.GetBytes((ushort)InventorySub.ToggleAutoResupply));
             bytes.AddRange(BitConverter.GetBytes(guid));
             bytes.Add((byte)(on ? 1 : 0));
-            var request = new InventoryRequest();
-            request.Read(new GamePacketReader(bytes.ToArray()));
-            return request;
+            return ZoneWire.Of(ZoneMessageOpcode.InventoryBase, bytes.ToArray());
         }
 
         [Fact]
@@ -54,7 +39,7 @@ namespace LandmarkEmulator.Tests.Rules
             WorldSession s = Player(potions);
             FakeWorld.Outgoing(s);
 
-            InventoryHandler.HandleInventory(s, Toggle(potions.Id, true));
+            FakeWorld.Feed(s, Toggle(potions.Id, true));
             Assert.True(potions.AutoResupply);
             Assert.Empty(FakeWorld.Outgoing(s));   // the client set its own copy first and reads no reply
 
@@ -64,7 +49,7 @@ namespace LandmarkEmulator.Tests.Rules
             back.Read(new GamePacketReader(record));
             Assert.True(back.AutoResupply);
 
-            InventoryHandler.HandleInventory(s, Toggle(potions.Id, false));
+            FakeWorld.Feed(s, Toggle(potions.Id, false));
             Assert.False(potions.AutoResupply);
             Assert.False(Inventory.ToPacket(potions).AutoResupply);
         }
@@ -74,12 +59,12 @@ namespace LandmarkEmulator.Tests.Rules
         {
             CharacterItemModel cap = FakeWorld.Item(Cap);
             WorldSession s = Player(cap, FakeWorld.Item(Potion, 2, slot: 1));
-            InventoryHandler.HandleInventory(s, Toggle(cap.Id, true));
+            FakeWorld.Feed(s, Toggle(cap.Id, true));
             Assert.False(cap.AutoResupply);
 
             CharacterItemModel theirs = FakeWorld.Item(Potion, 3);
             Player(theirs);
-            InventoryHandler.HandleInventory(s, Toggle(theirs.Id, true));
+            FakeWorld.Feed(s, Toggle(theirs.Id, true));
             Assert.False(theirs.AutoResupply);
         }
 
@@ -91,7 +76,7 @@ namespace LandmarkEmulator.Tests.Rules
             WorldSession s = Player(potions);
             world.Config.ItemAutoResupply = false;
             Assert.False(Inventory.ToPacket(potions).AutoResupply);
-            InventoryHandler.HandleInventory(s, Toggle(potions.Id, false));
+            FakeWorld.Feed(s, Toggle(potions.Id, false));
             Assert.True(potions.AutoResupply);   // untouched, comes back when the setting is on again
         }
 
@@ -100,18 +85,18 @@ namespace LandmarkEmulator.Tests.Rules
         {
             CharacterItemModel potions = FakeWorld.Item(Potion, 10);
             WorldSession s = Player(potions);
-            Assert.True(s.Inventory.SetAutoResupply(potions, true));
-            Assert.False(s.Inventory.SetAutoResupply(potions, true));   // no change, nothing saved
+            Assert.True(s.Player.Inventory.SetAutoResupply(potions, true));
+            Assert.False(s.Player.Inventory.SetAutoResupply(potions, true));   // no change, nothing saved
 
-            s.Inventory.MoveCount(potions, Inventory.BagContainer, 5, 4);
-            CharacterItemModel part = s.Inventory.Items.Single(i => i.ItemDefinitionId == Potion && i.Id != potions.Id);
+            s.Player.Inventory.MoveCount(potions, Inventory.BagContainer, 5, 4);
+            CharacterItemModel part = s.Player.Inventory.Items.Single(i => i.ItemDefinitionId == Potion && i.Id != potions.Id);
             Assert.True(part.AutoResupply);
             Assert.Equal(6u, potions.Count);
 
             // The client's stack test ignores +0xdc: plain potions still top up the switched-on stack.
-            s.Inventory.Add(Potion, 3);
-            Assert.Equal(13L, s.Inventory.Items.Where(i => i.ItemDefinitionId == Potion).Sum(i => (long)i.Count));
-            Assert.Equal(2, s.Inventory.Items.Count(i => i.ItemDefinitionId == Potion));
+            s.Player.Inventory.Add(Potion, 3);
+            Assert.Equal(13L, s.Player.Inventory.Items.Where(i => i.ItemDefinitionId == Potion).Sum(i => (long)i.Count));
+            Assert.Equal(2, s.Player.Inventory.Items.Count(i => i.ItemDefinitionId == Potion));
             Assert.True(new ItemState(AutoResupply: true).IsPlain);
         }
 
@@ -124,7 +109,7 @@ namespace LandmarkEmulator.Tests.Rules
         [Fact]
         public void NoLiveDefinition_PassesTheClientsCheck()
         {
-            byte[] data = System.IO.File.ReadAllBytes(System.IO.Path.Combine(AppContext.BaseDirectory, "Resources", "PacketDumps", "44-CommandBase"));
+            byte[] data = System.IO.File.ReadAllBytes(PacketDumps.PathOf("44-CommandBase"));
             uint count = BitConverter.ToUInt32(data, 8);
             int offset = 12, allowed = 0;
             for (uint i = 0; i < count; i++)
@@ -143,7 +128,7 @@ namespace LandmarkEmulator.Tests.Rules
         public void HandedOverItem_BringsItsSwitch()
         {
             WorldSession s = Player(FakeWorld.Item(Cap));
-            var added = s.Inventory.Add(Potion, 2, new ItemState(Wear: 1f, AutoResupply: true));
+            var added = s.Player.Inventory.Add(Potion, 2, new ItemState(Wear: 1f, AutoResupply: true));
             Assert.True(Assert.Single(added).Item.AutoResupply);
             Assert.True(Inventory.StateOf(added[0].Item).AutoResupply);
         }

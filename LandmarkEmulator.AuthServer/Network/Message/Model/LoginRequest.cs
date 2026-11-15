@@ -1,6 +1,3 @@
-using LandmarkEmulator.Shared.Network;
-using LandmarkEmulator.Shared.Network.Message;
-
 namespace LandmarkEmulator.AuthServer.Network.Message.Model
 {
     /// <summary>
@@ -15,16 +12,16 @@ namespace LandmarkEmulator.AuthServer.Network.Message.Model
     /// The names after the session id follow other ForgeLight login servers and are not proven from this client.
     /// </remarks>
     [AuthMessage(AuthMessageOpcode.LoginRequest, ProtocolVersion.LOGIN_ALL)]
-    public class LoginRequest : IReadable
+    public class LoginRequest : IReadable, IWritable
     {
         // Field names proven by the client's own packet printer FUN_143a57510: "Session" +0x10, "Fingerprint" +0x50,
         // "Locale" +0x90, "ThirdPartyAuthTicket" +0xb8, "ThirdPartyUserId" +0xf8, "ThirdPartyId" +0x138 (OPEN-LEADS L9).
-        public string SessionId { get; private set; }
-        public string SystemFingerPrint { get; private set; }
-        public string Locale { get; private set; }
-        public string ThirdPartyAuthTicket { get; private set; }
-        public string ThirdPartyUserId { get; private set; }
-        public string ThirdPartyId { get; private set; }
+        public string SessionId { get; private set; } = "";
+        public string SystemFingerPrint { get; private set; } = "";
+        public string Locale { get; private set; } = "";
+        public string ThirdPartyAuthTicket { get; private set; } = "";
+        public string ThirdPartyUserId { get; private set; } = "";
+        public string ThirdPartyId { get; private set; } = "";
 
         public void Read(GamePacketReader reader)
         {
@@ -34,6 +31,17 @@ namespace LandmarkEmulator.AuthServer.Network.Message.Model
             ThirdPartyAuthTicket = reader.ReadString();
             ThirdPartyUserId     = reader.ReadString();
             ThirdPartyId         = reader.ReadString();
+        }
+
+        /// <summary>The mirror of <see cref="Read"/> (for the parser and the tests).</summary>
+        public void Write(GamePacketWriter writer)
+        {
+            writer.Write(SessionId);
+            writer.Write(SystemFingerPrint);
+            writer.Write(Locale);
+            writer.Write(ThirdPartyAuthTicket);
+            writer.Write(ThirdPartyUserId);
+            writer.Write(ThirdPartyId);
         }
     }
 }

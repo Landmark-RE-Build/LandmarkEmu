@@ -1,0 +1,12 @@
+{
+  "$schema": "../../schemas/vault-props.schema.json",
+  "kind": "vault-props",
+  "schemaVersion": 1,
+  "meta": {"notes":"The placed props that open the vault window when used (Vaults.IsVaultProp, IsVault). The order is the set's. The S0 golden Golden/Definitions/Tables/Items/Vaults.vaultProps.txt pins the loaded rows.","provenance":"[P] propId: the client's PropDefs rows of the vaults, their names and models.","source":"server rule: the vault props (until rewrite step S6 the vaultProps table of Vaults.cs)"},
+  "envelope": {},
+  "entries": [
+    {"propId":407,"note":"Void Vault"},
+    {"propId":752,"note":"Rustic Stone Vault"},
+    {"propId":780,"note":"the stone safe (Theme_Human_Vaults_Safes_SafeStone01)"}
+  ]
+}

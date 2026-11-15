@@ -1,0 +1,7 @@
+# L3.tsv: the packet-owner rows lane L3 added itself (Phase 4 core-unblock; tools/refactor/README.md "Lane ownership").
+# Same columns as tools/refactor/packet-owners.tsv. The lane edits this file; lane_check.py checks every row: its own
+# owner, no family row, a base the lane already owns a row of, one owner per (base, sub, direction) and one lane per
+# (base, sub) across packet-owners.tsv and every file here.
+base	family	sub	name	dir	owner	source	files
+0x26	PlayerUpdate	0x73	PlayerUpdateSetEnabledWire	S>C	L3	server	LandmarkEmulator.WorldServer/Game/Fixtures/Props.Edit.cs
+0xFD	UpdatePropInteractionState	-	UpdatePropInteractionState	S>C	L3	client	LandmarkEmulator.WorldServer/Game/Fixtures/PropAnimations.cs,LandmarkEmulator.WorldServer/Game/Fixtures/PropEffects.cs,LandmarkEmulator.WorldServer/Game/Games/StoryTools.PropState.cs

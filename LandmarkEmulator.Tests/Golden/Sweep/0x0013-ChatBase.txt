@@ -1,0 +1,123 @@
+# Sub sweep of family 0x0013 ChatBase (u16 sub-opcode, width from: model): per case 'sub body: A <packets to the sender> B <packets to the observer> | unanswered | thrown | log levels | closed', then the packets (SubSweepGoldenTests).
+- base-only: A 0 B 0 | log W1
+0x0001 empty: A 0 B 0 | thrown ArgumentException x1 | log D1 W1
+0x0001 zero1: A 0 B 0 | thrown ArgumentException x1 | log D1 W1
+0x0001 zero2: A 0 B 0 | thrown ArgumentException x1 | log D1 W1
+0x0001 zero4: A 0 B 0 | thrown ArgumentException x1 | log D1 W1
+0x0001 zero7: A 0 B 0 | thrown ArgumentException x1 | log D1 W1
+0x0001 zero64: A 0 B 0 | log D1
+0x0001 ff64: A 0 B 0 | thrown EndOfStreamException x1 | log D1 W1
+0x0001 fixture:say: A 1 B 1 | log D1 I1
+  A 13000100000000000100107D0000000000000000000000000000000000000000000000000A0000005377656570416C7068610000000000000000000000000000000000000000000000000B00000068656C6C6F20427261766F
+  B 13000100000000000100107D0000000000000000000000000000000000000000000000000A0000005377656570416C7068610000000000000000000000000000000000000000000000000B00000068656C6C6F20427261766F
+0x0002 empty: A 0 B 0 | unanswered "Chat 0x13" 0x02 x1 | log D2
+0x0002 zero1: A 0 B 0 | unanswered "Chat 0x13" 0x02 x1 | log D2
+0x0002 zero2: A 0 B 0 | unanswered "Chat 0x13" 0x02 x1 | log D2
+0x0002 zero4: A 0 B 0 | unanswered "Chat 0x13" 0x02 x1 | log D2
+0x0002 zero7: A 0 B 0 | unanswered "Chat 0x13" 0x02 x1 | log D2
+0x0002 zero64: A 0 B 0 | unanswered "Chat 0x13" 0x02 x1 | log D2
+0x0002 ff64: A 0 B 0 | unanswered "Chat 0x13" 0x02 x1 | log D2
+0x0003 empty: A 0 B 0 | unanswered "Chat 0x13" 0x03 x1 | log D2
+0x0003 zero1: A 0 B 0 | unanswered "Chat 0x13" 0x03 x1 | log D2
+0x0003 zero2: A 0 B 0 | unanswered "Chat 0x13" 0x03 x1 | log D2
+0x0003 zero4: A 0 B 0 | unanswered "Chat 0x13" 0x03 x1 | log D2
+0x0003 zero7: A 0 B 0 | unanswered "Chat 0x13" 0x03 x1 | log D2
+0x0003 zero64: A 0 B 0 | unanswered "Chat 0x13" 0x03 x1 | log D2
+0x0003 ff64: A 0 B 0 | unanswered "Chat 0x13" 0x03 x1 | log D2
+0x0004 empty: A 0 B 0 | unanswered "Chat 0x13" 0x04 x1 | log D2
+0x0004 zero1: A 0 B 0 | unanswered "Chat 0x13" 0x04 x1 | log D2
+0x0004 zero2: A 0 B 0 | unanswered "Chat 0x13" 0x04 x1 | log D2
+0x0004 zero4: A 0 B 0 | unanswered "Chat 0x13" 0x04 x1 | log D2
+0x0004 zero7: A 0 B 0 | unanswered "Chat 0x13" 0x04 x1 | log D2
+0x0004 zero64: A 0 B 0 | unanswered "Chat 0x13" 0x04 x1 | log D2
+0x0004 ff64: A 0 B 0 | unanswered "Chat 0x13" 0x04 x1 | log D2
+0x0005 empty: A 0 B 0 | unanswered "Chat 0x13" 0x05 x1 | log D2
+0x0005 zero1: A 0 B 0 | unanswered "Chat 0x13" 0x05 x1 | log D2
+0x0005 zero2: A 0 B 0 | unanswered "Chat 0x13" 0x05 x1 | log D2
+0x0005 zero4: A 0 B 0 | unanswered "Chat 0x13" 0x05 x1 | log D2
+0x0005 zero7: A 0 B 0 | unanswered "Chat 0x13" 0x05 x1 | log D2
+0x0005 zero64: A 0 B 0 | unanswered "Chat 0x13" 0x05 x1 | log D2
+0x0005 ff64: A 0 B 0 | unanswered "Chat 0x13" 0x05 x1 | log D2
+0x0007 empty: A 0 B 0 | unanswered "Chat 0x13" 0x07 x1 | log D2
+0x0007 zero1: A 0 B 0 | unanswered "Chat 0x13" 0x07 x1 | log D2
+0x0007 zero2: A 0 B 0 | unanswered "Chat 0x13" 0x07 x1 | log D2
+0x0007 zero4: A 0 B 0 | unanswered "Chat 0x13" 0x07 x1 | log D2
+0x0007 zero7: A 0 B 0 | unanswered "Chat 0x13" 0x07 x1 | log D2
+0x0007 zero64: A 0 B 0 | unanswered "Chat 0x13" 0x07 x1 | log D2
+0x0007 ff64: A 0 B 0 | unanswered "Chat 0x13" 0x07 x1 | log D2
+0x0008 empty: A 0 B 0 | unanswered "Chat 0x13" 0x08 x1 | log D2
+0x0008 zero1: A 0 B 0 | unanswered "Chat 0x13" 0x08 x1 | log D2
+0x0008 zero2: A 0 B 0 | unanswered "Chat 0x13" 0x08 x1 | log D2
+0x0008 zero4: A 0 B 0 | unanswered "Chat 0x13" 0x08 x1 | log D2
+0x0008 zero7: A 0 B 0 | unanswered "Chat 0x13" 0x08 x1 | log D2
+0x0008 zero64: A 0 B 0 | unanswered "Chat 0x13" 0x08 x1 | log D2
+0x0008 ff64: A 0 B 0 | unanswered "Chat 0x13" 0x08 x1 | log D2
+0x0009 empty: A 0 B 0 | unanswered "Chat 0x13" 0x09 x1 | log D2
+0x0009 zero1: A 0 B 0 | unanswered "Chat 0x13" 0x09 x1 | log D2
+0x0009 zero2: A 0 B 0 | unanswered "Chat 0x13" 0x09 x1 | log D2
+0x0009 zero4: A 0 B 0 | unanswered "Chat 0x13" 0x09 x1 | log D2
+0x0009 zero7: A 0 B 0 | unanswered "Chat 0x13" 0x09 x1 | log D2
+0x0009 zero64: A 0 B 0 | unanswered "Chat 0x13" 0x09 x1 | log D2
+0x0009 ff64: A 0 B 0 | unanswered "Chat 0x13" 0x09 x1 | log D2
+0x000A empty: A 0 B 0 | thrown ArgumentException x1 | log D1 W1
+0x000A zero1: A 0 B 0 | thrown ArgumentException x1 | log D1 W1
+0x000A zero2: A 0 B 0 | thrown ArgumentException x1 | log D1 W1
+0x000A zero4: A 1 B 0 | log D1
+  A 13000B000000000011000000
+0x000A zero7: A 1 B 0 | log D1
+  A 13000B000000000011000000
+0x000A zero64: A 1 B 0 | log D1
+  A 13000B000000000011000000
+0x000A ff64: A 0 B 0 | thrown EndOfStreamException x1 | log D1 W1
+0x000B empty: A 0 B 0 | unanswered "Chat 0x13" 0x0B x1 | log D2
+0x000B zero1: A 0 B 0 | unanswered "Chat 0x13" 0x0B x1 | log D2
+0x000B zero2: A 0 B 0 | unanswered "Chat 0x13" 0x0B x1 | log D2
+0x000B zero4: A 0 B 0 | unanswered "Chat 0x13" 0x0B x1 | log D2
+0x000B zero7: A 0 B 0 | unanswered "Chat 0x13" 0x0B x1 | log D2
+0x000B zero64: A 0 B 0 | unanswered "Chat 0x13" 0x0B x1 | log D2
+0x000B ff64: A 0 B 0 | unanswered "Chat 0x13" 0x0B x1 | log D2
+0x000C empty: A 0 B 0 | thrown ArgumentException x1 | log D1 W1
+0x000C zero1: A 0 B 0 | thrown ArgumentException x1 | log D1 W1
+0x000C zero2: A 0 B 0 | thrown ArgumentException x1 | log D1 W1
+0x000C zero4: A 1 B 0 | log D1
+  A 13000D000000000016000000
+0x000C zero7: A 1 B 0 | log D1
+  A 13000D000000000016000000
+0x000C zero64: A 1 B 0 | log D1
+  A 13000D000000000016000000
+0x000C ff64: A 0 B 0 | thrown EndOfStreamException x1 | log D1 W1
+0x000D empty: A 0 B 0 | unanswered "Chat 0x13" 0x0D x1 | log D2
+0x000D zero1: A 0 B 0 | unanswered "Chat 0x13" 0x0D x1 | log D2
+0x000D zero2: A 0 B 0 | unanswered "Chat 0x13" 0x0D x1 | log D2
+0x000D zero4: A 0 B 0 | unanswered "Chat 0x13" 0x0D x1 | log D2
+0x000D zero7: A 0 B 0 | unanswered "Chat 0x13" 0x0D x1 | log D2
+0x000D zero64: A 0 B 0 | unanswered "Chat 0x13" 0x0D x1 | log D2
+0x000D ff64: A 0 B 0 | unanswered "Chat 0x13" 0x0D x1 | log D2
+0x000F empty: A 0 B 0 | unanswered "Chat 0x13" 0x0F x1 | log D2
+0x000F zero1: A 0 B 0 | unanswered "Chat 0x13" 0x0F x1 | log D2
+0x000F zero2: A 0 B 0 | unanswered "Chat 0x13" 0x0F x1 | log D2
+0x000F zero4: A 0 B 0 | unanswered "Chat 0x13" 0x0F x1 | log D2
+0x000F zero7: A 0 B 0 | unanswered "Chat 0x13" 0x0F x1 | log D2
+0x000F zero64: A 0 B 0 | unanswered "Chat 0x13" 0x0F x1 | log D2
+0x000F ff64: A 0 B 0 | unanswered "Chat 0x13" 0x0F x1 | log D2
+0x0011 empty: A 0 B 0 | unanswered "Chat 0x13" 0x11 x1 | log D2
+0x0011 zero1: A 0 B 0 | unanswered "Chat 0x13" 0x11 x1 | log D2
+0x0011 zero2: A 0 B 0 | unanswered "Chat 0x13" 0x11 x1 | log D2
+0x0011 zero4: A 0 B 0 | unanswered "Chat 0x13" 0x11 x1 | log D2
+0x0011 zero7: A 0 B 0 | unanswered "Chat 0x13" 0x11 x1 | log D2
+0x0011 zero64: A 0 B 0 | unanswered "Chat 0x13" 0x11 x1 | log D2
+0x0011 ff64: A 0 B 0 | unanswered "Chat 0x13" 0x11 x1 | log D2
+0x0013 empty: A 0 B 0 | unanswered "Chat 0x13" 0x13 x1 | log D2
+0x0013 zero1: A 0 B 0 | unanswered "Chat 0x13" 0x13 x1 | log D2
+0x0013 zero2: A 0 B 0 | unanswered "Chat 0x13" 0x13 x1 | log D2
+0x0013 zero4: A 0 B 0 | unanswered "Chat 0x13" 0x13 x1 | log D2
+0x0013 zero7: A 0 B 0 | unanswered "Chat 0x13" 0x13 x1 | log D2
+0x0013 zero64: A 0 B 0 | unanswered "Chat 0x13" 0x13 x1 | log D2
+0x0013 ff64: A 0 B 0 | unanswered "Chat 0x13" 0x13 x1 | log D2
+0x0014 empty: A 0 B 0 | unanswered "Chat 0x13" 0x14 x1 | log D2
+0x0014 zero1: A 0 B 0 | unanswered "Chat 0x13" 0x14 x1 | log D2
+0x0014 zero2: A 0 B 0 | unanswered "Chat 0x13" 0x14 x1 | log D2
+0x0014 zero4: A 0 B 0 | unanswered "Chat 0x13" 0x14 x1 | log D2
+0x0014 zero7: A 0 B 0 | unanswered "Chat 0x13" 0x14 x1 | log D2
+0x0014 zero64: A 0 B 0 | unanswered "Chat 0x13" 0x14 x1 | log D2
+0x0014 ff64: A 0 B 0 | unanswered "Chat 0x13" 0x14 x1 | log D2

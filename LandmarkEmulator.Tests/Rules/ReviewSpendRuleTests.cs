@@ -1,10 +1,3 @@
-using LandmarkEmulator.Tests.Support;
-using LandmarkEmulator.WorldServer.Game;
-using LandmarkEmulator.WorldServer.Network;
-using System.Collections.Concurrent;
-using System.Collections.Generic;
-using Xunit;
-
 namespace LandmarkEmulator.Tests.Rules
 {
     /// <summary>
@@ -15,14 +8,14 @@ namespace LandmarkEmulator.Tests.Rules
     {
         private static void SetSpent(ulong character, uint lumens)
         {
-            var cache = (ConcurrentDictionary<ulong, HashSet<(uint Kind, uint Value)>>)Private.Field(typeof(Unlocks), "cache");
+            var cache = Unlocks.CacheForTests;
             cache[character] = lumens == 0 ? new HashSet<(uint, uint)>() : new HashSet<(uint, uint)> { (Unlocks.StoreSpent, lumens) };
         }
 
         private static bool? MayReviewNow(WorldSession session)
         {
             bool? answer = null;
-            Commerce.MayReview(session, ok => answer = ok);
+            Commerce.MayReview(session.Player, ok => answer = ok);
             return answer;
         }
 
@@ -31,7 +24,7 @@ namespace LandmarkEmulator.Tests.Rules
         {
             using var world = new FakeWorld(c => { c.PlayerStudioReviewerMinSpend = 0; c.PlayerStudioReviewerOverrules = 0; });
             WorldSession s = world.Session(0x7100_0001, "Reviewer");
-            SetSpent(s.PlayerGuid, 0);
+            SetSpent(s.Player.PlayerGuid, 0);
             Assert.Equal(true, MayReviewNow(s));
         }
 
@@ -40,7 +33,7 @@ namespace LandmarkEmulator.Tests.Rules
         {
             using var world = new FakeWorld(c => { c.PlayerStudioReviewerMinSpend = 1000; c.PlayerStudioReviewerOverrules = 0; });
             WorldSession s = world.Session(0x7100_0002, "Spender");
-            SetSpent(s.PlayerGuid, Commerce.ReviewerMinLumens);
+            SetSpent(s.Player.PlayerGuid, Commerce.ReviewerMinLumens);
             Assert.Equal(true, MayReviewNow(s));
         }
 
@@ -54,12 +47,12 @@ namespace LandmarkEmulator.Tests.Rules
             using var world = new FakeWorld(c => { c.PlayerStudioReviewerMinSpend = 0; c.PlayerStudioReviewerOverrules = 1; });
             WorldSession clean = world.Session(0x7100_0005, "Fair"), overruled = world.Session(0x7100_0006, "Harsh");
             var counts = (ConcurrentDictionary<ulong, (int Count, System.DateTime At)>)Private.Field(typeof(Commerce), "overruledCount");
-            counts[clean.PlayerGuid] = (0, System.DateTime.UtcNow);
-            counts[overruled.PlayerGuid] = (1, System.DateTime.UtcNow);
+            counts[clean.Player.PlayerGuid] = (0, System.DateTime.UtcNow);
+            counts[overruled.Player.PlayerGuid] = (1, System.DateTime.UtcNow);
             Assert.Equal(true, MayReviewNow(clean));
             Assert.Equal(false, MayReviewNow(overruled));
-            counts.TryRemove(clean.PlayerGuid, out _);
-            counts.TryRemove(overruled.PlayerGuid, out _);
+            counts.TryRemove(clean.Player.PlayerGuid, out _);
+            counts.TryRemove(overruled.Player.PlayerGuid, out _);
         }
 
         [Fact]
@@ -68,10 +61,10 @@ namespace LandmarkEmulator.Tests.Rules
             // No account: no other characters to add, so no query and an answer at once.
             using var world = new FakeWorld(c => c.PlayerStudioReviewerMinSpend = 1000);
             WorldSession s = world.Session(0x7100_0003, "Saver");
-            SetSpent(s.PlayerGuid, 100);
+            SetSpent(s.Player.PlayerGuid, 100);
             Assert.Equal(false, MayReviewNow(s));
             long? total = null;
-            Commerce.AccountSpent(s, t => total = t);
+            Commerce.AccountSpent(s.Player, t => total = t);
             Assert.Equal(100L, total);
         }
 
@@ -82,9 +75,9 @@ namespace LandmarkEmulator.Tests.Rules
             using var world = new FakeWorld(c => c.FounderEntitlements = false);
             WorldSession s = world.Session(0x7100_0004, "Founder");
             FakeWorld.Outgoing(s);
-            Entitlements.RestoreFounderItems(s);
+            Entitlements.RestoreFounderItems(s.Player);
             Assert.NotEmpty(FakeWorld.Outgoing(s));
-            Entitlements.RestoreFounderItems(s);
+            Entitlements.RestoreFounderItems(s.Player);
             Assert.Empty(FakeWorld.Outgoing(s));
         }
     }

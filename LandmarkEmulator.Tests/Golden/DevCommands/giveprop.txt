@@ -1,0 +1,7 @@
+# Dev command giveprop (usage: giveprop <prop id>): per line '> line: replies, A <packets to the admin> B <packets to the other player> | thrown | other log levels | closed', then replies, the dev commands' log lines and the packets (DevCommandGoldenTests).
+> giveprop: replies 1, A 1, B 0
+  reply usage: giveprop <prop id>
+  log W Dev command (DevAlpha (golden)): usage: giveprop <prop id>
+  A 69005A8608000000000001000000070000006D6573736167651900000075736167653A206769766570726F70203C70726F702069643E000000000000000000000000
+> giveprop 1: replies 0, A 0, B 0
+  log I Dev command run for 2 player(s): giveprop 1

@@ -1,0 +1,3 @@
+# Activity 0xA0: the first ClientIsReady (ZoneIn.ClientIsReady), this family's packets in queue order (ZoneInGoldenTests).
+## packet 0: ActivityBase (opcode bytes A000), 12 bytes
+00000000  A0 00 01 01 02 00 00 00 00 00 00 00

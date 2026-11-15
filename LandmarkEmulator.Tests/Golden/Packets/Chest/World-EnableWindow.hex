@@ -1,0 +1,3 @@
+# ChestBase 0xFF sub 1 EnableWindow on a click (ChestGoldenTests).
+## packet 0: ChestBase (opcode bytes FF00), 14 bytes
+00000000  FF 00 01 00 00 00 01 00 5F 7D 00 00 00 00

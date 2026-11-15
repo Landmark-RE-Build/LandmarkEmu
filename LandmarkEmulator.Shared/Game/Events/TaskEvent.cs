@@ -1,7 +1,4 @@
-﻿using System;
-using System.Threading.Tasks;
-
-namespace LandmarkEmulator.Shared.Game.Events
+﻿namespace LandmarkEmulator.Shared.Game.Events
 {
     /// <summary>
     /// An <see cref="IEvent"/> that will execute an <see cref="Action"/> after <see cref="Task"/> completion.
@@ -20,17 +17,11 @@ namespace LandmarkEmulator.Shared.Game.Events
         /// <summary>
         /// Returns if <see cref="TaskEvent"/> can be executed.
         /// </summary>
-        public bool CanExecute()
-        {
-            return task.IsCompleted;
-        }
+        public bool CanExecute() => task.IsCompleted;
 
         /// <summary>
         /// Executes <see cref="TaskEvent"/> action.
         /// </summary>
-        public void Execute()
-        {
-            callback.Invoke();
-        }
+        public void Execute() => callback.Invoke();
     }
 }

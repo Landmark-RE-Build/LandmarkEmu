@@ -1,0 +1,21 @@
+{
+  "$schema": "../../schemas/barren-recipes.schema.json",
+  "kind": "barren-recipes",
+  "schemaVersion": 1,
+  "meta": {"notes":"One entry per recipe item, in the client's text order (the drop roll picks one by position, so the order is kept). The item records themselves are items/barren-recipes.json (kind items); this table is what the drop roll (BarrenRecipes.RandomUnknown, RollFor) and the dev command barrenrecipes read: itemId and propId (is the prop known), itemName only for the dev log. The S0 golden Golden/Definitions/Tables/Production/BarrenRecipes.All.txt pins the loaded rows.","provenance":"OPEN-LEADS L44 (user decision 2026-10-17: unlock via drops). [P] itemName, nameId, descriptionId: the client's texts 574376-574387 (names) and 574388-574399 (descriptions), alphabetical, which no live item record and no 0.695 table uses. [P] propId and imageSetId: the 0.695 PropDefs.txt (NAME_STRING_ID gives the creature's name, IMAGESET_ID its icon, as 523 of the 526 live prop recipe items show their prop's icon). [P] propItemId: the captured prop items 3156-3170 that place these props. [I] itemId: the server's own ids, OwnIdBase + 701..712 (Inventory.ServerItemIds), in the texts' order.","source":"server-made: the twelve Recipe: Barren items, the prop each teaches and its texts and icon (until rewrite step S6 the All table of BarrenRecipes.cs)"},
+  "envelope": {},
+  "entries": [
+    {"itemId":900701,"itemName":"Recipe: Barren Bowman","propId":2445,"propItemId":3156,"nameId":574376,"descriptionId":574388,"imageSetId":11008},
+    {"itemId":900702,"itemName":"Recipe: Barren Coldmage","propId":2459,"propItemId":3170,"nameId":574377,"descriptionId":574389,"imageSetId":11055},
+    {"itemId":900703,"itemName":"Recipe: Barren Fireshot","propId":2446,"propItemId":3157,"nameId":574378,"descriptionId":574390,"imageSetId":11009},
+    {"itemId":900704,"itemName":"Recipe: Barren Flameblade","propId":2451,"propItemId":3162,"nameId":574379,"descriptionId":574391,"imageSetId":11058},
+    {"itemId":900705,"itemName":"Recipe: Barren Flamemage","propId":2456,"propItemId":3167,"nameId":574380,"descriptionId":574392,"imageSetId":11051},
+    {"itemId":900706,"itemName":"Recipe: Barren Grunt","propId":2450,"propItemId":3161,"nameId":574381,"descriptionId":574393,"imageSetId":11057},
+    {"itemId":900707,"itemName":"Recipe: Barren Icebrute","propId":2452,"propItemId":3163,"nameId":574382,"descriptionId":574394,"imageSetId":11020},
+    {"itemId":900708,"itemName":"Recipe: Barren Lightbringer","propId":2457,"propItemId":3168,"nameId":574383,"descriptionId":574395,"imageSetId":11053},
+    {"itemId":900709,"itemName":"Recipe: Barren Protector","propId":2453,"propItemId":3164,"nameId":574384,"descriptionId":574396,"imageSetId":11064},
+    {"itemId":900710,"itemName":"Recipe: Barren Shadowshot","propId":2447,"propItemId":3158,"nameId":574385,"descriptionId":574397,"imageSetId":11012},
+    {"itemId":900711,"itemName":"Recipe: Barren Stormmancer","propId":2458,"propItemId":3169,"nameId":574386,"descriptionId":574398,"imageSetId":11052},
+    {"itemId":900712,"itemName":"Recipe: Barren Stormshot","propId":2448,"propItemId":3159,"nameId":574387,"descriptionId":574399,"imageSetId":11010}
+  ]
+}

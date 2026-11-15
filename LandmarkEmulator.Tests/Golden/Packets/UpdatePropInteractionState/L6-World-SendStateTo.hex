@@ -1,0 +1,21 @@
+# UpdatePropInteractionState 0xFD behaviour 2, a prop's story state for a player it comes into view of (StoryToolsPropStateGoldenTests).
+## packet 0: UpdatePropInteractionState (opcode bytes FD00), 43 bytes
+00000000  FD 00 01 00 6F FD 00 00 00 00 02 00 00 00 45 06
+00000010  E9 75 0C 00 00 00 FF FF FF FF 00 00 00 00 00 00
+00000020  00 00 00 00 00 00 00 00 00 00 00
+## packet 1: UpdatePropInteractionState (opcode bytes FD00), 43 bytes
+00000000  FD 00 02 00 6F FD 00 00 00 00 02 00 00 00 45 06
+00000010  E9 75 00 00 00 00 FF FF FF FF 00 00 00 00 00 00
+00000020  00 00 00 00 00 00 00 00 00 00 00
+## packet 2: UpdatePropInteractionState (opcode bytes FD00), 43 bytes
+00000000  FD 00 21 00 6F FD 00 00 00 00 02 00 00 00 45 06
+00000010  E9 75 07 00 00 00 FF FF FF FF 00 00 00 00 00 00
+00000020  00 00 00 00 00 00 00 00 00 00 00
+## packet 3: UpdatePropInteractionState (opcode bytes FD00), 43 bytes
+00000000  FD 00 22 00 6F FD 00 00 00 00 02 00 00 00 8B 55
+00000010  7B 68 01 00 00 00 FF FF FF FF 00 00 00 00 00 00
+00000020  00 00 00 00 00 00 00 00 00 00 00
+## packet 4: UpdatePropInteractionState (opcode bytes FD00), 43 bytes
+00000000  FD 00 22 00 6F FD 00 00 00 00 02 00 00 00 81 40
+00000010  03 DE 00 00 00 00 FF FF FF FF 00 00 00 00 00 00
+00000020  00 00 00 00 00 00 00 00 00 00 00

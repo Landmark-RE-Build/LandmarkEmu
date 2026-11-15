@@ -1,0 +1,9 @@
+# Dev command offgridpaste (usage: offgridpaste [yaw degrees] [design guid]): per line '> line: replies, A <packets to the admin> B <packets to the other player> | thrown | other log levels | closed', then replies, the dev commands' log lines and the packets (DevCommandGoldenTests).
+> offgridpaste: replies 0, A 1, B 1 | log D2
+  log I DevAlpha offgridpaste yaw 0 design 0: refused
+  log I DevBravo offgridpaste yaw 0 design 0: refused
+  log I Dev command run for 2 player(s): offgridpaste
+  A F40007050000000100000000
+  B F40007050000000100000000
+> offgridpaste 45 1: replies 0, A 0, B 0 | thrown NullReferenceException x1
+  log E Dev command failed (DevAlpha (golden)): offgridpaste 45 1

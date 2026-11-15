@@ -1,0 +1,30 @@
+# EF Core model of WorldContext entity WorldAreaModel (table world_area): IEntityType.ToDebugString(LongDefault) of the design-time model, MySQL provider, MariaDB 11.4. Tests/Database/ModelTests.cs.
+EntityType: WorldAreaModel
+  Properties: 
+    Id (ulong) Required PK AfterSave:Throw
+      Annotations: 
+        Relational:ColumnName: id
+        Relational:ColumnType: bigint(20) unsigned
+    Data (byte[]) Required
+      Annotations: 
+        Relational:ColumnName: data
+        Relational:ColumnType: blob
+    OwnerId (ulong) Required
+      Annotations: 
+        Relational:ColumnName: ownerId
+        Relational:ColumnType: bigint(20) unsigned
+    PropId (ulong) Required
+      Annotations: 
+        Relational:ColumnName: propId
+        Relational:ColumnType: bigint(20) unsigned
+    ZoneId (uint) Required
+      Annotations: 
+        Relational:ColumnName: zoneId
+        Relational:ColumnType: int(10) unsigned
+  Keys: 
+    Id PK
+      Annotations: 
+        Relational:Name: PRIMARY
+  Annotations: 
+    Relational:Schema: 
+    Relational:TableName: world_area

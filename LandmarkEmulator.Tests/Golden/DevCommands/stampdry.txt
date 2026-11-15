@@ -1,0 +1,5 @@
+# Dev command stampdry (usage: stampdry [n]): per line '> line: replies, A <packets to the admin> B <packets to the other player> | thrown | other log levels | closed', then replies, the dev commands' log lines and the packets (DevCommandGoldenTests).
+> stampdry: replies 0, A 0, B 0 | thrown NullReferenceException x1
+  log E Dev command failed (DevAlpha (golden)): stampdry
+> stampdry 0: replies 0, A 0, B 0 | thrown NullReferenceException x1
+  log E Dev command failed (DevAlpha (golden)): stampdry 0

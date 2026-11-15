@@ -1,18 +1,10 @@
-using LandmarkEmulator.Internal.Social;
-using LandmarkEmulator.Shared.Game;
-using LandmarkEmulator.Shared.Network;
-using NLog;
-using System;
-using System.Collections.Generic;
-using System.Linq;
-
 namespace LandmarkEmulator.SocialServer
 {
     /// <summary>
     /// Groups (parties) shared by every world (TASKS B.9; P4906, 26 Apr 2016: a group member can be removed from
-    /// another world; social-service.md §10). The zone's Game/Groups.cs moved here with
-    /// the same rules and the same client packets (<see cref="GroupPackets"/>, used by both; GroupsBase 0x2B "same" in
-    /// 0.695, coverage-695.md §0x2B):
+    /// another world; social-service.md §10). The zone's Game/Social/Groups.cs moved here with
+    /// the same rules and the same client packets (the packet models of LandmarkEmulator.Protocol Messages/Groups/, used
+    /// by both; GroupsBase 0x2B "same" in 0.695, coverage-695.md §0x2B):
     /// <list type="bullet">
     /// <item>Invite (1, "/invite Name" or the right-click menu's guid): the named player online on <b>any</b> world;
     /// refused (Invite result line to the inviter) when not found (9), already grouped (14), the inviter's group is full
@@ -29,13 +21,13 @@ namespace LandmarkEmulator.SocialServer
     /// What needs the game or positions stays in the zones. Each zone writes the party-frame record of the members it
     /// hosts (GroupMemberRow: health, energy, landscape, position) and the service passes it on as bytes: as is to
     /// members on the same world, with the world field cleared and the position zeroed to members on another world
-    /// (<see cref="GroupPackets.HideLocation"/>: the client then shows them not "IsInZone"), so positions never leave
+    /// (<see cref="HideLocation"/>: the client then shows them not "IsInZone"), so positions never leave
     /// their world. Content offers (the Chaos Cavern group trip, InviteToGroupContent 0x24 / AcceptTeleport 0x26), group
     /// loot and gathering shares stay zone-side for the members on the same world (GroupStateForZone tells the zone who
     /// is in the group).
     /// <para>
     /// Logging out or changing world (ours, follows the presence grace, §5.5): a member who leaves their world stays in
-    /// the group for the grace (30 s); the others see them "linkdead" (<see cref="GroupPackets.MarkLinkdead"/>), and when
+    /// the group for the grace (30 s); the others see them "linkdead" (<see cref="MarkLinkdead"/>), and when
     /// they enter a world within the grace they get their group again (AddGroup) — a group survives a world change.
     /// When the grace runs out they leave it (reason 3), as a logout did before.
     /// </para>
@@ -99,27 +91,33 @@ namespace LandmarkEmulator.SocialServer
             byte[] body = request.Body ?? Array.Empty<byte>();
             switch (request.Sub)
             {
-                case GroupPackets.InviteSub:
-                    Invite(player, body);
+                case GroupsSub.Invite:
+                    // GroupInviteRequest, read as the world reads it (a body that does not read is dropped).
+                    if (ZoneMessage.TryRead(body, out GroupInviteRequest invite))
+                        Invite(player, invite.Invitee.Guid, invite.Invitee.Name.First.Trim());
+                    else
+                        log.Debug($"Unreadable group invite from {player}: {BitConverter.ToString(body)}");
                     break;
-                case GroupPackets.JoinSub:
-                    // Join {u32 1, u32 0, u32 response (1 accept, 2 decline), u32, the invite as received} (writer FUN_142d3d9c0).
-                    Answer(player, body.Length >= 12 && BitConverter.ToUInt32(body, 8) == 1);
+                case GroupsSub.Join:
+                    // GroupJoinRequest {u32 1, u32 0, u32 response (1 accept, 2 decline), u32, the invite as received}
+                    // (writer FUN_142d3d9c0); a body too short for the response reads as a decline.
+                    Answer(player, ZoneMessage.TryRead(body, out GroupJoinRequest join) && join.Response == 1);
                     break;
-                case GroupPackets.LeaveSub:
-                    Remove(player.Guid, GroupPackets.LeftReason, 0);
+                case GroupsSub.Leave:
+                    Remove(player.Guid, GroupRemoveMember.Left, 0);
                     break;
-                case GroupPackets.KickSub:
-                    // Kick {u32, u32, u64 kicker, u64 kicked, u8}.
-                    if (body.Length >= 24)
-                        Kick(player, BitConverter.ToUInt64(body, 16));
+                case GroupsSub.Kick:
+                    // GroupKick, read as the world reads it (lenient: a body without the kicked member kicks nobody).
+                    if (ZoneMessage.TryRead(body, out GroupKick kick) && !kick.Truncated)
+                        Kick(player, kick.Kicked);
                     break;
-                case GroupPackets.SetOwnerSub:
-                    // SetGroupOwner {u32 state, u32 reason, u64 new leader, u32}.
-                    if (body.Length >= 16)
-                        SetOwner(player, BitConverter.ToUInt64(body, 8));
+                case GroupsSub.SetGroupOwner:
+                    // GroupSetGroupOwnerRequest, read as the world reads it (lenient: a body without the new leader
+                    // changes nothing).
+                    if (ZoneMessage.TryRead(body, out GroupSetGroupOwnerRequest owner) && !owner.Truncated)
+                        SetOwner(player, owner.NewLeader);
                     break;
-                case GroupPackets.DisbandSub:
+                case GroupsSub.Disband:
                     Disband(player);
                     break;
                 default:
@@ -131,36 +129,17 @@ namespace LandmarkEmulator.SocialServer
         // ---- Invitations --------------------------------------------------------------------------------------------
 
         /// <summary>
-        /// Invite {u32, u32, u32, u64, u32, inviter player block, invitee player block, …}: "/invite Name" names the
-        /// player, the right-click menu (Groups.GroupInviteByGuid) gives only the guid.
+        /// Invite (<see cref="GroupInviteRequest"/>): "/invite Name" names the player (<paramref name="name"/>, trimmed),
+        /// the right-click menu (Groups.GroupInviteByGuid) gives only the guid.
         /// </summary>
-        private void Invite(OnlineCharacter inviter, byte[] body)
+        private void Invite(OnlineCharacter inviter, ulong targetGuid, string name)
         {
-            string name;
-            ulong targetGuid;
-            try
-            {
-                var reader = new GamePacketReader(body);
-                reader.ReadUInt();
-                reader.ReadUInt();
-                reader.ReadUInt();
-                reader.ReadULong();
-                reader.ReadUInt();
-                ReadPlayer(reader, out _);
-                name = ReadPlayer(reader, out targetGuid).Trim();
-            }
-            catch (Exception)
-            {
-                log.Debug($"Unreadable group invite from {inviter}: {BitConverter.ToString(body)}");
-                return;
-            }
-
             OnlineCharacter target = name.Length > 0
                 ? hub.Presence.Everyone().FirstOrDefault(c => string.Equals(c.Name, name, StringComparison.OrdinalIgnoreCase))
                 : hub.Presence.Find(targetGuid) is { Connected: true } byGuid ? byGuid : null;
             if (target == null)
             {
-                InviteResult(inviter, GroupPackets.InviteBadInvitee, targetGuid, name);
+                InviteResult(inviter, GroupInvite.BadInvitee, targetGuid, name);
                 return;
             }
             if (target.Guid == inviter.Guid)
@@ -174,11 +153,11 @@ namespace LandmarkEmulator.SocialServer
             DateTime now = DateTime.UtcNow;
             uint refusal = uint.MaxValue;
             if (groupOf.ContainsKey(target.Guid))
-                refusal = GroupPackets.InviteAlreadyInGroup;
+                refusal = GroupInvite.AlreadyInGroup;
             else if (groupOf.TryGetValue(inviter.Guid, out Group own) && own.Members.Count >= MaxMembers)
-                refusal = GroupPackets.InviteGroupFull;
+                refusal = GroupInvite.GroupFull;
             else if (invites.TryGetValue(target.Guid, out var pending) && now - pending.At <= InviteLifetime)
-                refusal = GroupPackets.InviteAlreadyInvited;
+                refusal = GroupInvite.AlreadyInvited;
             else
                 invites[target.Guid] = (inviter.Guid, now);
             if (refusal != uint.MaxValue)
@@ -187,8 +166,8 @@ namespace LandmarkEmulator.SocialServer
                 log.Info($"{inviter} could not invite {target}: invite result {refusal}.");
                 return;
             }
-            hub.SendTo(target, Packet(GroupPackets.Invitation(inviter.Guid, inviter.Name, target.Guid, target.Name)));
-            InviteResult(inviter, GroupPackets.InviteSuccess, target.Guid, target.Name);
+            hub.SendTo(target, GroupInvite.Invitation(inviter.Guid, inviter.Name, target.Guid, target.Name));
+            InviteResult(inviter, GroupInvite.Success, target.Guid, target.Name);
             log.Info($"{inviter} (world {inviter.WorldId}) invited {target} (world {target.WorldId}) to a group.");
         }
 
@@ -199,14 +178,14 @@ namespace LandmarkEmulator.SocialServer
             if (!valid)
             {
                 if (accept)
-                    JoinResult(player, GroupPackets.JoinBadInvitation, invite.Inviter);
+                    JoinResult(player, GroupJoin.BadInvitation, invite.Inviter);
                 return;
             }
             OnlineCharacter inviter = hub.Presence.Find(invite.Inviter);
             if (!accept)
             {
                 if (inviter is { Connected: true })
-                    InviteResult(inviter, GroupPackets.InviteDeclined, player.Guid, player.Name);
+                    InviteResult(inviter, GroupInvite.Declined, player.Guid, player.Name);
                 log.Info($"{player} declined {NameOf(invite.Inviter)}'s group invitation.");
                 return;
             }
@@ -222,7 +201,7 @@ namespace LandmarkEmulator.SocialServer
             }
             if (group.Members.Count >= MaxMembers)
             {
-                JoinResult(player, GroupPackets.JoinGroupFull, inviter.Guid);
+                JoinResult(player, GroupJoin.GroupFull, inviter.Guid);
                 return;
             }
             List<ulong> existing = group.Members.ToList();
@@ -236,8 +215,8 @@ namespace LandmarkEmulator.SocialServer
                 if (existing.Count == 1)
                     SendGroup(member, group);
                 else if (RecordFor(player.Guid, member.WorldId) is byte[] record)
-                    hub.SendTo(member, Packet(GroupPackets.AddMember(group.Id, record)));
-            JoinResult(player, GroupPackets.JoinSuccess, inviter.Guid);
+                    hub.SendTo(member, new GroupAddMember { GroupId = group.Id, Member = GroupMember.Relay(record) });
+            JoinResult(player, GroupJoin.Success, inviter.Guid);
             PushState(group, joined: existing.Count == 1 ? new[] { player.Guid, existing[0] } : new[] { player.Guid });
             log.Info($"{player} joined group {group.Id} ({group.Members.Count} members, worlds "
                 + $"{string.Join("/", Connected(group.Members).Select(m => m.WorldId).Distinct())}).");
@@ -252,11 +231,9 @@ namespace LandmarkEmulator.SocialServer
                 invites.Remove(invitee);
                 string inviterName = NameOf(invite.Inviter), inviteeName = NameOf(invitee);
                 if (hub.Presence.Find(invite.Inviter) is { Connected: true } inviter)
-                    hub.SendTo(inviter, Packet(GroupPackets.InviteRecord(GroupPackets.RemoveInvitationSub, 0, GroupPackets.RemoveExpiredTo,
-                        invite.Inviter, inviterName, invitee, inviteeName)));
+                    hub.SendTo(inviter, GroupRemoveInvitation.Of(GroupRemoveInvitation.ExpiredTo, invite.Inviter, inviterName, invitee, inviteeName));
                 if (hub.Presence.Find(invitee) is { Connected: true } invited)
-                    hub.SendTo(invited, Packet(GroupPackets.InviteRecord(GroupPackets.RemoveInvitationSub, 0, GroupPackets.RemoveExpiredFrom,
-                        invite.Inviter, inviterName, invitee, inviteeName)));
+                    hub.SendTo(invited, GroupRemoveInvitation.Of(GroupRemoveInvitation.ExpiredFrom, invite.Inviter, inviterName, invitee, inviteeName));
                 log.Info($"{inviterName}'s group invitation to {inviteeName} expired.");
             }
         }
@@ -288,16 +265,16 @@ namespace LandmarkEmulator.SocialServer
                     groupSentOn.Remove(member);
                 }
             }
-            byte[] removed = Packet(GroupPackets.RemoveMember(character, reason, by));
+            byte[] removed = ZoneWire.Encode(GroupRemoveMember.Of(character, reason, by));
             if (hub.Presence.Find(character) is { Connected: true } self)
             {
                 hub.SendTo(self, removed);
                 PushState(self, null, 0);
             }
             List<OnlineCharacter> others = Connected(rest);
-            hub.SendTo(others, rest.Count <= 1 ? Packet(GroupPackets.RemoveGroup(group.Id, GroupPackets.TooSmallReason)) : removed);
+            hub.SendTo(others, rest.Count <= 1 ? ZoneWire.Encode(GroupRemoveGroup.Of(group.Id, GroupRemoveGroup.TooSmall)) : removed);
             if (rest.Count > 1 && wasLeader)
-                hub.SendTo(others, Packet(GroupPackets.SetOwner(group.Leader)));
+                hub.SendTo(others, ZoneWire.Encode(GroupSetGroupOwner.Applied(group.Leader)));
             foreach (OnlineCharacter member in others)
                 PushState(member, rest.Count <= 1 ? null : group, 0);
             log.Info($"{NameOf(character)} left group {group.Id} (reason {reason}).");
@@ -309,7 +286,7 @@ namespace LandmarkEmulator.SocialServer
             if (!groupOf.TryGetValue(leader.Guid, out Group group) || group.Leader != leader.Guid
                 || kicked == leader.Guid || !group.Members.Contains(kicked))
                 return;
-            Remove(kicked, GroupPackets.KickedReason, leader.Guid);
+            Remove(kicked, GroupRemoveMember.Kicked, leader.Guid);
         }
 
         /// <summary>SetGroupOwner: leader only; every member gets state 2 "applied" (the crown moves).</summary>
@@ -318,7 +295,7 @@ namespace LandmarkEmulator.SocialServer
             if (!groupOf.TryGetValue(leader.Guid, out Group group) || group.Leader != leader.Guid || !group.Members.Contains(newLeader))
                 return;
             group.Leader = newLeader;
-            hub.SendTo(Connected(group.Members), Packet(GroupPackets.SetOwner(newLeader)));
+            hub.SendTo(Connected(group.Members), ZoneWire.Encode(GroupSetGroupOwner.Applied(newLeader)));
             PushState(group);
             log.Info($"{leader} made {NameOf(newLeader)} leader of group {group.Id}.");
         }
@@ -335,7 +312,7 @@ namespace LandmarkEmulator.SocialServer
                 groupSentOn.Remove(member);
             }
             List<OnlineCharacter> members = Connected(group.Members);
-            hub.SendTo(members, Packet(GroupPackets.RemoveGroup(group.Id, GroupPackets.DisbandedReason)));
+            hub.SendTo(members, ZoneWire.Encode(GroupRemoveGroup.Of(group.Id, GroupRemoveGroup.Disbanded)));
             foreach (OnlineCharacter member in members)
                 PushState(member, null, 0);
             log.Info($"{leader} disbanded group {group.Id}.");
@@ -379,9 +356,9 @@ namespace LandmarkEmulator.SocialServer
             foreach (OnlineCharacter to in Connected(group.Members))
                 (visibleOn != 0 && to.WorldId == visibleOn ? same : elsewhere).Add(to);
             if (same.Count > 0)
-                hub.SendTo(same, Packet(GroupPackets.UpdateMember(row.Record)));
+                hub.SendTo(same, ZoneWire.Encode(new GroupUpdateMember { Member = GroupMember.Relay(row.Record) }));
             if (elsewhere.Count > 0 && hiddenChanged)
-                hub.SendTo(elsewhere, Packet(GroupPackets.UpdateMember(hidden)));
+                hub.SendTo(elsewhere, ZoneWire.Encode(new GroupUpdateMember { Member = GroupMember.Relay(hidden) }));
         }
 
         /// <summary>
@@ -392,7 +369,47 @@ namespace LandmarkEmulator.SocialServer
             => !row.Linkdead && hub.Presence.Find(character) is { Connected: true } member && member.WorldId == row.WorldId ? row.WorldId : 0;
 
         private static byte[] Hidden(Row row)
-            => GroupPackets.HideLocation(row.Linkdead ? GroupPackets.MarkLinkdead(row.Record, row.LocationOffset) : row.Record, row.LocationOffset);
+            => HideLocation(row.Linkdead ? MarkLinkdead(row.Record, row.LocationOffset) : row.Record, row.LocationOffset);
+
+        /// <summary>
+        /// Where the location block starts inside a member record (GroupMember) is given by the zone that wrote it
+        /// (GroupMemberRow.LocationOffset, from GroupMember.ToBytes). From there: u32 world (+0x100 in the client's member;
+        /// "IsInZone" needs the same world and instance as the viewer's own record, FUN_142d560a0), u32 zone (+0x104, its
+        /// name is the row's ZoneName, FUN_142d56350), u32 instance (+0x108), u32 (+0x10c, read as a world id for
+        /// "WorldNameId"), f32 × 3 position (+0x110, "Distance" / "InGroupBonusRange"). The u64 link id (+0xf8, non-zero =
+        /// "IsLinkdead") is the 8 bytes just before it.
+        /// </summary>
+        public const int LocationWorldOffset = 0, LocationPositionOffset = 16, LocationLength = 28, LinkIdBeforeLocation = 8;
+
+        /// <summary>
+        /// A copy of a member record for a viewer on <b>another world</b> (ours): world 0 (the zone always writes 1, so the
+        /// viewer's own record never matches and the client shows the member as not "IsInZone", with no "Distance" and
+        /// outside the bonus range, FUN_142d560a0) and the position zeroed, so positions only ever reach players on the
+        /// same world. The landscape (ZoneName) stays. The record is returned unchanged when
+        /// <paramref name="locationOffset"/> doesn't fit it.
+        /// </summary>
+        public static byte[] HideLocation(byte[] record, int locationOffset)
+        {
+            byte[] copy = (byte[])record.Clone();
+            if (locationOffset < 0 || locationOffset + LocationLength > copy.Length)
+                return copy;
+            System.Buffers.Binary.BinaryPrimitives.WriteUInt32LittleEndian(copy.AsSpan(locationOffset + LocationWorldOffset), 0u);
+            copy.AsSpan(locationOffset + LocationPositionOffset, 12).Clear();
+            return copy;
+        }
+
+        /// <summary>
+        /// A copy of a member record with a non-zero link id (ours): the party frame shows the member as "IsLinkdead"
+        /// (FUN_142d56350) while they are between worlds or logging out (the leave grace).
+        /// </summary>
+        public static byte[] MarkLinkdead(byte[] record, int locationOffset)
+        {
+            byte[] copy = (byte[])record.Clone();
+            if (locationOffset < LinkIdBeforeLocation || locationOffset > copy.Length)
+                return copy;
+            System.Buffers.Binary.BinaryPrimitives.WriteUInt64LittleEndian(copy.AsSpan(locationOffset - LinkIdBeforeLocation), 1ul);
+            return copy;
+        }
 
         /// <summary>A member's record as a viewer on <paramref name="viewerWorld"/> gets it; null when no zone sent one yet.</summary>
         private byte[] RecordFor(ulong character, uint viewerWorld)
@@ -406,13 +423,13 @@ namespace LandmarkEmulator.SocialServer
         /// <summary>AddGroup (the whole group, records as this viewer may see them); remembers the connection it went to.</summary>
         private void SendGroup(OnlineCharacter to, Group group)
         {
-            var members = new List<(ulong, byte[])>();
+            var members = new List<GroupMemberEntry>();
             foreach (ulong member in group.Members)
                 if (RecordFor(member, to.WorldId) is byte[] record)
-                    members.Add((member, record));
+                    members.Add(new GroupMemberEntry { Guid = member, Member = GroupMember.Relay(record) });
                 else
                     log.Warn($"Group {group.Id}: no party-frame record for {NameOf(member)} yet; left out of {to}'s AddGroup.");
-            hub.SendTo(to, Packet(GroupPackets.AddGroup(group.Id, group.Leader, members)));
+            hub.SendTo(to, new GroupAddGroup { GroupId = group.Id, Leader = group.Leader, Members = members });
             groupSentOn[to.Guid] = to.ConnectionId;
         }
 
@@ -451,7 +468,7 @@ namespace LandmarkEmulator.SocialServer
         /// <summary>The grace ran out: the character leaves its group (reason 3, as a logout did) and its row is forgotten.</summary>
         public void WentOffline(ulong character)
         {
-            Remove(character, GroupPackets.LeftReason, 0);
+            Remove(character, GroupRemoveMember.Left, 0);
             rows.Remove(character);
             groupSentOn.Remove(character);
         }
@@ -491,29 +508,14 @@ namespace LandmarkEmulator.SocialServer
 
         private void InviteResult(OnlineCharacter inviter, uint code, ulong inviteeGuid, string inviteeName)
         {
-            hub.SendTo(inviter, Packet(GroupPackets.InviteResult(code, inviter.Guid, inviter.Name, inviteeGuid, inviteeName)));
+            hub.SendTo(inviter, GroupInvite.Result(code, inviter.Guid, inviter.Name, inviteeGuid, inviteeName));
             log.Debug($"{inviter}: invite result {code} for {inviteeName}.");
         }
 
         private void JoinResult(OnlineCharacter joiner, uint code, ulong inviter)
         {
-            hub.SendTo(joiner, Packet(GroupPackets.JoinResult(code, inviter, NameOf(inviter), joiner.Guid, joiner.Name)));
+            hub.SendTo(joiner, GroupJoin.Result(code, inviter, NameOf(inviter), joiner.Guid, joiner.Name));
             log.Debug($"{joiner}: join result {code}.");
-        }
-
-        private static byte[] Packet(byte[] body) => GroupPackets.WithOpcode(body);
-
-        /// <summary>Reads a player block and returns the first name.</summary>
-        private static string ReadPlayer(GamePacketReader reader, out ulong guid)
-        {
-            guid = reader.ReadULong();
-            reader.ReadUInt();
-            reader.ReadUInt();
-            reader.ReadUInt();
-            string first = reader.ReadString();
-            reader.ReadString();
-            reader.ReadByte();
-            return first ?? "";
         }
     }
 }

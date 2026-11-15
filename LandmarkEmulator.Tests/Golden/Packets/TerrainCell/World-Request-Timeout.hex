@@ -1,0 +1,4 @@
+# What the sender is sent for a TerrainCell 0xEC request, case Timeout (TerrainCellGoldenTests).
+## packet 0: TerrainCellUpToDateCells (opcode bytes EC000400), 18 bytes
+00000000  EC 00 04 00 00 00 01 00 00 00 B8 0B 00 E8 83 BB
+00000010  00 20

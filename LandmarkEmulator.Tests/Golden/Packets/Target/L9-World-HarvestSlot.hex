@@ -1,0 +1,2 @@
+# TargetBase SetTarget {u16 6, u64 target, u32 slot, bool ok} as the gathering nodes write it (Gathering.Health.cs; TargetGoldenTests).
+00000000  06 00 02 02 90 7D 00 00 00 00 09 00 00 00 01

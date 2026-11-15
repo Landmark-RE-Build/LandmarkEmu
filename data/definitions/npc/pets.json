@@ -1,0 +1,16 @@
+{
+  "$schema": "../../schemas/pets.schema.json",
+  "kind": "pets",
+  "schemaVersion": 1,
+  "meta": {"notes":"One entry per pet figurine: item (the server item id, ServerItemIds.ShadowWolfFigurine ... LopEarBunnyFigurine = 900101-900107), name (the server's log name), figurineName / figurineDescription / petName (client text ids, new in 0.695: 577507-577540), icon (ImageSets id, Pets_*), model (Models.txt row). Models: 1732 Char_Wolf_SpiritWolf_Entities_WolfPup_00_Chest.adr, 1733 Char_Deer_Deer_Entities_Fawn_00_Chest.adr, 1729 Char_FlightlessBird_Cockatrice_Body_00.adr, 1730 Char_Bunny_Bunny_00_bunny.adr, 1731 Char_Klicnik_Klicnik_000.adr, 1734 Char_Bunny_Bunny_00_Jackalope.adr, 1735 Char_Bunny_Bunny_00_Lopear.adr. The order is the table's. The S0 golden Golden/Definitions/Tables/Npc/Pets.Kinds.txt pins the loaded rows.","provenance":"[P] the pet spec's table, all client data: names and descriptions from the 0.695 client's text table (577507-577540), icons from its ImageSets (Pets_*), models from its Models.txt; models 1729-1731 / 1734-1735 are a new row kind (RACE_ID 12 Monster, IS_VALID_FOR_PC 1, PATH_BLOCK_RADIUS 0), 1732 / 1733 small copies of the Spirit Wolf / Deer creature rigs.","source":"the 0.695 client's tables (until rewrite step S6 the Kinds table of Game/Npc/Pets.cs)"},
+  "envelope": {},
+  "entries": [
+    {"item":900101,"name":"Shadow Wolf Pup","figurineName":577507,"figurineDescription":577508,"petName":577510,"icon":21740,"model":1732},
+    {"item":900102,"name":"Young Stag","figurineName":577512,"figurineDescription":577513,"petName":577514,"icon":21739,"model":1733},
+    {"item":900103,"name":"Baby Cockatrice","figurineName":577515,"figurineDescription":577516,"petName":577517,"icon":21738,"model":1729},
+    {"item":900104,"name":"Bunny","figurineName":577518,"figurineDescription":577519,"petName":577520,"icon":21735,"model":1730},
+    {"item":900105,"name":"Beetle","figurineName":577521,"figurineDescription":577522,"petName":577523,"icon":21734,"model":1731},
+    {"item":900106,"name":"Jackalope","figurineName":577532,"figurineDescription":577533,"petName":577534,"icon":21736,"model":1734},
+    {"item":900107,"name":"Lop Ear Bunny","figurineName":577538,"figurineDescription":577539,"petName":577540,"icon":21737,"model":1735}
+  ]
+}

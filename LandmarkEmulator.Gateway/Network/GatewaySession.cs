@@ -1,15 +1,13 @@
 ﻿using LandmarkEmulator.Database.Auth.Model;
 using LandmarkEmulator.Database.Character.Model;
-using LandmarkEmulator.Gateway.Network.Message;
 using LandmarkEmulator.Gateway.Network.Message.Model;
 using LandmarkEmulator.Gateway.Network.Packets;
+using LandmarkEmulator.Protocol.Zone;
+using CommandCommandList = LandmarkEmulator.Protocol.Zone.Messages.CommandCommandList;
+using ShowSystemMessage = LandmarkEmulator.Protocol.Zone.Messages.ShowSystemMessage;
 using LandmarkEmulator.Shared.Database;
 using LandmarkEmulator.Shared.Game.Events;
-using LandmarkEmulator.Shared.Network;
-using LandmarkEmulator.Shared.Network.Message;
-using System;
 using System.Collections.Concurrent;
-using System.Collections.Generic;
 using System.Linq;
 using System.Net;
 
@@ -101,32 +99,20 @@ namespace LandmarkEmulator.Gateway.Network
             if (reader.BytesRemaining > 0)
                 log.Warn($"Failed to read entire contents of Gateway packet {packet.Opcode} ({reader.BytesRemaining} bytes remaining)");
 
-            try
-            {
-                handlerInfo.Invoke(this, message);
-            }
-            catch (InvalidPacketValueException exception)
-            {
-                log.Error(exception);
+            if (!MessageHandlers.Run(log, () => handlerInfo.Invoke(this, message)))
                 OnDisconnect();
-            }
-            catch (Exception exception)
-            {
-                log.Error(exception);
-            }
         }
 
         private void SendPacket(GatewayPacket packet)
         {
-            List<byte> data = new();
-            var writer = new GamePacketWriter(data);
+            var writer = new GamePacketWriter();
 
             writer.Write((byte)((int)packet.Opcode | (int)packet.Channel << 5));
             writer.WriteBytes(packet.Data);
 
             log.Trace($"Sending packet {packet.Opcode}(0x{packet.Opcode:X}) : {BitConverter.ToString(packet.Data)}");
 
-            PackAndSend(data.ToArray());
+            PackAndSend(writer.ToArray());
         }
 
         protected void EnqueueGatewayMessage(IWritable message, Channel channel = Channel.Zone)
@@ -151,20 +137,11 @@ namespace LandmarkEmulator.Gateway.Network
 
         /// <summary>
         /// After the login the gateway tells the client its commands: a CommandListPacket (Command 0x1E / 0x44: u32 n ×
-        /// string name, u32 source) with source 3 (the gateway), tunnelled on channel 0; typing one sends opcode 9.
+        /// string name, u32 source; the model <see cref="CommandCommandList"/>) with source 3 (the gateway), tunnelled on
+        /// channel 0; typing one sends opcode 9.
         /// </summary>
         protected void SendGatewayCommandList()
-        {
-            var output = new List<byte>();
-            var w = new GamePacketWriter(output);
-            w.WriteUShort(0x1E);
-            w.WriteUShort(0x44);
-            w.Write((uint)GatewayCommands.Length);
-            foreach (string name in GatewayCommands)
-                w.Write(name);
-            w.Write(3u);
-            PackTunnelPacket(output.ToArray());
-        }
+            => PackTunnelPacket(ZoneWire.Encode(new CommandCommandList { Names = new List<string>(GatewayCommands), Scope = 3 }));
 
         /// <summary>
         /// Opcode 9: a slash command for the gateway itself — the client's ClientCommandPacket with its zone header
@@ -253,22 +230,12 @@ namespace LandmarkEmulator.Gateway.Network
             }
         }
 
-        /// <summary>A system chat line through the tunnel: ShowSystemMessage (0x69) with client text 558682 "[*message*]".</summary>
+        /// <summary>
+        /// A system chat line through the tunnel: ShowSystemMessage (0x69) with client text 558682 "[*message*]" (the model
+        /// <see cref="ShowSystemMessage"/>, the same bytes the gateway wrote by hand before rewrite step W3.8).
+        /// </summary>
         private void SystemLine(string message)
-        {
-            var output = new List<byte>();
-            var w = new GamePacketWriter(output);
-            w.WriteUShort(0x69);
-            w.Write(558682u);
-            w.Write("");
-            w.Write(1u);
-            w.Write("message");
-            w.Write(message);
-            w.Write(0u);
-            w.Write(0u);
-            w.Write(0u);
-            PackTunnelPacket(output.ToArray());
-        }
+            => PackTunnelPacket(ZoneWire.Encode(ShowSystemMessage.Of(558682, "", ("message", message))));
 
         [GatewayMessageHandler(GatewayMessageOpcode.LoginRequest, ProtocolVersion.ExternalGatewayApi_3)]
         public void HandleLoginRequest(LoginRequest request)

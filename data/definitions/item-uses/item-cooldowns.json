@@ -1,0 +1,12 @@
+{
+  "$schema": "../../schemas/item-cooldowns.schema.json",
+  "kind": "item-cooldowns",
+  "schemaVersion": 1,
+  "meta": {"notes":"An item ability with a cooldown in seconds, sent in its caster info so the client greys the hotbar slot and counts it down itself (Consumables.CooldownOf; the firework consumables' shared launch cooldown stays in Fireworks). The order carries no meaning. The S0 golden Golden/Definitions/Tables/Items/Consumables.cooldowns.txt pins the loaded rows.","provenance":"[P] where the cooldown goes: the caster info record (the comment at Consumables.CooldownOf). [I] the seconds of the three healing potions (10 / 25 / 45 s).","source":"server rule: the healing potions' cooldowns (until rewrite step S6 the cooldowns table of Consumables.cs)"},
+  "envelope": {},
+  "entries": [
+    {"abilityId":443,"seconds":10,"note":"healing potion"},
+    {"abilityId":444,"seconds":25,"note":"healing potion"},
+    {"abilityId":445,"seconds":45,"note":"healing potion"}
+  ]
+}

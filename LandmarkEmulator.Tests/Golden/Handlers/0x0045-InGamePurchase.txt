@@ -1,0 +1,45 @@
+# Zone handler and message table of the world server, one file per family: key (family, sub, direction) | legacy opcode | handler or message | attribute | declaring member (HandlerTableGoldenTests).
+InGamePurchase 0x45 | - | handler ZoneSubFallback() | LandmarkEmulator.WorldServer.Network.Handlers.InGamePurchaseHandler.Other(WorldSession, SubMessage)
+InGamePurchase 0x45 | - | message ZoneFamily(Family=InGamePurchase) | InGamePurchaseHandler
+InGamePurchase 0x45 sub 0x5 ToClient | - | message ZoneMessage(Direction=ToClient, Family=InGamePurchase, Sub=5) | InGamePurchaseStoreBundles : IReadable, IWritable
+InGamePurchase 0x45 sub 0xB ToServer | - | handler ZoneMessageHandler() | LandmarkEmulator.WorldServer.Network.Handlers.InGamePurchaseHandler.WalletInfo(WorldSession, InGamePurchaseWalletInfoRequest)
+InGamePurchase 0x45 sub 0xB ToServer | - | message ZoneMessage(Direction=ToServer, Family=InGamePurchase, Sub=11) | InGamePurchaseWalletInfoRequest : IReadable, IWritable
+InGamePurchase 0x45 sub 0xC ToClient | - | message ZoneMessage(Direction=ToClient, Family=InGamePurchase, Sub=12) | InGamePurchaseWalletInfoResponse : IReadable, IWritable
+InGamePurchase 0x45 sub 0xD ToServer | - | handler ZoneMessageHandler() | LandmarkEmulator.WorldServer.Network.Handlers.InGamePurchaseHandler.ServerStatus(WorldSession, InGamePurchaseServerStatusRequest)
+InGamePurchase 0x45 sub 0xD ToServer | - | message ZoneMessage(Direction=ToServer, Family=InGamePurchase, Sub=13) | InGamePurchaseServerStatusRequest : IReadable, IWritable
+InGamePurchase 0x45 sub 0xE ToClient | - | message ZoneMessage(Direction=ToClient, Family=InGamePurchase, Sub=14) | InGamePurchaseServerStatusResponse : IReadable, IWritable
+InGamePurchase 0x45 sub 0x1A ToServer | - | handler ZoneMessageHandler() | LandmarkEmulator.WorldServer.Network.Handlers.InGamePurchaseHandler.AccountInfo(WorldSession, InGamePurchaseAccountInfoRequest)
+InGamePurchase 0x45 sub 0x1A ToServer | - | message ZoneMessage(Direction=ToServer, Family=InGamePurchase, Sub=26) | InGamePurchaseAccountInfoRequest : IReadable, IWritable
+InGamePurchase 0x45 sub 0x1B ToClient | - | message ZoneMessage(Direction=ToClient, Family=InGamePurchase, Sub=27) | InGamePurchaseAccountInfoResponse : IReadable, IWritable
+InGamePurchase 0x45 sub 0x2E ToClient | - | message ZoneMessage(Direction=ToClient, Family=InGamePurchase, Sub=46) | InGamePurchaseCommerceConfiguration : IReadable, IWritable
+InGamePurchase 0x45 sub 0x2F ToServer | - | handler ZoneMessageHandler() | LandmarkEmulator.WorldServer.Network.Handlers.InGamePurchaseHandler.ProductCreate(WorldSession, InGamePurchaseProductCreate)
+InGamePurchase 0x45 sub 0x2F ToServer | - | message ZoneMessage(Direction=ToServer, Family=InGamePurchase, Sub=47) | InGamePurchaseProductCreate : IReadable, IWritable
+InGamePurchase 0x45 sub 0x30 ToServer | - | handler ZoneMessageHandler() | LandmarkEmulator.WorldServer.Network.Handlers.InGamePurchaseHandler.TemplateProductCreate(WorldSession, InGamePurchaseTemplateProductCreate)
+InGamePurchase 0x45 sub 0x30 ToServer | - | message ZoneMessage(Direction=ToServer, Family=InGamePurchase, Sub=48) | InGamePurchaseTemplateProductCreate : IReadable, IWritable
+InGamePurchase 0x45 sub 0x31 ToClient | - | message ZoneMessage(Direction=ToClient, Family=InGamePurchase, Sub=49) | InGamePurchaseProductCreateResponse : IReadable, IWritable
+InGamePurchase 0x45 sub 0x32 ToServer | - | handler ZoneMessageHandler() | LandmarkEmulator.WorldServer.Network.Handlers.InGamePurchaseHandler.ProductRemove(WorldSession, InGamePurchaseProductRemove)
+InGamePurchase 0x45 sub 0x32 ToServer | - | message ZoneMessage(Direction=ToServer, Family=InGamePurchase, Sub=50) | InGamePurchaseProductRemove : IReadable, IWritable
+InGamePurchase 0x45 sub 0x34 ToServer | - | handler ZoneMessageHandler() | LandmarkEmulator.WorldServer.Network.Handlers.InGamePurchaseHandler.ProductUpdate(WorldSession, InGamePurchaseProductUpdate)
+InGamePurchase 0x45 sub 0x34 ToServer | - | message ZoneMessage(Direction=ToServer, Family=InGamePurchase, Sub=52) | InGamePurchaseProductUpdate : IReadable, IWritable
+InGamePurchase 0x45 sub 0x35 ToServer | - | handler ZoneMessageHandler() | LandmarkEmulator.WorldServer.Network.Handlers.InGamePurchaseHandler.FollowCreator(WorldSession, InGamePurchaseFollowCreator)
+InGamePurchase 0x45 sub 0x35 ToServer | - | message ZoneMessage(Direction=ToServer, Family=InGamePurchase, Sub=53) | InGamePurchaseFollowCreator : IReadable, IWritable
+InGamePurchase 0x45 sub 0x36 ToServer | - | handler ZoneMessageHandler() | LandmarkEmulator.WorldServer.Network.Handlers.InGamePurchaseHandler.UnFollowCreator(WorldSession, InGamePurchaseUnFollowCreator)
+InGamePurchase 0x45 sub 0x36 ToServer | - | message ZoneMessage(Direction=ToServer, Family=InGamePurchase, Sub=54) | InGamePurchaseUnFollowCreator : IReadable, IWritable
+InGamePurchase 0x45 sub 0x37 ToServer | - | handler ZoneMessageHandler() | LandmarkEmulator.WorldServer.Network.Handlers.InGamePurchaseHandler.RequestAccountStore(WorldSession, InGamePurchaseRequestAccountStore)
+InGamePurchase 0x45 sub 0x37 ToServer | - | message ZoneMessage(Direction=ToServer, Family=InGamePurchase, Sub=55) | InGamePurchaseRequestAccountStore : IReadable, IWritable
+InGamePurchase 0x45 sub 0x39 ToClient | - | message ZoneMessage(Direction=ToClient, Family=InGamePurchase, Sub=57) | InGamePurchaseAccountStore : IReadable, IWritable
+InGamePurchase 0x45 sub 0x3A ToClient | - | message ZoneMessage(Direction=ToClient, Family=InGamePurchase, Sub=58) | InGamePurchaseAddFollowing : IReadable, IWritable
+InGamePurchase 0x45 sub 0x3B ToClient | - | message ZoneMessage(Direction=ToClient, Family=InGamePurchase, Sub=59) | InGamePurchaseRemoveFollowing : IReadable, IWritable
+InGamePurchase 0x45 sub 0x3E ToServer | - | handler ZoneMessageHandler() | LandmarkEmulator.WorldServer.Network.Handlers.InGamePurchaseHandler.CommerceSearch(WorldSession, InGamePurchaseCommerceSearch)
+InGamePurchase 0x45 sub 0x3E ToServer | - | message ZoneMessage(Direction=ToServer, Family=InGamePurchase, Sub=62) | InGamePurchaseCommerceSearch : IReadable, IWritable
+InGamePurchase 0x45 sub 0x3F ToClient | - | message ZoneMessage(Direction=ToClient, Family=InGamePurchase, Sub=63) | InGamePurchaseCommerceSearchResponse : IReadable, IWritable
+InGamePurchase 0x45 sub 0x40 ToServer | - | handler ZoneMessageHandler() | LandmarkEmulator.WorldServer.Network.Handlers.InGamePurchaseHandler.GetProductForReview(WorldSession, InGamePurchaseGetProductForReview)
+InGamePurchase 0x45 sub 0x40 ToServer | - | message ZoneMessage(Direction=ToServer, Family=InGamePurchase, Sub=64) | InGamePurchaseGetProductForReview : IReadable, IWritable
+InGamePurchase 0x45 sub 0x41 ToClient | - | message ZoneMessage(Direction=ToClient, Family=InGamePurchase, Sub=65) | InGamePurchaseReviewProductResponse : IReadable, IWritable
+InGamePurchase 0x45 sub 0x43 ToServer | - | handler ZoneMessageHandler() | LandmarkEmulator.WorldServer.Network.Handlers.InGamePurchaseHandler.SubmitProductReview(WorldSession, InGamePurchaseSubmitProductReview)
+InGamePurchase 0x45 sub 0x43 ToServer | - | message ZoneMessage(Direction=ToServer, Family=InGamePurchase, Sub=67) | InGamePurchaseSubmitProductReview : IReadable, IWritable
+InGamePurchase 0x45 sub 0x44 ToClient | - | message ZoneMessage(Direction=ToClient, Family=InGamePurchase, Sub=68) | InGamePurchaseSubmitProductReviewResponse : IReadable, IWritable
+InGamePurchase 0x45 sub 0x46 ToClient | - | message ZoneMessage(Direction=ToClient, Family=InGamePurchase, Sub=70) | InGamePurchaseModifyScreenShotsResponse : IReadable, IWritable
+InGamePurchase 0x45 sub 0x4D ToServer | - | handler ZoneMessageHandler() | LandmarkEmulator.WorldServer.Network.Handlers.InGamePurchaseHandler.AreSubTemplatesValid(WorldSession, InGamePurchaseAreSubTemplatesValidRequest)
+InGamePurchase 0x45 sub 0x4D ToServer | - | message ZoneMessage(Direction=ToServer, Family=InGamePurchase, Sub=77) | InGamePurchaseAreSubTemplatesValidRequest : IReadable, IWritable
+InGamePurchase 0x45 sub 0x4E ToClient | - | message ZoneMessage(Direction=ToClient, Family=InGamePurchase, Sub=78) | InGamePurchaseAreSubTemplatesValidResponse : IReadable, IWritable

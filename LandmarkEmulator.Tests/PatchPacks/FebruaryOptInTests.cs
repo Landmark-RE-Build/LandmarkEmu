@@ -1,12 +1,4 @@
-using LandmarkEmulator.PatchPacks;
 using LandmarkEmulator.WebAPI;
-using System;
-using System.Collections.Generic;
-using System.IO;
-using System.Linq;
-using System.Text;
-using System.Threading;
-using Xunit;
 using static LandmarkEmulator.Tests.PatchPacks.PatchFixture;
 
 namespace LandmarkEmulator.Tests.PatchPacks

@@ -1,12 +1,4 @@
-﻿using LandmarkEmulator.Shared.Network.Cryptography;
-using LandmarkEmulator.Shared.Network.Message;
-using LandmarkEmulator.Shared.Network.Message.Model;
-using LandmarkEmulator.Shared.Network.Packets;
-using System;
-using System.Collections.Concurrent;
-using System.Collections.Generic;
-using System.Linq;
-using System.Threading;
+﻿using LandmarkEmulator.Shared.Network.Packets;
 
 namespace LandmarkEmulator.Shared.Network
 {
@@ -332,19 +324,8 @@ namespace LandmarkEmulator.Shared.Network
             if (reader.BytesRemaining > 0 && message is not Ping)
                 log.Warn($"Failed to read entire contents of packet {packet.Opcode} ({reader.BytesRemaining} bytes remaining)");
 
-            try
-            {
-                handlerInfo.Invoke(this, message);
-            }
-            catch (InvalidPacketValueException exception)
-            {
-                log.Error(exception);
+            if (!MessageHandlers.Run(log, () => handlerInfo.Invoke(this, message)))
                 OnDisconnect();
-            }
-            catch (Exception exception)
-            {
-                log.Error(exception);
-            }
         }
 
         private static byte[] BuildFullPacket(ProtocolMessageOpcode opcode, byte[] body)
@@ -489,16 +470,10 @@ namespace LandmarkEmulator.Shared.Network
         }
 
         [ProtocolMessageHandler(ProtocolMessageOpcode.DataFragment)]
-        public void HandleDataFragment(DataFragment dataFragment)
-        {
-            inputStream.ProcessDataFragment(dataFragment);
-        }
+        public void HandleDataFragment(DataFragment dataFragment) => inputStream.ProcessDataFragment(dataFragment);
 
         [ProtocolMessageHandler(ProtocolMessageOpcode.Data)]
-        public void HandleDataFragment(DataWhole dataWhole)
-        {
-            inputStream.ProcessDataFragment(dataWhole);
-        }
+        public void HandleDataFragment(DataWhole dataWhole) => inputStream.ProcessDataFragment(dataWhole);
 
         [ProtocolMessageHandler(ProtocolMessageOpcode.MultiPacket)]
         public void HandleMultiPacket(MultiPacket multiPacket)
@@ -519,10 +494,7 @@ namespace LandmarkEmulator.Shared.Network
         }
 
         [ProtocolMessageHandler(ProtocolMessageOpcode.Disconnect)]
-        public void HandleDisconnect(Disconnect disconnect)
-        {
-            OnDisconnect();
-        }
+        public void HandleDisconnect(Disconnect disconnect) => OnDisconnect();
 
         /// <summary>
         /// Send any queued protocol packets immediately, including after a gateway ForceDisconnect

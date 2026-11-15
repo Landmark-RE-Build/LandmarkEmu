@@ -1,0 +1,5 @@
+# Zone handler and message table of the world server, one file per family: key (family, sub, direction) | legacy opcode | handler or message | attribute | declaring member (HandlerTableGoldenTests).
+(no family) | - | handler ZonePreDispatch(Stage=BeforeModel) | LandmarkEmulator.WorldServer.Network.Handlers.TelemetryHandler.Report(WorldSession, ZoneMessageOpcode, Byte[])
+(no family) | - | handler ZonePreDispatch(Stage=BeforeOpcode) | LandmarkEmulator.WorldServer.Network.Handlers.WorldEditingHandler.Cursor(WorldSession, Byte[])
+(no family) | - | handler ZonePreDispatch(Stage=PositionUpdateChannel) | LandmarkEmulator.WorldServer.Network.Handlers.MovementHandler.Position(WorldSession, Byte[])
+(no family) | - | handler ZonePreDispatch(Stage=UnknownOpcode) | LandmarkEmulator.WorldServer.Network.Handlers.WorldEditingHandler.UnknownOpcode(WorldSession, Byte[])

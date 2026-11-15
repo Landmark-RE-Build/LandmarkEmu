@@ -1,23 +1,5 @@
 using LandmarkEmulator.Database.Auth.Model;
-using LandmarkEmulator.Database.Character.Model;
-using LandmarkEmulator.Gateway.Network.Message;
 using LandmarkEmulator.GatewayServer;
-using LandmarkEmulator.Internal;
-using LandmarkEmulator.Shared.Configuration;
-using LandmarkEmulator.Shared.Network;
-using LandmarkEmulator.Tests.Support;
-using LandmarkEmulator.WorldServer.Game;
-using LandmarkEmulator.WorldServer.Network;
-using LandmarkEmulator.WorldServer.Network.Message;
-using System;
-using System.Collections.Concurrent;
-using System.Collections.Generic;
-using System.Linq;
-using System.Net;
-using System.Net.Sockets;
-using System.Reflection;
-using System.Threading;
-using Xunit;
 
 namespace LandmarkEmulator.Tests.Rules
 {
@@ -191,9 +173,6 @@ namespace LandmarkEmulator.Tests.Rules
             public void Dispose() => undo();
         }
 
-        private static List<WorldSession> Players()
-            => (List<WorldSession>)typeof(PlayerManager).GetField("players", BindingFlags.NonPublic | BindingFlags.Static)!.GetValue(null);
-
         [Fact]
         public void NewLogin_DropsTheOlderSessionOfTheCharacter_AtOnce()
         {
@@ -203,19 +182,19 @@ namespace LandmarkEmulator.Tests.Rules
             WorldSession ghost = world.Session(0x7300_0002, "Ghost");
             WorldSession fresh = world.Session(0x7300_0002, "Ghost");
             WorldSession other = world.Session(0x7300_0003, "Bystander");
-            Players().Add(watcher);
-            Players().Add(ghost);
-            Players().Add(other);
+            PlayerManager.PlayersForTests.Add(watcher.Player);
+            PlayerManager.PlayersForTests.Add(ghost.Player);
+            PlayerManager.PlayersForTests.Add(other.Player);
             foreach (WorldSession s in new[] { watcher, ghost, fresh, other })
                 ZoneSessions.Add(s);
             FakeWorld.Outgoing(watcher);
             FakeWorld.Outgoing(ghost);
             try
             {
-                try { PlayerManager.ReplaceOlderSessions(fresh); } catch (Exception e) { Console.WriteLine("DBG " + e); throw; }
+                try { PlayerManager.ReplaceOlderSessions(fresh.Player); } catch (Exception e) { Console.WriteLine("DBG " + e); throw; }
 
-                Assert.False(PlayerManager.Snapshot().Contains(ghost), "the dead session left the world");
-                Assert.True(PlayerManager.Snapshot().Contains(other), "other characters stay");
+                Assert.False(PlayerManager.Snapshot().Contains(ghost.Player), "the dead session left the world");
+                Assert.True(PlayerManager.Snapshot().Contains(other.Player), "other characters stay");
                 Assert.True(ghost.Replaced);
                 Assert.False(fresh.Replaced);
                 Assert.True(FakeWorld.Outgoing(watcher).Any(p => p.Opcode == ZoneMessageOpcode.PlayerUpdateRemovePlayerWire),
@@ -223,13 +202,13 @@ namespace LandmarkEmulator.Tests.Rules
                 Assert.True(FakeWorld.Outgoing(ghost).Any(p => p.Opcode == ZoneMessageOpcode.ClientKickedFromServer),
                     "a still-connected old client is told why");
                 // Its client (if it was still alive and loading) can't come back in and kick the new login.
-                PlayerManager.Enter(ghost);
-                Assert.False(PlayerManager.Snapshot().Contains(ghost));
+                PlayerManager.Enter(ghost.Player);
+                Assert.False(PlayerManager.Snapshot().Contains(ghost.Player));
             }
             finally
             {
                 foreach (WorldSession s in new[] { watcher, ghost, fresh, other })
-                    Players().Remove(s);
+                    PlayerManager.PlayersForTests.Remove(s.Player);
                 foreach (WorldSession s in new[] { watcher, ghost, fresh, other })
                     ZoneSessions.Remove(s);
             }
@@ -246,7 +225,7 @@ namespace LandmarkEmulator.Tests.Rules
             ZoneSessions.Add(fresh);
             try
             {
-                try { PlayerManager.ReplaceOlderSessions(fresh); } catch (Exception e) { Console.WriteLine("DBG " + e); throw; }
+                try { PlayerManager.ReplaceOlderSessions(fresh.Player); } catch (Exception e) { Console.WriteLine("DBG " + e); throw; }
                 Assert.True(loading.Replaced);
                 Assert.False(fresh.Replaced);
             }

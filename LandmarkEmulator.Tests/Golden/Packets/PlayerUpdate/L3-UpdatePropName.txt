@@ -1,0 +1,4 @@
+# PlayerUpdate 0x26 sub 0x7C UpdatePropName bodies of Props' builder: a name, empty, none (PlayerUpdatePropTextGoldenTests).
+01007F7D000000000D0000004D792046696E65204368616972
+01007F7D0000000000000000
+01007F7D0000000000000000

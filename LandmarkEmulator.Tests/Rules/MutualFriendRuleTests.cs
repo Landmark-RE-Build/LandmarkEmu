@@ -1,18 +1,3 @@
-using LandmarkEmulator.Database.Social;
-using LandmarkEmulator.Database.Social.Model;
-using LandmarkEmulator.Internal;
-using LandmarkEmulator.Internal.Social;
-using LandmarkEmulator.SocialServer;
-using LandmarkEmulator.WorldServer.Game;
-using System;
-using System.Collections.Concurrent;
-using System.Collections.Generic;
-using System.Linq;
-using System.Net;
-using System.Net.Sockets;
-using System.Threading;
-using Xunit;
-
 namespace LandmarkEmulator.Tests.Rules
 {
     /// <summary>
@@ -109,22 +94,33 @@ namespace LandmarkEmulator.Tests.Rules
 
         private sealed record Row(ulong Guid, string Name);
 
+        /// <summary>
+        /// Reads a RemoveFriendRequest body as the world and the social service do: the CommandRemoveFriendRequest model,
+        /// then <see cref="FriendRemoveRequest.Of"/>. False when the model drops the body (no whole name block).
+        /// </summary>
+        private static bool TryReadRemove(byte[] body, out FriendRemoveRequest request)
+        {
+            request = ZoneMessage.TryRead(body, out CommandRemoveFriendRequest model)
+                ? FriendRemoveRequest.Of(model.Name.First, model.Name.Last, model.Guid) : null;
+            return request != null;
+        }
+
         [Fact]
         public void Remove_ByName_OrByGuid_AsTheTwoNativesFillIt()
         {
             var friends = new[] { new Row(7, "Bob"), new Row(9, "Carol") };
             // Ui.RemoveFriend: the typed name; the guid field is never set by that native (anything may be in it).
-            Assert.True(FriendRemoveRequest.TryRead(FriendRemoveRequest.Write("carol", 0xDEAD), out var byName));
+            Assert.True(TryReadRemove(FriendRemoveRequest.Write("carol", 0xDEAD), out var byName));
             Assert.Equal(9ul, byName.Find(friends, f => f.Guid, f => f.Name).Guid);
             // Ui.RemoveFriendByGuid: an empty identity and the guid.
-            Assert.True(FriendRemoveRequest.TryRead(FriendRemoveRequest.Write("", 7), out var byGuid));
+            Assert.True(TryReadRemove(FriendRemoveRequest.Write("", 7), out var byGuid));
             Assert.Equal("", byGuid.Name);
             Assert.Equal(7ul, byGuid.Guid);
             Assert.Equal("Bob", byGuid.Find(friends, f => f.Guid, f => f.Name).Name);
             // Not listed / nothing given.
-            Assert.True(FriendRemoveRequest.TryRead(FriendRemoveRequest.Write("", 8), out var other));
+            Assert.True(TryReadRemove(FriendRemoveRequest.Write("", 8), out var other));
             Assert.Null(other.Find(friends, f => f.Guid, f => f.Name));
-            Assert.True(FriendRemoveRequest.TryRead(FriendRemoveRequest.Write("", 0), out var empty));
+            Assert.True(TryReadRemove(FriendRemoveRequest.Write("", 0), out var empty));
             Assert.Null(empty.Find(friends, f => f.Guid, f => f.Name));
         }
 
@@ -132,11 +128,11 @@ namespace LandmarkEmulator.Tests.Rules
         public void Remove_AnOlderBodyWithoutTheGuid_StillReadsTheName()
         {
             byte[] body = FriendRemoveRequest.Write("Bob", 0);
-            Assert.True(FriendRemoveRequest.TryRead(body[..^8], out var request));
+            Assert.True(TryReadRemove(body[..^8], out var request));
             Assert.Equal("Bob", request.Name);
             Assert.Equal(0ul, request.Guid);
-            Assert.False(FriendRemoveRequest.TryRead(body[..10], out _));
-            Assert.False(FriendRemoveRequest.TryRead(null, out _));
+            Assert.False(TryReadRemove(body[..10], out _));
+            Assert.False(TryReadRemove(null, out _));
         }
 
         // ---- The social service end to end: two worlds, one player on each --------------------------------------------------
@@ -146,7 +142,7 @@ namespace LandmarkEmulator.Tests.Rules
         /// <summary>A social hub on a loopback port with an in-memory store, and two world links (world 1: Robin, world 2: Marian).</summary>
         private sealed class TwoWorlds : IDisposable
         {
-            public readonly MemoryStore Store = new();
+            public readonly MemorySocialStore Store = new();
             public readonly SocialHub Hub;
             public readonly WorldEnd World1, World2;
 
@@ -158,8 +154,8 @@ namespace LandmarkEmulator.Tests.Rules
                 World1 = new WorldEnd(Hub.Port, 1, new CharacterPresence(AskerConnection, Asker, 20, "Robin", 1, 5, "0.695"));
                 World2 = new WorldEnd(Hub.Port, 2, new CharacterPresence(AccepterConnection, Accepter, 50, "Marian", 2, 5, "0.695"));
                 // Both bootstrapped (each gets its friends list first).
-                Assert.NotNull(World1.WaitClient(AskerConnection, 0x4D, ClientPackets.FriendListSub));
-                Assert.NotNull(World2.WaitClient(AccepterConnection, 0x4D, ClientPackets.FriendListSub));
+                Assert.NotNull(World1.WaitClient(AskerConnection, 0x4D, (ushort)FriendSub.List));
+                Assert.NotNull(World2.WaitClient(AccepterConnection, 0x4D, (ushort)FriendSub.List));
             }
 
             /// <summary>Robin asks Marian by name; Marian's world gets the Friend Invite popup (0x1E/0x13); Marian answers.</summary>
@@ -271,10 +267,10 @@ namespace LandmarkEmulator.Tests.Rules
             worlds.AskAndAnswer(accept: true);
 
             // The asker (world 1): Marian on the list (online), and "Marian has accepted your friend request."
-            Assert.NotNull(worlds.World1.WaitClient(AskerConnection, 0x4D, ClientPackets.FriendAddSub, p => Holds(p, Accepter)));
-            Assert.NotNull(worlds.World1.WaitClient(AskerConnection, 0x4D, ClientPackets.FriendMessageSub, IsAccepted));
+            Assert.NotNull(worlds.World1.WaitClient(AskerConnection, 0x4D, (ushort)FriendSub.Add, p => Holds(p, Accepter)));
+            Assert.NotNull(worlds.World1.WaitClient(AskerConnection, 0x4D, (ushort)FriendSub.Message, IsAccepted));
             // The accepter (world 2): Robin on their list too, at once (the client shows "has been added as a friend").
-            byte[] add = worlds.World2.WaitClient(AccepterConnection, 0x4D, ClientPackets.FriendAddSub, p => Holds(p, Asker));
+            byte[] add = worlds.World2.WaitClient(AccepterConnection, 0x4D, (ushort)FriendSub.Add, p => Holds(p, Asker));
             Assert.NotNull(add);
             Assert.Contains("Robin", System.Text.Encoding.UTF8.GetString(add));
 
@@ -290,10 +286,10 @@ namespace LandmarkEmulator.Tests.Rules
         {
             using var worlds = new TwoWorlds(mutual: false);
             worlds.AskAndAnswer(accept: true);
-            Assert.NotNull(worlds.World1.WaitClient(AskerConnection, 0x4D, ClientPackets.FriendMessageSub, IsAccepted));
+            Assert.NotNull(worlds.World1.WaitClient(AskerConnection, 0x4D, (ushort)FriendSub.Message, IsAccepted));
             Assert.Contains(Accepter, worlds.Store.GetFriends(Asker));
             Assert.Empty(worlds.Store.GetFriends(Accepter));
-            Assert.False(worlds.World2.Drain(AccepterConnection).Any(p => p.Length > 2 && p[0] == 0x4D && p[2] == ClientPackets.FriendAddSub), "no FriendAdd to the accepter");
+            Assert.False(worlds.World2.Drain(AccepterConnection).Any(p => p.Length > 2 && p[0] == 0x4D && p[2] == (ushort)FriendSub.Add), "no FriendAdd to the accepter");
         }
 
         [Fact]
@@ -305,11 +301,11 @@ namespace LandmarkEmulator.Tests.Rules
             Assert.NotNull(worlds.World2.WaitClient(AccepterConnection, 0x1E, 0x13));
             worlds.World2.Forward(SocialMessages.IgnoreRequest, AccepterConnection, Accepter,
                 new InternalWriter().U64(Asker).U32(0).U32(0).U32(0).Str("Robin").Str("").U8(1).ToArray());
-            Assert.NotNull(worlds.World2.WaitClient(AccepterConnection, 0x72, ClientPackets.IgnoreAddSub));
+            Assert.NotNull(worlds.World2.WaitClient(AccepterConnection, 0x72, (ushort)IgnoreSub.Add));
             byte[] answer = new InternalWriter().U64(Asker).U32(1).U32(0).U32(0).U32(0).Str("Robin").Str("").ToArray();
             worlds.World2.Forward(SocialMessages.ConfirmFriendResponse, AccepterConnection, Accepter, answer);
             Assert.False(worlds.World1.Drain(AskerConnection, 1000).Any(p => p.Length > 2 && p[0] == 0x4D
-                && (p[2] == ClientPackets.FriendAddSub || IsAccepted(p))), "nothing to the asker");
+                && (p[2] == (ushort)FriendSub.Add || IsAccepted(p))), "nothing to the asker");
             Assert.Empty(worlds.Store.GetFriends(Asker));
             Assert.Empty(worlds.Store.GetFriends(Accepter));
         }
@@ -319,7 +315,7 @@ namespace LandmarkEmulator.Tests.Rules
         {
             using var worlds = new TwoWorlds(mutual: true);
             worlds.AskAndAnswer(accept: false);
-            Assert.NotNull(worlds.World1.WaitClient(AskerConnection, 0x4D, ClientPackets.FriendMessageSub,
+            Assert.NotNull(worlds.World1.WaitClient(AskerConnection, 0x4D, (ushort)FriendSub.Message,
                 p => p.Length > 3 && p[3] == ClientPackets.FriendMessageDeclined));
             Assert.Empty(worlds.Store.GetFriends(Asker));
             Assert.Empty(worlds.Store.GetFriends(Accepter));
@@ -330,92 +326,20 @@ namespace LandmarkEmulator.Tests.Rules
         {
             using var worlds = new TwoWorlds(mutual: true);
             worlds.AskAndAnswer(accept: true);
-            Assert.NotNull(worlds.World2.WaitClient(AccepterConnection, 0x4D, ClientPackets.FriendAddSub, p => Holds(p, Asker)));
+            Assert.NotNull(worlds.World2.WaitClient(AccepterConnection, 0x4D, (ushort)FriendSub.Add, p => Holds(p, Asker)));
 
             // Marian right-clicks Robin → Remove Friend (Ui.RemoveFriendByGuid: empty identity + guid).
             worlds.World2.Forward(SocialMessages.RemoveFriendRequest, AccepterConnection, Accepter, FriendRemoveRequest.Write("", Asker));
-            byte[] removed = worlds.World2.WaitClient(AccepterConnection, 0x4D, ClientPackets.FriendRemoveSub, p => Holds(p, Asker));
+            byte[] removed = worlds.World2.WaitClient(AccepterConnection, 0x4D, (ushort)FriendSub.Remove, p => Holds(p, Asker));
             Assert.NotNull(removed);
             Assert.Empty(worlds.Store.GetFriends(Accepter));
             Assert.Contains(Accepter, worlds.Store.GetFriends(Asker));
-            Assert.False(worlds.World1.Drain(AskerConnection).Any(p => p.Length > 2 && p[0] == 0x4D && p[2] == ClientPackets.FriendRemoveSub), "the other list keeps its row");
+            Assert.False(worlds.World1.Drain(AskerConnection).Any(p => p.Length > 2 && p[0] == 0x4D && p[2] == (ushort)FriendSub.Remove), "the other list keeps its row");
 
             // And by name from the friends window (Robin removes Marian).
             worlds.World1.Forward(SocialMessages.RemoveFriendRequest, AskerConnection, Asker, FriendRemoveRequest.Write("marian", 0));
-            Assert.NotNull(worlds.World1.WaitClient(AskerConnection, 0x4D, ClientPackets.FriendRemoveSub, p => Holds(p, Accepter)));
+            Assert.NotNull(worlds.World1.WaitClient(AskerConnection, 0x4D, (ushort)FriendSub.Remove, p => Holds(p, Accepter)));
             Assert.Empty(worlds.Store.GetFriends(Asker));
-        }
-
-        /// <summary>An in-memory social store (friends, ignores, the directory; no guilds, no mail). Called from the hub's work loop and the test.</summary>
-        private sealed class MemoryStore : ISocialStore
-        {
-            private readonly object sync = new();
-            private readonly Dictionary<ulong, SocialCharacterModel> characters = new();
-            private readonly List<(ulong Character, ulong Friend)> friends = new();
-            private readonly Dictionary<ulong, Dictionary<ulong, string>> ignores = new();
-
-            public SocialCharacterModel GetCharacter(ulong guid) { lock (sync) return characters.GetValueOrDefault(guid); }
-            public IReadOnlyList<SocialCharacterModel> GetCharacters(IReadOnlyCollection<ulong> guids)
-            { lock (sync) return guids.Where(characters.ContainsKey).Select(g => characters[g]).ToList(); }
-            public SocialCharacterModel FindCharacterByName(string name)
-            {
-                lock (sync)
-                    return characters.Values.FirstOrDefault(c => c.DeletedAt == null && string.Equals(c.Name, name, StringComparison.OrdinalIgnoreCase));
-            }
-            public void UpsertCharacter(ulong guid, ulong accountId, string name, bool deleted = false)
-            {
-                lock (sync)
-                {
-                    if (!characters.TryGetValue(guid, out SocialCharacterModel c))
-                        characters[guid] = c = new SocialCharacterModel { Guid = guid };
-                    c.AccountId = accountId;
-                    c.Name = name;
-                    if (deleted)
-                        c.DeletedAt = DateTime.UtcNow;
-                }
-            }
-            public void RecordLastSeen(ulong guid, ulong world, uint zone, DateTime? lastOnline, uint zoneNameText = 0, uint worldNameText = 0) { }
-            public IReadOnlyList<ulong> GetFriends(ulong character) { lock (sync) return friends.Where(f => f.Character == character).Select(f => f.Friend).ToList(); }
-            public IReadOnlyList<ulong> GetFriendOf(ulong character) { lock (sync) return friends.Where(f => f.Friend == character).Select(f => f.Character).ToList(); }
-            public bool AddFriend(ulong character, ulong friend)
-            {
-                lock (sync)
-                {
-                    if (friends.Contains((character, friend)))
-                        return false;
-                    friends.Add((character, friend));
-                    return true;
-                }
-            }
-            public bool RemoveFriend(ulong character, ulong friend) { lock (sync) return friends.Remove((character, friend)); }
-            public IReadOnlyDictionary<ulong, string> GetIgnores(ulong character)
-            { lock (sync) return ignores.TryGetValue(character, out var list) ? new Dictionary<ulong, string>(list) : new Dictionary<ulong, string>(); }
-            public bool AddIgnore(ulong character, ulong ignored, string name)
-            {
-                lock (sync)
-                {
-                    if (!ignores.TryGetValue(character, out var list))
-                        ignores[character] = list = new Dictionary<ulong, string>();
-                    return list.TryAdd(ignored, name);
-                }
-            }
-            public bool RemoveIgnore(ulong character, ulong ignored) { lock (sync) return ignores.TryGetValue(character, out var list) && list.Remove(ignored); }
-            public IReadOnlyList<SocialGuildModel> GetGuilds() => Array.Empty<SocialGuildModel>();
-            public IReadOnlyList<SocialGuildMemberModel> GetGuildMembers() => Array.Empty<SocialGuildMemberModel>();
-            public void SaveGuild(SocialGuildModel guild) { }
-            public void DeleteGuild(ulong guildId) { }
-            public void SetGuildMember(ulong character, ulong guildId, uint rankId) { }
-            public void RemoveGuildMember(ulong character) { }
-            public IReadOnlyList<SocialMailModel> GetInbox(ulong recipient, int max) => Array.Empty<SocialMailModel>();
-            public SocialMailModel GetMail(ulong id, ulong recipient) => null;
-            public int CountInbox(ulong recipient) => 0;
-            public bool HasMailToken(ulong token) => false;
-            public void AddMail(IReadOnlyCollection<SocialMailModel> mail) { }
-            public void MarkMailRead(ulong id) { }
-            public bool DeleteMail(ulong id, ulong recipient) => false;
-            public int DeleteExpiredMail(ulong recipient, DateTime cutoff) => 0;
-            public void SetMailAttachmentsTaken(ulong mailId, IReadOnlyCollection<uint> slots) { }
-            public bool HasWaitingMailItem(ulong recipient, uint itemDefinition) => false;
         }
     }
 }

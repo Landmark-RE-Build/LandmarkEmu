@@ -1,5 +1,3 @@
-using System.Diagnostics;
-
 namespace LandmarkLocal;
 
 /// <summary>Starts and stops MariaDB + Auth + World for forever-local solo play.</summary>

@@ -3,7 +3,7 @@ namespace LandmarkEmulator.Database.Character.Model
     /// <summary>
     /// A character's progress on one achievement objective (goals, achievements and recipe discoveries are all
     /// achievements in the client). Only objectives the character has touched have a row; the rest use the defaults in
-    /// Game/Achievements.cs.
+    /// Game/Progression/Achievements.cs.
     /// </summary>
     public class CharacterObjectiveModel
     {

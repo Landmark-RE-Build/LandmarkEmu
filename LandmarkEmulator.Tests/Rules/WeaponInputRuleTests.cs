@@ -1,18 +1,3 @@
-using LandmarkEmulator.Shared.Configuration;
-using LandmarkEmulator.Tests.Support;
-using LandmarkEmulator.WorldServer.Game;
-using LandmarkEmulator.WorldServer.Game.Combat;
-using LandmarkEmulator.WorldServer.Game.Inventory;
-using LandmarkEmulator.WorldServer.Network;
-using LandmarkEmulator.WorldServer.Network.Message;
-using LandmarkEmulator.WorldServer.Network.Message.Model;
-using Microsoft.Extensions.Configuration;
-using System;
-using System.Collections.Generic;
-using System.IO;
-using System.Linq;
-using System.Reflection;
-using Xunit;
 using Button = LandmarkEmulator.WorldServer.Game.Combat.WeaponInputs.Button;
 
 namespace LandmarkEmulator.Tests.Rules
@@ -27,7 +12,6 @@ namespace LandmarkEmulator.Tests.Rules
         private readonly string folder = Path.Combine(Path.GetTempPath(), "lmemu-weaponinput-" + Guid.NewGuid().ToString("N"));
         private readonly object previousConfig;
         private static readonly PropertyInfo Shared = typeof(SharedConfiguration).GetProperty(nameof(SharedConfiguration.Configuration))!;
-        private static readonly FieldInfo Kinds = typeof(WeaponAttacks).GetField("kinds", BindingFlags.NonPublic | BindingFlags.Static)!;
 
         /// <summary>
         /// The 0.695 rows (gameData695) of these weapons' chains: Staff of Frozen Sorrow (system 75), Overcharged Recon
@@ -48,6 +32,26 @@ namespace LandmarkEmulator.Tests.Rules
             ["WeaponAnimationClasses.txt"] = new[] { "Wield_Blade1H_Epic_Fire_Fire_000.adr^1010^", "Wield_Staff_Keldarain_Keldarain_C_A1_000.adr^1012^" },
         };
 
+        /// <summary>
+        /// The tables' header lines, with the client's column names (the readers take columns by header name since step S10
+        /// of the rework; the rows above are made up in those columns' positions).
+        /// </summary>
+        private static readonly Dictionary<string, string> Headers = new()
+        {
+            ["DynamicInputActionSystems.txt"] = "#*ID^STATE_MACHINE_ID^",
+            ["DesignBasedStateMachineDefinition.txt"] = "#*ID^INITIAL_STATE_ID^",
+            ["DesignBasedStateDefinition.txt"] = "#*ID^STATE_PROPERTIES^",
+            ["DesignBasedStatePropertiesDefinition.txt"] = "#*ID^ACTION_TYPE^PARAM_1^PARAM_2^START_DELAY^STATE_DURATION^",
+            ["DesignBasedStateMachineMap.txt"] = "#*ID^STATE_MACHINE_ID^ST_TO_ST_TRANS_MAP_ID^",
+            ["DesignBasedStateToStateTransitionMap.txt"] = "#*ID^START_STATE_ID^TRANSITION_GROUP_ID^END_STATE_ID^PRIORITY^",
+            ["DesignBasedTransitionGroupRuleMap.txt"] = "#*ID^TRANSITION_GROUP_ID^TRANSITION_RULE_ID^",
+            ["DesignBasedTransitionRuleDefinition.txt"] = "#*ID^TRANSITION_TYPE_ID^PARAM_1^START_DELAY^DURATION^",
+            ["InputActionGroupEntries.txt"] = "#*ID^GROUP_ID^PRIORITY^TRIGGER_ID^TRIGGER_ON^TRIGGER_ON_PARAM^CLIENT_REQUIRMENT_ID^"
+                + "VALIDATION_ABILITY_ID^MAX_TIME^MIN_TIME^INPUT_MODIFIER1_ID^INPUT_MODIFIER2_ID^ACTION_TYPE^ACTION_ID^ACTION_STRING^"
+                + "MIN_COMBO_EXECUTION_TIME^QUEUE_PIPE_THRU^UI_DISPLAY^DISPLAY_ON_TOOLTIP^DISPLAY_ORDER^",
+            ["WeaponAnimationClasses.txt"] = "#*MODEL_FILE^ANIMATION_CLASS^WEAPON^",
+        };
+
         private static readonly Dictionary<uint, uint[]> Systems = new()
         {
             [3762] = new uint[] { 75 }, [3033] = new uint[] { 43, 81 }, [3027] = new uint[] { 37, 89 },
@@ -58,19 +62,19 @@ namespace LandmarkEmulator.Tests.Rules
         {
             Directory.CreateDirectory(folder);
             foreach ((string file, string[] rows) in Tables)
-                File.WriteAllLines(Path.Combine(folder, file), new[] { "#*ID^^" }.Concat(rows));
+                File.WriteAllLines(Path.Combine(folder, file), new[] { Headers[file] }.Concat(rows));
             previousConfig = Shared.GetValue(null);
             Shared.GetSetMethod(true)!.Invoke(null, new object[] { new ConfigurationBuilder()
                 .AddInMemoryCollection(new Dictionary<string, string> { ["GameDataPath"] = folder }).Build() });
             WeaponInputs.Reset();
-            Kinds.SetValue(null, null);
+            WeaponAttacks.KindsForTests = null;
         }
 
         public void Dispose()
         {
             Shared.GetSetMethod(true)!.Invoke(null, new[] { previousConfig });
             WeaponInputs.Reset();
-            Kinds.SetValue(null, null);
+            WeaponAttacks.KindsForTests = null;
             try { Directory.Delete(folder, true); } catch (IOException) { }
         }
 
@@ -195,7 +199,7 @@ namespace LandmarkEmulator.Tests.Rules
             WorldSession p = world.Session(0x7001, "Holder");
             var reply = new AbilityCasterInfoReply { AbilityId = cast };
             uint plain = reply.KindHash;
-            WeaponCombat.Describe(p, weapon, cast, reply);
+            WeaponCombat.Describe(p.Player, weapon, cast, reply);
             Assert.Equal(charged ? WeaponCombat.ChargedKind : channel ? MovementEffects.ChannelledKind : plain, reply.KindHash);
         }
 
@@ -209,9 +213,9 @@ namespace LandmarkEmulator.Tests.Rules
                 Id = 3762, EquipSlotId = 2, ModelFile = "Wield_Staff_Keldarain_Keldarain_C_A1_000.adr", InputSystems = new uint[] { 75 }
             });
             WorldSession p = world.Session(0x7002, "Staff", FakeWorld.Item(3762, container: Inventory.EquippedContainer, slot: 2));
-            Assert.Equal(3762u, Abilities.HeldWeapon(p)?.Id);
+            Assert.Equal(3762u, Abilities.HeldWeapon(p.Player)?.Id);
             FakeWorld.Outgoing(p);
-            WeaponCombat.SendAttackInfo(p);
+            WeaponCombat.SendAttackInfo(p.Player);
             var replies = FakeWorld.Outgoing(p).Where(m => m.Opcode == ZoneMessageOpcode.AbilityCasterInfoReply).ToList();
             Assert.Equal(3, replies.Count);   // 1043, 1044, 1045 — not every weapon cast id in the table
         }
@@ -244,17 +248,17 @@ namespace LandmarkEmulator.Tests.Rules
             var bastion = Weapon(3030);
             WorldSession p = world.Session(0x7003, "Bastion");
             AbilityCastAttempt cast = Cast(770, 0xC0FFEE);
-            Assert.False(WeaponCombat.Use(p, cast, bastion, 770, 50));      // a stance hits nothing
-            Assert.True(WeaponCombat.ChannelOpened(p, cast));                // so the cast is not answered yet
-            Assert.True(Statuses.Has(p.PlayerGuid, Status.Block));
+            Assert.False(WeaponCombat.Use(p.Player, cast, bastion, 770, 50));      // a stance hits nothing
+            Assert.True(WeaponCombat.ChannelOpened(p.Player, cast));                // so the cast is not answered yet
+            Assert.True(Statuses.Has(p.Player.PlayerGuid, Status.Block));
             FakeWorld.Outgoing(p);
-            Assert.True(WeaponCombat.ReleaseChannel(p));                     // CancelCast: the button came up
-            Assert.False(Statuses.Has(p.PlayerGuid, Status.Block));
+            Assert.True(WeaponCombat.ReleaseChannel(p.Player));                     // CancelCast: the button came up
+            Assert.False(Statuses.Has(p.Player.PlayerGuid, Status.Block));
             var sent = FakeWorld.Outgoing(p).Select(m => m.Opcode).ToList();
             Assert.Contains(ZoneMessageOpcode.AbilityCastSuccess, sent);
             Assert.Contains(ZoneMessageOpcode.AbilityAbilityEnd, sent);
-            Assert.False(WeaponCombat.ReleaseChannel(p));                    // nothing left to release
-            WeaponCombat.Forget(p);
+            Assert.False(WeaponCombat.ReleaseChannel(p.Player));                    // nothing left to release
+            WeaponCombat.Forget(p.Player);
         }
 
         /// <summary>
@@ -269,13 +273,13 @@ namespace LandmarkEmulator.Tests.Rules
             WorldSession p = world.Session(0x7004, "BastionReuse");
             const ulong reused = 0x4;
             AbilityCastAttempt stance = Cast(770, reused);
-            Assert.False(WeaponCombat.Use(p, stance, bastion, 770, 50));
-            Assert.True(WeaponCombat.ChannelOpened(p, stance));
-            Assert.True(WeaponCombat.ReleaseChannel(p));
-            Assert.False(WeaponCombat.ChannelOpened(p, stance));
+            Assert.False(WeaponCombat.Use(p.Player, stance, bastion, 770, 50));
+            Assert.True(WeaponCombat.ChannelOpened(p.Player, stance));
+            Assert.True(WeaponCombat.ReleaseChannel(p.Player));
+            Assert.False(WeaponCombat.ChannelOpened(p.Player, stance));
             AbilityCastAttempt next = Cast(769, reused);   // Cinder Strike-style basic with the same guid
-            Assert.False(WeaponCombat.ChannelOpened(p, next));
-            WeaponCombat.Forget(p);
+            Assert.False(WeaponCombat.ChannelOpened(p.Player, next));
+            WeaponCombat.Forget(p.Player);
         }
     }
 }

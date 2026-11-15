@@ -1,0 +1,7 @@
+# Dev command pinatafor (usage: pinatafor <item> [item ...]): per line '> line: replies, A <packets to the admin> B <packets to the other player> | thrown | other log levels | closed', then replies, the dev commands' log lines and the packets (DevCommandGoldenTests).
+> pinatafor: replies 1, A 1, B 0
+  reply usage: pinatafor <item> [item ...]
+  log W Dev command (DevAlpha (golden)): usage: pinatafor <item> [item ...]
+  A 69005A8608000000000001000000070000006D6573736167652200000075736167653A2070696E617461666F72203C6974656D3E205B6974656D202E2E2E5D000000000000000000000000
+> pinatafor 3253 1: replies 0, A 0, B 0 | thrown ArgumentNullException x1
+  log E Dev command failed (DevAlpha (golden)): pinatafor 3253 1

@@ -1,0 +1,9 @@
+# The parser's zone decoding of the Resources/PacketDumps files of one family: per dump the opcode line, then the model's JSON (ParserGoldenTests).
+== 44-CommandBase
+[Zone] CommandBase (0x00001E00) | 282923 bytes
+(JSON 377270 characters, SHA-256 A3B83C826891072870CFA9487798A935E5465D1DD255AE8A78CB69BFBC251EE1; the first 60 lines, cut at 160 characters:)
+{
+  "Count": 2885,
+  "Entries": "xwCpATDgCwABAKC6vQgA58MIABotDgAKAgDwBAIAAAAuAAAAV2llbGRfR3VuMUgGAHhzbGluZ2VyCwDTQV9BNV8wMDAuYWRyAAEAEwEIAAQCAAQQAAAIAE0TAAAAUAAkMDErAA8CAAUAOwAPAg ...
+  "Tail": ""
+}

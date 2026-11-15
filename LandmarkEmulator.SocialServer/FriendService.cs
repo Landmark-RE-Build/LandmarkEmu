@@ -1,16 +1,8 @@
-using LandmarkEmulator.Database.Social.Model;
-using LandmarkEmulator.Internal.Social;
-using LandmarkEmulator.Shared.Network;
-using NLog;
-using System;
-using System.Collections.Generic;
-using System.Linq;
-
 namespace LandmarkEmulator.SocialServer
 {
     /// <summary>
     /// Friends lists (social-service.md §5.1 item 2; each character's own list, stored per direction; an accepted request
-    /// fills both lists, <see cref="Mutual"/>), moved out of the world server's Game/Friends.cs with the same client
+    /// fills both lists, <see cref="Mutual"/>), moved out of the world server's Game/Social/Friends.cs with the same client
     /// behaviour, now across every world:
     /// <list type="bullet">
     /// <item>AddFriendRequest (Command 0x1E/0x10 {string name, u64 guid}; Ui.AddFriend / AddFriendByGuid FUN_14351d8b0 /
@@ -20,11 +12,11 @@ namespace LandmarkEmulator.SocialServer
     /// client's "Friend Invite" popup) on whatever world they are, the asker FriendMessage 5; their ConfirmFriendResponse
     /// (0x1E/0x14) adds the friend (FriendAdd 0x4D/6 + FriendMessage 1; mutual: the asker to theirs too, see
     /// <see cref="HandleResponse"/>) or refuses (2); no answer in 2 minutes → 3; asked
-    /// again meanwhile → 8; asked while offline → 3 at once [I]. Same rules as Game/Friends.cs (TASKS 5.4).</item>
+    /// again meanwhile → 8; asked while offline → 3 at once [I]. Same rules as Game/Social/Friends.cs (TASKS 5.4).</item>
     /// <item>RemoveFriendRequest (0x1E/0x12 {identity, u64 guid}; Ui.RemoveFriend by name / Ui.RemoveFriendByGuid from the
     /// player menu, <see cref="FriendRemoveRequest"/>): FriendRemove (0x4D/7) and text 560713 (the
     /// client's own "UI.FriendRemoved" key lookup finds nothing in this client's CodeStringMappings, see
-    /// Game/Friends.cs).</item>
+    /// Game/Social/Friends.cs).</item>
     /// <item>The friends list (0x4D/1) with each friend online when the service counts them online on any world.</item>
     /// <item>Admin /friend forceadd / remove (0x1E/0x4CF / 0x4D0, <see cref="HandleAdminForce"/>): the same changes and
     /// client packets without the request round trip, on any character's list; the outcome goes back to the admin's
@@ -63,26 +55,26 @@ namespace LandmarkEmulator.SocialServer
                 pending.Remove(entry.Key);
                 OnlineCharacter asker = hub.Presence.Find(entry.Key.From);
                 if (asker is { Connected: true })
-                    hub.SendTo(asker, ClientPackets.FriendMessage(ClientPackets.FriendMessageTimedOut, entry.Key.To, entry.Value.ToName));
+                    hub.SendTo(asker, FriendMessage.Of(ClientPackets.FriendMessageTimedOut, entry.Key.To, entry.Value.ToName));
             }
         }
 
         /// <summary>The character's whole friends list (FriendBase sub 1), online flags from presence on every world.</summary>
-        public byte[] ListPacket(ulong character)
+        public FriendList ListPacket(ulong character)
         {
             IReadOnlyList<ulong> friends = hub.Store.GetFriends(character);
             var rows = hub.Store.GetCharacters(friends.ToList()).ToDictionary(c => c.Guid);
-            var list = new List<ClientPackets.Friend>(friends.Count);
+            var list = new List<FriendData>(friends.Count);
             foreach (ulong guid in friends)
                 if (rows.TryGetValue(guid, out SocialCharacterModel row))
                     list.Add(ToFriend(row));
-            return ClientPackets.FriendList(list);
+            return new FriendList { Friends = list };
         }
 
-        private ClientPackets.Friend ToFriend(SocialCharacterModel row)
+        private FriendData ToFriend(SocialCharacterModel row)
         {
             OnlineCharacter presence = hub.Presence.Find(row.Guid);
-            return new ClientPackets.Friend(row.Guid, presence?.Name ?? row.Name, presence != null, row.LastOnline);
+            return FriendData.Of(row.Guid, presence?.Name ?? row.Name, presence != null, row.LastOnline);
         }
 
         /// <summary>
@@ -95,7 +87,7 @@ namespace LandmarkEmulator.SocialServer
         {
             DateTime now = DateTime.UtcNow;
             foreach (var entry in pending.Where(p => p.Key.To == character.Guid && p.Value.Lapses > now).ToList())
-                hub.SendTo(character, ClientPackets.ConfirmFriendRequest(entry.Key.From, entry.Value.FromName));
+                hub.SendTo(character, CommandConfirmFriendRequest.Of(entry.Key.From, entry.Value.FromName));
         }
 
         /// <summary>SocialStateForZone for a character to the world it is connected to (nothing when it isn't).</summary>
@@ -124,19 +116,13 @@ namespace LandmarkEmulator.SocialServer
                 log.Warn($"AddFriendRequest for {request.CharacterGuid:X} on {world} without a current connection: dropped.");
                 return;
             }
-            string name;
-            ulong guid;
-            try
-            {
-                var reader = new GamePacketReader(request.Body);
-                name = reader.ReadString()?.Trim() ?? "";
-                guid = reader.BytesRemaining >= 8 ? reader.ReadULong() : 0;
-            }
-            catch (Exception)
+            if (!ZoneMessage.TryRead(request.Body, out CommandAddFriendRequest add))
             {
                 log.Warn($"Unreadable AddFriendRequest from {player}: {BitConverter.ToString(request.Body)}");
                 return;
             }
+            string name = add.Name?.Trim() ?? "";
+            ulong guid = add.Guid;
 
             SocialCharacterModel target = name.Length > 0 ? hub.Store.FindCharacterByName(name)
                 : guid != 0 ? hub.Store.GetCharacter(guid) : null;
@@ -144,7 +130,7 @@ namespace LandmarkEmulator.SocialServer
                 target = null;
             if (target == null)
             {
-                hub.SendTo(player, ClientPackets.FriendMessage(ClientPackets.FriendMessageInvalidName, 0, name));
+                hub.SendTo(player, FriendMessage.Of(ClientPackets.FriendMessageInvalidName, 0, name));
                 log.Info($"{player} tried to add a friend named \"{name}\": no such player.");
                 return;
             }
@@ -168,19 +154,19 @@ namespace LandmarkEmulator.SocialServer
             OnlineCharacter other = hub.Presence.Find(target.Guid);
             if (other is not { Connected: true })
             {
-                hub.SendTo(player, ClientPackets.FriendMessage(ClientPackets.FriendMessageTimedOut, target.Guid, target.Name));
+                hub.SendTo(player, FriendMessage.Of(ClientPackets.FriendMessageTimedOut, target.Guid, target.Name));
                 log.Info($"{player} asked {target.Name} to be friends: offline, timed out at once.");
                 return;
             }
             var key = (player.Guid, target.Guid);
             if (pending.TryGetValue(key, out var waiting) && waiting.Lapses > DateTime.UtcNow)
             {
-                hub.SendTo(player, ClientPackets.FriendMessage(ClientPackets.FriendMessageNoSpam, target.Guid, target.Name));
+                hub.SendTo(player, FriendMessage.Of(ClientPackets.FriendMessageNoSpam, target.Guid, target.Name));
                 return;
             }
             pending[key] = (DateTime.UtcNow + RequestTimeout, target.Name, player.Name);
-            hub.SendTo(other, ClientPackets.ConfirmFriendRequest(player.Guid, player.Name));
-            hub.SendTo(player, ClientPackets.FriendMessage(ClientPackets.FriendMessageRequested, target.Guid, target.Name));
+            hub.SendTo(other, CommandConfirmFriendRequest.Of(player.Guid, player.Name));
+            hub.SendTo(player, FriendMessage.Of(ClientPackets.FriendMessageRequested, target.Guid, target.Name));
             log.Info($"{player} asked {target.Name} to be friends.");
         }
 
@@ -196,11 +182,12 @@ namespace LandmarkEmulator.SocialServer
             OnlineCharacter player = hub.Presence.FindConnected(world, request.CharacterGuid, request.ConnectionId);
             if (player == null)
                 return;
-            if (!TryReadResponse(request.Body, out ulong askerGuid, out bool accepted))
+            if (!ZoneMessage.TryRead(request.Body, out CommandConfirmFriendResponse response) || !response.TryGetAnswer(out bool accepted))
             {
                 log.Warn($"Unreadable ConfirmFriendResponse from {player}: {BitConverter.ToString(request.Body)}");
                 return;
             }
+            ulong askerGuid = response.Asker;
             if (!pending.Remove((askerGuid, player.Guid)))
             {
                 log.Info($"{player} answered a friend request from {askerGuid:X} that no longer waits.");
@@ -211,7 +198,7 @@ namespace LandmarkEmulator.SocialServer
             if (!accepted)
             {
                 if (askerOnline)
-                    hub.SendTo(asker, ClientPackets.FriendMessage(ClientPackets.FriendMessageDeclined, player.Guid, player.Name));
+                    hub.SendTo(asker, FriendMessage.Of(ClientPackets.FriendMessageDeclined, player.Guid, player.Name));
                 log.Info($"{player} declined {askerGuid:X}'s friend request.");
                 return;
             }
@@ -228,7 +215,7 @@ namespace LandmarkEmulator.SocialServer
             {
                 SocialCharacterModel row = hub.Store.GetCharacter(player.Guid);
                 if (askerOnline && row != null)
-                    hub.SendTo(asker, ClientPackets.FriendAdd(ToFriend(row)));
+                    hub.SendTo(asker, new FriendAdd { Friend = ToFriend(row) });
                 PushStateForZone(player.Guid);
             }
             // Mutual (live): the accepter's list gets the asker, with the asker's online state, wherever the two are.
@@ -238,7 +225,7 @@ namespace LandmarkEmulator.SocialServer
                 pending.Remove((player.Guid, askerGuid));
                 SocialCharacterModel row = hub.Store.GetCharacter(askerGuid);
                 if (row != null)
-                    hub.SendTo(player, ClientPackets.FriendAdd(ToFriend(row)));
+                    hub.SendTo(player, new FriendAdd { Friend = ToFriend(row) });
                 PushStateForZone(askerGuid);
             }
             if (plan.AskerFull && askerOnline)
@@ -246,38 +233,11 @@ namespace LandmarkEmulator.SocialServer
             if (plan.AccepterFull)
                 hub.SendTo(player, ClientPackets.SystemLine("Your friends list is full."));
             if ((toAsker || toAccepter) && askerOnline)
-                hub.SendTo(asker, ClientPackets.FriendMessage(ClientPackets.FriendMessageAccepted, player.Guid, player.Name));
+                hub.SendTo(asker, FriendMessage.Of(ClientPackets.FriendMessageAccepted, player.Guid, player.Name));
             log.Info($"{player} accepted {askerGuid:X}'s friend request ({(Mutual ? "mutual" : "one-way")}: "
                 + $"{(toAsker ? "added to the asker's list" : plan.AskerFull ? "the asker's list is full" : "already on the asker's list")}"
                 + (Mutual ? $", {(toAccepter ? "the asker added to theirs" : plan.AccepterFull ? "their list is full" : "the asker already on theirs")}" : "")
                 + ").");
-        }
-
-        /// <summary>
-        /// The response body after the u16 sub: u64 asker, the accept flag, the asker's name block {3 × u32, string first,
-        /// string last} (the ctor copies the popup's 0xB0-byte name object, read by FUN_142c25b90). The flag's wire width
-        /// isn't in the traced ctor (a 4-byte field), so the layout that ends exactly at the body's end decides: u32, else u8.
-        /// </summary>
-        private static bool TryReadResponse(byte[] body, out ulong asker, out bool accepted)
-        {
-            asker = 0;
-            accepted = false;
-            if (body == null || body.Length < 9)
-                return false;
-            asker = BitConverter.ToUInt64(body, 0);
-            foreach (int width in new[] { 4, 1 })
-            {
-                long o = 8 + width + 12;
-                for (int s = 0; s < 2 && o + 4 <= body.Length; s++)
-                    o += 4 + BitConverter.ToUInt32(body, (int)o);
-                if (o == body.Length)
-                {
-                    accepted = width == 4 ? BitConverter.ToUInt32(body, 8) != 0 : body[8] != 0;
-                    return true;
-                }
-            }
-            accepted = body[8] != 0;
-            return true;
         }
 
         /// <summary>
@@ -293,11 +253,12 @@ namespace LandmarkEmulator.SocialServer
                 log.Warn($"RemoveFriendRequest for {request.CharacterGuid:X} on {world} without a current connection: dropped.");
                 return;
             }
-            if (!FriendRemoveRequest.TryRead(request.Body, out FriendRemoveRequest remove))
+            if (!ZoneMessage.TryRead(request.Body, out CommandRemoveFriendRequest removal))
             {
                 log.Debug($"{player} removed an unknown friend: {BitConverter.ToString(request.Body)}");
                 return;
             }
+            FriendRemoveRequest remove = FriendRemoveRequest.Of(removal.Name.First, removal.Name.Last, removal.Guid);
             SocialCharacterModel friend = remove.Find(hub.Store.GetCharacters(hub.Store.GetFriends(player.Guid).ToList()),
                 f => f.Guid, f => f.Name);
             if (friend == null)
@@ -307,7 +268,7 @@ namespace LandmarkEmulator.SocialServer
             }
 
             hub.Store.RemoveFriend(player.Guid, friend.Guid);
-            hub.SendTo(player, ClientPackets.FriendRemove(friend.Guid));
+            hub.SendTo(player, new FriendRemove { Guid = friend.Guid });
             hub.SendTo(player, ClientPackets.SystemMessage(ClientPackets.FriendRemovedText, ("player", friend.Name)));
             PushStateForZone(friend.Guid);
             log.Info($"{player} removed {friend.Name} as a friend.");
@@ -316,7 +277,7 @@ namespace LandmarkEmulator.SocialServer
         /// <summary>
         /// Admin /friend forceadd | remove &lt;target&gt; [source] (AdminCommandPacketForceAddFriendRequest 0x1E/0x4CF /
         /// ...ForceRemoveFriendRequest 0x4D0, rules in <see cref="AdminFriends"/>), handed on by the admin's zone, which
-        /// has checked that the sender is an admin (AdminCommands.Handle). The source is any character the directory
+        /// has checked that the sender is an admin (AdminCommands.Run). The source is any character the directory
         /// knows, online or not (empty = the admin). Force-add puts the target on the source's list without asking
         /// (FriendAdd to the source when connected); force-remove is RemoveFriendRequest on the source's behalf
         /// (FriendRemove + text 560713 to the source when connected). Either way the listed character's zone gets a fresh
@@ -334,7 +295,11 @@ namespace LandmarkEmulator.SocialServer
             AdminFriendOutcome outcome;
             string targetName = "", sourceName = admin.Name;
             ulong sourceGuid = 0;
-            if (!AdminFriends.TryRead(request.Body, out AdminFriends.Request command))
+            // The zone forwards the client's body whole; it is read with the model the zone read it with.
+            CommandForceFriendRequest body = request.Body == null ? null : CommandForceFriendRequest.Of(request.Sub, request.Body);
+            AdminFriends.Request command = body == null || body.Truncated ? null
+                : AdminFriends.Of(body.Target.First, body.Target.Last, body.HasOwner ? body.Owner.First : null, body.HasOwner ? body.Owner.Last : null);
+            if (command == null)
                 outcome = AdminFriendOutcome.Unreadable;
             else
             {
@@ -380,7 +345,7 @@ namespace LandmarkEmulator.SocialServer
                 return AdminFriendOutcome.AlreadyListed;
             pending.Remove((source.Guid, target.Guid));
             if (hub.Presence.Find(source.Guid) is { Connected: true } owner)
-                hub.SendTo(owner, ClientPackets.FriendAdd(ToFriend(target)));
+                hub.SendTo(owner, new FriendAdd { Friend = ToFriend(target) });
             PushStateForZone(target.Guid);
             return outcome;
         }
@@ -398,7 +363,7 @@ namespace LandmarkEmulator.SocialServer
                 return AdminFriendOutcome.NotOnList;
             if (hub.Presence.Find(source.Guid) is { Connected: true } owner)
             {
-                hub.SendTo(owner, ClientPackets.FriendRemove(friend.Guid));
+                hub.SendTo(owner, new FriendRemove { Guid = friend.Guid });
                 hub.SendTo(owner, ClientPackets.SystemMessage(ClientPackets.FriendRemovedText, ("player", friend.Name)));
             }
             PushStateForZone(friend.Guid);
@@ -414,13 +379,14 @@ namespace LandmarkEmulator.SocialServer
         public void CharacterDeleted(ulong character)
         {
             int listed = 0;
+            byte[] remove = ZoneWire.Encode(new FriendRemove { Guid = character });
             foreach (ulong owner in hub.Store.GetFriendOf(character).ToList())
             {
                 if (!hub.Store.RemoveFriend(owner, character))
                     continue;
                 listed++;
                 if (hub.Presence.Find(owner) is { Connected: true } online)
-                    hub.SendTo(online, ClientPackets.FriendRemove(character));
+                    hub.SendTo(online, remove);
                 PushStateForZone(owner);
             }
             int own = 0;

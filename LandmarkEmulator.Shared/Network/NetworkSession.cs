@@ -1,8 +1,4 @@
 ﻿using LandmarkEmulator.Shared.Game.Events;
-using NLog;
-using System;
-using System.Collections.Generic;
-using System.Net;
 
 namespace LandmarkEmulator.Shared.Network
 {

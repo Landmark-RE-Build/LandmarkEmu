@@ -1,10 +1,3 @@
-using LandmarkEmulator.WorldServer.Network;
-using NLog;
-using System;
-using System.Collections.Generic;
-using System.Linq;
-using System.Numerics;
-
 namespace LandmarkEmulator.WorldServer.Game.Combat
 {
     /// <summary>
@@ -24,7 +17,7 @@ namespace LandmarkEmulator.WorldServer.Game.Combat
     /// for in-game tests.
     /// </para>
     /// </summary>
-    public static class Gear
+    public static partial class Gear
     {
         private static readonly ILogger log = LogManager.GetCurrentClassLogger();
 
@@ -96,7 +89,7 @@ namespace LandmarkEmulator.WorldServer.Game.Combat
         /// The affinities whose weaker property the player gets on a hit: those of the equipped accessories, except the
         /// held weapon's own (its full property already happens). One per affinity, however many accessories share it.
         /// </summary>
-        public static List<Affinity> WeakerProperties(WorldSession p, Affinity weapon)
+        public static List<Affinity> WeakerProperties(Player p, Affinity weapon)
         {
             var list = new List<Affinity>();
             if (p.Inventory == null)
@@ -115,7 +108,7 @@ namespace LandmarkEmulator.WorldServer.Game.Combat
         public static Affinity ArmourAffinity(uint item) => armour.GetValueOrDefault(item, Affinity.None);
 
         /// <summary>Logs a passive that fired (the in-game test's proof).</summary>
-        public static void Fired(WorldSession p, uint item, string what)
+        public static void Fired(Player p, uint item, string what)
         {
             uint nameId = Inventory.ItemDefinitionManager.Get(item)?.NameId ?? 0;
             string name = LandmarkEmulator.Shared.GameTable.Text.TextManager.Instance.GetTextForId(nameId) ?? $"item {item}";
@@ -123,17 +116,17 @@ namespace LandmarkEmulator.WorldServer.Game.Combat
         }
 
         /// <summary>Is the item equipped?</summary>
-        public static bool Has(WorldSession p, uint item)
+        public static bool Has(Player p, uint item)
             => p.Inventory?.Items.Any(i => i.ItemDefinitionId == item && i.Container == Inventory.Inventory.EquippedContainer) == true;
 
         /// <summary>Is the armour equipped together with a weapon of its affinity (its Maximum Affinity Effect is on)?</summary>
-        public static bool Wields(WorldSession p, uint armourItem, Affinity weaponAffinity)
+        public static bool Wields(Player p, uint armourItem, Affinity weaponAffinity)
             => armour.TryGetValue(armourItem, out Affinity a) && a == weaponAffinity && Has(p, armourItem)
                && WeaponCombat.AffinityOf(Abilities.HeldWeapon(p)) == a;
 
-        private static bool Wields(WorldSession p, uint armourItem) => Wields(p, armourItem, armour[armourItem]);
+        private static bool Wields(Player p, uint armourItem) => Wields(p, armourItem, armour[armourItem]);
 
-        private static bool Roll(float chance, float strength = 1f) => Random.Shared.NextDouble() < chance * strength;
+        private static bool Roll(float chance, float strength = 1f) => GameRandom.Shared.NextDouble() < chance * strength;
 
         private const float Chance = 0.3f, Nearby = 5f;
 
@@ -176,7 +169,7 @@ namespace LandmarkEmulator.WorldServer.Game.Combat
         private const uint EarthHit = 11285;
 
         /// <summary>Brooch of the Boundless Eye: "Energize grants more energy regeneration".</summary>
-        public static double EnergizeRegenFactor(WorldSession p) => Has(p, BroochOfTheBoundlessEye) ? 1.6 : 1.0;
+        public static double EnergizeRegenFactor(Player p) => Has(p, BroochOfTheBoundlessEye) ? 1.6 : 1.0;
 
         /// <summary>
         /// After a hit landed (target still alive; <paramref name="lifeBefore"/> its health fraction before the hit): the
@@ -185,7 +178,7 @@ namespace LandmarkEmulator.WorldServer.Game.Combat
         public static void OnHit(WeaponCombat.Hit h, float lifeBefore)
         {
             var s = h.Swing;
-            WorldSession p = s.Player;
+            Player p = s.Player;
             ulong t = h.Target;
             float life = Creatures.HealthFraction(t);
             Vector3? at = Creatures.PositionOfGuid(t);
@@ -293,7 +286,7 @@ namespace LandmarkEmulator.WorldServer.Game.Combat
                 return false;
             heraldBursts[(player, target)] = condemned;
             if (heraldBursts.Count > 4096)
-                foreach (var key in heraldBursts.Where(e => DateTime.UtcNow - e.Value > TimeSpan.FromMinutes(5)).Select(e => e.Key).ToList())
+                foreach (var key in heraldBursts.Where(e => GameClock.UtcNow - e.Value > TimeSpan.FromMinutes(5)).Select(e => e.Key).ToList())
                     heraldBursts.TryRemove(key, out _);
             return true;
         }
@@ -301,7 +294,7 @@ namespace LandmarkEmulator.WorldServer.Game.Combat
         /// <summary>A state was just put on an opponent by the player's attack.</summary>
         public static void OnApplied(WeaponCombat.Hit h, Status st)
         {
-            WorldSession p = h.Swing.Player;
+            Player p = h.Swing.Player;
             if (st == Status.Rot && Wields(p, DiabolicalScientistsCoat) && Roll(Chance, h.Swing.Strength)
                 && Creatures.PositionOfGuid(h.Target) is Vector3 at)
             {
@@ -330,7 +323,7 @@ namespace LandmarkEmulator.WorldServer.Game.Combat
         /// <paramref name="hardened"/>: the player had Harden when the hit came (WeaponCombat.Incoming has just used it up,
         /// so it can't be asked from Statuses any more).
         /// </summary>
-        public static float OnHurt(WorldSession p, ulong attacker, bool hardened = false)
+        public static float OnHurt(Player p, ulong attacker, bool hardened = false)
         {
             float f = 1f;
             ulong me = p.PlayerGuid;

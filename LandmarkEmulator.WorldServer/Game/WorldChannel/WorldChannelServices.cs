@@ -1,6 +1,3 @@
-using NLog;
-using System;
-
 namespace LandmarkEmulator.WorldServer.Game.WorldChannel
 {
     /// <summary>

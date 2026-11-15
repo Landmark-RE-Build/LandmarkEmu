@@ -1,0 +1,3 @@
+# WorldDisplayInfo 0x59: the first ClientIsReady (ZoneIn.ClientIsReady), this family's packets in queue order (ZoneInGoldenTests).
+## packet 0: WorldDisplayInfo (opcode bytes 5900), 6 bytes
+00000000  59 00 00 00 00 00

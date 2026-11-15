@@ -1,8 +1,4 @@
-﻿using Microsoft.Extensions.Configuration;
-using System;
-using System.Collections.Generic;
-
-namespace LandmarkEmulator.Shared.Configuration
+﻿namespace LandmarkEmulator.Shared.Configuration
 {
     public sealed class ConfigurationManager<T> : Singleton<ConfigurationManager<T>>
     {

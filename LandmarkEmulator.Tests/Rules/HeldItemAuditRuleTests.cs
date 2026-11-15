@@ -1,14 +1,3 @@
-using LandmarkEmulator.Database.Character.Model;
-using LandmarkEmulator.Tests.Support;
-using LandmarkEmulator.WorldServer.Game;
-using LandmarkEmulator.WorldServer.Game.Inventory;
-using LandmarkEmulator.WorldServer.Network;
-using System;
-using System.Collections.Generic;
-using System.Linq;
-using System.Reflection;
-using Xunit;
-
 namespace LandmarkEmulator.Tests.Rules
 {
     /// <summary>
@@ -23,7 +12,7 @@ namespace LandmarkEmulator.Tests.Rules
         {
             ulong guid = System.Threading.Interlocked.Increment(ref nextGuid);
             WorldSession s = world.Session(guid, "Held" + (guid & 0xFFFF));
-            var character = (CharacterModel)typeof(WorldSession).GetField("currentCharacter", BindingFlags.NonPublic | BindingFlags.Instance)!.GetValue(s)!;
+            var character = s.CharacterForTests;
             character.PositionX = x;
             character.PositionZ = z;
             character.ZoneId = zone;
@@ -36,22 +25,21 @@ namespace LandmarkEmulator.Tests.Rules
         {
             using var world = new FakeWorld();
             WorldSession actor = At(world, 0f), here = At(world, 900f), elsewhere = At(world, 0f, zone: 407);
-            var audience = actor.EquipmentAudience(new[] { actor, here, elsewhere }).ToList();
+            var audience = actor.Player.EquipmentAudience(new[] { actor.Player, here.Player, elsewhere.Player }).ToList();
             Assert.Equal(2, audience.Count);
-            Assert.Contains(actor, audience);
-            Assert.Contains(here, audience);
+            Assert.Contains(actor.Player, audience);
+            Assert.Contains(here.Player, audience);
         }
 
         /// <summary>A gear ability shows the six-shooters' look only with a weapon of no animation class in hand.</summary>
         [Fact]
         public void GearAbility_ShowsTheGunLookOnlyWithTheGunInHand()
         {
-            FieldInfo classes = typeof(WeaponAttacks).GetField("modelClasses", BindingFlags.NonPublic | BindingFlags.Static)!;
-            object previous = classes.GetValue(null);
-            classes.SetValue(null, new Dictionary<string, uint>(StringComparer.OrdinalIgnoreCase)
+            Dictionary<string, uint> previous = WeaponAttacks.ModelClassesForTests;
+            WeaponAttacks.ModelClassesForTests = new Dictionary<string, uint>(StringComparer.OrdinalIgnoreCase)
             {
                 ["Wield_Gun1H_Gunslinger_Gunslinger_A_A5_000.adr"] = 0, ["Wield_1HBlade_Dwarf_Dwarf_C_A0_000.adr"] = 1010
-            });
+            };
             try
             {
                 Assert.False(Abilities.GearAttackLook(null));
@@ -60,7 +48,7 @@ namespace LandmarkEmulator.Tests.Rules
             }
             finally
             {
-                classes.SetValue(null, previous);
+                WeaponAttacks.ModelClassesForTests = previous;
             }
         }
 

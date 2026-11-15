@@ -1,0 +1,10 @@
+{
+  "$schema": "../../schemas/loot-cavern-resources.schema.json",
+  "kind": "loot-cavern-resources",
+  "schemaVersion": 1,
+  "meta": {"source":"server rule: a loot table of Game/Content/ContentTables (until rewrite step S8 the content file Resources/Content/loot/cavern-resources.json)","provenance":"Migrated from Creatures.CavernUncommon / CavernRare / CavernRareChance (TASKS 6.16). Underground wiki resources [P]; gemstones as rare [I]; amounts and 0.08 rare chance ours [I]. OPEN-LEADS L120.","notes":"One roll per cavern kill (three for Elite). Reload: loot reload / content reload."},
+  "envelope": {},
+  "entries": [
+    {"id":"cavern-resources","uncommon":[36,37,39,49,50],"rare":[56,58,59],"rareChance":0.08,"uncommonMin":1,"uncommonMax":3}
+  ]
+}

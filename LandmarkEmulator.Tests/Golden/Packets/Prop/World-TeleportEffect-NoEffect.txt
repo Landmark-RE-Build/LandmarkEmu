@@ -1,0 +1,1 @@
+# Props.TeleportEffect, body NoEffect: what the traveller and a player 3 m off are sent, and the Props log lines (TeleporterTypedTests).

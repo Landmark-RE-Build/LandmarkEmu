@@ -1,0 +1,37 @@
+# Sub sweep of family 0x00F5 PaletteBase (u16 sub-opcode, width from: model): per case 'sub body: A <packets to the sender> B <packets to the observer> | unanswered | thrown | log levels | closed', then the packets (SubSweepGoldenTests).
+- base-only: A 0 B 0 | log W1
+0x0001 empty: A 0 B 0 | log D1 I1
+0x0001 zero1: A 0 B 0 | log D1 I1
+0x0001 zero2: A 0 B 0 | log D1 I1
+0x0001 zero4: A 0 B 0 | log D1 I1
+0x0001 zero7: A 0 B 0 | log D1 I1
+0x0001 zero64: A 0 B 0 | log D1 I1
+0x0001 ff64: A 0 B 0 | log D1 I1
+0x0002 empty: A 0 B 0 | log D1 I1
+0x0002 zero1: A 0 B 0 | log D1 I1
+0x0002 zero2: A 0 B 0 | log D1 I1
+0x0002 zero4: A 0 B 0 | log D1 I1
+0x0002 zero7: A 0 B 0 | log D1 I1
+0x0002 zero64: A 0 B 0 | log D1 I1
+0x0002 ff64: A 0 B 0 | log D1 I1
+0x0003 empty: A 0 B 0 | log D1 I1
+0x0003 zero1: A 0 B 0 | log D1 I1
+0x0003 zero2: A 0 B 0 | log D1 I1
+0x0003 zero4: A 0 B 0 | log D1 I1
+0x0003 zero7: A 0 B 0 | log D1 I1
+0x0003 zero64: A 0 B 0 | log D1
+0x0003 ff64: A 0 B 0 | log D1
+0x0004 empty: A 0 B 0 | log D1 I1
+0x0004 zero1: A 0 B 0 | log D1 I1
+0x0004 zero2: A 0 B 0 | log D1 I1
+0x0004 zero4: A 0 B 0 | log D1 I1
+0x0004 zero7: A 0 B 0 | log D1 I1
+0x0004 zero64: A 0 B 0 | log D1
+0x0004 ff64: A 0 B 0 | log D1
+0x0007 empty: A 0 B 0 | log D2
+0x0007 zero1: A 0 B 0 | log D2
+0x0007 zero2: A 0 B 0 | log D2
+0x0007 zero4: A 0 B 0 | log D2
+0x0007 zero7: A 0 B 0 | log D2
+0x0007 zero64: A 0 B 0 | log D2
+0x0007 ff64: A 0 B 0 | log D2

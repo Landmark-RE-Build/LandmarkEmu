@@ -1,5 +1,3 @@
-using System;
-
 namespace LandmarkEmulator.Shared.Network
 {
     public static class SessionIdBytes

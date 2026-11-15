@@ -1,0 +1,155 @@
+# The Player facade's member list (rewrite step P2, docs/refactor-plan.md "The Player entity"), read by
+# tools/refactor/player_facade.py (which wrote LandmarkEmulator.WorldServer/Game/Entities/Player*.cs in step P2) and by
+# LandmarkEmulator.Tests/Rules/PlayerFacadeTests.cs.
+#
+# Every public or internal instance member of WorldSession is named exactly once: under the Player file that forwards
+# it to the session ([Player] = Player.cs, [Lifecycle] = Player.Lifecycle.cs), or under [session-only] with the reason it
+# stays on the session alone. A name stands for all of its overloads. [player-only] names the Player's own members that
+# forward to nothing; PlayerFacadeTests allows exactly those on the Player besides the forwarders. Steps P3a-P3f moved the
+# player's state and code from the session into the Player (the session forwarded each moved member back), and step P6
+# deleted those session forwarders (Network/WorldSession.Forwarders.cs): the moved members are the Player's own now and
+# are listed under [player-only] with the step that moved them.
+#
+# Format: "[Section]" lines, then one member name per line; after the name, everything is a comment.
+
+[Player]
+# Connection facts and sending: the session's (final API: the Player keeps forwarding them).
+Account
+ClientBuild
+LoginTicket
+Disconnected
+Replaced
+EnqueueMessage
+Send
+SendRaw
+SendImmediate          a model sent the SendRaw way: ahead of the queue (Phase 4 core step 2)
+EnqueueEvent
+ClientClockNow
+OnDisconnect           closing the connection (Kicks, Grief); step P6 kept the Player's forwarder
+Link                   game code reads its ConnectionId / kind (Encounters, CrossWorld, ...); step P6 kept the Player's forwarder
+ChatLimiter
+ChatWarnLimiter
+StorageLimiter
+ContestLimiter
+ReportLimiter
+
+[Lifecycle]
+OnReattach             the re-attach (step P3f); WorldSession.OnReattach stays the gateway's entry point and forwards to it
+
+[session-only]
+Player                 the session's Player itself
+ClientProtocol         the wire protocol the gateway negotiated: the session's codec, not the character's
+FromClient             transport: the gateway hands the client's packets to the session
+FromClientBeforeClose  transport: the last packets of a closing connection
+QueueMovement          transport: other players' movement waiting for this connection's next flush
+Flush                  transport: the gateway tick sends the queues
+LinkClosed             transport: the gateway reports the connection closed
+NoteClientClock        transport: KeepAlive timing (the handler calls it on the session)
+MarkClientIsReadyWireTiming  transport: wire timing log (the handler calls it on the session)
+OnCharacterLogin       gateway entry point: Player.Load, the placement, WorldEntry.SendLoginPackets, the item list, SendSelf (step P3f)
+CharacterForTests      test seam (re-pointed when the member moves in step P3)
+LastPositionForTests   test seam
+PendingMovementForTests  test seam
+RawPacketsForTests     test seam
+OutgoingPacketsForTests  test seam
+EventLockForTests      test seam
+EventsForTests         test seam
+SetPlayerGuidForTests  test seam
+SetInventoryForTests   test seam
+SetFreeBuildAtLoginForTests  test seam
+
+[player-only]
+# The Player's own members: no twin of a session member. After step P3f the internal ones are what the session itself
+# calls (the load, the tick, leaving the world, the movement receive path) and what the session's test seams
+# (WorldSession.TestSeams.cs) reach (docs/refactor-plan.md "The Player entity").
+Session                the player's connection (step P2)
+Guid                   IEntity: the player guid (step P2)
+Kind                   IEntity: EntityKind.Player (step P2)
+Character              the loaded character record (was WorldSession.currentCharacter, step P3a); setter internal for the test seam CharacterForTests
+lastPosition           step P3a; internal for the test seam LastPositionForTests
+ApplyMovement          step P3b: the movement receive path (WorldSession.Receive hands it the PositionUpdate channel)
+Load                   step P3f: the load list of the login and the re-attach (WorldSession.OnCharacterLogin, Player.OnReattach)
+TickBeforeSend         step P3f: WorldSession.Flush, before the sends (the re-attach re-zone when due)
+TickAfterSend          step P3f: WorldSession.Flush, after the sends (the periodic position and played-time save)
+LeftWorld              step P3f: WorldSession.LinkClosed, after PlayerManager.Leave (the last saves)
+TransientId            moved in step P3e (Player.cs); its session forwarder went in step P6
+CharacterName          moved in step P3a (Player.cs); its session forwarder went in step P6
+CharacterId            moved in step P3a (Player.cs); its session forwarder went in step P6
+PlayerGuid             moved in step P3a (Player.cs); its session forwarder went in step P6
+Position               moved in step P3b (Player.Movement.cs); its session forwarder went in step P6
+Facing                 moved in step P3b (Player.Movement.cs); its session forwarder went in step P6
+MovementState          moved in step P3b (Player.Movement.cs); its session forwarder went in step P6
+LastVelocity           moved in step P3b (Player.Movement.cs); its session forwarder went in step P6
+LastVelocityAt         moved in step P3b (Player.Movement.cs); its session forwarder went in step P6
+LastFullMovement       moved in step P3b (Player.Movement.cs); its session forwarder went in step P6
+ZoneId                 moved in step P3c (Player.Zoning.cs); its session forwarder went in step P6
+SetZone                moved in step P3c (Player.Zoning.cs); its session forwarder went in step P6
+OnHomeContinent        moved in step P3c (Player.Zoning.cs); its session forwarder went in step P6
+SetPosition            moved in step P3c (Player.Zoning.cs); its session forwarder went in step P6
+RezoneTarget           moved in step P3c (Player.Zoning.cs); its session forwarder went in step P6
+RezoneStarted          moved in step P3c (Player.Zoning.cs); its session forwarder went in step P6
+RezoneSerial           moved in step P3c (Player.Zoning.cs); its session forwarder went in step P6
+RezoneInFlight         moved in step P3c (Player.Zoning.cs); its session forwarder went in step P6
+RezoneZonedTo          moved in step P3c (Player.Zoning.cs); its session forwarder went in step P6
+RezoneChangedLandscape moved in step P3c (Player.Zoning.cs); its session forwarder went in step P6
+SpireSentEarly         moved in step P3c (Player.Zoning.cs); its session forwarder went in step P6
+FullRezoneNext         moved in step P3c (Player.Zoning.cs); its session forwarder went in step P6
+IsArriving             moved in step P3c (Player.Zoning.cs); its session forwarder went in step P6
+ArrivalConfirmed       moved in step P3c (Player.Zoning.cs); its session forwarder went in step P6
+StreamsOnHold          moved in step P3c (Player.Zoning.cs); its session forwarder went in step P6
+LoadingHoldsStreams    moved in step P3c (Player.Zoning.cs); its session forwarder went in step P6
+HoldStreamsUntil       moved in step P3c (Player.Zoning.cs); its session forwarder went in step P6
+ReleaseStreamHold      moved in step P3c (Player.Zoning.cs); its session forwarder went in step P6
+Inventory              moved in step P3d (Player.Items.cs); its session forwarder went in step P6
+LearnedRecipes         moved in step P3d (Player.Items.cs); its session forwarder went in step P6
+HiddenRecipes          moved in step P3d (Player.Items.cs); its session forwarder went in step P6
+RecipeRecordsWithheld  moved in step P3d (Player.Items.cs); its session forwarder went in step P6
+GiveItem               moved in step P3d (Player.Items.cs); its session forwarder went in step P6
+TakeItem               moved in step P3d (Player.Items.cs); its session forwarder went in step P6
+TakeFromStack          moved in step P3d (Player.Items.cs); its session forwarder went in step P6
+SendItem               moved in step P3d (Player.Items.cs); its session forwarder went in step P6
+Coins                  moved in step P3d (Player.Items.cs); its session forwarder went in step P6
+ChangeCoins            moved in step P3d (Player.Items.cs); its session forwarder went in step P6
+SendCurrencies         moved in step P3d (Player.Items.cs); its session forwarder went in step P6
+Race                   moved in step P3a (Player.Appearance.cs); its session forwarder went in step P6
+GenderId               moved in step P3a (Player.Appearance.cs); its session forwarder went in step P6
+SetBody                moved in step P3a (Player.Appearance.cs); its session forwarder went in step P6
+Appearance             moved in step P3a (Player.Appearance.cs); its session forwarder went in step P6
+SetAppearance          moved in step P3a (Player.Appearance.cs); its session forwarder went in step P6
+ModelInfo              moved in step P3a (Player.Appearance.cs); its session forwarder went in step P6
+TemporaryAppearanceModel moved in step P3a (Player.Appearance.cs); its session forwarder went in step P6
+VisibleEquipment       moved in step P3a (Player.Appearance.cs); its session forwarder went in step P6
+BuildEquipmentSlot     moved in step P3a (Player.Appearance.cs); its session forwarder went in step P6
+BuildSecondarySlot     moved in step P3a (Player.Appearance.cs); its session forwarder went in step P6
+EquipmentSlotPackets   moved in step P3a (Player.Appearance.cs); its session forwarder went in step P6
+OffHandChange          moved in step P3a (Player.Appearance.cs); its session forwarder went in step P6
+SendEquipmentChanges   moved in step P3a (Player.Appearance.cs); its session forwarder went in step P6
+EquipmentAudience      moved in step P3a (Player.Appearance.cs); its session forwarder went in step P6
+BuildAddLightweightPc  moved in step P3a (Player.Appearance.cs); its session forwarder went in step P6
+BuildLightweightToFullPc moved in step P3a (Player.Appearance.cs); its session forwarder went in step P6
+SendCalculatedStats    moved in step P3a (Player.Appearance.cs); its session forwarder went in step P6
+ActionSlot             moved in step P3e (Player.ActionBar.cs); its session forwarder went in step P6
+SetActionSlotsSent     moved in step P3e (Player.ActionBar.cs); its session forwarder went in step P6
+SetActionSlot          moved in step P3e (Player.ActionBar.cs); its session forwarder went in step P6
+PlaceOnActionBar       moved in step P3e (Player.ActionBar.cs); its session forwarder went in step P6
+ForgetActionSlots      moved in step P3e (Player.ActionBar.cs); its session forwarder went in step P6
+Bio                    moved in step P3a (Player.Profile.cs); its session forwarder went in step P6
+SetBio                 moved in step P3a (Player.Profile.cs); its session forwarder went in step P6
+ChatBubble             moved in step P3a (Player.Profile.cs); its session forwarder went in step P6
+SetChatBubble          moved in step P3a (Player.Profile.cs); its session forwarder went in step P6
+PreferenceXml          moved in step P3a (Player.Profile.cs); its session forwarder went in step P6
+InventoryFilters       moved in step P3a (Player.Profile.cs); its session forwarder went in step P6
+PreferredLanguages     moved in step P3a (Player.Profile.cs); its session forwarder went in step P6
+ReadySent              moved in step P3e (Player.Client.cs); its session forwarder went in step P6
+WorldReady             moved in step P3e (Player.Client.cs); its session forwarder went in step P6
+LoadingScreenDown      moved in step P3e (Player.Client.cs); its session forwarder went in step P6
+BuildHudReset          moved in step P3e (Player.Client.cs); its session forwarder went in step P6
+MotdSent               moved in step P3e (Player.Client.cs); its session forwarder went in step P6
+FreeBuildAtLogin       moved in step P3e (Player.Client.cs); its session forwarder went in step P6
+CastKeySeed            moved in step P3e (Player.Client.cs); its session forwarder went in step P6
+FullNpcs               moved in step P3e (Player.Client.cs); its session forwarder went in step P6
+CurrentTarget          moved in step P3e (Player.Client.cs); its session forwarder went in step P6
+TargetSlots            moved in step P3e (Player.Client.cs); its session forwarder went in step P6
+MarkOnline             moved in step P3f (Player.Persistence.cs); its session forwarder went in step P6
+SaveForWorldMove       moved in step P3f (Player.Persistence.cs); its session forwarder went in step P6
+BuildSendToSelfPacket  moved in step P3f (Player.SelfPacket.cs); its session forwarder went in step P6

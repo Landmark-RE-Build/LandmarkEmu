@@ -1,0 +1,605 @@
+# Sub sweep of family 0x0045 InGamePurchaseBase (u16 sub-opcode, width from: model): per case 'sub body: A <packets to the sender> B <packets to the observer> | unanswered | thrown | log levels | closed', then the packets (SubSweepGoldenTests).
+- base-only: A 0 B 0 | log W1
+0x0000 empty: A 0 B 0 | log D1 I1
+0x0000 zero1: A 0 B 0 | log D1 I1
+0x0000 zero2: A 0 B 0 | log D1 I1
+0x0000 zero4: A 0 B 0 | log D1 I1
+0x0000 zero7: A 0 B 0 | log D1 I1
+0x0000 zero64: A 0 B 0 | log D1 I1
+0x0000 ff64: A 0 B 0 | log D1 I1
+0x0001 empty: A 0 B 0 | log D1 I1
+0x0001 zero1: A 0 B 0 | log D1 I1
+0x0001 zero2: A 0 B 0 | log D1 I1
+0x0001 zero4: A 0 B 0 | log D1 I1
+0x0001 zero7: A 0 B 0 | log D1 I1
+0x0001 zero64: A 0 B 0 | log D1 I1
+0x0001 ff64: A 0 B 0 | log D1 I1
+0x0002 empty: A 0 B 0 | log D1 I1
+0x0002 zero1: A 0 B 0 | log D1 I1
+0x0002 zero2: A 0 B 0 | log D1 I1
+0x0002 zero4: A 0 B 0 | log D1 I1
+0x0002 zero7: A 0 B 0 | log D1 I1
+0x0002 zero64: A 0 B 0 | log D1 I1
+0x0002 ff64: A 0 B 0 | log D1 I1
+0x0003 empty: A 0 B 0 | log D1 I1
+0x0003 zero1: A 0 B 0 | log D1 I1
+0x0003 zero2: A 0 B 0 | log D1 I1
+0x0003 zero4: A 0 B 0 | log D1 I1
+0x0003 zero7: A 0 B 0 | log D1 I1
+0x0003 zero64: A 0 B 0 | log D1 I1
+0x0003 ff64: A 0 B 0 | log D1 I1
+0x0004 empty: A 0 B 0 | log D1 I1
+0x0004 zero1: A 0 B 0 | log D1 I1
+0x0004 zero2: A 0 B 0 | log D1 I1
+0x0004 zero4: A 0 B 0 | log D1 I1
+0x0004 zero7: A 0 B 0 | log D1 I1
+0x0004 zero64: A 0 B 0 | log D1 I1
+0x0004 ff64: A 0 B 0 | log D1 I1
+0x0005 empty: A 0 B 0 | log D1 I1
+0x0005 zero1: A 0 B 0 | log D1 I1
+0x0005 zero2: A 0 B 0 | log D1 I1
+0x0005 zero4: A 0 B 0 | log D1 I1
+0x0005 zero7: A 0 B 0 | log D1 I1
+0x0005 zero64: A 0 B 0 | log D1 I1
+0x0005 ff64: A 0 B 0 | log D1 I1
+0x0006 empty: A 0 B 0 | log D1 I1
+0x0006 zero1: A 0 B 0 | log D1 I1
+0x0006 zero2: A 0 B 0 | log D1 I1
+0x0006 zero4: A 0 B 0 | log D1 I1
+0x0006 zero7: A 0 B 0 | log D1 I1
+0x0006 zero64: A 0 B 0 | log D1 I1
+0x0006 ff64: A 0 B 0 | log D1 I1
+0x0007 empty: A 0 B 0 | log D1 I1
+0x0007 zero1: A 0 B 0 | log D1 I1
+0x0007 zero2: A 0 B 0 | log D1 I1
+0x0007 zero4: A 0 B 0 | log D1 I1
+0x0007 zero7: A 0 B 0 | log D1 I1
+0x0007 zero64: A 0 B 0 | log D1 I1
+0x0007 ff64: A 0 B 0 | log D1 I1
+0x0009 empty: A 0 B 0 | log D1 I1
+0x0009 zero1: A 0 B 0 | log D1 I1
+0x0009 zero2: A 0 B 0 | log D1 I1
+0x0009 zero4: A 0 B 0 | log D1 I1
+0x0009 zero7: A 0 B 0 | log D1 I1
+0x0009 zero64: A 0 B 0 | log D1 I1
+0x0009 ff64: A 0 B 0 | log D1 I1
+0x000A empty: A 0 B 0 | log D1 I1
+0x000A zero1: A 0 B 0 | log D1 I1
+0x000A zero2: A 0 B 0 | log D1 I1
+0x000A zero4: A 0 B 0 | log D1 I1
+0x000A zero7: A 0 B 0 | log D1 I1
+0x000A zero64: A 0 B 0 | log D1 I1
+0x000A ff64: A 0 B 0 | log D1 I1
+0x000B empty: A 1 B 0 | log D1
+  A 45000C0001000000000000000000000000000000000000000001
+0x000B zero1: A 1 B 0 | log D1
+  A 45000C0001000000000000000000000000000000000000000001
+0x000B zero2: A 1 B 0 | log D1
+  A 45000C0001000000000000000000000000000000000000000001
+0x000B zero4: A 1 B 0 | log D1
+  A 45000C0001000000000000000000000000000000000000000001
+0x000B zero7: A 1 B 0 | log D1
+  A 45000C0001000000000000000000000000000000000000000001
+0x000B zero64: A 1 B 0 | log D1
+  A 45000C0001000000000000000000000000000000000000000001
+0x000B ff64: A 1 B 0 | log D1
+  A 45000C0001000000000000000000000000000000000000000001
+0x000C empty: A 0 B 0 | log D1 I1
+0x000C zero1: A 0 B 0 | log D1 I1
+0x000C zero2: A 0 B 0 | log D1 I1
+0x000C zero4: A 0 B 0 | log D1 I1
+0x000C zero7: A 0 B 0 | log D1 I1
+0x000C zero64: A 0 B 0 | log D1 I1
+0x000C ff64: A 0 B 0 | log D1 I1
+0x000D empty: A 1 B 0 | log D1
+  A 45000E0001
+0x000D zero1: A 1 B 0 | log D1
+  A 45000E0001
+0x000D zero2: A 1 B 0 | log D1
+  A 45000E0001
+0x000D zero4: A 1 B 0 | log D1
+  A 45000E0001
+0x000D zero7: A 1 B 0 | log D1
+  A 45000E0001
+0x000D zero64: A 1 B 0 | log D1
+  A 45000E0001
+0x000D ff64: A 1 B 0 | log D1
+  A 45000E0001
+0x000E empty: A 0 B 0 | log D1 I1
+0x000E zero1: A 0 B 0 | log D1 I1
+0x000E zero2: A 0 B 0 | log D1 I1
+0x000E zero4: A 0 B 0 | log D1 I1
+0x000E zero7: A 0 B 0 | log D1 I1
+0x000E zero64: A 0 B 0 | log D1 I1
+0x000E ff64: A 0 B 0 | log D1 I1
+0x000F empty: A 0 B 0 | log D1 I1
+0x000F zero1: A 0 B 0 | log D1 I1
+0x000F zero2: A 0 B 0 | log D1 I1
+0x000F zero4: A 0 B 0 | log D1 I1
+0x000F zero7: A 0 B 0 | log D1 I1
+0x000F zero64: A 0 B 0 | log D1 I1
+0x000F ff64: A 0 B 0 | log D1 I1
+0x0010 empty: A 0 B 0 | log D1 I1
+0x0010 zero1: A 0 B 0 | log D1 I1
+0x0010 zero2: A 0 B 0 | log D1 I1
+0x0010 zero4: A 0 B 0 | log D1 I1
+0x0010 zero7: A 0 B 0 | log D1 I1
+0x0010 zero64: A 0 B 0 | log D1 I1
+0x0010 ff64: A 0 B 0 | log D1 I1
+0x0011 empty: A 0 B 0 | log D1 I1
+0x0011 zero1: A 0 B 0 | log D1 I1
+0x0011 zero2: A 0 B 0 | log D1 I1
+0x0011 zero4: A 0 B 0 | log D1 I1
+0x0011 zero7: A 0 B 0 | log D1 I1
+0x0011 zero64: A 0 B 0 | log D1 I1
+0x0011 ff64: A 0 B 0 | log D1 I1
+0x0012 empty: A 0 B 0 | log D1 I1
+0x0012 zero1: A 0 B 0 | log D1 I1
+0x0012 zero2: A 0 B 0 | log D1 I1
+0x0012 zero4: A 0 B 0 | log D1 I1
+0x0012 zero7: A 0 B 0 | log D1 I1
+0x0012 zero64: A 0 B 0 | log D1 I1
+0x0012 ff64: A 0 B 0 | log D1 I1
+0x0013 empty: A 0 B 0 | log D1 I1
+0x0013 zero1: A 0 B 0 | log D1 I1
+0x0013 zero2: A 0 B 0 | log D1 I1
+0x0013 zero4: A 0 B 0 | log D1 I1
+0x0013 zero7: A 0 B 0 | log D1 I1
+0x0013 zero64: A 0 B 0 | log D1 I1
+0x0013 ff64: A 0 B 0 | log D1 I1
+0x0014 empty: A 0 B 0 | log D1 I1
+0x0014 zero1: A 0 B 0 | log D1 I1
+0x0014 zero2: A 0 B 0 | log D1 I1
+0x0014 zero4: A 0 B 0 | log D1 I1
+0x0014 zero7: A 0 B 0 | log D1 I1
+0x0014 zero64: A 0 B 0 | log D1 I1
+0x0014 ff64: A 0 B 0 | log D1 I1
+0x0015 empty: A 0 B 0 | log D1 I1
+0x0015 zero1: A 0 B 0 | log D1 I1
+0x0015 zero2: A 0 B 0 | log D1 I1
+0x0015 zero4: A 0 B 0 | log D1 I1
+0x0015 zero7: A 0 B 0 | log D1 I1
+0x0015 zero64: A 0 B 0 | log D1 I1
+0x0015 ff64: A 0 B 0 | log D1 I1
+0x0016 empty: A 0 B 0 | log D1 I1
+0x0016 zero1: A 0 B 0 | log D1 I1
+0x0016 zero2: A 0 B 0 | log D1 I1
+0x0016 zero4: A 0 B 0 | log D1 I1
+0x0016 zero7: A 0 B 0 | log D1 I1
+0x0016 zero64: A 0 B 0 | log D1 I1
+0x0016 ff64: A 0 B 0 | log D1 I1
+0x0017 empty: A 0 B 0 | log D1 I1
+0x0017 zero1: A 0 B 0 | log D1 I1
+0x0017 zero2: A 0 B 0 | log D1 I1
+0x0017 zero4: A 0 B 0 | log D1 I1
+0x0017 zero7: A 0 B 0 | log D1 I1
+0x0017 zero64: A 0 B 0 | log D1 I1
+0x0017 ff64: A 0 B 0 | log D1 I1
+0x0018 empty: A 0 B 0 | log D1 I1
+0x0018 zero1: A 0 B 0 | log D1 I1
+0x0018 zero2: A 0 B 0 | log D1 I1
+0x0018 zero4: A 0 B 0 | log D1 I1
+0x0018 zero7: A 0 B 0 | log D1 I1
+0x0018 zero64: A 0 B 0 | log D1 I1
+0x0018 ff64: A 0 B 0 | log D1 I1
+0x0019 empty: A 0 B 0 | log D1 I1
+0x0019 zero1: A 0 B 0 | log D1 I1
+0x0019 zero2: A 0 B 0 | log D1 I1
+0x0019 zero4: A 0 B 0 | log D1 I1
+0x0019 zero7: A 0 B 0 | log D1 I1
+0x0019 zero64: A 0 B 0 | log D1 I1
+0x0019 ff64: A 0 B 0 | log D1 I1
+0x001A empty: A 1 B 0 | log D1
+  A 45001B0001000000020000005553030000005553440100000000
+0x001A zero1: A 1 B 0 | log D1
+  A 45001B0001000000020000005553030000005553440100000000
+0x001A zero2: A 1 B 0 | log D1
+  A 45001B0001000000020000005553030000005553440100000000
+0x001A zero4: A 1 B 0 | log D1
+  A 45001B0001000000020000005553030000005553440100000000
+0x001A zero7: A 1 B 0 | log D1
+  A 45001B0001000000020000005553030000005553440100000000
+0x001A zero64: A 1 B 0 | log D1
+  A 45001B0001000000020000005553030000005553440100000000
+0x001A ff64: A 1 B 0 | log D1
+  A 45001B0001000000020000005553030000005553440100000000
+0x001B empty: A 0 B 0 | log D1 I1
+0x001B zero1: A 0 B 0 | log D1 I1
+0x001B zero2: A 0 B 0 | log D1 I1
+0x001B zero4: A 0 B 0 | log D1 I1
+0x001B zero7: A 0 B 0 | log D1 I1
+0x001B zero64: A 0 B 0 | log D1 I1
+0x001B ff64: A 0 B 0 | log D1 I1
+0x001C empty: A 0 B 0 | log D1 I1
+0x001C zero1: A 0 B 0 | log D1 I1
+0x001C zero2: A 0 B 0 | log D1 I1
+0x001C zero4: A 0 B 0 | log D1 I1
+0x001C zero7: A 0 B 0 | log D1 I1
+0x001C zero64: A 0 B 0 | log D1 I1
+0x001C ff64: A 0 B 0 | log D1 I1
+0x001D empty: A 0 B 0 | log D1 I1
+0x001D zero1: A 0 B 0 | log D1 I1
+0x001D zero2: A 0 B 0 | log D1 I1
+0x001D zero4: A 0 B 0 | log D1 I1
+0x001D zero7: A 0 B 0 | log D1 I1
+0x001D zero64: A 0 B 0 | log D1 I1
+0x001D ff64: A 0 B 0 | log D1 I1
+0x001E empty: A 0 B 0 | log D1 I1
+0x001E zero1: A 0 B 0 | log D1 I1
+0x001E zero2: A 0 B 0 | log D1 I1
+0x001E zero4: A 0 B 0 | log D1 I1
+0x001E zero7: A 0 B 0 | log D1 I1
+0x001E zero64: A 0 B 0 | log D1 I1
+0x001E ff64: A 0 B 0 | log D1 I1
+0x001F empty: A 0 B 0 | log D1 I1
+0x001F zero1: A 0 B 0 | log D1 I1
+0x001F zero2: A 0 B 0 | log D1 I1
+0x001F zero4: A 0 B 0 | log D1 I1
+0x001F zero7: A 0 B 0 | log D1 I1
+0x001F zero64: A 0 B 0 | log D1 I1
+0x001F ff64: A 0 B 0 | log D1 I1
+0x0020 empty: A 0 B 0 | log D1 I1
+0x0020 zero1: A 0 B 0 | log D1 I1
+0x0020 zero2: A 0 B 0 | log D1 I1
+0x0020 zero4: A 0 B 0 | log D1 I1
+0x0020 zero7: A 0 B 0 | log D1 I1
+0x0020 zero64: A 0 B 0 | log D1 I1
+0x0020 ff64: A 0 B 0 | log D1 I1
+0x0021 empty: A 0 B 0 | log D1 I1
+0x0021 zero1: A 0 B 0 | log D1 I1
+0x0021 zero2: A 0 B 0 | log D1 I1
+0x0021 zero4: A 0 B 0 | log D1 I1
+0x0021 zero7: A 0 B 0 | log D1 I1
+0x0021 zero64: A 0 B 0 | log D1 I1
+0x0021 ff64: A 0 B 0 | log D1 I1
+0x0022 empty: A 0 B 0 | log D1 I1
+0x0022 zero1: A 0 B 0 | log D1 I1
+0x0022 zero2: A 0 B 0 | log D1 I1
+0x0022 zero4: A 0 B 0 | log D1 I1
+0x0022 zero7: A 0 B 0 | log D1 I1
+0x0022 zero64: A 0 B 0 | log D1 I1
+0x0022 ff64: A 0 B 0 | log D1 I1
+0x0023 empty: A 0 B 0 | log D1 I1
+0x0023 zero1: A 0 B 0 | log D1 I1
+0x0023 zero2: A 0 B 0 | log D1 I1
+0x0023 zero4: A 0 B 0 | log D1 I1
+0x0023 zero7: A 0 B 0 | log D1 I1
+0x0023 zero64: A 0 B 0 | log D1 I1
+0x0023 ff64: A 0 B 0 | log D1 I1
+0x0024 empty: A 0 B 0 | log D1 I1
+0x0024 zero1: A 0 B 0 | log D1 I1
+0x0024 zero2: A 0 B 0 | log D1 I1
+0x0024 zero4: A 0 B 0 | log D1 I1
+0x0024 zero7: A 0 B 0 | log D1 I1
+0x0024 zero64: A 0 B 0 | log D1 I1
+0x0024 ff64: A 0 B 0 | log D1 I1
+0x0025 empty: A 0 B 0 | log D1 I1
+0x0025 zero1: A 0 B 0 | log D1 I1
+0x0025 zero2: A 0 B 0 | log D1 I1
+0x0025 zero4: A 0 B 0 | log D1 I1
+0x0025 zero7: A 0 B 0 | log D1 I1
+0x0025 zero64: A 0 B 0 | log D1 I1
+0x0025 ff64: A 0 B 0 | log D1 I1
+0x0026 empty: A 0 B 0 | log D1 I1
+0x0026 zero1: A 0 B 0 | log D1 I1
+0x0026 zero2: A 0 B 0 | log D1 I1
+0x0026 zero4: A 0 B 0 | log D1 I1
+0x0026 zero7: A 0 B 0 | log D1 I1
+0x0026 zero64: A 0 B 0 | log D1 I1
+0x0026 ff64: A 0 B 0 | log D1 I1
+0x0027 empty: A 0 B 0 | log D1 I1
+0x0027 zero1: A 0 B 0 | log D1 I1
+0x0027 zero2: A 0 B 0 | log D1 I1
+0x0027 zero4: A 0 B 0 | log D1 I1
+0x0027 zero7: A 0 B 0 | log D1 I1
+0x0027 zero64: A 0 B 0 | log D1 I1
+0x0027 ff64: A 0 B 0 | log D1 I1
+0x0028 empty: A 0 B 0 | log D1 I1
+0x0028 zero1: A 0 B 0 | log D1 I1
+0x0028 zero2: A 0 B 0 | log D1 I1
+0x0028 zero4: A 0 B 0 | log D1 I1
+0x0028 zero7: A 0 B 0 | log D1 I1
+0x0028 zero64: A 0 B 0 | log D1 I1
+0x0028 ff64: A 0 B 0 | log D1 I1
+0x0029 empty: A 0 B 0 | log D1 I1
+0x0029 zero1: A 0 B 0 | log D1 I1
+0x0029 zero2: A 0 B 0 | log D1 I1
+0x0029 zero4: A 0 B 0 | log D1 I1
+0x0029 zero7: A 0 B 0 | log D1 I1
+0x0029 zero64: A 0 B 0 | log D1 I1
+0x0029 ff64: A 0 B 0 | log D1 I1
+0x002A empty: A 0 B 0 | thrown ArgumentException x1 | log D2
+0x002A zero1: A 0 B 0 | thrown ArgumentException x1 | log D2
+0x002A zero2: A 0 B 0 | thrown ArgumentException x1 | log D2
+0x002A zero4: A 0 B 0 | log D2
+0x002A zero7: A 0 B 0 | log D2
+0x002A zero64: A 0 B 0 | log D2
+0x002A ff64: A 0 B 0 | log D2
+0x002B empty: A 0 B 0 | log D1 I1
+0x002B zero1: A 0 B 0 | log D1 I1
+0x002B zero2: A 0 B 0 | log D1 I1
+0x002B zero4: A 0 B 0 | log D1 I1
+0x002B zero7: A 0 B 0 | log D1 I1
+0x002B zero64: A 0 B 0 | log D1 I1
+0x002B ff64: A 0 B 0 | log D1 I1
+0x002C empty: A 0 B 0 | log D1 I1
+0x002C zero1: A 0 B 0 | log D1 I1
+0x002C zero2: A 0 B 0 | log D1 I1
+0x002C zero4: A 0 B 0 | log D1 I1
+0x002C zero7: A 0 B 0 | log D1 I1
+0x002C zero64: A 0 B 0 | log D1 I1
+0x002C ff64: A 0 B 0 | log D1 I1
+0x002E empty: A 0 B 0 | log D1 I1
+0x002E zero1: A 0 B 0 | log D1 I1
+0x002E zero2: A 0 B 0 | log D1 I1
+0x002E zero4: A 0 B 0 | log D1 I1
+0x002E zero7: A 0 B 0 | log D1 I1
+0x002E zero64: A 0 B 0 | log D1 I1
+0x002E ff64: A 0 B 0 | log D1 I1
+0x002F empty: A 1 B 0 | thrown ArgumentException x1 | log D1 W1
+  A 450031000C00000000000000
+0x002F zero1: A 1 B 0 | thrown ArgumentException x1 | log D1 W1
+  A 450031000C00000000000000
+0x002F zero2: A 1 B 0 | thrown ArgumentException x1 | log D1 W1
+  A 450031000C00000000000000
+0x002F zero4: A 1 B 0 | thrown ArgumentException x1 | log D1 W1
+  A 450031000C00000000000000
+0x002F zero7: A 1 B 0 | thrown ArgumentException x1 | log D1 W1
+  A 450031000C00000000000000
+0x002F zero64: A 1 B 0 | log D1
+  A 450031000C00000000000000
+0x002F ff64: A 1 B 0 | thrown EndOfStreamException x1 | log D1 W1
+  A 450031000C00000000000000
+0x0030 empty: A 1 B 0 | thrown ArgumentException x1 | log D1 W1
+  A 450031000C00000000000000
+0x0030 zero1: A 1 B 0 | thrown ArgumentException x1 | log D1 W1
+  A 450031000C00000000000000
+0x0030 zero2: A 1 B 0 | thrown ArgumentException x1 | log D1 W1
+  A 450031000C00000000000000
+0x0030 zero4: A 1 B 0 | thrown ArgumentException x1 | log D1 W1
+  A 450031000C00000000000000
+0x0030 zero7: A 1 B 0 | thrown ArgumentException x1 | log D1 W1
+  A 450031000C00000000000000
+0x0030 zero64: A 1 B 0 | log D1
+  A 450031000C00000000000000
+0x0030 ff64: A 1 B 0 | thrown EndOfStreamException x1 | log D1 W1
+  A 450031000C00000000000000
+0x0031 empty: A 0 B 0 | log D1 I1
+0x0031 zero1: A 0 B 0 | log D1 I1
+0x0031 zero2: A 0 B 0 | log D1 I1
+0x0031 zero4: A 0 B 0 | log D1 I1
+0x0031 zero7: A 0 B 0 | log D1 I1
+0x0031 zero64: A 0 B 0 | log D1 I1
+0x0031 ff64: A 0 B 0 | log D1 I1
+0x0032 empty: A 0 B 0 | log D1
+0x0032 zero1: A 0 B 0 | log D1
+0x0032 zero2: A 0 B 0 | log D1
+0x0032 zero4: A 0 B 0 | log D1
+0x0032 zero7: A 0 B 0 | log D1
+0x0032 zero64: A 0 B 0 | thrown NullReferenceException x1 | log D1 E1
+0x0032 ff64: A 0 B 0 | thrown NullReferenceException x1 | log D1 E1
+0x0034 empty: A 0 B 0 | thrown ArgumentException x1 | log D1 W1
+0x0034 zero1: A 0 B 0 | thrown ArgumentException x1 | log D1 W1
+0x0034 zero2: A 0 B 0 | thrown ArgumentException x1 | log D1 W1
+0x0034 zero4: A 0 B 0 | thrown ArgumentException x1 | log D1 W1
+0x0034 zero7: A 0 B 0 | thrown ArgumentException x1 | log D1 W1
+0x0034 zero64: A 0 B 0 | thrown NullReferenceException x1 | log D1 E1
+0x0034 ff64: A 0 B 0 | thrown EndOfStreamException x1 | log D1 W1
+0x0035 empty: A 0 B 0 | log D1
+0x0035 zero1: A 0 B 0 | log D1
+0x0035 zero2: A 0 B 0 | log D1
+0x0035 zero4: A 0 B 0 | log D1
+0x0035 zero7: A 0 B 0 | log D1
+0x0035 zero64: A 1 B 0 | log D1
+  A 45003A0000000000000000000000000000
+0x0035 ff64: A 1 B 0 | log D1
+  A 45003A00FFFFFFFFFFFFFFFF0000000000
+0x0036 empty: A 0 B 0 | log D1
+0x0036 zero1: A 0 B 0 | log D1
+0x0036 zero2: A 0 B 0 | log D1
+0x0036 zero4: A 0 B 0 | log D1
+0x0036 zero7: A 0 B 0 | log D1
+0x0036 zero64: A 1 B 0 | log D1
+  A 45003B00000000000000000000
+0x0036 ff64: A 1 B 0 | log D1
+  A 45003B00FFFFFFFFFFFFFFFF00
+0x0037 empty: A 0 B 0 | log D1
+0x0037 zero1: A 0 B 0 | log D1
+0x0037 zero2: A 0 B 0 | log D1
+0x0037 zero4: A 0 B 0 | log D1
+0x0037 zero7: A 0 B 0 | log D1
+0x0037 zero64: A 0 B 0 | log D1
+0x0037 ff64: A 0 B 0 | log D1
+0x0038 empty: A 0 B 0 | log D1 I1
+0x0038 zero1: A 0 B 0 | log D1 I1
+0x0038 zero2: A 0 B 0 | log D1 I1
+0x0038 zero4: A 0 B 0 | log D1 I1
+0x0038 zero7: A 0 B 0 | log D1 I1
+0x0038 zero64: A 0 B 0 | log D1 I1
+0x0038 ff64: A 0 B 0 | log D1 I1
+0x0039 empty: A 0 B 0 | log D1 I1
+0x0039 zero1: A 0 B 0 | log D1 I1
+0x0039 zero2: A 0 B 0 | log D1 I1
+0x0039 zero4: A 0 B 0 | log D1 I1
+0x0039 zero7: A 0 B 0 | log D1 I1
+0x0039 zero64: A 0 B 0 | log D1 I1
+0x0039 ff64: A 0 B 0 | log D1 I1
+0x003A empty: A 0 B 0 | log D1 I1
+0x003A zero1: A 0 B 0 | log D1 I1
+0x003A zero2: A 0 B 0 | log D1 I1
+0x003A zero4: A 0 B 0 | log D1 I1
+0x003A zero7: A 0 B 0 | log D1 I1
+0x003A zero64: A 0 B 0 | log D1 I1
+0x003A ff64: A 0 B 0 | log D1 I1
+0x003B empty: A 0 B 0 | log D1 I1
+0x003B zero1: A 0 B 0 | log D1 I1
+0x003B zero2: A 0 B 0 | log D1 I1
+0x003B zero4: A 0 B 0 | log D1 I1
+0x003B zero7: A 0 B 0 | log D1 I1
+0x003B zero64: A 0 B 0 | log D1 I1
+0x003B ff64: A 0 B 0 | log D1 I1
+0x003D empty: A 0 B 0 | log D1 I1
+0x003D zero1: A 0 B 0 | log D1 I1
+0x003D zero2: A 0 B 0 | log D1 I1
+0x003D zero4: A 0 B 0 | log D1 I1
+0x003D zero7: A 0 B 0 | log D1 I1
+0x003D zero64: A 0 B 0 | log D1 I1
+0x003D ff64: A 0 B 0 | log D1 I1
+0x003E empty: A 1 B 0 | thrown ArgumentException x1 | log D1 I1
+  A 45003F0000000000000000000000000000000000
+0x003E zero1: A 1 B 0 | thrown ArgumentException x1 | log D1 I1
+  A 45003F0000000000000000000000000000000000
+0x003E zero2: A 1 B 0 | thrown ArgumentException x1 | log D1 I1
+  A 45003F0000000000000000000000000000000000
+0x003E zero4: A 1 B 0 | log D1 I1
+  A 45003F0000000000000000000000000000000000
+0x003E zero7: A 1 B 0 | log D1 I1
+  A 45003F0000000000000000000000000000000000
+0x003E zero64: A 1 B 0 | log D1 I1
+  A 45003F0000000000000000000000000000000000
+0x003E ff64: A 1 B 0 | thrown EndOfStreamException x1 | log D1 I1
+  A 45003F0000000000000000000000000000000000
+0x003F empty: A 0 B 0 | log D1 I1
+0x003F zero1: A 0 B 0 | log D1 I1
+0x003F zero2: A 0 B 0 | log D1 I1
+0x003F zero4: A 0 B 0 | log D1 I1
+0x003F zero7: A 0 B 0 | log D1 I1
+0x003F zero64: A 0 B 0 | log D1 I1
+0x003F ff64: A 0 B 0 | log D1 I1
+0x0040 empty: A 1 B 0 | log D1
+  A 4500410000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000
+0x0040 zero1: A 1 B 0 | log D1
+  A 4500410000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000
+0x0040 zero2: A 1 B 0 | log D1
+  A 4500410000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000
+0x0040 zero4: A 1 B 0 | log D1
+  A 4500410000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000
+0x0040 zero7: A 1 B 0 | log D1
+  A 4500410000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000
+0x0040 zero64: A 1 B 0 | log D1
+  A 4500410000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000
+0x0040 ff64: A 1 B 0 | log D1
+  A 4500410000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000
+0x0041 empty: A 0 B 0 | log D1 I1
+0x0041 zero1: A 0 B 0 | log D1 I1
+0x0041 zero2: A 0 B 0 | log D1 I1
+0x0041 zero4: A 0 B 0 | log D1 I1
+0x0041 zero7: A 0 B 0 | log D1 I1
+0x0041 zero64: A 0 B 0 | log D1 I1
+0x0041 ff64: A 0 B 0 | log D1 I1
+0x0042 empty: A 0 B 0 | log D1 I1
+0x0042 zero1: A 0 B 0 | log D1 I1
+0x0042 zero2: A 0 B 0 | log D1 I1
+0x0042 zero4: A 0 B 0 | log D1 I1
+0x0042 zero7: A 0 B 0 | log D1 I1
+0x0042 zero64: A 0 B 0 | log D1 I1
+0x0042 ff64: A 0 B 0 | log D1 I1
+0x0043 empty: A 1 B 0 | thrown ArgumentException x1 | log D1
+  A 4500440000
+0x0043 zero1: A 1 B 0 | thrown ArgumentException x1 | log D1
+  A 4500440000
+0x0043 zero2: A 1 B 0 | thrown ArgumentException x1 | log D1
+  A 4500440000
+0x0043 zero4: A 1 B 0 | thrown ArgumentException x1 | log D1
+  A 4500440000
+0x0043 zero7: A 1 B 0 | thrown ArgumentException x1 | log D1
+  A 4500440000
+0x0043 zero64: A 0 B 0 | log D1
+0x0043 ff64: A 0 B 0 | log D1
+0x0044 empty: A 0 B 0 | log D1 I1
+0x0044 zero1: A 0 B 0 | log D1 I1
+0x0044 zero2: A 0 B 0 | log D1 I1
+0x0044 zero4: A 0 B 0 | log D1 I1
+0x0044 zero7: A 0 B 0 | log D1 I1
+0x0044 zero64: A 0 B 0 | log D1 I1
+0x0044 ff64: A 0 B 0 | log D1 I1
+0x0046 empty: A 0 B 0 | log D1 I1
+0x0046 zero1: A 0 B 0 | log D1 I1
+0x0046 zero2: A 0 B 0 | log D1 I1
+0x0046 zero4: A 0 B 0 | log D1 I1
+0x0046 zero7: A 0 B 0 | log D1 I1
+0x0046 zero64: A 0 B 0 | log D1 I1
+0x0046 ff64: A 0 B 0 | log D1 I1
+0x0047 empty: A 0 B 0 | log D1 I1
+0x0047 zero1: A 0 B 0 | log D1 I1
+0x0047 zero2: A 0 B 0 | log D1 I1
+0x0047 zero4: A 0 B 0 | log D1 I1
+0x0047 zero7: A 0 B 0 | log D1 I1
+0x0047 zero64: A 0 B 0 | log D1 I1
+0x0047 ff64: A 0 B 0 | log D1 I1
+0x0048 empty: A 0 B 0 | log D1 I1
+0x0048 zero1: A 0 B 0 | log D1 I1
+0x0048 zero2: A 0 B 0 | log D1 I1
+0x0048 zero4: A 0 B 0 | log D1 I1
+0x0048 zero7: A 0 B 0 | log D1 I1
+0x0048 zero64: A 0 B 0 | log D1 I1
+0x0048 ff64: A 0 B 0 | log D1 I1
+0x0049 empty: A 0 B 0 | log D1 I1
+0x0049 zero1: A 0 B 0 | log D1 I1
+0x0049 zero2: A 0 B 0 | log D1 I1
+0x0049 zero4: A 0 B 0 | log D1 I1
+0x0049 zero7: A 0 B 0 | log D1 I1
+0x0049 zero64: A 0 B 0 | log D1 I1
+0x0049 ff64: A 0 B 0 | log D1 I1
+0x004A empty: A 1 B 0 | log D2
+  A 450046000000000000000000000000000000000000
+0x004A zero1: A 1 B 0 | log D2
+  A 450046000000000000000000000000000000000000
+0x004A zero2: A 1 B 0 | log D2
+  A 450046000000000000000000000000000000000000
+0x004A zero4: A 1 B 0 | log D2
+  A 450046000000000000000000000000000000000000
+0x004A zero7: A 1 B 0 | log D2
+  A 450046000000000000000000000000000000000000
+0x004A zero64: A 1 B 0 | log D1 I1
+  A 450046000000000000000000000000000000000000
+0x004A ff64: A 1 B 0 | log D1 I1
+  A 45004600FFFFFFFFFFFFFFFF000000000000000000
+0x004B empty: A 0 B 0 | log D1 I1
+0x004B zero1: A 0 B 0 | log D1 I1
+0x004B zero2: A 0 B 0 | log D1 I1
+0x004B zero4: A 0 B 0 | log D1 I1
+0x004B zero7: A 0 B 0 | log D1 I1
+0x004B zero64: A 0 B 0 | log D1 I1
+0x004B ff64: A 0 B 0 | log D1 I1
+0x004C empty: A 0 B 0 | log D1 I1
+0x004C zero1: A 0 B 0 | log D1 I1
+0x004C zero2: A 0 B 0 | log D1 I1
+0x004C zero4: A 0 B 0 | log D1 I1
+0x004C zero7: A 0 B 0 | log D1 I1
+0x004C zero64: A 0 B 0 | log D1 I1
+0x004C ff64: A 0 B 0 | log D1 I1
+0x004D empty: A 1 B 0 | log D1 I1
+  A 45004E00000000000000000000
+0x004D zero1: A 1 B 0 | log D1 I1
+  A 45004E00000000000000000000
+0x004D zero2: A 1 B 0 | log D1 I1
+  A 45004E00000000000000000000
+0x004D zero4: A 1 B 0 | log D1 I1
+  A 45004E00000000000000000000
+0x004D zero7: A 1 B 0 | log D1 I1
+  A 45004E00000000000000000000
+0x004D zero64: A 1 B 0 | log D1 I1
+  A 45004E00000000000000000000
+0x004D ff64: A 0 B 0 | thrown NullReferenceException x1 | log D1 E1
+0x004E empty: A 0 B 0 | log D1 I1
+0x004E zero1: A 0 B 0 | log D1 I1
+0x004E zero2: A 0 B 0 | log D1 I1
+0x004E zero4: A 0 B 0 | log D1 I1
+0x004E zero7: A 0 B 0 | log D1 I1
+0x004E zero64: A 0 B 0 | log D1 I1
+0x004E ff64: A 0 B 0 | log D1 I1
+0x10005 empty: A 0 B 0 | log D1 I1
+0x10005 zero1: A 0 B 0 | log D1 I1
+0x10005 zero2: A 0 B 0 | log D1 I1
+0x10005 zero4: A 0 B 0 | log D1 I1
+0x10005 zero7: A 0 B 0 | log D1 I1
+0x10005 zero64: A 0 B 0 | log D1 I1
+0x10005 ff64: A 0 B 0 | log D1 I1
+0x20005 empty: A 0 B 0 | log D1 I1
+0x20005 zero1: A 0 B 0 | log D1 I1
+0x20005 zero2: A 0 B 0 | log D1 I1
+0x20005 zero4: A 0 B 0 | log D1 I1
+0x20005 zero7: A 0 B 0 | log D1 I1
+0x20005 zero64: A 0 B 0 | log D1 I1
+0x20005 ff64: A 0 B 0 | log D1 I1

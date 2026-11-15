@@ -2,7 +2,7 @@ namespace LandmarkEmulator.Internal.Social
 {
     /// <summary>
     /// GuildChangeMemberRankPacket (GuildBase 0x83 sub 0x0A) and its three senders in the 0.695 client, shared by the
-    /// in-process guilds (WorldServer Game/Guilds.cs) and the social service (SocialServer/GuildService.cs)
+    /// in-process guilds (WorldServer Game/Social/Guilds.cs) and the social service (SocialServer/GuildService.cs)
     /// (docs/request-variants.md). Body: u64 guild, u64 member, string, u64, string rank name, u32, string comment, u8,
     /// u8, u32 [P].
     /// <list type="bullet">

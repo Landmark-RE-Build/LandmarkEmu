@@ -1,0 +1,9 @@
+# CorrectNpcHeights 0x114: what the model reads from each body (CorrectNpcHeightsGoldenTests).
+One: time 10000, guids [0x5050000000000001], heights [100], left 0
+Two: time 10000, guids [0x5050000000000001, 0x5050000000000002], heights [100, 200], left 0
+None: time 10000, guids [], heights [], left 0
+GuidsOnly: time 10000, guids [0x5050000000000001], heights [], left 0
+CountPastGuids: thrown ArgumentException
+Trailing: time 10000, guids [], heights [], left 4
+Short: thrown ArgumentException
+Empty: thrown ArgumentException

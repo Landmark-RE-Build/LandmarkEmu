@@ -1,0 +1,9 @@
+# ProjectileBase 0xEE from Projectiles: Create 1 and Delete 3, the shooter's packets then the viewer's (ProjectileGoldenTests).
+## packet 0: ProjectileBase (opcode bytes EE00), 37 bytes
+00000000  EE 00 03 00 07 00 00 00 00 00 38 41 00 00 20 40
+00000010  00 00 60 C0 00 00 80 3F 00 00 00 00 01 50 51 00
+00000020  00 00 00 00 00
+## packet 1: ProjectileBase (opcode bytes EE00), 37 bytes
+00000000  EE 00 03 00 07 00 00 00 00 00 38 41 00 00 20 40
+00000010  00 00 60 C0 00 00 80 3F 00 00 00 00 01 50 51 00
+00000020  00 00 00 00 00

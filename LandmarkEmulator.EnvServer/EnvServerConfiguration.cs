@@ -1,5 +1,3 @@
-using LandmarkEmulator.Shared.Configuration;
-
 namespace LandmarkEmulator.EnvServer
 {
     /// <summary>
@@ -47,7 +45,7 @@ namespace LandmarkEmulator.EnvServer
         /// <summary>
         /// Keep the ruin-layer records (spec §4.5; ruins.tsv, ruin-layers.tsv) and report them with the job counters:
         /// every stamp of a ruin template (ruin_*, cavern_ruins_*) is one instance of its landscape's ruin layer. Placement
-        /// itself stays with the zone (Game/Outposts.cs) until it moves here (lead L127). Off by default.
+        /// itself stays with the zone (Game/World/Outposts.cs) until it moves here (lead L127). Off by default.
         /// </summary>
         public bool RuinLayers { get; set; } = false;
 

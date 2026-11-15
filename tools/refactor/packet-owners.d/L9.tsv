@@ -1,0 +1,21 @@
+# L9.tsv: the packet-owner rows lane L9 added itself (Phase 4 core-unblock; tools/refactor/README.md "Lane ownership").
+# Same columns as tools/refactor/packet-owners.tsv. The lane edits this file; lane_check.py checks every row: its own
+# owner, no family row, a base the lane already owns a row of, one owner per (base, sub, direction) and one lane per
+# (base, sub) across packet-owners.tsv and every file here.
+base	family	sub	name	dir	owner	source	files
+0x24	Combat	0xD	CombatLastDamageTime	S>C	L9	server	LandmarkEmulator.WorldServer/Game/Combat/Health.cs
+0x105	HeroicMovement	0x1	HeroicMovementFireGrapplingHook	-	L9	server	LandmarkEmulator.WorldServer/Game/Combat/HeroicMovement.cs
+0x105	HeroicMovement	0x2	HeroicMovementSetHeroicMovement	-	L9	server	LandmarkEmulator.WorldServer/Game/Combat/HeroicMovement.cs
+0x105	HeroicMovement	0x3	HeroicMovementSwimmingUpdate	-	L9	server	LandmarkEmulator.WorldServer/Game/Combat/HeroicMovement.cs
+0x105	HeroicMovement	0x4	HeroicMovementTerminateGrappleHookEffects	-	L9	server	LandmarkEmulator.WorldServer/Game/Combat/HeroicMovement.cs
+0xC0	Grief	0x1	GriefSetPoints	S>C	L9	server	LandmarkEmulator.WorldServer/Game/Combat/Grief.cs
+0xC0	Grief	0x2	GriefSetLevel	S>C	L9	server	LandmarkEmulator.WorldServer/Game/Combat/Grief.cs
+0xC0	Grief	0x3	GriefReset	S>C	L9	server	LandmarkEmulator.WorldServer/Game/Combat/Grief.cs
+0x2C	Encounter	0x2	EncounterPlayerEnter	S>C	L9	server	LandmarkEmulator.WorldChannel/EncounterBroker.cs,LandmarkEmulator.WorldServer/Game/Combat/Encounters.cs
+0x2C	Encounter	0x6	EncounterShutdown	S>C	L9	server	LandmarkEmulator.WorldChannel/EncounterBroker.cs,LandmarkEmulator.WorldServer/Game/Combat/Encounters.cs
+0x2C	Encounter	0x6A	EncounterState	S>C	L9	server	LandmarkEmulator.WorldChannel/EncounterBroker.cs,LandmarkEmulator.WorldServer/Game/Combat/Encounters.cs
+0x2C	Encounter	0x6B	EncounterZoneIsReady	S>C	L9	server	LandmarkEmulator.WorldChannel/EncounterBroker.cs,LandmarkEmulator.WorldServer/Game/Combat/Encounters.cs
+0x2C	Encounter	0x78	EncounterParticipantMessage	S>C	L9	server	LandmarkEmulator.WorldServer/Game/Combat/Encounters.cs
+0x2C	Encounter	0x79	EncounterTerminate	S>C	L9	server	LandmarkEmulator.WorldChannel/EncounterBroker.cs,LandmarkEmulator.WorldServer/Game/Combat/Encounters.cs
+0x2C	Encounter	0x7D	EncounterShowDeathWindow	S>C	L9	server	LandmarkEmulator.WorldServer/Game/Combat/Encounters.cs
+0x2C	Encounter	0x7E	EncounterHideDeathWindow	S>C	L9	server	LandmarkEmulator.WorldServer/Game/Combat/Encounters.cs

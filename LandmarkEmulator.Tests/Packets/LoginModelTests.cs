@@ -1,12 +1,6 @@
 using LandmarkEmulator.AuthServer.Network.Message.Model;
 using LandmarkEmulator.AuthServer.Network.Message.Model.TunnelData;
-using LandmarkEmulator.Shared.Network;
-using LandmarkEmulator.Tests.Support;
 using Newtonsoft.Json;
-using System;
-using System.Collections.Generic;
-using System.Security.Cryptography;
-using Xunit;
 
 namespace LandmarkEmulator.Tests.Packets
 {
@@ -27,7 +21,7 @@ namespace LandmarkEmulator.Tests.Packets
         private static string Sha(byte[] data) => Convert.ToHexString(SHA256.HashData(data)).ToLowerInvariant();
 
         [Fact]
-        public void ArtData_LoginAndZoneWritersSendTheCapturedBytes()
+        public void ArtData_LoginWriterSendsTheCapturedBytes()
         {
             var artData = JsonConvert.DeserializeObject<ArtData>(Repo.Read("LandmarkEmulator.AuthServer", "Resources", "ArtTints.json"));
             byte[] login = Write(artData.Write);
@@ -35,8 +29,8 @@ namespace LandmarkEmulator.Tests.Packets
             Assert.Equal(ArtDataSha256, Sha(login));
             Assert.Equal((uint)login.Length, artData.GetSize());
 
-            // The zone's ArtData 0x116 body is built from the same file by its own reader of the JSON.
-            Assert.Equal(login, WorldServer.Game.ArtTints.Body);
+            // The zone's ArtData 0x116 packet is pinned against these bytes in ArtDataZoneModelTests (rewrite step W3.2:
+            // the login tunnel's ArtData is the zone model).
 
             var again = new ArtData();
             var reader = new GamePacketReader(login);

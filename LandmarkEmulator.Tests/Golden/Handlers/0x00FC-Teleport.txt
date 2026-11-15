@@ -1,0 +1,25 @@
+# Zone handler and message table of the world server, one file per family: key (family, sub, direction) | legacy opcode | handler or message | attribute | declaring member (HandlerTableGoldenTests).
+Teleport 0xFC | - | handler ZoneSubFallback() | LandmarkEmulator.WorldServer.Network.Handlers.TeleportHandler.Other(WorldSession, SubMessage)
+Teleport 0xFC | - | message ZoneFamily(Family=Teleport) | TeleportHandler
+Teleport 0xFC sub 0x1 ToClient | - | message ZoneMessage(Direction=ToClient, Family=Teleport, Sub=1) | TeleportActivateTerminal : IReadable, IWritable
+Teleport 0xFC sub 0x2 ToServer | - | handler ZoneMessageHandler() | LandmarkEmulator.WorldServer.Network.Handlers.TeleportHandler.RequestLocations(WorldSession, TeleportRequestLocations)
+Teleport 0xFC sub 0x2 ToServer | - | message ZoneMessage(Direction=ToServer, Family=Teleport, Sub=2) | TeleportRequestLocations : IReadable, IWritable
+Teleport 0xFC sub 0x3 ToClient | - | message ZoneMessage(Direction=ToClient, Family=Teleport, Sub=3) | TeleportLocations : IReadable, IWritable
+Teleport 0xFC sub 0x4 ToServer | - | handler ZoneMessageHandler() | LandmarkEmulator.WorldServer.Network.Handlers.TeleportHandler.Request(WorldSession, TeleportRequest)
+Teleport 0xFC sub 0x4 ToServer | - | message ZoneMessage(Direction=ToServer, Family=Teleport, Sub=4) | TeleportRequest : IReadable, IWritable
+Teleport 0xFC sub 0x5 ToClient | - | message ZoneMessage(Direction=ToClient, Family=Teleport, Sub=5) | TeleportPostQueueNotify : IReadable, IWritable
+Teleport 0xFC sub 0x6 ToServer | - | handler ZoneMessageHandler() | LandmarkEmulator.WorldServer.Network.Handlers.TeleportHandler.ToQueuedLocation(WorldSession, TeleportToQueuedLocation)
+Teleport 0xFC sub 0x6 ToServer | - | message ZoneMessage(Direction=ToServer, Family=Teleport, Sub=6) | TeleportToQueuedLocation : IReadable, IWritable
+Teleport 0xFC sub 0x7 ToServer | - | handler ZoneMessageHandler() | LandmarkEmulator.WorldServer.Network.Handlers.TeleportHandler.CancelQueue(WorldSession, TeleportCancelQueue)
+Teleport 0xFC sub 0x7 ToServer | - | message ZoneMessage(Direction=ToServer, Family=Teleport, Sub=7) | TeleportCancelQueue : IReadable, IWritable
+Teleport 0xFC sub 0x8 ToServer | - | handler ZoneMessageHandler() | LandmarkEmulator.WorldServer.Network.Handlers.TeleportHandler.IntraZone(WorldSession, TeleportIntraZoneRequest)
+Teleport 0xFC sub 0x8 ToServer | - | message ZoneMessage(Direction=ToServer, Family=Teleport, Sub=8) | TeleportIntraZoneRequest : IReadable, IWritable
+Teleport 0xFC sub 0x9 ToServer | - | handler ZoneMessageHandler() | LandmarkEmulator.WorldServer.Network.Handlers.TeleportHandler.PlayEffect(WorldSession, TeleportPlayEffectRequest)
+Teleport 0xFC sub 0x9 ToServer | - | message ZoneMessage(Direction=ToServer, Family=Teleport, Sub=9) | TeleportPlayEffectRequest : IReadable, IWritable
+Teleport 0xFC sub 0xA ToServer | - | handler ZoneMessageHandler() | LandmarkEmulator.WorldServer.Network.Handlers.TeleportHandler.Managed(WorldSession, TeleportManagedRequest)
+Teleport 0xFC sub 0xA ToServer | - | message ZoneMessage(Direction=ToServer, Family=Teleport, Sub=10) | TeleportManagedRequest : IReadable, IWritable
+Teleport 0xFC sub 0xB ToServer | - | handler ZoneMessageHandler() | LandmarkEmulator.WorldServer.Network.Handlers.TeleportHandler.RandomUnderground(WorldSession, TeleportRandomUndergroundRequest)
+Teleport 0xFC sub 0xB ToServer | - | message ZoneMessage(Direction=ToServer, Family=Teleport, Sub=11) | TeleportRandomUndergroundRequest : IReadable, IWritable
+Teleport 0xFC sub 0xC ToClient | - | message ZoneMessage(Direction=ToClient, Family=Teleport, Sub=12) | TeleportNextUndergroundOffer : IReadable, IWritable
+Teleport 0xFC sub 0xD ToServer | - | handler ZoneMessageHandler() | LandmarkEmulator.WorldServer.Network.Handlers.TeleportHandler.NextUndergroundReply(WorldSession, TeleportNextUndergroundReply)
+Teleport 0xFC sub 0xD ToServer | - | message ZoneMessage(Direction=ToServer, Family=Teleport, Sub=13) | TeleportNextUndergroundReply : IReadable, IWritable

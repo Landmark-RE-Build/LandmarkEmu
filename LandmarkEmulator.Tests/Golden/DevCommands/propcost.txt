@@ -1,0 +1,7 @@
+# Dev command propcost (usage: propcost <prop id>): per line '> line: replies, A <packets to the admin> B <packets to the other player> | thrown | other log levels | closed', then replies, the dev commands' log lines and the packets (DevCommandGoldenTests).
+> propcost: replies 1, A 1, B 0
+  reply usage: propcost <prop id>
+  log W Dev command (DevAlpha (golden)): usage: propcost <prop id>
+  A 69005A8608000000000001000000070000006D6573736167651900000075736167653A2070726F70636F7374203C70726F702069643E000000000000000000000000
+> propcost 1: replies 0, A 0, B 0 | thrown NullReferenceException x1
+  log E Dev command failed (DevAlpha (golden)): propcost 1

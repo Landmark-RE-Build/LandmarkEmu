@@ -1,0 +1,5 @@
+# Zone handler and message table of the world server, one file per family: key (family, sub, direction) | legacy opcode | handler or message | attribute | declaring member (HandlerTableGoldenTests).
+ClaimReportSubmission 0x56 | - | handler ZoneSubFallback() | LandmarkEmulator.WorldServer.Network.Handlers.ClaimReportSubmissionHandler.Other(WorldSession, SubMessage)
+ClaimReportSubmission 0x56 | - | message ZoneFamily(Family=ClaimReportSubmission) | ClaimReportSubmissionHandler
+ClaimReportSubmission 0x56 sub 0x1 ToServer | - | handler ZoneMessageHandler() | LandmarkEmulator.WorldServer.Network.Handlers.ClaimReportSubmissionHandler.AddReport(WorldSession, ClaimReportSubmissionAddReport)
+ClaimReportSubmission 0x56 sub 0x1 ToServer | - | message ZoneMessage(Direction=ToServer, Family=ClaimReportSubmission, Sub=1) | ClaimReportSubmissionAddReport : IReadable, IWritable

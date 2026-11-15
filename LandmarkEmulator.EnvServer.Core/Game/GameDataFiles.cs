@@ -1,13 +1,4 @@
-using LandmarkEmulator.Shared.Configuration;
-using Microsoft.Extensions.Configuration;
-using NLog;
-using System;
-using System.Collections.Generic;
-using System.Globalization;
-using System.IO;
-using System.Linq;
-
-namespace LandmarkEmulator.WorldServer.Game
+namespace LandmarkEmulator.EnvServer.Terrain
 {
     /// <summary>
     /// Shared reader for the client's '^'-separated data tables in the GameDataPath folder (gameData/*.txt): the header

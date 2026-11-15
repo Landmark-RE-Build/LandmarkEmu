@@ -1,0 +1,3 @@
+# The zone's part of a remote mailbox (RemoteMail), one request: the messages to the social service (the compose's token left out), what was handed on, and the packets the player was sent (MailGoldenTests).
+sent F8000800000013000000810F807D00000000010000000000
+sent 69006D94080000000000000000000000000000000000

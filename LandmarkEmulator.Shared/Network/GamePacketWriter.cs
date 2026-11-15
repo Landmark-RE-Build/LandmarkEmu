@@ -1,9 +1,4 @@
-﻿using NLog;
-using System;
-using System.Buffers.Binary;
-using System.Collections.Generic;
-using System.Numerics;
-using System.Text;
+﻿using System.Numerics;
 
 namespace LandmarkEmulator.Shared.Network
 {
@@ -20,6 +15,26 @@ namespace LandmarkEmulator.Shared.Network
             ResetBits();
         }
 
+        /// <summary>A writer over its own buffer: <see cref="ToArray"/> returns what was written.</summary>
+        public GamePacketWriter() : this(new List<byte>()) { }
+
+        /// <summary>A writer over its own buffer, sized for about <paramref name="capacity"/> bytes.</summary>
+        public GamePacketWriter(int capacity) : this(new List<byte>(capacity)) { }
+
+        /// <summary>The number of bytes written so far (an offset to patch later).</summary>
+        public int Count => stream.Count;
+
+        /// <summary>The bytes written so far.</summary>
+        public byte[] ToArray() => stream.ToArray();
+
+        /// <summary>The bytes a callback writes (a packet body built in one expression).</summary>
+        public static byte[] Build(Action<GamePacketWriter> write)
+        {
+            var writer = new GamePacketWriter();
+            write(writer);
+            return writer.ToArray();
+        }
+
         public void ResetBits()
         {
             if (currentBytePosition == 0)
@@ -28,15 +43,9 @@ namespace LandmarkEmulator.Shared.Network
             currentBytePosition = 0;
         }
 
-        public void Write(byte value)
-        {
-            stream.Add(value);
-        }
+        public void Write(byte value) => stream.Add(value);
 
-        public void Write(bool value)
-        {
-            Write(Convert.ToByte(value));
-        }
+        public void Write(bool value) => Write(Convert.ToByte(value));
 
         public void WriteLE(ushort value)
         {
@@ -152,17 +161,11 @@ namespace LandmarkEmulator.Shared.Network
             value = value << 2;
             var n = 0;
             if (value > 0xFFFFFF)
-            {
                 n = 3;
-            }
             else if (value > 0xFFFF)
-            {
                 n = 2;
-            }
             else if (value > 0xFF)
-            {
                 n = 1;
-            }
             value |= n;
             var data = new Span<byte>(new byte[4]);
             BinaryPrimitives.WriteInt32LittleEndian(data, value);
@@ -175,8 +178,7 @@ namespace LandmarkEmulator.Shared.Network
             if (length != 0 && length != data.Length)
                 throw new ArgumentException();
 
-            foreach (byte value in data)
-                Write(value);
+            stream.AddRange(data);
         }
     }
 }

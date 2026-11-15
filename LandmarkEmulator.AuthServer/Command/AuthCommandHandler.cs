@@ -1,9 +1,6 @@
 ﻿using LandmarkEmulator.Shared.Command;
-using LandmarkEmulator.Shared.Database;
 using LandmarkEmulator.Shared.Network.Cryptography;
 using LandmarkEmulator.WebAPI;
-using NLog;
-using System;
 
 namespace LandmarkEmulator.AuthServer.Command
 {
@@ -24,9 +21,7 @@ namespace LandmarkEmulator.AuthServer.Command
                 if (parameters[0] == "account")
                 {
                     if (parameters[1] == "create")
-                    {
                         Write($"{HandleAccountCreate(parameters[2], parameters[3])}");
-                    }
                     else
                         Write($"{{=Red}}Command formatting incorrect. Must be \"account create username password\".");
                 }

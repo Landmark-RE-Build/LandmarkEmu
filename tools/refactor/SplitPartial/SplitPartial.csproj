@@ -1,0 +1,27 @@
+<!--
+  SplitPartial: moves members of one C# class into new partial files, driven by a JSON map.
+  See tools/refactor/README.md ("## SplitPartial") for what it does and how to run it.
+
+  This project is deliberately NOT part of LandmarkEmulator.sln: it is a refactoring tool, not a server component,
+  and it must keep working against any checkout of the server code.
+-->
+<Project Sdk="Microsoft.NET.Sdk">
+
+  <PropertyGroup>
+    <OutputType>Exe</OutputType>
+    <TargetFramework>net10.0</TargetFramework>
+    <Nullable>enable</Nullable>
+    <ImplicitUsings>enable</ImplicitUsings>
+    <RootNamespace>SplitPartial</RootNamespace>
+    <AssemblyName>SplitPartial</AssemblyName>
+    <InvariantGlobalization>true</InvariantGlobalization>
+    <!-- The tool must build offline from the local package cache; the vulnerability audit would query the feed. -->
+    <NuGetAudit>false</NuGetAudit>
+  </PropertyGroup>
+
+  <ItemGroup>
+    <!-- Roslyn syntax trees only (no workspaces / MSBuild): the tool parses and edits single files. -->
+    <PackageReference Include="Microsoft.CodeAnalysis.CSharp" Version="4.14.0" />
+  </ItemGroup>
+
+</Project>

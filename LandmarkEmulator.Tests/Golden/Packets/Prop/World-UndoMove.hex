@@ -1,0 +1,7 @@
+# PropBase 0xED sub 0x10 UndoRedoNotification of a move back (PropGoldenTests).
+## packet 0: PropBase (opcode bytes ED00), 71 bytes
+00000000  ED 00 10 01 00 80 7D 00 00 00 00 01 00 8F 7D 00
+00000010  00 00 00 00 C0 7A 44 00 80 7C 44 00 40 7A 44 00
+00000020  00 80 3F 00 00 00 00 00 00 00 3F 00 00 00 00 2D
+00000030  B2 5D 3F 00 00 C0 3F 00 00 C0 3F 00 00 C0 3F 00
+00000040  00 80 3F 00 00 00 00

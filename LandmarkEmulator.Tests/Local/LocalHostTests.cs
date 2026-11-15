@@ -1,12 +1,4 @@
-using System;
-using System.Collections.Generic;
-using System.IO;
-using System.Linq;
-using System.Net;
-using System.Threading;
-using System.Threading.Tasks;
 using LandmarkLocal;
-using Xunit;
 
 namespace LandmarkEmulator.Tests.Local
 {
@@ -24,9 +16,7 @@ namespace LandmarkEmulator.Tests.Local
 
         [Fact]
         public void PortChecker_CanBindFreeEphemeralTcp()
-        {
-            Assert.True(PortChecker.CanBindTcp(IPAddress.Loopback, 0, out _));
-        }
+            => Assert.True(PortChecker.CanBindTcp(IPAddress.Loopback, 0, out _));
 
         [Fact]
         public void ConfigWriter_WritesLoopbackAuthAndWorld()
@@ -51,7 +41,8 @@ namespace LandmarkEmulator.Tests.Local
                 Assert.Contains("lmemu_auth", auth);
                 string world = File.ReadAllText(paths.WorldServerJson);
                 Assert.Contains("account:Alice", world);
-                Assert.Contains("lmemu_world_main", world);
+                Assert.Contains("database=lmemu_world_1", world);
+                Assert.Contains("\"LegacyWorld\": \"lmemu_world_main\"", world);
                 Assert.Contains("560916", world);
             }
             finally
@@ -195,9 +186,6 @@ namespace LandmarkEmulator.Tests.Local
         }
 
         [Fact]
-        public void HostPhase_IncludesStopping()
-        {
-            Assert.True(Enum.IsDefined(typeof(HostPhase), HostPhase.Stopping));
-        }
+        public void HostPhase_IncludesStopping() => Assert.True(Enum.IsDefined(typeof(HostPhase), HostPhase.Stopping));
     }
 }

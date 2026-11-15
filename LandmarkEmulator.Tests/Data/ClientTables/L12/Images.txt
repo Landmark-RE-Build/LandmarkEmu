@@ -1,0 +1,19 @@
+#*ID^FILE_NAME^CONTENT_ID^
+3^icon_none_64.dds^2^
+4^Icon_Big_128.DDS^2^
+5^icon_mid_64.dds^2^
+6^icon_small_32.dds^2^
+7^ Spaced Name.png ^2^
+8^^2^
+9
+x^not_a_number.dds^2^
+-1^negative.dds^2^
+4294967296^too_big.dds^2^
+# 10^commented.dds^2^
+
+   
+11^first_of_repeat.dds^2^
+11^second_of_repeat.dds^2^
+ 12^leading_space_id.dds^2^
+13^type_seven.dds^2^
+14^no_trailing_caret.dds

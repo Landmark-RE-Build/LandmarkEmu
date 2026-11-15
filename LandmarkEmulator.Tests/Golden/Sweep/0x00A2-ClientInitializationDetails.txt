@@ -1,0 +1,8 @@
+# Sub sweep of family 0x00A2 ClientInitializationDetails (no sub-opcode, width from: nosub): per case 'sub body: A <packets to the sender> B <packets to the observer> | unanswered | thrown | log levels | closed', then the packets (SubSweepGoldenTests).
+- empty: A 0 B 0 | log D1
+- zero1: A 0 B 0 | log D1
+- zero2: A 0 B 0 | log D1
+- zero4: A 0 B 0 | log D1
+- zero7: A 0 B 0 | log D1
+- zero64: A 0 B 0 | log D1
+- ff64: A 0 B 0 | log D1

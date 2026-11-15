@@ -1,12 +1,4 @@
-using LandmarkEmulator.Database.Character.Model;
 using LandmarkEmulator.Internal.Social;
-using LandmarkEmulator.Shared.Configuration;
-using LandmarkEmulator.Shared.Database;
-using NLog;
-using System;
-using System.Collections.Generic;
-using System.Linq;
-using System.Threading.Tasks;
 using Friend = LandmarkEmulator.AuthServer.Network.Message.Model.CharacterSelectInfoReply.Character.CharacterPayload.Friend;
 
 namespace LandmarkEmulator.AuthServer

@@ -1,0 +1,7 @@
+# Dev command propenable (usage: propenable <guid hex> [0|1]): per line '> line: replies, A <packets to the admin> B <packets to the other player> | thrown | other log levels | closed', then replies, the dev commands' log lines and the packets (DevCommandGoldenTests).
+> propenable: replies 1, A 1, B 0
+  reply usage: propenable <guid hex> [0|1]
+  log W Dev command (DevAlpha (golden)): usage: propenable <guid hex> [0|1]
+  A 69005A8608000000000001000000070000006D6573736167652200000075736167653A2070726F70656E61626C65203C67756964206865783E205B307C315D000000000000000000000000
+> propenable 1A 0: replies 0, A 0, B 0
+  log I Dev command run for 2 player(s): propenable 1A 0

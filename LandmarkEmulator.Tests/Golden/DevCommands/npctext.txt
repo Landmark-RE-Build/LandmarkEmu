@@ -1,0 +1,9 @@
+# Dev command npctext (usage: npctext <mode> [text]): per line '> line: replies, A <packets to the admin> B <packets to the other player> | thrown | other log levels | closed', then replies, the dev commands' log lines and the packets (DevCommandGoldenTests).
+> npctext: replies 1, A 1, B 0
+  reply usage: npctext <mode> [text]
+  log W Dev command (DevAlpha (golden)): usage: npctext <mode> [text]
+  A 69005A8608000000000001000000070000006D6573736167651C00000075736167653A206E706374657874203C6D6F64653E205B746578745D000000000000000000000000
+> npctext 1 Hello: replies 0, A 0, B 0 | thrown DirectoryNotFoundException x1 | log W1
+  log I npctext: speaker 0
+  log I npctext: speaker 0
+  log I Dev command run for 2 player(s): npctext 1 Hello

@@ -1,7 +1,5 @@
 using LandmarkEmulator.Shared.Game;
 using Microsoft.AspNetCore.Cryptography.KeyDerivation;
-using System;
-using System.Security.Cryptography;
 
 namespace LandmarkEmulator.Shared.Network.Cryptography
 {

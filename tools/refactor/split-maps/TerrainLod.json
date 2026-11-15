@@ -1,0 +1,26 @@
+{
+  "file": "LandmarkEmulator.EnvServer.Core/Terrain/TerrainLod.cs",
+  "class": "TerrainLod",
+  "parts": {
+    "Refresh": [
+      "BuildAll", "Same", "Update", "RebuildAsAtStart", "RefreshNow", "RefreshStats", "LastRefresh", "Refresh",
+      "ChunkSize", "Worker", "BuildCopy"
+    ],
+    "Octree": [
+      "Readers", "Children", "Morton", "BlockCache", "Grid", "GridIndex", "Downsample"
+    ],
+    "VoxelFarm": [
+      "NoMaterial", "Scratch", "At", "Material", "MaterialAt", "OffsetValue", "Quantize", "Unset", "UpdateBlockLod",
+      "BuildVoxel", "AppendFan", "CubeTriangles", "Thick", "CubeHasChange", "Consistent", "WriteNeighbours",
+      "NeighbourAxis", "SolveVertex", "NearOutside", "Clamp01", "ClampWide"
+    ]
+  },
+  "headers": {
+    "Refresh": "Building the coarse copies: the start-up build of every landscape, the 5 s background check that waits for a layer's edits to go quiet, the refresh of only the copies that read changed cells (in chunks on worker threads) and the build of one copy from its children.",
+    "Octree": "Cell addressing between levels: the parent of a cell, its children, the copies that read a cell (VoxelFarm's LOD rule looks into the neighbours), Morton order for the work chunks, the per-worker block cache and the 4 x 4 x 4 child grid a parent is built from (plus the single-child form for tests).",
+    "VoxelFarm": "VoxelFarm::updateBlockLOD ported from the 0.695 client: the per-worker scratch buffers, the voxel and material reads, offset quantisation, the dual-contouring quads of a child cube, the thin-material and consistency tests, the neighbour rewrite and the QEF vertex solve. The client's edge tables (EdgeTable, EdgeCorners, EdgeCubes) and the grid lookups (CellOf40, LocalOf40) are initialised statics and stay in the main file, in their order."
+  },
+  "allowFieldMoves": [
+    "LastRefresh", "ChunkSize", "NoMaterial", "Unset"
+  ]
+}

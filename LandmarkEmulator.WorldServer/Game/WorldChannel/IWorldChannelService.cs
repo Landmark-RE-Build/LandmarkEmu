@@ -1,6 +1,3 @@
-using LandmarkEmulator.WorldServer.Network;
-using LandmarkEmulator.WorldServer.Network.Message;
-
 namespace LandmarkEmulator.WorldServer.Game.WorldChannel
 {
     /// <summary>
@@ -24,17 +21,23 @@ namespace LandmarkEmulator.WorldServer.Game.WorldChannel
         // the gateway sending channel 1 to the zone while it is away), and the zone-side events below report a brokered
         // trade's end back to the service from inside Trades.
 
-        /// <summary>A World-channel trade request (<see cref="Trades.IsWorldChannelSub"/>).</summary>
-        void TradeRequest(WorldSession session, byte sub, byte[] body);
+        /// <summary>A World-channel trade request: TradeInitiate (sub 1).</summary>
+        void TradeInitiate(Player player, TradeInitiate request);
+
+        /// <summary>A World-channel trade request: TradeInviteReply (sub 3).</summary>
+        void TradeInviteReply(Player player, TradeInviteReply request);
+
+        /// <summary>A World-channel trade request: TradeCancel (sub 7).</summary>
+        void TradeCancel(Player player, TradeCancel request);
 
         /// <summary>A trader left the world: the partner is told and the trade ends (spec TradeZoneSessionEnd, code 2).</summary>
-        void TradePartyLeft(WorldSession session);
+        void TradePartyLeft(Player session);
 
         /// <summary>
         /// A trader changed landscape or entered a running instanced game: the trade ends (spec TradeZoneSessionEnd,
         /// codes 1 / 8 / 9).
         /// </summary>
-        void TradePartyMoved(WorldSession session, bool intoGame);
+        void TradePartyMoved(Player session, bool intoGame);
 
         // ---- encounters (EncounterBase 0x2C requests, all on World; §3.4, §6.5) -------------------------------------
         // Build step 7 (2026-10-16): with the world-channel container running, LandmarkEmulator.WorldChannel.EncounterBroker
@@ -43,17 +46,32 @@ namespace LandmarkEmulator.WorldServer.Game.WorldChannel
         // EncounterDuelAnswer, EncounterForfeit through WorldChannelLink). These calls stay the entry points: Encounters
         // routes them to the service when one is linked and runs the lifecycle itself otherwise (spec §7).
 
-        /// <summary>An EncounterBase request from the client: entrance, exit, cancel pending, invitation / duel answers.</summary>
-        void EncounterRequest(WorldSession session, ushort sub, byte[] body);
+        /// <summary>EncounterRequestEntrance (sub 0x6C), as the dispatcher read it.</summary>
+        void EncounterRequest(Player player, EncounterRequestEntrance request);
+
+        /// <summary>EncounterRequestExit (sub 0x6D), as the dispatcher read it.</summary>
+        void EncounterRequest(Player player, EncounterRequestExit request);
+
+        /// <summary>EncounterCancelPending (sub 0x7C), as the dispatcher read it.</summary>
+        void EncounterRequest(Player player, EncounterCancelPending request);
+
+        /// <summary>EncounterInvitationResponse (sub 0x67), as the dispatcher read it.</summary>
+        void EncounterRequest(Player player, EncounterInvitationResponse response);
+
+        /// <summary>EncounterDuelInvitationResponse (sub 0x69), as the dispatcher read it.</summary>
+        void EncounterRequest(Player player, EncounterDuelInvitationResponse response);
+
+        /// <summary>Any other EncounterBase sub (the family's fallback): handed on with its sub and body.</summary>
+        void EncounterRequest(Player player, SubMessage message);
 
         /// <summary>/duel name (spec EncounterCreateDuel: the zone command asks for a duel).</summary>
-        void DuelChallenge(WorldSession session, string name);
+        void DuelChallenge(Player session, string name);
 
         /// <summary>/duelaccept, /dueldecline.</summary>
-        void DuelAnswer(WorldSession session, ulong inviterGuid, bool accept);
+        void DuelAnswer(Player session, ulong inviterGuid, bool accept);
 
         /// <summary>A participant leaves its encounter (spec EncounterForfeit: emote, logout).</summary>
-        void EncounterLeave(WorldSession session, string why);
+        void EncounterLeave(Player session, string why);
 
         // ---- claim votes (RatingBase 0xA7 "Claims"; §3.2) -----------------------------------------------------------
         // Build step 6 (2026-10-16): with the world-channel container running, AddVote "Claims" and CanVoteRequest never
@@ -62,10 +80,10 @@ namespace LandmarkEmulator.WorldServer.Game.WorldChannel
         // in-process path and the fallback while it is away (spec §7); ClaimVoteTotal reads the zone's kind-11 read copy.
 
         /// <summary>RatingBase AddVote (sub 8), both categories ("Contests" is relayed to commerce).</summary>
-        void ClaimVote(WorldSession session, byte[] body);
+        void ClaimVote(Player player, RatingAddVote vote);
 
         /// <summary>RatingBase CanVoteRequest (sub 0x18).</summary>
-        void CanVote(WorldSession session, byte[] body);
+        void CanVote(Player player, RatingCanVoteRequest request);
 
         /// <summary>How many players rated a build site (the Showcase gallery).</summary>
         ulong ClaimVoteTotal(ulong claimId);
@@ -73,23 +91,29 @@ namespace LandmarkEmulator.WorldServer.Game.WorldChannel
         // ---- session ------------------------------------------------------------------------------------------------
 
         /// <summary>CharacterSelectSessionRequest 0xF6 (Lua Ui.Logout): a fresh login session for character select.</summary>
-        void CharacterSelectSession(WorldSession session);
-
-        /// <summary>PacketSetLocale 0x5B (C→S only, StringFixed&lt;8&gt;; sent once per world entry).</summary>
-        void SetLocale(WorldSession session, byte[] body);
+        void CharacterSelectSession(Player session);
 
         /// <summary>
-        /// The teleport queue: TeleportBase 0xFC sub 6 TeleportToQueuedLocation, sub 7 TeleportCancelQueue (both on
-        /// World; Game/TravelQueue, L60). False = not handled.
+        /// PacketSetLocale 0x5B (C→S only, StringFixed&lt;8&gt;; sent once per world entry), as the dispatcher read it (the
+        /// <c>SetLocale</c> model).
         /// </summary>
-        bool TeleportQueueRequest(WorldSession session, byte sub, byte[] body);
+        void SetLocale(Player player, SetLocale request);
+
+        // The teleport queue: TeleportBase 0xFC sub 6 TeleportToQueuedLocation, sub 7 TeleportCancelQueue (both on World;
+        // Game/World/TravelQueue, L60).
+
+        /// <summary>TeleportToQueuedLocation (TeleportBase 0xFC sub 6), as the dispatcher read it. False = not handled.</summary>
+        bool TeleportQueueRequest(Player player, TeleportToQueuedLocation request);
+
+        /// <summary>TeleportCancelQueue (TeleportBase 0xFC sub 7), as the dispatcher read it. False = not handled.</summary>
+        bool TeleportQueueRequest(Player player, TeleportCancelQueue request);
 
         /// <summary>
         /// The telemetry sink: PacketClientLuaMetrics 0x8B, PlayerUpdateUpdateSteamInfo, WallOfData, ItemReview OptInAccount
         /// (§3.1, §3.6; no answer). WorldSession hands every <see cref="Telemetry.IsTelemetry"/> opcode here before
         /// the message lookup (TASKS E.7); the local back end records it with <see cref="Telemetry"/>.
         /// </summary>
-        void ClientTelemetry(WorldSession session, ZoneMessageOpcode opcode, byte[] body);
+        void ClientTelemetry(Player session, ZoneMessageOpcode opcode, byte[] body);
 
         // ---- tick ---------------------------------------------------------------------------------------------------
 

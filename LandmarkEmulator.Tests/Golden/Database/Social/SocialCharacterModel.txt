@@ -1,0 +1,61 @@
+# EF Core model of SocialContext entity SocialCharacterModel (table social_character): IEntityType.ToDebugString(LongDefault) of the design-time model, MySQL provider, MariaDB 11.4. Tests/Database/ModelTests.cs.
+EntityType: SocialCharacterModel
+  Properties: 
+    Guid (ulong) Required PK AfterSave:Throw
+      Annotations: 
+        Relational:ColumnName: guid
+        Relational:ColumnType: bigint(20) unsigned
+    AccountId (ulong) Required ValueGenerated.OnAdd
+      Annotations: 
+        Relational:ColumnName: account_id
+        Relational:ColumnType: bigint(20) unsigned
+        Relational:DefaultValue: 0
+    DeletedAt (DateTime?)
+      Annotations: 
+        Relational:ColumnName: deleted_at
+        Relational:ColumnType: datetime
+    LastOnline (DateTime?)
+      Annotations: 
+        Relational:ColumnName: last_online
+        Relational:ColumnType: datetime
+    LastWorld (ulong) Required ValueGenerated.OnAdd
+      Annotations: 
+        Relational:ColumnName: last_world
+        Relational:ColumnType: bigint(20) unsigned
+        Relational:DefaultValue: 0
+    LastWorldNameText (uint) Required ValueGenerated.OnAdd
+      Annotations: 
+        Relational:ColumnName: last_world_name_text
+        Relational:ColumnType: int(10) unsigned
+        Relational:DefaultValue: 0
+    LastZone (uint) Required ValueGenerated.OnAdd
+      Annotations: 
+        Relational:ColumnName: last_zone
+        Relational:ColumnType: int(10) unsigned
+        Relational:DefaultValue: 0
+    LastZoneNameText (uint) Required ValueGenerated.OnAdd
+      Annotations: 
+        Relational:ColumnName: last_zone_name_text
+        Relational:ColumnType: int(10) unsigned
+        Relational:DefaultValue: 0
+    Name (string) Required Index ValueGenerated.OnAdd
+      Annotations: 
+        Relational:Collation: utf8mb4_unicode_ci
+        Relational:ColumnName: name
+        Relational:ColumnType: varchar(64)
+        Relational:DefaultValue: 
+    OriginalName (string)
+      Annotations: 
+        Relational:ColumnName: original_name
+        Relational:ColumnType: varchar(64)
+  Keys: 
+    Guid PK
+      Annotations: 
+        Relational:Name: PRIMARY
+  Indexes: 
+    Name
+      Annotations: 
+        Relational:Name: name
+  Annotations: 
+    Relational:Schema: 
+    Relational:TableName: social_character

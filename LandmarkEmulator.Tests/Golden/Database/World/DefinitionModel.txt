@@ -1,0 +1,61 @@
+# EF Core model of WorldContext entity DefinitionModel (table definition): IEntityType.ToDebugString(LongDefault) of the design-time model, MySQL provider, MariaDB 11.4. Tests/Database/ModelTests.cs.
+EntityType: DefinitionModel
+  Properties: 
+    Kind (string) Required PK Index AfterSave:Throw
+      Annotations: 
+        Relational:ColumnName: kind
+        Relational:ColumnType: varchar(64)
+    DefKey (string) Required PK AfterSave:Throw
+      Annotations: 
+        Relational:ColumnName: defKey
+        Relational:ColumnType: varchar(191)
+    Baseline (string)
+      Annotations: 
+        Relational:ColumnName: baseline
+        Relational:ColumnType: longtext
+    BaselineHash (string)
+      Annotations: 
+        Relational:ColumnName: baselineHash
+        Relational:ColumnType: char(64)
+    Conflict (bool) Required ValueGenerated.OnAdd
+      Annotations: 
+        Relational:ColumnName: conflict
+        Relational:ColumnType: tinyint(1)
+        Relational:DefaultValue: False
+    Patch (string)
+      Annotations: 
+        Relational:ColumnName: patch
+        Relational:ColumnType: longtext
+    SchemaVersion (int) Required
+      Annotations: 
+        Relational:ColumnName: schemaVersion
+        Relational:ColumnType: int(11)
+    SortOrder (int) Required Index
+      Annotations: 
+        Relational:ColumnName: sortOrder
+        Relational:ColumnType: int(11)
+    State (string) Required ValueGenerated.OnAdd
+      Annotations: 
+        Relational:ColumnName: state
+        Relational:ColumnType: varchar(16)
+        Relational:DefaultValue: baseline
+    UpdatedAt (DateTime) Required
+      Annotations: 
+        Relational:ColumnName: updatedAt
+        Relational:ColumnType: datetime
+    UpdatedBy (string) Required ValueGenerated.OnAdd
+      Annotations: 
+        Relational:ColumnName: updatedBy
+        Relational:ColumnType: varchar(64)
+        Relational:DefaultValue: 
+  Keys: 
+    Kind, DefKey PK
+      Annotations: 
+        Relational:Name: PRIMARY
+  Indexes: 
+    Kind, SortOrder
+      Annotations: 
+        Relational:Name: kindOrder
+  Annotations: 
+    Relational:Schema: 
+    Relational:TableName: definition

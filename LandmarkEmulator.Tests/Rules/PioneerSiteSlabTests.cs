@@ -1,20 +1,3 @@
-using LandmarkEmulator.Database.Character.Model;
-using LandmarkEmulator.Tests.Support;
-using LandmarkEmulator.WorldServer;
-using LandmarkEmulator.WorldServer.Game;
-using LandmarkEmulator.WorldServer.Game.Terrain;
-using LandmarkEmulator.WorldServer.Network;
-using LandmarkEmulator.WorldServer.Network.Message;
-using LandmarkEmulator.WorldServer.Network.Message.Model;
-using System;
-using System.Collections;
-using System.Collections.Generic;
-using System.IO;
-using System.Linq;
-using System.Numerics;
-using System.Reflection;
-using Xunit;
-
 namespace LandmarkEmulator.Tests.Rules
 {
     /// <summary>
@@ -390,7 +373,7 @@ namespace LandmarkEmulator.Tests.Rules
             var empty = (HashSet<ulong>)Private.Field(typeof(Gathering), "empty");
             foreach (object node in trees)
             {
-                var spawn = (LandmarkEmulator.WorldServer.Network.Message.Model.PlayerUpdateAddLightweightProp)Get(node, "Spawn");
+                var spawn = (PlayerUpdateAddLightweightProp)Get(node, "Spawn");
                 var g = TerrainEdits.ToGlobal(new Vector3(spawn.Position.X, spawn.Position.Y, spawn.Position.Z));
                 Gathering.SitePlaced(zone, (g.X - 100, g.Y - 100, g.Z - 100), (g.X + 100, g.Y + 900, g.Z + 100));
                 Assert.False((bool)Get(node, "Standing"));
@@ -752,16 +735,15 @@ namespace LandmarkEmulator.Tests.Rules
             WorldSession Player(ulong guid, bool ready)
             {
                 WorldSession s = world.Session(guid, "Loading" + (guid & 0xFF));
-                ((CharacterModel)typeof(WorldSession).GetField("currentCharacter", BindingFlags.NonPublic | BindingFlags.Instance)!
-                    .GetValue(s)).ZoneId = zone;
-                s.ReadySent = ready;
+                s.CharacterForTests.ZoneId = zone;
+                s.Player.ReadySent = ready;
                 ZoneSessions.Add(s);
                 return s;
             }
             WorldSession loading = Player(owner + 1, true), entered = Player(owner + 2, true), early = Player(owner + 3, false);
-            var players = (List<WorldSession>)Private.Field(typeof(PlayerManager), "players");
+            var players = PlayerManager.PlayersForTests;
             lock (Private.Field(typeof(PlayerManager), "sync"))
-                players.Add(entered);
+                players.Add(entered.Player);
             try
             {
                 foreach (WorldSession s in new[] { loading, entered, early })
@@ -778,7 +760,7 @@ namespace LandmarkEmulator.Tests.Rules
             finally
             {
                 lock (Private.Field(typeof(PlayerManager), "sync"))
-                    players.Remove(entered);
+                    players.Remove(entered.Player);
                 foreach (WorldSession s in new[] { loading, entered, early })
                     ZoneSessions.Remove(s);
                 TerrainEdits.ClearCell(cell, zone);

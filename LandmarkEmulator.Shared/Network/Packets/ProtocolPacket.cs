@@ -1,8 +1,4 @@
-﻿using LandmarkEmulator.Shared.Network.Message;
-using LandmarkEmulator.Shared.Network.Message.Model;
-using System.Collections.Generic;
-
-namespace LandmarkEmulator.Shared.Network.Packets
+﻿namespace LandmarkEmulator.Shared.Network.Packets
 {
     public class ProtocolPacket
     {

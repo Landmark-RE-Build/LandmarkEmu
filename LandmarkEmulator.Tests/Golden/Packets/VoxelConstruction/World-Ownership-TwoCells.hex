@@ -1,0 +1,8 @@
+# The Voxel Vision answer to VoxelConstructionBase 0xF4 sub 4 ClientOwnershipRequest, case TwoCells (VoxelConstructionGoldenTests).
+## packet 0: VoxelConstructionBase (opcode bytes F400), 15 bytes
+00000000  F4 00 16 01 00 00 00 B8 0B 00 E8 83 BB 00 20
+## packet 1: VoxelConstructionBase (opcode bytes F400), 51 bytes
+00000000  F4 00 17 00 00 00 00 00 00 00 00 B8 0B 00 E8 93
+00000010  BB 00 20 00 00 00 00 01 00 00 00 00 00 00 00 01
+00000020  00 00 00 00 00 00 00 00 00 00 00 00 00 00 00 00
+00000030  00 00 00

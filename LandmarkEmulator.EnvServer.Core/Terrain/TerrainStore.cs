@@ -1,12 +1,7 @@
 ﻿using LandmarkEmulator.Shared.Network;
-using NLog;
-using System;
-using System.Collections.Generic;
-using System.IO;
 using System.IO.Compression;
-using System.Linq;
 
-namespace LandmarkEmulator.WorldServer.Game.Terrain
+namespace LandmarkEmulator.EnvServer.Terrain
 {
     /// <summary>
     /// Terrain cells the server has changed from the procedurally generated world. Everything else the client
@@ -15,7 +10,7 @@ namespace LandmarkEmulator.WorldServer.Game.Terrain
     /// level-L cell spans 40 × 2^L world units (decimetres). Each cell has up to 4 layers, each a compressed
     /// CellGeometry blob with its own version.</para>
     /// </summary>
-    public static class TerrainStore
+    public static partial class TerrainStore
     {
         private static readonly ILogger log = LogManager.GetCurrentClassLogger();
 
@@ -92,8 +87,7 @@ namespace LandmarkEmulator.WorldServer.Game.Terrain
         /// <summary>CellsUpdate with several block layers of one cell, each with its own version.</summary>
         public static byte[] BuildBlocksUpdate(ulong cellId, IReadOnlyList<(uint Layer, uint Version, byte[] Blob)> layers)
         {
-            var output = new List<byte>();
-            var writer = new GamePacketWriter(output);
+            var writer = new GamePacketWriter();
             writer.WriteBytes(new byte[2]);
             writer.Write(1u);
             writer.Write(cellId);
@@ -110,14 +104,13 @@ namespace LandmarkEmulator.WorldServer.Game.Terrain
             writer.Write(0u);
             writer.Write(false);
             writer.Write(false);
-            return output.ToArray();
+            return writer.ToArray();
         }
 
         /// <summary>CellsUpdate with several block layers of one cell (all at the same layer version).</summary>
         public static byte[] BuildBlocksUpdate(ulong cellId, uint layerVersion, IReadOnlyList<(uint Layer, byte[] Blob)> layers)
         {
-            var output = new List<byte>();
-            var writer = new GamePacketWriter(output);
+            var writer = new GamePacketWriter();
             writer.WriteBytes(new byte[2]);
             writer.Write(1u);
             writer.Write(cellId);
@@ -134,7 +127,7 @@ namespace LandmarkEmulator.WorldServer.Game.Terrain
             writer.Write(0u);
             writer.Write(false);
             writer.Write(false);
-            return output.ToArray();
+            return writer.ToArray();
         }
 
         /// <summary>Stores a layer of a cell, bumping its versions so clients take the new data.</summary>
@@ -176,8 +169,7 @@ namespace LandmarkEmulator.WorldServer.Game.Terrain
         /// </summary>
         public static byte[] BuildManifest(uint zone, Func<uint, uint, List<(ulong Cell, uint Version)>> editEntries)
         {
-            var raw = new List<byte>();
-            var writer = new GamePacketWriter(raw);
+            var writer = new GamePacketWriter();
             lock (sync)
             {
                 for (uint layer = 0; layer < 4; layer++)
@@ -204,7 +196,7 @@ namespace LandmarkEmulator.WorldServer.Game.Terrain
                     }
                 }
             }
-            byte[] packed = Pack(raw.ToArray());
+            byte[] packed = Pack(writer.ToArray());
             var output = new List<byte> { 0, 0 };
             output.AddRange(BitConverter.GetBytes(packed.Length));
             output.AddRange(packed);
@@ -217,8 +209,7 @@ namespace LandmarkEmulator.WorldServer.Game.Terrain
         /// </summary>
         public static byte[] BuildCellsUpdate(IEnumerable<ulong> cellIds, IReadOnlyCollection<ulong> transactions = null)
         {
-            var output = new List<byte>();
-            var writer = new GamePacketWriter(output);
+            var writer = new GamePacketWriter();
             writer.WriteBytes(new byte[2]);
             var found = new List<(ulong, Cell)>();
             lock (sync)
@@ -247,7 +238,7 @@ namespace LandmarkEmulator.WorldServer.Game.Terrain
                     writer.Write(transaction);
             writer.Write(false);
             writer.Write(false);
-            return output.ToArray();
+            return writer.ToArray();
         }
 
         private static long nextTransaction;
@@ -273,8 +264,7 @@ namespace LandmarkEmulator.WorldServer.Game.Terrain
         public static byte[] BuildBlockDamage(IReadOnlyCollection<(ulong Cell, IReadOnlyCollection<(ushort Block, byte Health)> Blocks)> cells,
             ulong transaction)
         {
-            var output = new List<byte>();
-            var writer = new GamePacketWriter(output);
+            var writer = new GamePacketWriter();
             writer.WriteBytes(new byte[2]);
             writer.Write((uint)cells.Count);
             foreach ((ulong cell, var blocks) in cells)
@@ -288,7 +278,7 @@ namespace LandmarkEmulator.WorldServer.Game.Terrain
                 }
             }
             writer.Write(transaction);
-            return output.ToArray();
+            return writer.ToArray();
         }
 
         /// <summary>Undoes <see cref="Pack"/>: checks the A1B2C3D4 magic and inflates the zlib stream.</summary>

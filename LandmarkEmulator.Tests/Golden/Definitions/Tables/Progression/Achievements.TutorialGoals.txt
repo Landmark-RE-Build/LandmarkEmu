@@ -1,0 +1,8 @@
+# LandmarkEmulator.WorldServer.Game.Progression.Achievements.TutorialGoals: the hard-coded table as recorded (Support/DefinitionsDump.cs explains the format)
+shape: list
+count: 3
+[
+  {"After":685,"DescriptionText":576238,"Icon":21552,"Id":9001,"Items":[],"NameText":576237,"Sort":1006,"Steps":[{"Id":9011,"Text":576246,"Required":1},{"Id":9012,"Text":576247,"Required":1},{"Id":9013,"Text":576256,"Required":1},{"Id":9014,"Text":576249,"Required":3},{"Id":9015,"Text":576250,"Required":2}]},
+  {"After":9001,"DescriptionText":576266,"Icon":12095,"Id":9002,"Items":[4101,4105,4098,4104,4099,4100,4102,4103],"NameText":576265,"Sort":1007,"Steps":[{"Id":9021,"Text":576275,"Required":1},{"Id":9022,"Text":576276,"Required":1},{"Id":9023,"Text":576277,"Required":200},{"Id":9024,"Text":576279,"Required":1},{"Id":9025,"Text":576280,"Required":200},{"Id":9026,"Text":576282,"Required":1},{"Id":9027,"Text":576281,"Required":1},{"Id":9028,"Text":576283,"Required":1},{"Id":9029,"Text":576284,"Required":1}]},
+  {"After":9002,"DescriptionText":576272,"Icon":21567,"Id":9003,"Items":[4358,4359,4391,4392,1742,4393],"NameText":576271,"Sort":1008,"Steps":[{"Id":9031,"Text":576285,"Required":1},{"Id":9032,"Text":577049,"Required":1},{"Id":9033,"Text":576287,"Required":1},{"Id":9034,"Text":576292,"Required":1},{"Id":9035,"Text":576288,"Required":1},{"Id":9036,"Text":576289,"Required":1},{"Id":9037,"Text":576291,"Required":1}]}
+]

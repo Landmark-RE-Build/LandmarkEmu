@@ -1,0 +1,7 @@
+# Dev command carvefwd (usage: carvefwd <ahead m> <right m> <radius dm>): per line '> line: replies, A <packets to the admin> B <packets to the other player> | thrown | other log levels | closed', then replies, the dev commands' log lines and the packets (DevCommandGoldenTests).
+> carvefwd: replies 1, A 1, B 0
+  reply usage: carvefwd <ahead m> <right m> <radius dm>
+  log W Dev command (DevAlpha (golden)): usage: carvefwd <ahead m> <right m> <radius dm>
+  A 69005A8608000000000001000000070000006D6573736167652F00000075736167653A206361727665667764203C6168656164206D3E203C7269676874206D3E203C72616469757320646D3E000000000000000000000000
+> carvefwd 2 0 20: replies 0, A 0, B 0 | thrown ArgumentNullException x1
+  log E Dev command failed (DevAlpha (golden)): carvefwd 2 0 20

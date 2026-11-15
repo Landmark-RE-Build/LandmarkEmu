@@ -1,0 +1,7 @@
+# Dev command clearunlocks (usage: clearunlocks <kind> [kind ...]): per line '> line: replies, A <packets to the admin> B <packets to the other player> | thrown | other log levels | closed', then replies, the dev commands' log lines and the packets (DevCommandGoldenTests).
+> clearunlocks: replies 1, A 1, B 0
+  reply usage: clearunlocks <kind> [kind ...]
+  log W Dev command (DevAlpha (golden)): usage: clearunlocks <kind> [kind ...]
+  A 69005A8608000000000001000000070000006D6573736167652500000075736167653A20636C656172756E6C6F636B73203C6B696E643E205B6B696E64202E2E2E5D000000000000000000000000
+> clearunlocks 33 34: replies 0, A 0, B 0 | thrown NullReferenceException x6 | log E2
+  log I Dev command run for 2 player(s): clearunlocks 33 34

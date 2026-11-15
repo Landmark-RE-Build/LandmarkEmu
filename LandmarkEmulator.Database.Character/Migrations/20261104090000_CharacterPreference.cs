@@ -1,8 +1,3 @@
-using LandmarkEmulator.Database.Character;
-using Microsoft.EntityFrameworkCore.Infrastructure;
-using Microsoft.EntityFrameworkCore.Migrations;
-using System;
-
 #nullable disable
 
 namespace LandmarkEmulator.Database.Character.Migrations

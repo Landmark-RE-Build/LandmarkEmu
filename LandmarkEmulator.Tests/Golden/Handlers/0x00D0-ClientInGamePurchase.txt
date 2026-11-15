@@ -1,0 +1,3 @@
+# Zone handler and message table of the world server, one file per family: key (family, sub, direction) | legacy opcode | handler or message | attribute | declaring member (HandlerTableGoldenTests).
+ClientInGamePurchase 0xD0 ToServer | - | handler ZoneMessageHandler() | LandmarkEmulator.WorldServer.Network.Handlers.ClientInGamePurchaseHandler.Purchase(WorldSession, ClientInGamePurchase)
+ClientInGamePurchase 0xD0 ToServer | - | message ZoneMessage(Direction=ToServer, Family=ClientInGamePurchase) | ClientInGamePurchase : IReadable, IWritable

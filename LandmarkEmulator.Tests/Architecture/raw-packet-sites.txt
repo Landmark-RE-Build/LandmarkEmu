@@ -1,0 +1,17 @@
+# Ratchet R0 (a): raw packet sites per lane: one block each, the lane of the site's file in tools/refactor/lanes.tsv
+# (since step W0.8; LandmarkEmulator.Tests/Architecture/RawPacketSitesTests.cs; docs/refactor-plan.md, "Phase 2",
+# the ratchets). A count may only fall; it never rises: new code uses a model.
+#
+# Kinds: new-writer / writer-build (a body written by hand), new-reader (read by hand), enqueue-raw /
+# enqueue-all-raw (EnqueueMessage / EnqueueToAll with an opcode and bytes), send-raw (SendRaw), raw-message (new
+# RawZoneMessage), bitconverter-read (BitConverter.To*), bitconverter-bytes (BitConverter.GetBytes), binary-primitives
+# (BinaryPrimitives.*), hex-body (Convert.FromHexString), zonewire-encode (ZoneWire.Encode, in WorldServer Game/ only).
+#
+# Rewrite step H7b: every raw site left is on raw-packet-allowlist.txt, each (file, kind) with its exact count, its
+# category and reason (format, codec, transport, tunnel, relay, dev, decision), so this file has no count line: a raw
+# site the allow-list does not name fails here. When a site goes, lower or remove its allow-list line.
+#
+# Before: W3.6 closed the raw send API (enqueue-raw, enqueue-all-raw, send-raw and raw-message are on the allow-list
+# only). Phase 5 core step 5 (a tooling fix, the one rise of this file): new-writer / new-reader also count a
+# constructor whose type is written with its namespace or global::; the one site this newly counted was the vault
+# writer in L12's DevCommands.Items.cs, allow-listed since W3.6.

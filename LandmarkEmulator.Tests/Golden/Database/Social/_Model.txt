@@ -1,0 +1,13 @@
+# Model-level annotations and entity list of SocialContext (MySQL provider, MariaDB 11.4). Tests/Database/ModelTests.cs.
+Model annotations:
+  MySql:ValueGenerationStrategy: IdentityColumn
+  ProductVersion: 9.0.0
+  Relational:MaxIdentifierLength: 64
+Entities:
+  FriendModel -> friend
+  IgnoreEntryModel -> ignore_entry
+  SocialCharacterModel -> social_character
+  SocialGuildMemberModel -> social_guild_member
+  SocialGuildModel -> social_guild
+  SocialMailAttachmentModel -> social_mail_attachment
+  SocialMailModel -> social_mail

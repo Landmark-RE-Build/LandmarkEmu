@@ -1,0 +1,32 @@
+# LandmarkEmulator.WorldServer.Game.Construction.Templates.StarterCastle: the hard-coded table as recorded (Support/DefinitionsDump.cs explains the format)
+shape: list
+count: 27
+[
+  {"NameId":574336,"File":"castle_courtyard","TemplateId":1144,"ItemId":0,"Default":true},
+  {"NameId":574256,"File":"castle_hallway_(corner)","TemplateId":1125,"ItemId":4074,"Default":false},
+  {"NameId":574284,"File":"castle_hallway_(long)","TemplateId":1124,"ItemId":0,"Default":true},
+  {"NameId":576962,"File":"castle_hallway_-_medium","TemplateId":1324,"ItemId":4360,"Default":false},
+  {"NameId":574281,"File":"castle_hallway_(short)","TemplateId":1123,"ItemId":4072,"Default":false},
+  {"NameId":574255,"File":"castle_hallway_(t-junction)","TemplateId":1126,"ItemId":4075,"Default":false},
+  {"NameId":576961,"File":"castle_hallway_with_entries","TemplateId":1323,"ItemId":4361,"Default":false},
+  {"NameId":576199,"File":"castle_long_room","TemplateId":1310,"ItemId":4085,"Default":false},
+  {"NameId":574226,"File":"castle_room_v2","TemplateId":1127,"ItemId":4076,"Default":false},
+  {"NameId":574294,"File":"castle_tower_(corner)","TemplateId":1129,"ItemId":4078,"Default":false},
+  {"NameId":574295,"File":"castle_tower_(4_way)","TemplateId":1130,"ItemId":4077,"Default":false},
+  {"NameId":574297,"File":"castle_tall_tower","TemplateId":1131,"ItemId":4079,"Default":false},
+  {"NameId":574298,"File":"castle_tall_tower_(corner)","TemplateId":1132,"ItemId":4080,"Default":false},
+  {"NameId":574296,"File":"castle_tall_tower_(inline)","TemplateId":1128,"ItemId":0,"Default":true},
+  {"NameId":574251,"File":"ramparts_wall_(corner)","TemplateId":1120,"ItemId":0,"Default":true},
+  {"NameId":574253,"File":"castle_wall_(long)","TemplateId":1122,"ItemId":3706,"Default":false},
+  {"NameId":574302,"File":"castle_wall_(medium)","TemplateId":1143,"ItemId":0,"Default":true},
+  {"NameId":574252,"File":"ramparts_wall_(short)","TemplateId":1119,"ItemId":3707,"Default":false},
+  {"NameId":574257,"File":"ramparts_wall_(entry)","TemplateId":1121,"ItemId":0,"Default":true},
+  {"NameId":574310,"File":"modular_castle_entry","TemplateId":1140,"ItemId":4098,"Default":false},
+  {"NameId":574305,"File":"modular_castle_entry_with_wall","TemplateId":1135,"ItemId":4099,"Default":false},
+  {"NameId":574309,"File":"modular_castle_hall_entry","TemplateId":1139,"ItemId":4100,"Default":false},
+  {"NameId":574304,"File":"modular_castle_room_(long)","TemplateId":1134,"ItemId":4101,"Default":false},
+  {"NameId":574307,"File":"modular_castle_room_hallway","TemplateId":1137,"ItemId":4102,"Default":false},
+  {"NameId":574303,"File":"modular_castle_tower","TemplateId":1133,"ItemId":4104,"Default":false},
+  {"NameId":574308,"File":"modular_castle_tall_tower_hallway","TemplateId":1138,"ItemId":4103,"Default":false},
+  {"NameId":574311,"File":"modular_castle_window","TemplateId":1136,"ItemId":4105,"Default":false}
+]

@@ -1,0 +1,9 @@
+# Model-level annotations and entity list of AuthContext (MySQL provider, MariaDB 11.4). Tests/Database/ModelTests.cs.
+Model annotations:
+  MySql:ValueGenerationStrategy: IdentityColumn
+  ProductVersion: 9.0.0
+  Relational:MaxIdentifierLength: 64
+Entities:
+  AccountModel -> account
+  AdminModel -> admin
+  ZoneServerModel -> zone_server

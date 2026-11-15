@@ -1,0 +1,9 @@
+# Packets of Alpha's zone connect (OnCharacterLogin), in order: opcode, wire length.
+SendZoneDetails 398
+InitializationParameters 10
+ClientGameSettings 39
+ReferenceDataItemClassDefinitions 8
+ReferenceDataItemCategoryDefinitions 6790
+ReferenceDataProfileDefinitions 22244
+SkillBase 695
+SendSelfToClient 1556

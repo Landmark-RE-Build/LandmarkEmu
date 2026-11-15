@@ -1,0 +1,6 @@
+# What the players are sent for PropBase 0xED requests, case Text (PropGoldenTests).
+## packet 0: PropBase (opcode bytes ED00), 55 bytes
+00000000  ED 00 15 01 00 80 7D 00 00 00 00 01 00 8F 7D 00
+00000010  00 00 00 1B 00 00 00 57 65 6C 63 6F 6D 65 20 7E
+00000020  5B 7E 42 7E 5D 7E 68 6F 6D 65 7E 5B 7E 2F 42 7E
+00000030  5D 7E 00 00 00 00 01

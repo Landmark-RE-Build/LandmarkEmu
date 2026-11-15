@@ -1,15 +1,9 @@
 using LandmarkEmulator.Internal;
 using LandmarkEmulator.Internal.Environment;
-using LandmarkEmulator.WorldServer.Game.Terrain;
-using NLog;
-using System;
+using LandmarkEmulator.Shared;
 using System.Collections.Concurrent;
-using System.Collections.Generic;
-using System.IO;
-using System.Linq;
 using System.Net;
 using System.Numerics;
-using System.Threading;
 
 namespace LandmarkEmulator.EnvServer
 {
@@ -108,14 +102,7 @@ namespace LandmarkEmulator.EnvServer
             listener.Dispose();
             stop.Cancel();
             thread?.Join(TimeSpan.FromSeconds(30));
-            try
-            {
-                env.Flush();
-            }
-            catch (Exception e)
-            {
-                log.Error(e, "Final flush failed.");
-            }
+            log.Try(env.Flush, "Final flush failed.");
             foreach (LinkState link in links.ToList())
                 link.Link.Close();
         }
@@ -180,17 +167,7 @@ namespace LandmarkEmulator.EnvServer
             }
         }
 
-        private static void Run(Action action)
-        {
-            try
-            {
-                action();
-            }
-            catch (Exception e)
-            {
-                log.Error(e, "Environment Server work failed.");
-            }
-        }
+        private static void Run(Action action) => log.Try(action, "Environment Server work failed.");
 
         /// <summary>The store's upkeep, as the world tick ran it (HostedService "terrain regeneration" … "terrain LOD").</summary>
         private void Tick()

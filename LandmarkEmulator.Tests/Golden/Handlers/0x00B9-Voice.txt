@@ -1,0 +1,5 @@
+# Zone handler and message table of the world server, one file per family: key (family, sub, direction) | legacy opcode | handler or message | attribute | declaring member (HandlerTableGoldenTests).
+Voice 0xB9 | - | handler ZoneSubFallback() | LandmarkEmulator.WorldServer.Network.Handlers.VoiceHandler.Other(WorldSession, SubMessage)
+Voice 0xB9 | - | message ZoneFamily(Family=Voice) | VoiceHandler
+Voice 0xB9 sub 0x6 ToServer | - | handler ZoneMessageHandler() | LandmarkEmulator.WorldServer.Network.Handlers.VoiceHandler.CustomChannel(WorldSession, VoiceRequestCustomChannel)
+Voice 0xB9 sub 0x6 ToServer | - | message ZoneMessage(Direction=ToServer, Family=Voice, Sub=6) | VoiceRequestCustomChannel : IReadable, IWritable

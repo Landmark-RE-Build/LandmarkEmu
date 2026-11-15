@@ -1,0 +1,3 @@
+# Zone handler and message table of the world server, one file per family: key (family, sub, direction) | legacy opcode | handler or message | attribute | declaring member (HandlerTableGoldenTests).
+Resources 0xC4 sub 0x1 ToClient | - | message ZoneMessage(Direction=ToClient, Family=Resources, Sub=1) | ResourcesSetCharacterResources : IReadable, IWritable
+Resources 0xC4 sub 0x2 ToClient | - | message ZoneMessage(Direction=ToClient, Family=Resources, Sub=2) | ResourcesSetCharacterResource : IReadable, IWritable

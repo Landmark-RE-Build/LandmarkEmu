@@ -1,0 +1,5 @@
+# StartRevive 0x26/0x42, ReadyToRevive 0x26/0x44 and StopRevive 0x26/0x43 of a revive (Health.ReviveBy; PlayerUpdateCombatGoldenTests).
+## packet 0: PlayerUpdateReadyToReviveWire (opcode bytes 260044000000), 35 bytes
+00000000  26 00 44 00 00 00 01 06 90 7D 00 00 00 00 02 06
+00000010  90 7D 00 00 00 00 00 00 00 00 00 00 00 00 00 00
+00000020  00 00 00

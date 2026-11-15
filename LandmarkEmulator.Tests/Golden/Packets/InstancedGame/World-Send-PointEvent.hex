@@ -1,0 +1,11 @@
+# InstancedGame 0x10D sent to the two players of a hand-made game, case PointEvent (InstancedGameGoldenTests).
+## packet 0: InstancedGameBase (opcode bytes 0D01), 55 bytes
+00000000  0D 01 07 00 00 00 0A 00 00 00 FF FF FF FF 01 00
+00000010  00 00 00 00 00 00 00 00 00 00 01 00 D0 10 00 00
+00000020  00 00 05 00 00 00 47 61 6D 65 72 00 00 00 00 00
+00000030  00 00 00 04 00 00 00
+## packet 1: InstancedGameBase (opcode bytes 0D01), 55 bytes
+00000000  0D 01 07 00 00 00 0A 00 00 00 FF FF FF FF 01 00
+00000010  00 00 00 00 00 00 00 00 00 00 01 00 D0 10 00 00
+00000020  00 00 05 00 00 00 47 61 6D 65 72 00 00 00 00 00
+00000030  00 00 00 04 00 00 00

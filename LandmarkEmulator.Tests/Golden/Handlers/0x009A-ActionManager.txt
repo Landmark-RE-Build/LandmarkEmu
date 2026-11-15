@@ -1,0 +1,12 @@
+# Zone handler and message table of the world server, one file per family: key (family, sub, direction) | legacy opcode | handler or message | attribute | declaring member (HandlerTableGoldenTests).
+ActionManager 0x9A | - | handler ZoneSubFallback() | LandmarkEmulator.WorldServer.Network.Handlers.ActionManagerHandler.Unknown(WorldSession, SubMessage)
+ActionManager 0x9A | - | message ZoneFamily(Family=ActionManager) | ActionManagerHandler
+ActionManager 0x9A sub 0x1 ToServer | - | handler ZoneMessageHandler() | LandmarkEmulator.WorldServer.Network.Handlers.ActionManagerHandler.RequestClearSlot(WorldSession, ActionManagerRequestClearSlot)
+ActionManager 0x9A sub 0x1 ToServer | - | message ZoneMessage(Direction=ToServer, Family=ActionManager, Sub=1) | ActionManagerRequestClearSlot : IReadable, IWritable
+ActionManager 0x9A sub 0x2 ToServer | - | handler ZoneMessageHandler() | LandmarkEmulator.WorldServer.Network.Handlers.ActionManagerHandler.RequestSetSlot(WorldSession, ActionManagerRequestSetSlot)
+ActionManager 0x9A sub 0x2 ToServer | - | message ZoneMessage(Direction=ToServer, Family=ActionManager, Sub=2) | ActionManagerRequestSetSlot : IReadable, IWritable
+ActionManager 0x9A sub 0x3 ToServer | - | handler ZoneMessageHandler() | LandmarkEmulator.WorldServer.Network.Handlers.ActionManagerHandler.DefaultSlot(WorldSession, ActionManagerDefaultSlot)
+ActionManager 0x9A sub 0x3 ToServer | - | message ZoneMessage(Direction=ToServer, Family=ActionManager, Sub=3) | ActionManagerDefaultSlot : IReadable, IWritable
+ActionManager 0x9A sub 0x4 ToServer | - | handler ZoneMessageHandler() | LandmarkEmulator.WorldServer.Network.Handlers.ActionManagerHandler.DefaultAllSlots(WorldSession, ActionManagerDefaultAllSlots)
+ActionManager 0x9A sub 0x4 ToServer | - | message ZoneMessage(Direction=ToServer, Family=ActionManager, Sub=4) | ActionManagerDefaultAllSlots : IReadable, IWritable
+ActionManager 0x9A sub 0x5 ToClient | - | message ZoneMessage(Direction=ToClient, Family=ActionManager, Sub=5) | ActionManagerUpdateSlot : IReadable, IWritable

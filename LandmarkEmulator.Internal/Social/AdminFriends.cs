@@ -1,13 +1,8 @@
-using System;
-using System.Collections.Generic;
-using System.IO;
-using System.Linq;
-
 namespace LandmarkEmulator.Internal.Social
 {
     /// <summary>
     /// The admin friend commands, shared by both places that carry them out — the world's own friends code when the
-    /// social service runs in-process (Game/Friends.cs) and the social service (SocialServer/FriendService.cs) when
+    /// social service runs in-process (Game/Social/Friends.cs) and the social service (SocialServer/FriendService.cs) when
     /// SOCIAL_ADDRESS is set — so the two give the same answers:
     /// <list type="bullet">
     /// <item>/friend forceadd &lt;target&gt; [source] — AdminCommandPacketForceAddFriendRequest, Command 0x1E / 0x4CF
@@ -42,42 +37,19 @@ namespace LandmarkEmulator.Internal.Social
         public sealed record Request(string Target, string Source);
 
         /// <summary>
-        /// Reads the client's body after the u16 sub: identity target, identity source. False when it runs short.
+        /// The request of the client's name blocks (target, then source; null names for no source block): the world and the
+        /// social service read the body with the same packet model (LandmarkEmulator.Protocol CommandForceFriendRequest) and
+        /// turn its name blocks into the request here.
         /// </summary>
-        public static bool TryRead(byte[] body, out Request request)
-        {
-            request = null;
-            if (body == null)
-                return false;
-            try
-            {
-                var r = new InternalReader(body);
-                string target = ReadIdentity(r);
-                string source = r.Remaining > 0 ? ReadIdentity(r) : "";
-                request = new Request(target, source);
-                return true;
-            }
-            catch (InvalidDataException)
-            {
-                return false;
-            }
-        }
+        public static Request Of(string targetFirst, string targetLast, string sourceFirst, string sourceLast)
+            => new(Identity(targetFirst, targetLast), Identity(sourceFirst, sourceLast));
 
-        private static string ReadIdentity(InternalReader r)
+        /// <summary>The name a client name block holds: its two strings trimmed, joined by a space when the second is not empty.</summary>
+        public static string Identity(string first, string second)
         {
-            r.U32(); r.U32(); r.U32();
-            string first = (r.Str() ?? "").Trim();
-            string second = (r.Str() ?? "").Trim();
+            first = (first ?? "").Trim();
+            second = (second ?? "").Trim();
             return second.Length > 0 ? (first + " " + second).Trim() : first;
-        }
-
-        /// <summary>Writes a request body the way the client does (tests, tools).</summary>
-        public static byte[] Write(string target, string source)
-        {
-            var w = new InternalWriter();
-            foreach (string name in new[] { target, source })
-                w.U32(0).U32(0).U32(0).Str(name ?? "").Str("");
-            return w.ToArray();
         }
 
         /// <summary>

@@ -1,0 +1,123 @@
+# EF Core model of WorldContext entity WorldPropModel (table world_prop): IEntityType.ToDebugString(LongDefault) of the design-time model, MySQL provider, MariaDB 11.4. Tests/Database/ModelTests.cs.
+EntityType: WorldPropModel
+  Properties: 
+    Id (ulong) Required PK AfterSave:Throw
+      Annotations: 
+        Relational:ColumnName: id
+        Relational:ColumnType: bigint(20) unsigned
+    CustomName (string) Required ValueGenerated.OnAdd
+      Annotations: 
+        Relational:ColumnName: customName
+        Relational:ColumnType: varchar(128)
+        Relational:DefaultValue: 
+    Disabled (bool) Required ValueGenerated.OnAdd
+      Annotations: 
+        Relational:ColumnName: disabled
+        Relational:ColumnType: tinyint(1)
+        Relational:DefaultValue: False
+    ModelId (uint) Required ValueGenerated.OnAdd
+      Annotations: 
+        Relational:ColumnName: modelId
+        Relational:ColumnType: int(10) unsigned
+        Relational:DefaultValue: 0
+    NameId (uint) Required ValueGenerated.OnAdd
+      Annotations: 
+        Relational:ColumnName: nameId
+        Relational:ColumnType: int(10) unsigned
+        Relational:DefaultValue: 0
+    OwnerGuid (ulong) Required Index ValueGenerated.OnAdd
+      Annotations: 
+        Relational:ColumnName: ownerGuid
+        Relational:ColumnType: bigint(20) unsigned
+        Relational:DefaultValue: 0
+    PackGroup (ulong) Required ValueGenerated.OnAdd
+      Annotations: 
+        Relational:ColumnName: packGroup
+        Relational:ColumnType: bigint(20) unsigned
+        Relational:DefaultValue: 0
+    PackSpawner (uint) Required ValueGenerated.OnAdd
+      Annotations: 
+        Relational:ColumnName: packSpawner
+        Relational:ColumnType: int(10) unsigned
+        Relational:DefaultValue: 0
+    PaidByItem (uint) Required ValueGenerated.OnAdd
+      Annotations: 
+        Relational:ColumnName: paidByItem
+        Relational:ColumnType: int(10) unsigned
+        Relational:DefaultValue: 0
+    PaidByItemGuid (ulong) Required ValueGenerated.OnAdd
+      Annotations: 
+        Relational:ColumnName: paidByItemGuid
+        Relational:ColumnType: bigint(20) unsigned
+        Relational:DefaultValue: 0
+    PositionX (float) Required ValueGenerated.OnAdd
+      Annotations: 
+        Relational:ColumnName: positionX
+        Relational:ColumnType: float
+        Relational:DefaultValue: 0
+    PositionY (float) Required ValueGenerated.OnAdd
+      Annotations: 
+        Relational:ColumnName: positionY
+        Relational:ColumnType: float
+        Relational:DefaultValue: 0
+    PositionZ (float) Required ValueGenerated.OnAdd
+      Annotations: 
+        Relational:ColumnName: positionZ
+        Relational:ColumnType: float
+        Relational:DefaultValue: 0
+    PropId (uint) Required ValueGenerated.OnAdd
+      Annotations: 
+        Relational:ColumnName: propId
+        Relational:ColumnType: int(10) unsigned
+        Relational:DefaultValue: 0
+    RotationW (float) Required ValueGenerated.OnAdd
+      Annotations: 
+        Relational:ColumnName: rotationW
+        Relational:ColumnType: float
+        Relational:DefaultValue: 1
+    RotationX (float) Required ValueGenerated.OnAdd
+      Annotations: 
+        Relational:ColumnName: rotationX
+        Relational:ColumnType: float
+        Relational:DefaultValue: 0
+    RotationY (float) Required ValueGenerated.OnAdd
+      Annotations: 
+        Relational:ColumnName: rotationY
+        Relational:ColumnType: float
+        Relational:DefaultValue: 0
+    RotationZ (float) Required ValueGenerated.OnAdd
+      Annotations: 
+        Relational:ColumnName: rotationZ
+        Relational:ColumnType: float
+        Relational:DefaultValue: 0
+    Scale (float) Required ValueGenerated.OnAdd
+      Annotations: 
+        Relational:ColumnName: scale
+        Relational:ColumnType: float
+        Relational:DefaultValue: 1
+    Text (string) Required ValueGenerated.OnAdd
+      Annotations: 
+        Relational:ColumnName: text
+        Relational:ColumnType: varchar(1024)
+        Relational:DefaultValue: 
+    TintAlias (string) Required ValueGenerated.OnAdd
+      Annotations: 
+        Relational:ColumnName: tintAlias
+        Relational:ColumnType: varchar(64)
+        Relational:DefaultValue: 
+    ZoneId (uint) Required ValueGenerated.OnAdd
+      Annotations: 
+        Relational:ColumnName: zoneId
+        Relational:ColumnType: int(10) unsigned
+        Relational:DefaultValue: 406
+  Keys: 
+    Id PK
+      Annotations: 
+        Relational:Name: PRIMARY
+  Indexes: 
+    OwnerGuid
+      Annotations: 
+        Relational:Name: ownerGuid
+  Annotations: 
+    Relational:Schema: 
+    Relational:TableName: world_prop

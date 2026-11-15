@@ -1,0 +1,9 @@
+# Dev command slay (usage: slay [radius]): per line '> line: replies, A <packets to the admin> B <packets to the other player> | thrown | other log levels | closed', then replies, the dev commands' log lines and the packets (DevCommandGoldenTests).
+> slay: replies 0, A 0, B 0 | thrown DirectoryNotFoundException x1 | log W1
+  log I DevAlpha: slay nothing near.
+  log I DevBravo: slay nothing near.
+  log I Dev command run for 2 player(s): slay
+> slay 10: replies 0, A 0, B 0 | thrown DirectoryNotFoundException x1 | log W1
+  log I DevAlpha: slay nothing near.
+  log I DevBravo: slay nothing near.
+  log I Dev command run for 2 player(s): slay 10

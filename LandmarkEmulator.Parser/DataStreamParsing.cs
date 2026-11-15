@@ -1,13 +1,4 @@
-﻿using LandmarkEmulator.Shared.Network;
-using LandmarkEmulator.Shared.Network.Message;
-using LandmarkEmulator.Shared.Network.Cryptography;
-using LandmarkEmulator.Shared.Network.Message.Model;
-using NLog;
-using System;
-using System.Collections.Generic;
-using System.Linq;
-
-namespace LandmarkEmulator.Parser
+﻿namespace LandmarkEmulator.Parser
 {
     public class DataStreamParsing : DataStreamBase
     {
@@ -38,14 +29,10 @@ namespace LandmarkEmulator.Parser
         }
 
         public void ProcessDataFragment(DataWhole dataWhole)
-        {
-            ReadyDataForProcessing(dataWhole.Sequence, dataWhole.Data, false);
-        }
+            => ReadyDataForProcessing(dataWhole.Sequence, dataWhole.Data, false);
 
         public void ProcessDataFragment(DataFragment dataFragment)
-        {
-            ReadyDataForProcessing(dataFragment.Sequence, dataFragment.Data, true);
-        }
+            => ReadyDataForProcessing(dataFragment.Sequence, dataFragment.Data, true);
 
         private void ReadyDataForProcessing(ushort sequence, byte[] data, bool isFragment)
         {
@@ -218,9 +205,7 @@ namespace LandmarkEmulator.Parser
                     dataLength = reader.ReadUInt();
                 }
                 else
-                {
                     dataLength = reader.ReadUShort();
-                }
             }
 
             return dataLength;

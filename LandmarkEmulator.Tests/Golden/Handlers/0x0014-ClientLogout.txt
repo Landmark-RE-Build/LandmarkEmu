@@ -1,0 +1,3 @@
+# Zone handler and message table of the world server, one file per family: key (family, sub, direction) | legacy opcode | handler or message | attribute | declaring member (HandlerTableGoldenTests).
+ClientLogout 0x14 ToServer | - | handler ZoneMessageHandler() | LandmarkEmulator.WorldServer.Network.Handlers.CharacterSelectHandler.HandleClientLogout(WorldSession, ClientLogout)
+ClientLogout 0x14 ToServer | - | message ZoneMessage(Direction=ToServer, Family=ClientLogout) | ClientLogout : IReadable, IWritable

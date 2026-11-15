@@ -1,7 +1,3 @@
-using LandmarkEmulator.PatchPacks;
-using System.Linq;
-using Xunit;
-
 namespace LandmarkEmulator.Tests.PatchPacks
 {
     /// <summary>
@@ -31,9 +27,7 @@ namespace LandmarkEmulator.Tests.PatchPacks
 
         [Fact]
         public void NoUpdateFile_IsASettingsOrLauncherFile()
-        {
-            Assert.Empty(Patching.UpdateFiles.Where(f => Patching.Mutable(f.Path) || Patching.Protected(f.Path)).Select(f => f.Path));
-        }
+            => Assert.Empty(Patching.UpdateFiles.Where(f => Patching.Mutable(f.Path) || Patching.Protected(f.Path)).Select(f => f.Path));
 
         /// <summary>
         /// What is left out of the checks (Patching.Mutable): only the root .ini settings files and anything named

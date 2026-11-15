@@ -1,8 +1,3 @@
-using System.Collections.Generic;
-using LandmarkEmulator.Shared.Network;
-using LandmarkEmulator.WorldServer.Network.Message.Model.Shared;
-using Xunit;
-
 namespace LandmarkEmulator.Tests.Packets
 {
     /// <summary>

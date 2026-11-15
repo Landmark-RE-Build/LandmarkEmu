@@ -1,0 +1,131 @@
+# Zone handler and message table of the world server, one file per family: key (family, sub, direction) | legacy opcode | handler or message | attribute | declaring member (HandlerTableGoldenTests).
+Command 0x1E | - | handler ZoneSubFallback() | LandmarkEmulator.WorldServer.Network.Handlers.CommandHandler.Other(WorldSession, SubMessage)
+Command 0x1E | - | message ZoneFamily(Family=Command) | CommandHandler
+Command 0x1E sub 0x2 ToClient | - | message ZoneMessage(Direction=ToClient, Family=Command, Sub=2) | CommandWhoReply : IReadable, IWritable
+Command 0x1E sub 0x9 ToServer | - | handler ZoneMessageHandler() | LandmarkEmulator.WorldServer.Network.Handlers.CommandHandler.Interact(WorldSession, CommandInteractRequest)
+Command 0x1E sub 0x9 ToServer | - | message ZoneMessage(Direction=ToServer, Family=Command, Sub=9) | CommandInteractRequest : IReadable, IWritable
+Command 0x1E sub 0x10 ToServer | - | handler ZoneMessageHandler() | LandmarkEmulator.WorldServer.Network.Handlers.CommandHandler.AddFriend(WorldSession, CommandAddFriendRequest)
+Command 0x1E sub 0x10 ToServer | - | message ZoneMessage(Direction=ToServer, Family=Command, Sub=16) | CommandAddFriendRequest : IReadable, IWritable
+Command 0x1E sub 0x12 ToServer | - | handler ZoneMessageHandler() | LandmarkEmulator.WorldServer.Network.Handlers.CommandHandler.RemoveFriend(WorldSession, CommandRemoveFriendRequest)
+Command 0x1E sub 0x12 ToServer | - | message ZoneMessage(Direction=ToServer, Family=Command, Sub=18) | CommandRemoveFriendRequest : IReadable, IWritable
+Command 0x1E sub 0x14 ToServer | - | handler ZoneMessageHandler() | LandmarkEmulator.WorldServer.Network.Handlers.CommandHandler.ConfirmFriend(WorldSession, CommandConfirmFriendResponse)
+Command 0x1E sub 0x14 ToServer | - | message ZoneMessage(Direction=ToServer, Family=Command, Sub=20) | CommandConfirmFriendResponse : IReadable, IWritable
+Command 0x1E sub 0x15 ToServer | - | handler ZoneMessageHandler() | LandmarkEmulator.WorldServer.Network.Handlers.CommandHandler.SetChatBubbleColor(WorldSession, CommandSetChatBubbleColorRequest)
+Command 0x1E sub 0x15 ToServer | - | message ZoneMessage(Direction=ToServer, Family=Command, Sub=21) | CommandSetChatBubbleColorRequest : IReadable, IWritable
+Command 0x1E sub 0x15 ToClient | - | message ZoneMessage(Direction=ToClient, Family=Command, Sub=21) | CommandSetChatBubbleColor : IReadable, IWritable
+Command 0x1E sub 0x16 ToServer | - | handler ZoneMessageHandler() | LandmarkEmulator.WorldServer.Network.Handlers.CommandHandler.PlayerSelect(WorldSession, CommandPlayerSelect)
+Command 0x1E sub 0x16 ToServer | - | message ZoneMessage(Direction=ToServer, Family=Command, Sub=22) | CommandPlayerSelect : IReadable, IWritable
+Command 0x1E sub 0x17 ToServer | - | handler ZoneMessageHandler() | LandmarkEmulator.WorldServer.Network.Handlers.CommandHandler.FreeInteractionNpc(WorldSession, CommandFreeInteractionNpc)
+Command 0x1E sub 0x17 ToServer | - | message ZoneMessage(Direction=ToServer, Family=Command, Sub=23) | CommandFreeInteractionNpc : IReadable, IWritable
+Command 0x1E sub 0x18 ToServer | - | handler ZoneMessageHandler() | LandmarkEmulator.WorldServer.Network.Handlers.CommandHandler.FriendsPosition(WorldSession, CommandFriendsPositionRequest)
+Command 0x1E sub 0x18 ToServer | - | message ZoneMessage(Direction=ToServer, Family=Command, Sub=24) | CommandFriendsPositionRequest : IReadable, IWritable
+Command 0x1E sub 0x22 ToServer | - | handler ZoneMessageHandler() | LandmarkEmulator.WorldServer.Network.Handlers.CommandHandler.ChatChannelOn(WorldSession, CommandChatChannelOn)
+Command 0x1E sub 0x22 ToServer | - | message ZoneMessage(Direction=ToServer, Family=Command, Sub=34) | CommandChatChannelOn : IReadable, IWritable
+Command 0x1E sub 0x23 ToServer | - | handler ZoneMessageHandler() | LandmarkEmulator.WorldServer.Network.Handlers.CommandHandler.ChatChannelOff(WorldSession, CommandChatChannelOff)
+Command 0x1E sub 0x23 ToServer | - | message ZoneMessage(Direction=ToServer, Family=Command, Sub=35) | CommandChatChannelOff : IReadable, IWritable
+Command 0x1E sub 0x24 ToServer | - | handler ZoneMessageHandler() | LandmarkEmulator.WorldServer.Network.Handlers.CommandHandler.RequestPlayerPositions(WorldSession, CommandRequestPlayerPositions)
+Command 0x1E sub 0x24 ToServer | - | message ZoneMessage(Direction=ToServer, Family=Command, Sub=36) | CommandRequestPlayerPositions : IReadable, IWritable
+Command 0x1E sub 0x25 ToClient | - | message ZoneMessage(Direction=ToClient, Family=Command, Sub=37) | CommandRequestPlayerPositionsReply : IReadable, IWritable
+Command 0x1E sub 0x34 ToServer | - | handler ZoneMessageHandler() | LandmarkEmulator.WorldServer.Network.Handlers.CommandHandler.HexPermissions(WorldSession, CommandHexPermissions)
+Command 0x1E sub 0x34 ToServer | - | message ZoneMessage(Direction=ToServer, Family=Command, Sub=52) | CommandHexPermissions : IReadable, IWritable
+Command 0x1E sub 0x3B ToServer | - | handler ZoneMessageHandler() | LandmarkEmulator.WorldServer.Network.Handlers.CommandHandler.Afk(WorldSession, CommandAfk)
+Command 0x1E sub 0x3B ToServer | - | message ZoneMessage(Direction=ToServer, Family=Command, Sub=59) | CommandAfk : IReadable, IWritable
+Command 0x1E sub 0x3F ToServer | - | handler ZoneMessageHandler() | LandmarkEmulator.WorldServer.Network.Handlers.CommandHandler.ReportRendererDump(WorldSession, CommandReportRendererDump)
+Command 0x1E sub 0x3F ToServer | - | message ZoneMessage(Direction=ToServer, Family=Command, Sub=63) | CommandReportRendererDump : IReadable, IWritable
+Command 0x1E sub 0x43 ToServer | - | handler ZoneMessageHandler() | LandmarkEmulator.WorldServer.Network.Handlers.CommandHandler.StringCommand(WorldSession, CommandStringCommand)
+Command 0x1E sub 0x43 ToServer | - | message ZoneMessage(Direction=ToServer, Family=Command, Sub=67) | CommandStringCommand : IReadable, IWritable
+Command 0x1E sub 0x44 ToClient | - | message ZoneMessage(Direction=ToClient, Family=Command, Sub=68) | CommandCommandList : IReadable, IWritable
+Command 0x1E sub 0x45 ToClient | - | message ZoneMessage(Direction=ToClient, Family=Command, Sub=69) | CommandAddWorldCommand : IReadable, IWritable
+Command 0x1E sub 0x46 ToClient | - | message ZoneMessage(Direction=ToClient, Family=Command, Sub=70) | CommandAddZoneCommand : IReadable, IWritable
+Command 0x1E sub 0x47 ToServer | - | handler ZoneMessageHandler() | LandmarkEmulator.WorldServer.Network.Handlers.CommandHandler.ExecuteCommand(WorldSession, CommandExecuteCommand)
+Command 0x1E sub 0x47 ToServer | - | message ZoneMessage(Direction=ToServer, Family=Command, Sub=71) | CommandExecuteCommand : IReadable, IWritable
+Command 0x1E sub 0x49 ToServer | - | handler ZoneMessageHandler() | LandmarkEmulator.WorldServer.Network.Handlers.CommandHandler.ItemDefinition(WorldSession, CommandItemDefinitionRequest)
+Command 0x1E sub 0x49 ToServer | - | message ZoneMessage(Direction=ToServer, Family=Command, Sub=73) | CommandItemDefinitionRequest : IReadable, IWritable
+Command 0x1E sub 0x4A ToClient | - | message ZoneMessage(Direction=ToClient, Family=Command, Sub=74) | CommandItemDefinitionReply : IReadable, IWritable
+Command 0x1E sub 0x4B ToClient | - | message ZoneMessage(Direction=ToClient, Family=Command, Sub=75) | CommandItemDefinitions : IReadable, IWritable
+Command 0x1E sub 0x4C ToServer | - | handler ZoneMessageHandler() | LandmarkEmulator.WorldServer.Network.Handlers.CommandHandler.InteractionItem(WorldSession, CommandInteractionItem)
+Command 0x1E sub 0x4C ToServer | - | message ZoneMessage(Direction=ToServer, Family=Command, Sub=76) | CommandInteractionItem : IReadable, IWritable
+Command 0x1E sub 0x4D ToClient | - | message ZoneMessage(Direction=ToClient, Family=Command, Sub=77) | CommandInteractionClaim : IReadable, IWritable
+Command 0x1E sub 0x50 ToClient | - | message ZoneMessage(Direction=ToClient, Family=Command, Sub=80) | CommandInteractionVault : IReadable, IWritable
+Command 0x1E sub 0x51 ToServer | - | handler ZoneMessageHandler() | LandmarkEmulator.WorldServer.Network.Handlers.CommandHandler.TeleportToLocation(WorldSession, CommandTeleportToLocation)
+Command 0x1E sub 0x51 ToServer | - | message ZoneMessage(Direction=ToServer, Family=Command, Sub=81) | CommandTeleportToLocation : IReadable, IWritable
+Command 0x1E sub 0x52 ToServer | - | handler ZoneMessageHandler() | LandmarkEmulator.WorldServer.Network.Handlers.CommandHandler.TeleportToLocationEx(WorldSession, CommandTeleportToLocationEx)
+Command 0x1E sub 0x52 ToServer | - | message ZoneMessage(Direction=ToServer, Family=Command, Sub=82) | CommandTeleportToLocationEx : IReadable, IWritable
+Command 0x1E sub 0x53 ToClient | - | message ZoneMessage(Direction=ToClient, Family=Command, Sub=83) | CommandInteractionRunClientLua : IReadable, IWritable
+Command 0x1E sub 0x5A ToServer | - | handler ZoneMessageHandler() | LandmarkEmulator.WorldServer.Network.Handlers.CommandHandler.BuilderMode(WorldSession, CommandBuilderMode)
+Command 0x1E sub 0x5A ToServer | - | message ZoneMessage(Direction=ToServer, Family=Command, Sub=90) | CommandBuilderMode : IReadable, IWritable
+Command 0x1E sub 0x5B ToServer | - | handler ZoneMessageHandler() | LandmarkEmulator.WorldServer.Network.Handlers.CommandHandler.Random(WorldSession, CommandRandomRequest)
+Command 0x1E sub 0x5B ToServer | - | message ZoneMessage(Direction=ToServer, Family=Command, Sub=91) | CommandRandomRequest : IReadable, IWritable
+Command 0x1E sub 0x5B ToClient | - | message ZoneMessage(Direction=ToClient, Family=Command, Sub=91) | CommandRandom : IReadable, IWritable
+Command 0x1E sub 0x3EA ToServer | - | handler ZoneMessageHandler() | LandmarkEmulator.WorldServer.Network.Handlers.CommandHandler.AddItem(WorldSession, CommandAddItem)
+Command 0x1E sub 0x3EA ToServer | - | message ZoneMessage(Direction=ToServer, Family=Command, Sub=1002) | CommandAddItem : IReadable, IWritable
+Command 0x1E sub 0x3EB ToServer | - | handler ZoneMessageHandler() | LandmarkEmulator.WorldServer.Network.Handlers.CommandHandler.DeleteItem(WorldSession, CommandDeleteItem)
+Command 0x1E sub 0x3EB ToServer | - | message ZoneMessage(Direction=ToServer, Family=Command, Sub=1003) | CommandDeleteItem : IReadable, IWritable
+Command 0x1E sub 0x3EC ToServer | - | handler ZoneMessageHandler() | LandmarkEmulator.WorldServer.Network.Handlers.CommandHandler.ProfileBase(WorldSession, CommandProfileBase)
+Command 0x1E sub 0x3EC ToServer | - | message ZoneMessage(Direction=ToServer, Family=Command, Sub=1004) | CommandProfileBase : IReadable, IWritable
+Command 0x1E sub 0x3F6 ToServer | - | handler ZoneMessageHandler() | LandmarkEmulator.WorldServer.Network.Handlers.CommandHandler.TeleportManagedToLocation(WorldSession, CommandTeleportManagedToLocation)
+Command 0x1E sub 0x3F6 ToServer | - | message ZoneMessage(Direction=ToServer, Family=Command, Sub=1014) | CommandTeleportManagedToLocation : IReadable, IWritable
+Command 0x1E sub 0x429 ToServer | - | handler ZoneMessageHandler() | LandmarkEmulator.WorldServer.Network.Handlers.CommandHandler.GameTime(WorldSession, CommandGameTime)
+Command 0x1E sub 0x429 ToServer | - | message ZoneMessage(Direction=ToServer, Family=Command, Sub=1065) | CommandGameTime : IReadable, IWritable
+Command 0x1E sub 0x42A ToServer | - | handler ZoneMessageHandler() | LandmarkEmulator.WorldServer.Network.Handlers.CommandHandler.ClientTimeRequest(WorldSession, CommandClientTimeRequest)
+Command 0x1E sub 0x42A ToServer | - | message ZoneMessage(Direction=ToServer, Family=Command, Sub=1066) | CommandClientTimeRequest : IReadable, IWritable
+Command 0x1E sub 0x42A ToClient | - | message ZoneMessage(Direction=ToClient, Family=Command, Sub=1066) | CommandClientTime : IReadable, IWritable
+Command 0x1E sub 0x42E ToServer | - | handler ZoneMessageHandler() | LandmarkEmulator.WorldServer.Network.Handlers.CommandHandler.GotoRequest(WorldSession, CommandGotoRequest)
+Command 0x1E sub 0x42E ToServer | - | message ZoneMessage(Direction=ToServer, Family=Command, Sub=1070) | CommandGotoRequest : IReadable, IWritable
+Command 0x1E sub 0x430 ToServer | - | handler ZoneMessageHandler() | LandmarkEmulator.WorldServer.Network.Handlers.CommandHandler.GotoWapointRequest(WorldSession, CommandGotoWapointRequest)
+Command 0x1E sub 0x430 ToServer | - | message ZoneMessage(Direction=ToServer, Family=Command, Sub=1072) | CommandGotoWapointRequest : IReadable, IWritable
+Command 0x1E sub 0x433 ToServer | - | handler ZoneMessageHandler() | LandmarkEmulator.WorldServer.Network.Handlers.CommandHandler.DeleteItemById(WorldSession, CommandDeleteItemById)
+Command 0x1E sub 0x433 ToServer | - | message ZoneMessage(Direction=ToServer, Family=Command, Sub=1075) | CommandDeleteItemById : IReadable, IWritable
+Command 0x1E sub 0x434 ToServer | - | handler ZoneMessageHandler() | LandmarkEmulator.WorldServer.Network.Handlers.CommandHandler.GetItemList(WorldSession, CommandGetItemList)
+Command 0x1E sub 0x434 ToServer | - | message ZoneMessage(Direction=ToServer, Family=Command, Sub=1076) | CommandGetItemList : IReadable, IWritable
+Command 0x1E sub 0x458 ToServer | - | handler ZoneMessageHandler() | LandmarkEmulator.WorldServer.Network.Handlers.CommandHandler.HideMe(WorldSession, CommandHideMe)
+Command 0x1E sub 0x458 ToServer | - | message ZoneMessage(Direction=ToServer, Family=Command, Sub=1112) | CommandHideMe : IReadable, IWritable
+Command 0x1E sub 0x48A ToServer | - | handler ZoneMessageHandler() | LandmarkEmulator.WorldServer.Network.Handlers.CommandHandler.GetItemInfo(WorldSession, CommandGetItemInfo)
+Command 0x1E sub 0x48A ToServer | - | message ZoneMessage(Direction=ToServer, Family=Command, Sub=1162) | CommandGetItemInfo : IReadable, IWritable
+Command 0x1E sub 0x499 ToServer | - | handler ZoneMessageHandler() | LandmarkEmulator.WorldServer.Network.Handlers.CommandHandler.AddAmmo(WorldSession, CommandAddAmmo)
+Command 0x1E sub 0x499 ToServer | - | message ZoneMessage(Direction=ToServer, Family=Command, Sub=1177) | CommandAddAmmo : IReadable, IWritable
+Command 0x1E sub 0x49C ToServer | - | handler ZoneMessageHandler() | LandmarkEmulator.WorldServer.Network.Handlers.CommandHandler.SpawnVehicle(WorldSession, CommandSpawnVehicle)
+Command 0x1E sub 0x49C ToServer | - | message ZoneMessage(Direction=ToServer, Family=Command, Sub=1180) | CommandSpawnVehicle : IReadable, IWritable
+Command 0x1E sub 0x4A7 ToServer | - | handler ZoneMessageHandler() | LandmarkEmulator.WorldServer.Network.Handlers.CommandHandler.DebugPathQueryRequest(WorldSession, CommandDebugPathQueryRequest)
+Command 0x1E sub 0x4A7 ToServer | - | message ZoneMessage(Direction=ToServer, Family=Command, Sub=1191) | CommandDebugPathQueryRequest : IReadable, IWritable
+Command 0x1E sub 0x4A9 ToServer | - | handler ZoneMessageHandler() | LandmarkEmulator.WorldServer.Network.Handlers.CommandHandler.PathingDataMonitorUpdateRequest(WorldSession, CommandPathingDataMonitorUpdateRequest)
+Command 0x1E sub 0x4A9 ToServer | - | message ZoneMessage(Direction=ToServer, Family=Command, Sub=1193) | CommandPathingDataMonitorUpdateRequest : IReadable, IWritable
+Command 0x1E sub 0x4B5 ToServer | - | handler ZoneMessageHandler() | LandmarkEmulator.WorldServer.Network.Handlers.CommandHandler.VerifyAdminTargetRequest(WorldSession, CommandVerifyAdminTargetRequest)
+Command 0x1E sub 0x4B5 ToServer | - | message ZoneMessage(Direction=ToServer, Family=Command, Sub=1205) | CommandVerifyAdminTargetRequest : IReadable, IWritable
+Command 0x1E sub 0x4B5 ToClient | - | message ZoneMessage(Direction=ToClient, Family=Command, Sub=1205) | CommandVerifyAdminTarget : IReadable, IWritable
+Command 0x1E sub 0x4CC ToServer | - | handler ZoneMessageHandler() | LandmarkEmulator.WorldServer.Network.Handlers.CommandHandler.ZonePlayerCount(WorldSession, CommandZonePlayerCount)
+Command 0x1E sub 0x4CC ToServer | - | message ZoneMessage(Direction=ToServer, Family=Command, Sub=1228) | CommandZonePlayerCount : IReadable, IWritable
+Command 0x1E sub 0x4CF ToServer | - | handler ZoneMessageHandler() | LandmarkEmulator.WorldServer.Network.Handlers.CommandHandler.ForceAddFriendRequest(WorldSession, CommandForceAddFriendRequest)
+Command 0x1E sub 0x4CF ToServer | - | message ZoneMessage(Direction=ToServer, Family=Command, Sub=1231) | CommandForceAddFriendRequest : IReadable, IWritable
+Command 0x1E sub 0x4D0 ToServer | - | handler ZoneMessageHandler() | LandmarkEmulator.WorldServer.Network.Handlers.CommandHandler.ForceRemoveFriendRequest(WorldSession, CommandForceRemoveFriendRequest)
+Command 0x1E sub 0x4D0 ToServer | - | message ZoneMessage(Direction=ToServer, Family=Command, Sub=1232) | CommandForceRemoveFriendRequest : IReadable, IWritable
+Command 0x1E sub 0x4D8 ToServer | - | handler ZoneMessageHandler() | LandmarkEmulator.WorldServer.Network.Handlers.CommandHandler.RunSpeed(WorldSession, CommandRunSpeed)
+Command 0x1E sub 0x4D8 ToServer | - | message ZoneMessage(Direction=ToServer, Family=Command, Sub=1240) | CommandRunSpeed : IReadable, IWritable
+Command 0x1E sub 0x4DA ToServer | - | handler ZoneMessageHandler() | LandmarkEmulator.WorldServer.Network.Handlers.CommandHandler.GriefBase(WorldSession, CommandGriefBase)
+Command 0x1E sub 0x4DA ToServer | - | message ZoneMessage(Direction=ToServer, Family=Command, Sub=1242) | CommandGriefBase : IReadable, IWritable
+Command 0x1E sub 0x4EA ToServer | - | handler ZoneMessageHandler() | LandmarkEmulator.WorldServer.Network.Handlers.CommandHandler.SpawnProp(WorldSession, CommandSpawnProp)
+Command 0x1E sub 0x4EA ToServer | - | message ZoneMessage(Direction=ToServer, Family=Command, Sub=1258) | CommandSpawnProp : IReadable, IWritable
+Command 0x1E sub 0x4ED ToServer | - | handler ZoneMessageHandler() | LandmarkEmulator.WorldServer.Network.Handlers.CommandHandler.DeleteAllProps(WorldSession, CommandDeleteAllProps)
+Command 0x1E sub 0x4ED ToServer | - | message ZoneMessage(Direction=ToServer, Family=Command, Sub=1261) | CommandDeleteAllProps : IReadable, IWritable
+Command 0x1E sub 0x4EE ToServer | - | handler ZoneMessageHandler() | LandmarkEmulator.WorldServer.Network.Handlers.CommandHandler.WeaponSet(WorldSession, CommandWeaponSet)
+Command 0x1E sub 0x4EE ToServer | - | message ZoneMessage(Direction=ToServer, Family=Command, Sub=1262) | CommandWeaponSet : IReadable, IWritable
+Command 0x1E sub 0x4EF ToServer | - | handler ZoneMessageHandler() | LandmarkEmulator.WorldServer.Network.Handlers.CommandHandler.PlacedEffect(WorldSession, CommandPlacedEffect)
+Command 0x1E sub 0x4EF ToServer | - | message ZoneMessage(Direction=ToServer, Family=Command, Sub=1263) | CommandPlacedEffect : IReadable, IWritable
+Command 0x1E sub 0x4F0 ToServer | - | handler ZoneMessageHandler() | LandmarkEmulator.WorldServer.Network.Handlers.CommandHandler.SetModel(WorldSession, CommandSetModel)
+Command 0x1E sub 0x4F0 ToServer | - | message ZoneMessage(Direction=ToServer, Family=Command, Sub=1264) | CommandSetModel : IReadable, IWritable
+Command 0x1E sub 0x4F1 ToServer | - | handler ZoneMessageHandler() | LandmarkEmulator.WorldServer.Network.Handlers.CommandHandler.FreeFlyHide(WorldSession, CommandFreeFlyHide)
+Command 0x1E sub 0x4F1 ToServer | - | message ZoneMessage(Direction=ToServer, Family=Command, Sub=1265) | CommandFreeFlyHide : IReadable, IWritable
+Command 0x1E sub 0x4F2 ToServer | - | handler ZoneMessageHandler() | LandmarkEmulator.WorldServer.Network.Handlers.CommandHandler.VaultItemById(WorldSession, CommandVaultItemById)
+Command 0x1E sub 0x4F2 ToServer | - | message ZoneMessage(Direction=ToServer, Family=Command, Sub=1266) | CommandVaultItemById : IReadable, IWritable
+Command 0x1E sub 0x4F3 ToServer | - | handler ZoneMessageHandler() | LandmarkEmulator.WorldServer.Network.Handlers.CommandHandler.RandomItem(WorldSession, CommandRandomItem)
+Command 0x1E sub 0x4F3 ToServer | - | message ZoneMessage(Direction=ToServer, Family=Command, Sub=1267) | CommandRandomItem : IReadable, IWritable
+Command 0x1E sub 0x4F4 ToServer | - | handler ZoneMessageHandler() | LandmarkEmulator.WorldServer.Network.Handlers.CommandHandler.CollectionItemById(WorldSession, CommandCollectionItemById)
+Command 0x1E sub 0x4F4 ToServer | - | message ZoneMessage(Direction=ToServer, Family=Command, Sub=1268) | CommandCollectionItemById : IReadable, IWritable
+Command 0x1E sub 0x4FA ToServer | - | handler ZoneMessageHandler() | LandmarkEmulator.WorldServer.Network.Handlers.CommandHandler.VaultCollectionItemById(WorldSession, CommandVaultCollectionItemById)
+Command 0x1E sub 0x4FA ToServer | - | message ZoneMessage(Direction=ToServer, Family=Command, Sub=1274) | CommandVaultCollectionItemById : IReadable, IWritable
+Command 0x1E sub 0x4FC ToServer | - | handler ZoneMessageHandler() | LandmarkEmulator.WorldServer.Network.Handlers.CommandHandler.StorybricksRequestDiagnostics(WorldSession, CommandStorybricksRequestDiagnostics)
+Command 0x1E sub 0x4FC ToServer | - | message ZoneMessage(Direction=ToServer, Family=Command, Sub=1276) | CommandStorybricksRequestDiagnostics : IReadable, IWritable
+Command 0x1E sub 0x4FF ToServer | - | handler ZoneMessageHandler() | LandmarkEmulator.WorldServer.Network.Handlers.CommandHandler.OverflowItemById(WorldSession, CommandOverflowItemById)
+Command 0x1E sub 0x4FF ToServer | - | message ZoneMessage(Direction=ToServer, Family=Command, Sub=1279) | CommandOverflowItemById : IReadable, IWritable
+Command 0x1E sub 0x500 ToServer | - | handler ZoneMessageHandler() | LandmarkEmulator.WorldServer.Network.Handlers.CommandHandler.BuybackItemById(WorldSession, CommandBuybackItemById)
+Command 0x1E sub 0x500 ToServer | - | message ZoneMessage(Direction=ToServer, Family=Command, Sub=1280) | CommandBuybackItemById : IReadable, IWritable

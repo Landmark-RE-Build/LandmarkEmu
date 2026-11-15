@@ -1,9 +1,4 @@
-﻿using LandmarkEmulator.Shared.Game.Entity.Static;
-using LandmarkEmulator.Shared.Network;
-using LandmarkEmulator.Shared.Network.Message;
-using LandmarkEmulator.Shared.Network.Message.Model.Shared;
-using System;
-using System.Collections.Generic;
+﻿using LandmarkEmulator.Shared.Network.Message.Model.Shared;
 using System.Numerics;
 
 namespace LandmarkEmulator.AuthServer.Network.Message.Model
@@ -11,12 +6,7 @@ namespace LandmarkEmulator.AuthServer.Network.Message.Model
     /// <summary>A character payload is a byte array on the wire: its bytes, written once, give both length and content.</summary>
     internal static class Payload
     {
-        public static byte[] Bytes(Action<GamePacketWriter> write)
-        {
-            var bytes = new List<byte>();
-            write(new GamePacketWriter(bytes));
-            return bytes.ToArray();
-        }
+        public static byte[] Bytes(Action<GamePacketWriter> write) => GamePacketWriter.Build(write);
 
         public static int Measure(Action<GamePacketWriter> write) => Bytes(write).Length;
     }
@@ -58,10 +48,7 @@ namespace LandmarkEmulator.AuthServer.Network.Message.Model
                     /// <summary>+0x190: passed through to the actor attach (FUN_143b95320 last argument).</summary>
                     public bool Flag190 { get; set; }
 
-                    public uint GetSize()
-                    {
-                        return (uint)Payload.Measure(Write);
-                    }
+                    public uint GetSize() => (uint)Payload.Measure(Write);
 
                     public void Read(GamePacketReader reader)
                     {
@@ -347,15 +334,19 @@ namespace LandmarkEmulator.AuthServer.Network.Message.Model
         }
     }
 
-    [AuthMessage(AuthMessageOpcode.CharacterSelectInfoReply, ProtocolVersion.LoginUdp_9)]
-    public class CharacterSelectInfoReply9 : IWritable
+    /// <summary>
+    /// The protocol 9 (0.589) character list. Its Read (rewrite step W3.8) is the mirror of Write, built like the protocol
+    /// 10 reply's; the server sends it and never takes one (<see cref="AuthMessageAttribute.ServerOnly"/>).
+    /// </summary>
+    [AuthMessage(AuthMessageOpcode.CharacterSelectInfoReply, ProtocolVersion.LoginUdp_9, ServerOnly = true)]
+    public class CharacterSelectInfoReply9 : IWritable, IReadable
     {
-        public class Character : IWritable
+        public class Character : IWritable, IReadable
         {
-            public class CharacterPayload : IWritable, ISize
+            public class CharacterPayload : IWritable, IReadable, ISize
             {
                 /// <summary>As the protocol 10 record without the last bool [I: no LoginUdp_9 reader in our decompiles].</summary>
-                public class CharacterAttachment : IWritable, ISize
+                public class CharacterAttachment : IWritable, IReadable, ISize
                 {
                     public string ModelName { get; set; } = "";
                     /// <summary>+0x60.</summary>
@@ -373,9 +364,18 @@ namespace LandmarkEmulator.AuthServer.Network.Message.Model
                     /// <summary>+0x18c: 0 = nothing; else added to the character's id set (FUN_142e90e10).</summary>
                     public uint Value18C { get; set; }
 
-                    public uint GetSize()
+                    public uint GetSize() => (uint)Payload.Measure(Write);
+
+                    public void Read(GamePacketReader reader)
                     {
-                        return (uint)Payload.Measure(Write);
+                        ModelName = reader.ReadString();
+                        TextureAlias = reader.ReadString();
+                        TintAlias = reader.ReadString();
+                        DecalAlias = reader.ReadString();
+                        TintId = reader.ReadUInt();
+                        CompositeEffectId = reader.ReadUInt();
+                        EquipSlot = reader.ReadUInt();
+                        Value18C = reader.ReadUInt();
                     }
 
                     public void Write(GamePacketWriter writer)
@@ -410,6 +410,64 @@ namespace LandmarkEmulator.AuthServer.Network.Message.Model
                 public List<CharacterSelectInfoReply.Character.CharacterPayload.Friend> Friends { get; set; } = new();
                 /// <summary>As protocol 10's ServerId [I].</summary>
                 public ulong ServerId { get; set; }
+
+                /// <summary>The u32 length, then the payload, parsed within exactly those bytes (as the protocol 10 payload).</summary>
+                public void Read(GamePacketReader reader)
+                {
+                    uint size = reader.ReadUInt();
+                    var payload = new GamePacketReader(reader.ReadBytes(size));
+                    ReadBody(payload);
+                    if (payload.BytesRemaining != 0)
+                        throw new System.IO.InvalidDataException($"Character payload: {payload.BytesRemaining} of {size} bytes not read.");
+                }
+
+                private void ReadBody(GamePacketReader reader)
+                {
+                    Name = reader.ReadString();
+                    Unused18 = reader.ReadByte();
+                    Unused1C = reader.ReadUInt();
+                    Unused20 = reader.ReadUInt();
+                    ModelId = reader.ReadUInt();
+                    Gender = (Gender)reader.ReadUInt();
+                    Race = reader.ReadUInt();
+                    ProfileId = reader.ReadUInt();
+                    Unused58 = reader.ReadULong();
+
+                    Unused38 = new List<uint>();
+                    uint unused38Count = reader.ReadUInt();
+                    for (uint i = 0; i < unused38Count; i++)
+                        Unused38.Add(reader.ReadUInt());
+
+                    Customizations = new List<(uint, uint, uint)>();
+                    uint customizationCount = reader.ReadUInt();
+                    for (uint i = 0; i < customizationCount; i++)
+                        Customizations.Add((reader.ReadUInt(), reader.ReadUInt(), reader.ReadUInt()));
+
+                    SkinTint = reader.ReadUInt();
+
+                    CharacterAttachments = new List<CharacterAttachment>();
+                    uint attachmentCount = reader.ReadUInt();
+                    for (uint i = 0; i < attachmentCount; i++)
+                    {
+                        var attachment = new CharacterAttachment();
+                        attachment.Read(reader);
+                        CharacterAttachments.Add(attachment);
+                    }
+
+                    Friends = new List<CharacterSelectInfoReply.Character.CharacterPayload.Friend>();
+                    uint friendCount = reader.ReadUInt();
+                    // The smallest friend record is 29 bytes (see the protocol 10 payload).
+                    if (friendCount > reader.BytesRemaining / 29u)
+                        throw new System.IO.InvalidDataException($"{friendCount} friends refused.");
+                    for (uint i = 0; i < friendCount; i++)
+                    {
+                        var friend = new CharacterSelectInfoReply.Character.CharacterPayload.Friend();
+                        friend.Read(reader);
+                        Friends.Add(friend);
+                    }
+
+                    ServerId = reader.ReadULong();
+                }
 
                 public void Write(GamePacketWriter writer)
                 {
@@ -462,6 +520,16 @@ namespace LandmarkEmulator.AuthServer.Network.Message.Model
             public uint Status { get; set; }
             public CharacterPayload CharacterData { get; set; } = new();
 
+            public void Read(GamePacketReader reader)
+            {
+                CharacterId = reader.ReadULong();
+                LastServerId = reader.ReadULong();
+                LastLogin = reader.ReadDouble();
+                Status = reader.ReadUInt();
+                CharacterData = new CharacterPayload();
+                CharacterData.Read(reader);
+            }
+
             public void Write(GamePacketWriter writer)
             {
                 writer.Write(CharacterId);
@@ -475,6 +543,21 @@ namespace LandmarkEmulator.AuthServer.Network.Message.Model
         public uint Status { get; set; }
         public bool CanBypassServerLock { get; set; }
         public List<Character> Characters { get; set; } = new();
+
+        public void Read(GamePacketReader reader)
+        {
+            Status = reader.ReadUInt();
+            CanBypassServerLock = reader.ReadBool();
+
+            Characters = new List<Character>();
+            uint characterCount = reader.ReadUInt();
+            for (uint i = 0; i < characterCount; i++)
+            {
+                var character = new Character();
+                character.Read(reader);
+                Characters.Add(character);
+            }
+        }
 
         public void Write(GamePacketWriter writer)
         {

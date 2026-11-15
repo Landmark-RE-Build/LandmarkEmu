@@ -1,10 +1,7 @@
-﻿using LandmarkEmulator.Shared.Network;
-using LandmarkEmulator.Shared.Network.Message;
-
-namespace LandmarkEmulator.AuthServer.Network.Message.Model
+﻿namespace LandmarkEmulator.AuthServer.Network.Message.Model
 {
     [AuthMessage(AuthMessageOpcode.CharacterLoginRequest, ProtocolVersion.LOGIN_ALL)]
-    public class CharacterLoginRequest : IReadable
+    public class CharacterLoginRequest : IReadable, IWritable
     {
         public ulong CharacterId { get; set; }
         public ulong ServerId { get; set; }
@@ -14,7 +11,7 @@ namespace LandmarkEmulator.AuthServer.Network.Message.Model
         /// payload}, and the packet writer FUN_143a53e90 writes the array as u32 count + bytes (FUN_142da2e50).
         /// </summary>
         public uint PayloadLength { get; set; }
-        public string Locale { get; set; }
+        public string Locale { get; set; } = "";
         /// <summary>The client's locale id (u32 after the locale string; FUN_1430b3cb0 / 0.589 FUN_14300d920).</summary>
         public uint LocaleId { get; set; }
         /// <summary>
@@ -37,6 +34,17 @@ namespace LandmarkEmulator.AuthServer.Network.Message.Model
             Locale = reader.ReadString();
             LocaleId = reader.ReadUInt();
             GatewayId = reader.ReadUInt();
+        }
+
+        /// <summary>The mirror of <see cref="Read"/> (for the parser and the tests).</summary>
+        public void Write(GamePacketWriter writer)
+        {
+            writer.Write(CharacterId);
+            writer.Write(ServerId);
+            writer.Write(PayloadLength);
+            writer.Write(Locale);
+            writer.Write(LocaleId);
+            writer.Write(GatewayId);
         }
     }
 }

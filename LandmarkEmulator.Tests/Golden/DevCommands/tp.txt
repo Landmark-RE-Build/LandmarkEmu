@@ -1,0 +1,11 @@
+# Dev command tp (usage: tp <x> <y> <z> [nosnap]): per line '> line: replies, A <packets to the admin> B <packets to the other player> | thrown | other log levels | closed', then replies, the dev commands' log lines and the packets (DevCommandGoldenTests).
+> tp: replies 1, A 1, B 0
+  reply usage: tp <x> <y> <z> [nosnap]
+  log W Dev command (DevAlpha (golden)): usage: tp <x> <y> <z> [nosnap]
+  A 69005A8608000000000001000000070000006D6573736167651E00000075736167653A207470203C783E203C793E203C7A3E205B6E6F736E61705D000000000000000000000000
+> tp 10 20 34: replies 0, A 0, B 0 | thrown ArgumentNullException x1, DirectoryNotFoundException x1 | log W1
+  log E Dev command failed (DevAlpha (golden)): tp 10 20 34
+> tp 10 20 34 nosnap: replies 0, A 1, B 1 | thrown DirectoryNotFoundException x1 | log W1
+  log I Dev command run for 2 player(s): tp 10 20 34 nosnap
+  A 29000C00000020410000A041000008420000803F00000000000000000000803F00000000010000000000000000000000000000
+  B 29000C00000020410000A041000008420000803F00000000000000000000803F00000000010000000000000000000000000000

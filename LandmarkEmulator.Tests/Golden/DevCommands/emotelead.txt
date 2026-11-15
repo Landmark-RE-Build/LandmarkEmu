@@ -1,0 +1,8 @@
+# Dev command emotelead (usage: emotelead <milliseconds>): per line '> line: replies, A <packets to the admin> B <packets to the other player> | thrown | other log levels | closed', then replies, the dev commands' log lines and the packets (DevCommandGoldenTests).
+> emotelead: replies 1, A 1, B 0
+  reply usage: emotelead <milliseconds>
+  log W Dev command (DevAlpha (golden)): usage: emotelead <milliseconds>
+  A 69005A8608000000000001000000070000006D6573736167651F00000075736167653A20656D6F74656C656164203C6D696C6C697365636F6E64733E000000000000000000000000
+> emotelead 250: replies 0, A 0, B 0
+  log I Emote lead after a put-away: 250 ms.
+  log I Dev command run for 2 player(s): emotelead 250

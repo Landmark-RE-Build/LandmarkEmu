@@ -1,5 +1,3 @@
-using LandmarkEmulator.PatchPacks;
-
 namespace LandmarkEmulator.ClientLaunch
 {
     /// <summary>Knobs for starting Landmark64 (in-memory patches applied while the process is suspended).</summary>

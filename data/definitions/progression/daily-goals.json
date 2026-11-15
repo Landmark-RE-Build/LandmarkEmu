@@ -1,0 +1,30 @@
+{
+  "$schema": "../../schemas/daily-goals.schema.json",
+  "kind": "daily-goals",
+  "schemaVersion": 1,
+  "meta": {"notes":"One entry per Daily goal: id, nameText, objectiveText (client text ids), required (the count) and lumens (the reward). The goal records are achievements/dailies.json (the 19 the capture lacks) and the captured 669 / 679. The order is the table's; a character's three dailies a day are drawn from it in this order. The S0 golden Golden/Definitions/Tables/Progression/DailyGoals.All.txt pins the loaded rows.","provenance":"[P] the client knows 21 dailies by name (texts 575703-575723); a live capture holds two records (669 Scalewind Hunt, 679 Shadow Wielder: required 25, 30 Lumens). [W] counts from the wiki where it gives them (Cavern Crawler 5 Lost Crystals, Shrewd Miner 16000, Lucky Logger 4000, On the Warpath 50); the hunts and wielders 25 as captured.","source":"the 21 Daily goals the client knows by name (until rewrite step S6 the All table of DailyGoals.cs)"},
+  "envelope": {},
+  "entries": [
+    {"id":663,"nameText":575703,"objectiveText":575727,"required":5,"lumens":30,"note":"Build Sites visited"},
+    {"id":664,"nameText":575704,"objectiveText":575728,"required":5,"lumens":30,"note":"Build Site \"Likes\" given"},
+    {"id":665,"nameText":575705,"objectiveText":575240,"required":5,"lumens":45,"note":"Lost Crystal reached"},
+    {"id":666,"nameText":575706,"objectiveText":575736,"required":50,"lumens":40,"note":"Enemies killed"},
+    {"id":667,"nameText":575707,"objectiveText":575129,"required":25,"lumens":30,"note":"Monsters killed"},
+    {"id":668,"nameText":575708,"objectiveText":575130,"required":25,"lumens":30,"note":""},
+    {"id":669,"nameText":575709,"objectiveText":575131,"required":25,"lumens":30,"note":""},
+    {"id":670,"nameText":575710,"objectiveText":575132,"required":25,"lumens":30,"note":""},
+    {"id":671,"nameText":575711,"objectiveText":575133,"required":25,"lumens":30,"note":""},
+    {"id":672,"nameText":575712,"objectiveText":575134,"required":25,"lumens":30,"note":""},
+    {"id":673,"nameText":575713,"objectiveText":575135,"required":25,"lumens":30,"note":""},
+    {"id":674,"nameText":575714,"objectiveText":575270,"required":16000,"lumens":35,"note":"Resources mined (dirt, sand, stone, ice)"},
+    {"id":675,"nameText":575715,"objectiveText":575270,"required":16000,"lumens":40,"note":"Resources mined (ore, gems, uncommon stone)"},
+    {"id":676,"nameText":575716,"objectiveText":575317,"required":4000,"lumens":40,"note":"wood harvested from trees"},
+    {"id":677,"nameText":575717,"objectiveText":575158,"required":25,"lumens":30,"note":""},
+    {"id":678,"nameText":575718,"objectiveText":575159,"required":25,"lumens":30,"note":""},
+    {"id":679,"nameText":575719,"objectiveText":575160,"required":25,"lumens":30,"note":""},
+    {"id":680,"nameText":575720,"objectiveText":575161,"required":25,"lumens":30,"note":""},
+    {"id":681,"nameText":575721,"objectiveText":575162,"required":25,"lumens":30,"note":""},
+    {"id":682,"nameText":575722,"objectiveText":575163,"required":25,"lumens":30,"note":""},
+    {"id":683,"nameText":575723,"objectiveText":575164,"required":25,"lumens":30,"note":""}
+  ]
+}

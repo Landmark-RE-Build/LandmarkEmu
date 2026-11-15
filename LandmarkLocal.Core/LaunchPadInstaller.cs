@@ -35,9 +35,7 @@ public static class LaunchPadInstaller
         string dest = Path.Combine(settings.LandmarkFolder, "LaunchPad.exe");
         string orig = dest + ".orig";
         if (File.Exists(dest) && !File.Exists(orig))
-        {
             File.Copy(dest, orig, overwrite: false);
-        }
 
         File.Copy(source, dest, overwrite: true);
 

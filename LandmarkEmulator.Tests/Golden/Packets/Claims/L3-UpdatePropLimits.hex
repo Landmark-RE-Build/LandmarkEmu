@@ -1,0 +1,9 @@
+# Claims 0xF9 sub 0x61 UpdatePropLimits of two sites (ClaimsPropLimitsGoldenTests).
+## packet 0: ClaimsBase (opcode bytes F900), 39 bytes
+00000000  F9 00 61 01 00 A5 7D 00 00 00 00 02 00 00 00 C1
+00000010  BE 08 00 00 00 00 00 32 00 00 00 C2 BF 08 00 00
+00000020  00 00 00 7D 00 00 00
+## packet 1: ClaimsBase (opcode bytes F900), 39 bytes
+00000000  F9 00 61 FF FF FF FF FF FF FF FF 02 00 00 00 C1
+00000010  BE 08 00 00 00 00 00 32 00 00 00 C2 BF 08 00 00
+00000020  00 00 00 7D 00 00 00

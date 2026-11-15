@@ -1,0 +1,17 @@
+# L10.tsv: the packet-owner rows lane L10 added itself (Phase 4 core-unblock; tools/refactor/README.md "Lane ownership").
+# Same columns as tools/refactor/packet-owners.tsv. The lane edits this file; lane_check.py checks every row: its own
+# owner, no family row, a base the lane already owns a row of, one owner per (base, sub, direction) and one lane per
+# (base, sub) across packet-owners.tsv and every file here.
+# PlayerUpdate 0x26 sub 0xA S>C: the client's dispatcher case 9 (FUN_142eca480) reads it; the main table has only the
+# client's request at that sub.
+# CorrectNpcHeights 0x114 is client-built (sender FUN_1433278c0); the main table's row has it S>C, from the tools' catalogue.
+# Resources 0xC4 subs 1 / 2 S>C: the main table lists them as "-" (id table only); the server sends both
+# (Game/Characters/CharacterResources.cs), one-way models since wave D.
+# PreferencePacket 0x03 C>S without a sub: the client's document (its kind is a field, ZoneFamilies width None); the main
+# table names the kind as sub 0x1.
+base	family	sub	name	dir	owner	source	files
+0x114	CorrectNpcHeights	-	CorrectNpcHeights	C>S	L10	client	LandmarkEmulator.WorldServer/Network/Handlers/Npc/CorrectNpcHeightsHandler.cs
+0x26	PlayerUpdate	0xA	PlayerUpdateRemoveTemporaryAppearance	S>C	L10	client	LandmarkEmulator.Protocol/Zone/Messages/PlayerUpdate/PlayerUpdateRemoveTemporaryAppearance.cs,LandmarkEmulator.WorldServer/Game/Characters/TemporaryAppearance.cs
+0xC4	Resources	0x1	SetCharacterResources	S>C	L10	client	LandmarkEmulator.Protocol/Zone/Messages/Resources/ResourcesSetCharacterResources.cs,LandmarkEmulator.WorldServer/Game/Characters/CharacterResources.cs
+0xC4	Resources	0x2	SetCharacterResource	S>C	L10	client	LandmarkEmulator.Protocol/Zone/Messages/Resources/ResourcesSetCharacterResource.cs,LandmarkEmulator.WorldServer/Game/Characters/CharacterResources.cs
+0x3	PreferencePacket	-	PreferencePacketClientXml	C>S	L10	client	LandmarkEmulator.Protocol/Zone/Messages/PreferencePacket/PreferencePacketClientXml.cs,LandmarkEmulator.WorldServer/Network/Handlers/Characters/PreferencePacketHandler.cs

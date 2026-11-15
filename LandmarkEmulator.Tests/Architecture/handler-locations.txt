@@ -1,0 +1,7 @@
+# The flat handler files still allowed directly in LandmarkEmulator.WorldServer/Network/Handlers/, one block per lane
+# (LandmarkEmulator.Tests/Architecture/HandlerLocationTests.cs; docs/refactor-plan.md, "Handlers" and "The ratchets").
+# This list may only shrink: a lane that moves its file into Network/Handlers/<Module>/ (a git mv: the namespace is the
+# same, so no compiled code changes) takes its line off in the same commit. Lines: <lane> <path>.
+#
+# Empty since rewrite step W3.8 moved the last flat file (CharacterSelectHandler.cs) into Sessions/: every handler
+# file is in its module folder, and HandlerLocationTests.TheAllowList_IsEmpty keeps it so (rewrite step H7b).

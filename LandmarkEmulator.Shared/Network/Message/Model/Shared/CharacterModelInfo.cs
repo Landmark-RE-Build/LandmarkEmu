@@ -1,6 +1,4 @@
-﻿using System.Collections.Generic;
-
-namespace LandmarkEmulator.Shared.Network.Message.Model.Shared
+﻿namespace LandmarkEmulator.Shared.Network.Message.Model.Shared
 {
     /// <summary>
     /// The client's CharacterCustomizationData (0.695 reader FUN_142c18710, writer FUN_142f59020; constructor

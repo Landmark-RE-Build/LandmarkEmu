@@ -1,17 +1,3 @@
-using LandmarkEmulator.Database.Character.Model;
-using LandmarkEmulator.Tests.Support;
-using LandmarkEmulator.WorldServer.Game;
-using LandmarkEmulator.WorldServer.Game.Inventory;
-using LandmarkEmulator.WorldServer.Network;
-using LandmarkEmulator.WorldServer.Network.Message;
-using LandmarkEmulator.WorldServer.Network.Message.Model;
-using System;
-using System.Collections;
-using System.Collections.Generic;
-using System.Linq;
-using System.Reflection;
-using Xunit;
-
 namespace LandmarkEmulator.Tests.Rules
 {
     /// <summary>
@@ -25,16 +11,15 @@ namespace LandmarkEmulator.Tests.Rules
         private readonly FakeWorld world = new();
         private readonly List<WorldSession> added = new();
 
-        private static IList Players => (IList)Private.Field(typeof(PlayerManager), "players");
 
         public void Dispose()
         {
             foreach (WorldSession s in added)
             {
-                Players.Remove(s);
-                HeroicMovement.Forget(s);
-                Health.Forget(s);
-                Afk.Forget(s);
+                PlayerManager.PlayersForTests.Remove(s.Player);
+                HeroicMovement.Forget(s.Player);
+                Health.Forget(s.Player);
+                Afk.Forget(s.Player);
             }
             world.Dispose();
         }
@@ -44,19 +29,18 @@ namespace LandmarkEmulator.Tests.Rules
         {
             ulong guid = System.Threading.Interlocked.Increment(ref nextGuid);
             WorldSession s = world.Session(guid, "Obs" + (guid & 0xFFFF), items);
-            var character = (CharacterModel)typeof(WorldSession).GetField("currentCharacter", BindingFlags.NonPublic | BindingFlags.Instance)!.GetValue(s)!;
+            var character = s.CharacterForTests;
             character.PositionX = x;
             character.ZoneId = Zone;
-            s.LoadingScreenDown = true;
+            s.Player.LoadingScreenDown = true;
             if (online)
-                Players.Add(s);
+                PlayerManager.PlayersForTests.Add(s.Player);
             added.Add(s);
             return s;
         }
 
         private static void MoveTo(WorldSession s, float x)
-            => typeof(WorldSession).GetField("lastPosition", BindingFlags.NonPublic | BindingFlags.Instance)!
-                .SetValue(s, (System.Numerics.Vector3?)new System.Numerics.Vector3(x, 0f, 0f));
+            => s.LastPositionForTests = new System.Numerics.Vector3(x, 0f, 0f);
 
         // ---- LightweightToFullPc: title and AFK -------------------------------------------------------------------
 
@@ -89,16 +73,16 @@ namespace LandmarkEmulator.Tests.Rules
             Assert.Equal(afk, differ.Last());
         }
 
-        /// <summary>The AFK state the full character is built from (WorldSession.BuildLightweightToFullPc) follows /afk.</summary>
+        /// <summary>The AFK state the full character is built from (Player.BuildLightweightToFullPc) follows /afk.</summary>
         [Fact]
         public void AfkState_IsWhatTheFullCharacterCarries()
         {
             WorldSession player = At(0f, online: false);
-            Assert.False(Afk.IsAway(player));
-            var away = (HashSet<WorldSession>)Private.Field(typeof(Afk), "away");
-            lock (away)
+            Assert.False(Afk.IsAway(player.Player));
+            PlayerKeyed away = Private.Keyed(typeof(Afk), "away");
+            lock (away.Lock)
                 away.Add(player);
-            Assert.True(Afk.IsAway(player));
+            Assert.True(Afk.IsAway(player.Player));
         }
 
         // ---- Worn items used up ------------------------------------------------------------------------------------
@@ -113,13 +97,29 @@ namespace LandmarkEmulator.Tests.Rules
             WorldSession other = At(500f);
             FakeWorld.Outgoing(player);
             FakeWorld.Outgoing(other);
-            Assert.True(player.TakeItem(990001, 1));
-            Assert.Contains(FakeWorld.Outgoing(player), p => IsUnset(p.Opcode));
-            Assert.Contains(FakeWorld.Outgoing(other), p => IsUnset(p.Opcode));
+            Assert.True(player.Player.TakeItem(990001, 1));
+            Assert.Contains(FakeWorld.Outgoing(player), p => IsUnset(p.Opcode, p.Body));
+            Assert.Contains(FakeWorld.Outgoing(other), p => IsUnset(p.Opcode, p.Body));
         }
 
-        private static bool IsUnset(ZoneMessageOpcode opcode)
-            => opcode is ZoneMessageOpcode.EquipmentUnsetCharacterEquipmentSlotWire;
+        /// <summary>
+        /// An UnsetCharacterEquipmentSlot (Equipment 0xCB sub 3): the legacy opcode, or a new-form packet the queue shows
+        /// as the family's base with the u8 sub 3 in front of the body (rewrite Phase 5 wave D1, for lane L10's model).
+        /// </summary>
+        private static bool IsUnset(ZoneMessageOpcode opcode, byte[] body)
+            => opcode is ZoneMessageOpcode.EquipmentUnsetCharacterEquipmentSlotWire
+                || opcode == ZoneMessageOpcode.EquipmentBase && body is { Length: > 0 } && body[0] == 3;
+
+        /// <summary>The unset is found in both forms; the Set (sub 2) is not an unset.</summary>
+        [Fact]
+        public void IsUnset_TakesTheLegacyAndTheNewFormPacket()
+        {
+            Assert.True(IsUnset(ZoneMessageOpcode.EquipmentUnsetCharacterEquipmentSlotWire, Array.Empty<byte>()));
+            Assert.True(IsUnset(ZoneMessageOpcode.EquipmentBase, new byte[] { 3, 1, 2 }));
+            Assert.False(IsUnset(ZoneMessageOpcode.EquipmentBase, new byte[] { 2, 1, 2 }));
+            Assert.False(IsUnset(ZoneMessageOpcode.EquipmentBase, Array.Empty<byte>()));
+            Assert.False(IsUnset(ZoneMessageOpcode.EquipmentSetCharacterEquipmentSlotWire, new byte[] { 3 }));
+        }
 
         /// <summary>Using up a bag stack of the same item changes nothing others see.</summary>
         [Fact]
@@ -129,8 +129,8 @@ namespace LandmarkEmulator.Tests.Rules
             WorldSession player = At(0f, true, FakeWorld.Item(990002, 1, Inventory.EquippedContainer, 2), FakeWorld.Item(990002, 1));
             WorldSession other = At(5f);
             FakeWorld.Outgoing(other);
-            Assert.True(player.TakeItem(990002, 1));
-            Assert.False(FakeWorld.Outgoing(other).Any(p => IsUnset(p.Opcode)));
+            Assert.True(player.Player.TakeItem(990002, 1));
+            Assert.False(FakeWorld.Outgoing(other).Any(p => IsUnset(p.Opcode, p.Body)));
         }
 
         // ---- Heroic movement, grapple, swimming ----------------------------------------------------------------------
@@ -145,9 +145,9 @@ namespace LandmarkEmulator.Tests.Rules
         {
             byte[] wire = new byte[9 + body.Length];
             wire[0] = sub;
-            BitConverter.GetBytes(sender.PlayerGuid).CopyTo(wire, 1);
+            BitConverter.GetBytes(sender.Player.PlayerGuid).CopyTo(wire, 1);
             body.CopyTo(wire, 9);
-            HeroicMovement.Handle(sender, Wire.Read<HeroicMovementRequest>(wire).Message);
+            FakeWorld.Feed(sender, ZoneWire.Of(ZoneMessageOpcode.HeroicMovement, wire));
         }
 
         /// <summary>
@@ -163,11 +163,11 @@ namespace LandmarkEmulator.Tests.Rules
             Assert.Empty(Heroic(far));
 
             MoveTo(far, 100f);                      // walks into range while the runner is still in heroic movement
-            HeroicMovement.CatchUp(runner);
+            HeroicMovement.CatchUp(runner.Player);
             var caught = Heroic(far).Single();
-            Assert.Equal((HeroicMovement.SetHeroicMovement, runner.PlayerGuid), (caught.Sub, caught.Subject));
+            Assert.Equal((HeroicMovement.SetHeroicMovement, runner.Player.PlayerGuid), (caught.Sub, caught.Subject));
             Assert.Equal(1, caught.Body[0]);
-            HeroicMovement.CatchUp(runner);         // shown once only
+            HeroicMovement.CatchUp(runner.Player);         // shown once only
             Assert.Empty(Heroic(far));
 
             MoveTo(near, 5000f);                    // walks out of range, then the runner stops
@@ -211,14 +211,13 @@ namespace LandmarkEmulator.Tests.Rules
             Assert.Empty(Heroic(viewer));
 
             MoveTo(viewer, 50f);
-            HeroicMovement.CatchUp(swimmer);
+            HeroicMovement.CatchUp(swimmer.Player);
             var swim = Heroic(viewer).Single();
             Assert.Equal(HeroicMovement.SwimmingUpdate, swim.Sub);
             Assert.Equal(0.5f, BitConverter.ToSingle(swim.Body, 1));
 
             MoveTo(viewer, 900f);
-            var movers = (IDictionary)Private.Field(typeof(HeroicMovement), "movers");
-            object mover = movers[swimmer]!;
+            object mover = Private.Keyed(typeof(HeroicMovement), "movers")[swimmer]!;
             mover.GetType().GetField("LastSentAt")!.SetValue(mover, DateTime.MinValue);
             Client(swimmer, HeroicMovement.SwimmingUpdate, SwimBody(0, 0f));
             var dry = Heroic(viewer).Single();
@@ -231,7 +230,7 @@ namespace LandmarkEmulator.Tests.Rules
         private static List<uint> LifeOf(WorldSession viewer, WorldSession subject)
             => FakeWorld.Outgoing(viewer)
                 .Where(p => p.Opcode == ZoneMessageOpcode.ResourcesBase && p.Body.Length > 21
-                    && BitConverter.ToUInt64(p.Body, 5) == subject.PlayerGuid && BitConverter.ToUInt32(p.Body, 13) == 4)
+                    && BitConverter.ToUInt64(p.Body, 5) == subject.Player.PlayerGuid && BitConverter.ToUInt32(p.Body, 13) == 4)
                 .Select(p => BitConverter.ToUInt32(p.Body, 25)).ToList();
 
         /// <summary>A viewer who comes within the Life range gets the player's current Life once when its copy is stale.</summary>
@@ -239,13 +238,13 @@ namespace LandmarkEmulator.Tests.Rules
         public void Life_CatchesUpWhenAViewerComesNear()
         {
             WorldSession hurt = At(0f), viewer = At(200f);
-            Health.IntroduceDead(viewer, hurt);
-            Health.Damage(hurt, 300);
+            Health.IntroduceDead(viewer.Player, hurt.Player);
+            Health.Damage(hurt.Player, 300);
             Assert.Empty(LifeOf(viewer, hurt));     // 200 m away: no Life changes
             MoveTo(viewer, 10f);
-            Health.CatchUpLife(new[] { hurt, viewer });
+            Health.CatchUpLife(new[] { hurt.Player, viewer.Player });
             Assert.True(LifeOf(viewer, hurt).SequenceEqual(new[] { 600u }));
-            Health.CatchUpLife(new[] { hurt, viewer });
+            Health.CatchUpLife(new[] { hurt.Player, viewer.Player });
             Assert.Empty(LifeOf(viewer, hurt));     // current now: nothing more
         }
 
@@ -253,7 +252,7 @@ namespace LandmarkEmulator.Tests.Rules
         private static List<uint> RevivePointsOf(WorldSession viewer, WorldSession subject)
             => FakeWorld.Outgoing(viewer)
                 .Where(p => p.Opcode == ZoneMessageOpcode.ResourcesBase && p.Body.Length > 21
-                    && BitConverter.ToUInt64(p.Body, 5) == subject.PlayerGuid && BitConverter.ToUInt32(p.Body, 13) == Health.RevivePointsId)
+                    && BitConverter.ToUInt64(p.Body, 5) == subject.Player.PlayerGuid && BitConverter.ToUInt32(p.Body, 13) == Health.RevivePointsId)
                 .Select(p => BitConverter.ToUInt32(p.Body, 25)).ToList();
 
         /// <summary>
@@ -264,12 +263,12 @@ namespace LandmarkEmulator.Tests.Rules
         public void Revive_ClearsTheRevivePointsTheDeathGaveTheLandscape()
         {
             WorldSession player = At(0f), other = At(700f);
-            var revivable = (HashSet<WorldSession>)Private.Field(typeof(Health), "revivable");
+            PlayerKeyed revivable = Private.Keyed(typeof(Health), "revivable");
             lock (Private.Field(typeof(Health), "sync"))
                 revivable.Add(player);
-            Health.Revive(player);
+            Health.Revive(player.Player);
             Assert.True(RevivePointsOf(other, player).SequenceEqual(new[] { 0u }));
-            Health.Revive(player);
+            Health.Revive(player.Player);
             Assert.Empty(RevivePointsOf(other, player));
         }
     }

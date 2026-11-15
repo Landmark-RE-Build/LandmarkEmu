@@ -1,9 +1,4 @@
-using NLog;
-using System;
-using System.Collections.Generic;
-using System.IO;
-
-namespace LandmarkEmulator.WorldServer.Game.Terrain
+namespace LandmarkEmulator.EnvServer.Terrain
 {
     /// <summary>
     /// The continent a landscape is generated as: StaticZoneData CONTINENT_ID (column 5) of the landscape's zone row.
@@ -22,7 +17,7 @@ namespace LandmarkEmulator.WorldServer.Game.Terrain
     /// Read from the install's own Resources/StaticZoneData.txt (as Landscapes does), else the game data folder's copy;
     /// a landscape without a row is taken as its own continent.
     /// </summary>
-    public static class LandscapeContinents
+    public static partial class LandscapeContinents
     {
         private static readonly ILogger log = LogManager.GetCurrentClassLogger();
 

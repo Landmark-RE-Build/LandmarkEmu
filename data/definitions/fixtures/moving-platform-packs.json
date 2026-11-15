@@ -1,0 +1,12 @@
+{
+  "$schema": "../../schemas/moving-platform-packs.schema.json",
+  "kind": "moving-platform-packs",
+  "schemaVersion": 1,
+  "meta": {"notes":"The placement packs that are moving platforms (Game/Fixtures/Props.Platforms.cs): a pack's parts are a platform when its spawner's PropDefs PLACEMENT_PACK_ID is one of these. The S0 golden Golden/Definitions/Tables/Fixtures/Props.platformPacks.txt pins the loaded set.","provenance":"As the table in Props.Platforms.cs had them, with its note: PlacementPacks.txt 5 Magical, 6 Three dock, 8 Glass."},
+  "envelope": {},
+  "entries": [
+    {"packId":5},
+    {"packId":6},
+    {"packId":8}
+  ]
+}

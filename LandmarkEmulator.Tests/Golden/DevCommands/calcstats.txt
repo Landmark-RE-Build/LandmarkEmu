@@ -1,0 +1,5 @@
+# Dev command calcstats (usage: calcstats): per line '> line: replies, A <packets to the admin> B <packets to the other player> | thrown | other log levels | closed', then replies, the dev commands' log lines and the packets (DevCommandGoldenTests).
+> calcstats: replies 0, A 0, B 0
+  log I DevAlpha stats: 1=900 5=12 10=70 13=50 18=30 19=60 20=40 21=2 22=6 24=160 28=1 54=50
+  log I DevBravo stats: 1=900 5=12 10=70 13=50 18=30 19=60 20=40 21=2 22=6 24=160 28=1 54=50
+  log I Dev command run for 2 player(s): calcstats

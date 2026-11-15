@@ -1,0 +1,15 @@
+# Zone handler and message table of the world server, one file per family: key (family, sub, direction) | legacy opcode | handler or message | attribute | declaring member (HandlerTableGoldenTests).
+ClaimVendor 0x112 | - | handler ZoneSubFallback() | LandmarkEmulator.WorldServer.Network.Handlers.ClaimVendorHandler.Other(WorldSession, SubMessage)
+ClaimVendor 0x112 | - | message ZoneFamily(Family=ClaimVendor) | ClaimVendorHandler
+ClaimVendor 0x112 sub 0x1 ToClient | - | message ZoneMessage(Direction=ToClient, Family=ClaimVendor, Sub=1) | ClaimVendorUpdateInventory : IReadable, IWritable
+ClaimVendor 0x112 sub 0x2 ToServer | - | handler ZoneMessageHandler() | LandmarkEmulator.WorldServer.Network.Handlers.ClaimVendorHandler.SetPrice(WorldSession, ClaimVendorSetPriceRequest)
+ClaimVendor 0x112 sub 0x2 ToServer | - | message ZoneMessage(Direction=ToServer, Family=ClaimVendor, Sub=2) | ClaimVendorSetPriceRequest : IReadable, IWritable
+ClaimVendor 0x112 sub 0x3 ToClient | - | message ZoneMessage(Direction=ToClient, Family=ClaimVendor, Sub=3) | ClaimVendorSetPriceResponse : IReadable, IWritable
+ClaimVendor 0x112 sub 0x4 ToServer | - | handler ZoneMessageHandler() | LandmarkEmulator.WorldServer.Network.Handlers.ClaimVendorHandler.ListItem(WorldSession, ClaimVendorListItemRequest)
+ClaimVendor 0x112 sub 0x4 ToServer | - | message ZoneMessage(Direction=ToServer, Family=ClaimVendor, Sub=4) | ClaimVendorListItemRequest : IReadable, IWritable
+ClaimVendor 0x112 sub 0x5 ToClient | - | message ZoneMessage(Direction=ToClient, Family=ClaimVendor, Sub=5) | ClaimVendorListItemResponse : IReadable, IWritable
+ClaimVendor 0x112 sub 0x6 ToServer | - | handler ZoneMessageHandler() | LandmarkEmulator.WorldServer.Network.Handlers.ClaimVendorHandler.StopObserving(WorldSession, ClaimVendorStopObserving)
+ClaimVendor 0x112 sub 0x6 ToServer | - | message ZoneMessage(Direction=ToServer, Family=ClaimVendor, Sub=6) | ClaimVendorStopObserving : IReadable, IWritable
+ClaimVendor 0x112 sub 0x7 ToServer | - | handler ZoneMessageHandler() | LandmarkEmulator.WorldServer.Network.Handlers.ClaimVendorHandler.PurchaseItem(WorldSession, ClaimVendorPurchaseItemRequest)
+ClaimVendor 0x112 sub 0x7 ToServer | - | message ZoneMessage(Direction=ToServer, Family=ClaimVendor, Sub=7) | ClaimVendorPurchaseItemRequest : IReadable, IWritable
+ClaimVendor 0x112 sub 0x8 ToClient | - | message ZoneMessage(Direction=ToClient, Family=ClaimVendor, Sub=8) | ClaimVendorPurchaseItemResponse : IReadable, IWritable

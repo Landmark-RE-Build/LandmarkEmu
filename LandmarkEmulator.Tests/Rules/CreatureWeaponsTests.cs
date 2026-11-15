@@ -1,16 +1,7 @@
-using LandmarkEmulator.WorldServer;
-using LandmarkEmulator.WorldServer.Game;
-using System;
-using System.Collections.Generic;
-using System.IO;
-using System.Linq;
-using System.Text;
-using Xunit;
-
 namespace LandmarkEmulator.Tests.Rules
 {
     /// <summary>
-    /// The creature weapon table (Game/CreatureWeapons.cs, OPEN-LEADS L95; a best guess, on by default): every row's
+    /// The creature weapon table (Game/Npc/CreatureWeapons.cs, OPEN-LEADS L95; a best guess, on by default): every row's
     /// creature props and models agree with the live prop list (Resources/PacketDumps/145-PropBase, whose model ids are
     /// Models.txt ids), every weapon is an attachable 0.695 weapon actor, nothing is listed twice, every row carries its
     /// proof, and the monsters / animals have none.
@@ -93,7 +84,7 @@ namespace LandmarkEmulator.Tests.Rules
         {
             if (props != null)
                 return props;
-            byte[] data = File.ReadAllBytes(Path.Combine(AppContext.BaseDirectory, "Resources", "PacketDumps", "145-PropBase"));
+            byte[] data = File.ReadAllBytes(PacketDumps.PathOf("145-PropBase"));
             var reader = new BinaryReader(new MemoryStream(data));
             reader.ReadBytes(2 + 1 + 8 + 1);
             uint count = reader.ReadUInt32();

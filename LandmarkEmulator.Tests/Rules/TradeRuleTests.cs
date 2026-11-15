@@ -1,18 +1,7 @@
-using LandmarkEmulator.Database.Character.Model;
-using LandmarkEmulator.Tests.Support;
-using LandmarkEmulator.WorldServer.Game;
-using LandmarkEmulator.WorldServer.Game.Inventory;
-using LandmarkEmulator.WorldServer.Network;
-using System;
-using System.Collections.Generic;
-using System.Linq;
-using System.Reflection;
-using Xunit;
-
 namespace LandmarkEmulator.Tests.Rules
 {
     /// <summary>
-    /// Player trades (Game/Trades.cs) at completion: each item keeps its instance state (wear) on the way, and an offer
+    /// Player trades (Game/Social/Trades.cs) at completion: each item keeps its instance state (wear) on the way, and an offer
     /// that is no longer tradeable when both accept fails the trade.
     /// </summary>
     public class TradeRuleTests : IDisposable
@@ -35,7 +24,8 @@ namespace LandmarkEmulator.Tests.Rules
         private static object Side(WorldSession session, params (ulong Guid, uint Count)[] offer)
         {
             object side = Activator.CreateInstance(SideType, true);
-            SideType.GetField("Session")!.SetValue(side, session);
+            FieldInfo player = SideType.GetField("Session")!;
+            player.SetValue(side, Private.As(player.FieldType, session));
             var items = (Dictionary<ulong, uint>)SideType.GetField("Items")!.GetValue(side);
             foreach (var (guid, count) in offer)
                 items[guid] = count;
@@ -58,8 +48,8 @@ namespace LandmarkEmulator.Tests.Rules
             WorldSession giver = world.Session(++nextGuid, "Giver", FakeWorld.Item(3253), sword);
             WorldSession taker = world.Session(++nextGuid, "Taker", FakeWorld.Item(3253));
             Complete(Side(giver, (sword.Id, 1)), Side(taker));
-            Assert.Null(giver.Inventory.Get(sword.Id));
-            CharacterItemModel arrived = taker.Inventory.Items.Single(i => i.ItemDefinitionId == Sword);
+            Assert.Null(giver.Player.Inventory.Get(sword.Id));
+            CharacterItemModel arrived = taker.Player.Inventory.Items.Single(i => i.ItemDefinitionId == Sword);
             Assert.Equal(250f, arrived.Wear);
         }
 
@@ -76,11 +66,11 @@ namespace LandmarkEmulator.Tests.Rules
             WorldSession giver = world.Session(++nextGuid, "Giver", FakeWorld.Item(3253), planks, bought);
             WorldSession taker = world.Session(++nextGuid, "Taker", FakeWorld.Item(3253));
             object offer = Side(giver, (planks.Id, 10));
-            giver.Inventory.MoveCount(bought, Inventory.BagContainer, planks.Slot, 5);   // after the offer
+            giver.Player.Inventory.MoveCount(bought, Inventory.BagContainer, planks.Slot, 5);   // after the offer
             Assert.True(Inventory.IsTradeLocked(planks));
             Complete(offer, Side(taker));
-            Assert.Equal(15u, giver.Inventory.Get(planks.Id)?.Count);
-            Assert.DoesNotContain(Plank, taker.Inventory.Items.Select(i => i.ItemDefinitionId));
+            Assert.Equal(15u, giver.Player.Inventory.Get(planks.Id)?.Count);
+            Assert.DoesNotContain(Plank, taker.Player.Inventory.Items.Select(i => i.ItemDefinitionId));
         }
 
         /// <summary>
@@ -99,8 +89,8 @@ namespace LandmarkEmulator.Tests.Rules
             object offer = Side(giver);
             SideType.GetField("Coins")!.SetValue(offer, 40u);
             Complete(offer, Side(taker));
-            Assert.Equal(received, taker.Coins);
-            Assert.Equal(100u - received, giver.Coins);
+            Assert.Equal(received, taker.Player.Coins);
+            Assert.Equal(100u - received, giver.Player.Coins);
         }
 
         [Fact]
@@ -112,7 +102,7 @@ namespace LandmarkEmulator.Tests.Rules
             object offer = Side(giver, (planks.Id, 12));
             Complete(offer, Side(taker));
             Assert.Equal(10u, planks.Count);
-            Assert.DoesNotContain(Plank, taker.Inventory.Items.Select(i => i.ItemDefinitionId));
+            Assert.DoesNotContain(Plank, taker.Player.Inventory.Items.Select(i => i.ItemDefinitionId));
         }
     }
 }

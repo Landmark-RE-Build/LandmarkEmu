@@ -63,7 +63,7 @@ InstancedGameStatus (FUN_142d1d3b0: 1 Configured, 2 Idle, 3 Started, 4 WaitingFo
 the buttons: CanJoin = not in a game (or queued) and the site's can-join flag and not queued for it; CanLeave = in a
 game and not queued; observer buttons from the team map.
 
-## Server (Game/InstancedGames.cs)
+## Server (Game/Games/InstancedGames.cs)
 
 - A Game Table (IgRuleSetPlacementProps) on a build site makes the site host a game of its rule set; games follow the
   placed tables (checked every 2 s), nothing is stored.
@@ -128,7 +128,7 @@ Play Mode goes back off); the round's winner is the triggering character of "On 
 The client has its own editor for a site game: a window titled with the game's name, a **Game Settings** tab
 (General Settings and Game Type Settings sections), a **Prop Settings** tab (the props the game needs, each with Add,
 Go To or Remove), and Defaults / Apply / Enable-Disable Game buttons (Apply and Defaults only while the game is
-disabled). It is driven entirely by the server (Game/InstancedGames.Editor.cs):
+disabled). It is driven entirely by the server (Game/Games/InstancedGames.Editor.cs):
 
 | Step | Packets |
 |---|---|
@@ -172,7 +172,7 @@ Notes:
   that opens the window is the server's PropRecipe. The server opens it when the owner (or a builder) uses the Game
   Table's **Settings** (PropBase 0x1B; the client waits for no reply to it). Dev: `gameedit [off]`.
 
-## Game Finder (0.695 client, Game/InstancedGames.Finder.cs)
+## Game Finder (0.695 client, Game/Games/InstancedGames.Finder.cs)
 
 - C→S MatchmakingRequest 0x10D / 0x19 `{u64 flag mask (start only), u64 player, u8 searching, u8}` (Lua
   InstancedGame.StartMatchmaking / StopMatchmaking). Flag bits: 2 FFA, 4 Teams, 8 PvE, 0x10 PvP, 0x40 In Progress.

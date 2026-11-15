@@ -1,0 +1,41 @@
+# Bravo re-zones twice and moves in place (WorldTickGoldenTests.Rezone). Per tick, the packets each client got: index in its .hex file, opcode bytes.
+tick 1 @0.250s Alpha: #0-#7 260062000000 x8, #8 260058000000
+tick 1 @0.250s Bravo: #0 260058000000, #1-#8 260062000000 x8
+tick 2 @0.500s Alpha: #9-#55 260062000000 x47, #56 260059000000, #57 C400, #58 260065000000
+tick 2 @0.500s Bravo: #9-#55 260062000000 x47, #56 260059000000, #57 C400, #58 260065000000
+== Alpha says something; in the same tick Bravo is teleported 300 m (a re-zone)
+tick 5 @1.250s Alpha: #59 1300
+tick 5 @1.250s Bravo: #59 1300, #60 2300, #61 2E00, #62 EC000A00
+== while it loads, a second teleport 20 m on (retargets the re-zone in flight)
+== Bravo's client is ready (ClientIsReady): zone-in, then the retarget re-zones a second later
+tick 17 @4.250s Alpha: #60 7F00
+tick 17 @4.250s Bravo: #63 EA000100, #64 EC000A00, #65 29001B00, #66 1100, #67 F900, #68-#69 260062000000 x2
+tick 22 @5.500s Alpha: #61 7F00
+tick 22 @5.500s Bravo: #70 2300, #71 2E00, #72 EC000A00
+tick 23 @5.750s Alpha: #62 7F00
+tick 24 @6.000s Alpha: #63 7F00
+== ready again after the second re-zone, then its loading screen drops
+tick 25 @6.250s Alpha: #64-#65 7F00 x2
+tick 25 @6.250s Bravo: #73 EA000100, #74 EC000A00, #75 29001B00, #76 1100, #77 F900, #78-#79 260062000000 x2
+tick 26 @6.500s Alpha: #66 7F00
+tick 27 @6.750s Alpha: #67 7F00
+tick 28 @7.000s Alpha: #68 7F00
+tick 29 @7.250s Alpha: #69 7F00
+tick 29 @7.250s Bravo: #80 260058000000, #81-#83 260062000000 x3
+tick 30 @7.500s Alpha: #70 7F00
+tick 31 @7.750s Alpha: #71 7F00
+tick 32 @8.000s Alpha: #72 7F00
+== Bravo's first position update at the arrival: the arrival ends, trees and creatures stream
+tick 33 @8.250s Alpha: #73-#74 7F00 x2
+tick 34 @8.500s Alpha: #75 7F00
+tick 34 @8.500s Bravo: #84-#128 260062000000 x45
+== a short move (20 m: TeleportToLocation in place) and its 1 s settle
+tick 41 @10.250s Bravo: #129 29000C00
+tick 45 @11.250s Alpha: #76 7F00
+tick 46 @11.500s Alpha: #77 7F00
+tick 47 @11.750s Alpha: #78 7F00
+tick 48 @12.000s Alpha: #79 7F00
+tick 49 @12.250s Alpha: #80 7F00
+tick 50 @12.500s Alpha: #81 7F00
+tick 51 @12.750s Alpha: #82 7F00
+tick 52 @13.000s Alpha: #83 7F00

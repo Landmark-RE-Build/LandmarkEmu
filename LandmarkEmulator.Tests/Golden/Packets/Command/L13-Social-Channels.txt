@@ -1,0 +1,6 @@
+# ChatChannelOff / On (Command 0x1E subs 0x23 / 0x22): General, an unknown channel, an empty body (CommandGoldenTests).
+off General: member False, sent 0
+off General again: member False, sent 0
+on Unknown: member False, sent 0
+on General, trailing: member True, sent 0
+off, empty body: member True, sent 0

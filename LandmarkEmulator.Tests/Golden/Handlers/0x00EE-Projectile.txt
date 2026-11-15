@@ -1,0 +1,3 @@
+# Zone handler and message table of the world server, one file per family: key (family, sub, direction) | legacy opcode | handler or message | attribute | declaring member (HandlerTableGoldenTests).
+Projectile 0xEE sub 0x1 ToClient | - | message ZoneMessage(Direction=ToClient, Family=Projectile, Sub=1) | ProjectileCreate : IReadable, IWritable
+Projectile 0xEE sub 0x3 ToClient | - | message ZoneMessage(Direction=ToClient, Family=Projectile, Sub=3) | ProjectileDelete : IReadable, IWritable

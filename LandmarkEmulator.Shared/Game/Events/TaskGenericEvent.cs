@@ -1,7 +1,4 @@
-﻿using System;
-using System.Threading.Tasks;
-
-namespace LandmarkEmulator.Shared.Game.Events
+﻿namespace LandmarkEmulator.Shared.Game.Events
 {
     public class TaskGenericEvent<T> : IEvent
     {
@@ -14,14 +11,8 @@ namespace LandmarkEmulator.Shared.Game.Events
             this.callback = callback;
         }
 
-        public bool CanExecute()
-        {
-            return task.IsCompleted;
-        }
+        public bool CanExecute() => task.IsCompleted;
 
-        public void Execute()
-        {
-            callback.Invoke(task.Result);
-        }
+        public void Execute() => callback.Invoke(task.Result);
     }
 }

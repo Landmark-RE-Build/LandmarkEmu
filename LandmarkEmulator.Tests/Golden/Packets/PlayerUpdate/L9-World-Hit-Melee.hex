@@ -1,0 +1,6 @@
+# PlayCompositeEffect 0x26/0xB of a hit's impact, an effect on a character and one at a place (HitEffects; PlayerUpdateCombatGoldenTests).
+## packet 0: PlayerUpdatePlayCompositeEffectWire (opcode bytes 26000B000000), 54 bytes
+00000000  26 00 0B 00 00 00 01 00 00 00 00 00 00 00 00 00
+00000010  00 00 00 00 00 00 00 01 06 90 7D 00 00 00 00 00
+00000020  00 00 00 00 00 00 00 96 2D 00 00 00 00 00 00 00
+00000030  00 00 00 01 01 00

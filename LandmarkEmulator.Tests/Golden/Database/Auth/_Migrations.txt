@@ -1,0 +1,9 @@
+# Migrations of AuthContext in apply order (Database.GetMigrations()). Tests/Database/ModelTests.cs.
+20220109232143_HelloAuth
+20220111035602_Accounts
+20261014120000_ZoneServerHeartbeat
+20261029100000_ZoneServerMaxPlayers
+20261030100000_AccountMembership
+20261030110000_AccountMemberStipend
+20261031100000_AccountServerTicketBinding
+20261101100000_AdminEntries

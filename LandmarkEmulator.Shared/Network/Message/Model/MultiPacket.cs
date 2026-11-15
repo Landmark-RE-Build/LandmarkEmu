@@ -1,11 +1,14 @@
-﻿using LandmarkEmulator.Shared.Network.Cryptography;
-using LandmarkEmulator.Shared.Network.Packets;
-using NLog;
-using System;
-using System.Collections.Generic;
+﻿using LandmarkEmulator.Shared.Network.Packets;
 
 namespace LandmarkEmulator.Shared.Network.Message.Model
 {
+    /// <summary>
+    /// SOE MultiPacket: length-prefixed sub-packets (each a whole SOE packet, opcode included; <see cref="ReadLength"/>
+    /// has the length forms), behind the compression flag on a compression-enabled session. Write is the mirror of Read
+    /// since rewrite step W3.8 (it threw before: the server builds its own multi-packets in the output stream); it writes
+    /// the flag 0 (uncompressed body, which the client also takes) where Read accepts either, so a compressed packet
+    /// reads back to the same sub-packets but not to the same bytes. For the parser and the tests.
+    /// </summary>
     [ProtocolMessage(ProtocolMessageOpcode.MultiPacket, useEncryption: true)]
     public class MultiPacket : IProtocol
     {
@@ -84,7 +87,36 @@ namespace LandmarkEmulator.Shared.Network.Message.Model
 
         public void Write(ProtocolPacketWriter writer, PacketOptions options)
         {
-            throw new System.NotImplementedException();
+            if (options.Compression && !options.IsSubpacket)
+                writer.Write((byte)0);
+            foreach (ProtocolPacket packet in Packets)
+            {
+                uint length = (uint)packet.Data.Length + 2u;
+                WriteLength(writer, length);
+                writer.Write((ushort)packet.Opcode);
+                writer.WriteBytes(packet.Data);
+            }
+        }
+
+        /// <summary>
+        /// A sub-packet length the way <see cref="ReadLength"/> reads it back (the client's writer FUN_142ad3650): one byte
+        /// below 0xFE, 0xFF + u16 big-endian below 0xFFFF, else 0xFF 0xFF 0xFF + u32 big-endian.
+        /// </summary>
+        internal static void WriteLength(ProtocolPacketWriter writer, uint length)
+        {
+            if (length < 0xFE)
+                writer.Write((byte)length);
+            else if (length < 0xFFFF)
+            {
+                writer.Write((byte)0xFF);
+                writer.Write((ushort)length);
+            }
+            else
+            {
+                writer.Write((byte)0xFF);
+                writer.Write((ushort)0xFFFF);
+                writer.Write(length);
+            }
         }
     }
 }

@@ -1,0 +1,44 @@
+# EF Core model of SocialContext entity SocialMailAttachmentModel (table social_mail_attachment): IEntityType.ToDebugString(LongDefault) of the design-time model, MySQL provider, MariaDB 11.4. Tests/Database/ModelTests.cs.
+EntityType: SocialMailAttachmentModel
+  Properties: 
+    MailId (ulong) Required PK FK AfterSave:Throw
+      Annotations: 
+        Relational:ColumnName: mail_id
+        Relational:ColumnType: bigint(20) unsigned
+    Slot (uint) Required PK AfterSave:Throw
+      Annotations: 
+        Relational:ColumnName: slot
+        Relational:ColumnType: int(10) unsigned
+    Count (uint) Required
+      Annotations: 
+        Relational:ColumnName: count
+        Relational:ColumnType: int(10) unsigned
+    ItemDefinition (uint) Required
+      Annotations: 
+        Relational:ColumnName: item_definition
+        Relational:ColumnType: int(10) unsigned
+    Taken (bool) Required ValueGenerated.OnAdd
+      Annotations: 
+        Relational:ColumnName: taken
+        Relational:ColumnType: tinyint(1)
+        Relational:DefaultValue: False
+    Type (byte) Required
+      Annotations: 
+        Relational:ColumnName: type
+        Relational:ColumnType: tinyint(3) unsigned
+    Wear (float) Required ValueGenerated.OnAdd
+      Annotations: 
+        Relational:ColumnName: wear
+        Relational:ColumnType: float
+        Relational:DefaultValue: 0
+  Keys: 
+    MailId, Slot PK
+      Annotations: 
+        Relational:Name: PRIMARY
+  Foreign keys: 
+    SocialMailAttachmentModel {'MailId'} -> SocialMailModel {'Id'} Required Cascade ToDependent: Attachments
+      Annotations: 
+        Relational:Name: FK__social_mail_attachment_mail_id
+  Annotations: 
+    Relational:Schema: 
+    Relational:TableName: social_mail_attachment

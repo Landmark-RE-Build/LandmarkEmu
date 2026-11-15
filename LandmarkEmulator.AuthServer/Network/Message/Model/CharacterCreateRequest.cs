@@ -1,9 +1,4 @@
-﻿using LandmarkEmulator.Shared.Game.Entity.Static;
-using LandmarkEmulator.Shared.Network;
-using LandmarkEmulator.Shared.Network.Message;
-using System.Collections.Generic;
-
-namespace LandmarkEmulator.AuthServer.Network.Message.Model
+﻿namespace LandmarkEmulator.AuthServer.Network.Message.Model
 {
     /// <summary>
     /// CharacterCreateRequest (login 0x05), 0.695 client [P]. Lua CharacterSelect.CreateCharacter → FUN_1430bb570 fills
@@ -15,7 +10,7 @@ namespace LandmarkEmulator.AuthServer.Network.Message.Model
     /// list, u32 skin tint, string, u32 race, u32 gender), u32 gear set.
     /// </summary>
     [AuthMessage(AuthMessageOpcode.CharacterCreateRequest, ProtocolVersion.LoginUdp_10)]
-    public class CharacterCreateRequest : IReadable
+    public class CharacterCreateRequest : IReadable, IWritable
     {
         public ulong ServerId { get; set; }
         /// <summary>Byte count of everything after this field (the client's payload Array&lt;u8&gt;) [P].</summary>
@@ -28,7 +23,7 @@ namespace LandmarkEmulator.AuthServer.Network.Message.Model
         /// same field again as <see cref="Gender"/>, which the server uses.
         /// </summary>
         public uint SelectedGender { get; set; }
-        public string Name { get; set; }
+        public string Name { get; set; } = "";
         public List<(uint, uint, uint)> CustomisationOptions { get; set; } = new();
         public uint SkinTint { get; set; }
         /// <summary>
@@ -66,6 +61,29 @@ namespace LandmarkEmulator.AuthServer.Network.Message.Model
             Gender   = (Gender)reader.ReadUInt();
             StartingOutfit = reader.ReadUInt();
         }
+
+        /// <summary>The mirror of <see cref="Read"/> (for the parser and the tests; the client sends this request).</summary>
+        public void Write(GamePacketWriter writer)
+        {
+            writer.Write(ServerId);
+            writer.Write(PayloadLength);
+            writer.Write(EmpireId);
+            writer.Write(ProfileTypeId);
+            writer.Write(SelectedGender);
+            writer.Write(Name);
+            writer.Write((uint)CustomisationOptions.Count);
+            foreach ((uint slotId, uint optionId, uint tintId) in CustomisationOptions)
+            {
+                writer.Write(slotId);
+                writer.Write(optionId);
+                writer.Write(tintId);
+            }
+            writer.Write(SkinTint);
+            writer.Write(MaterialOverride);
+            writer.Write((uint)Race);
+            writer.Write((uint)Gender);
+            writer.Write(StartingOutfit);
+        }
     }
 
     /// <summary>
@@ -73,7 +91,7 @@ namespace LandmarkEmulator.AuthServer.Network.Message.Model
     /// FUN_1439a2be0 / FUN_143006f60 = 0.695 FUN_143a5aac0 / FUN_1430ad2f0, trace/0695/functions.tsv).
     /// </summary>
     [AuthMessage(AuthMessageOpcode.CharacterCreateRequest, ProtocolVersion.LoginUdp_9)]
-    public class CharacterCreateRequest9 : IReadable
+    public class CharacterCreateRequest9 : IReadable, IWritable
     {
         public ulong ServerId { get; set; }
         /// <summary>Byte count of the payload that follows [P], as in <see cref="CharacterCreateRequest"/>.</summary>
@@ -81,7 +99,7 @@ namespace LandmarkEmulator.AuthServer.Network.Message.Model
         public byte EmpireId { get; set; }
         public uint ProfileTypeId { get; set; }
         public uint Gender { get; set; }
-        public string Name { get; set; }
+        public string Name { get; set; } = "";
         public List<(uint, uint, uint)> CustomisationOptions { get; set; } = new();
         public uint SkinTint { get; set; }
 
@@ -105,6 +123,25 @@ namespace LandmarkEmulator.AuthServer.Network.Message.Model
             }
             
             SkinTint = reader.ReadUInt();
+        }
+
+        /// <summary>The mirror of <see cref="Read"/> (for the parser and the tests).</summary>
+        public void Write(GamePacketWriter writer)
+        {
+            writer.Write(ServerId);
+            writer.Write(PayloadLength);
+            writer.Write(EmpireId);
+            writer.Write(ProfileTypeId);
+            writer.Write(Gender);
+            writer.Write(Name);
+            writer.Write((uint)CustomisationOptions.Count);
+            foreach ((uint slotId, uint optionId, uint tintId) in CustomisationOptions)
+            {
+                writer.Write(slotId);
+                writer.Write(optionId);
+                writer.Write(tintId);
+            }
+            writer.Write(SkinTint);
         }
     }
 }

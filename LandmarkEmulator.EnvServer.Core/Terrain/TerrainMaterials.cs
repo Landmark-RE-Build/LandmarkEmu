@@ -1,15 +1,6 @@
-using LandmarkEmulator.Shared.Configuration;
 using LandmarkEmulator.Shared.GameTable.Text;
-using Microsoft.Extensions.Configuration;
-using NLog;
-using System;
-using System.Collections.Generic;
-using System.Globalization;
-using System.IO;
-using System.Linq;
-using System.Numerics;
 
-namespace LandmarkEmulator.WorldServer.Game.Terrain
+namespace LandmarkEmulator.EnvServer.Terrain
 {
     /// <summary>
     /// What the ground is made of, from the same data the client generates terrain with (read from the player's own
@@ -17,7 +8,7 @@ namespace LandmarkEmulator.WorldServer.Game.Terrain
     /// Continent_BiomeIds_[continent].bmp, blue channel = biome id, the zone origin at the image centre, 6.4 m per
     /// pixel for an 8 km continent) → VoxelBiomeMaterials → procedural material names → resource item.
     /// </summary>
-    public static class TerrainMaterials
+    public static partial class TerrainMaterials
     {
         private static readonly ILogger log = LogManager.GetCurrentClassLogger();
 

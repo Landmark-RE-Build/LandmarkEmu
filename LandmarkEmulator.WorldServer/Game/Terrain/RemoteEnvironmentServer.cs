@@ -1,13 +1,4 @@
-using LandmarkEmulator.Internal;
 using LandmarkEmulator.Internal.Environment;
-using NLog;
-using System;
-using System.Collections.Concurrent;
-using System.Collections.Generic;
-using System.Linq;
-using System.Numerics;
-using System.Threading;
-using System.Threading.Tasks;
 
 namespace LandmarkEmulator.WorldServer.Game.Terrain
 {
@@ -376,7 +367,7 @@ namespace LandmarkEmulator.WorldServer.Game.Terrain
                 ZoneTerrain.Broadcast(other.Cells, other.Zone);
             while (lod.TryDequeue(out var copies))
                 LodCopiesChanged?.Invoke(copies.Zone, copies.Layer, copies.Copies);
-            if (DateTime.UtcNow >= nextKeepOut)
+            if (GameClock.UtcNow >= nextKeepOut)
                 SendKeepOut(force: false);
         }
 
@@ -397,7 +388,7 @@ namespace LandmarkEmulator.WorldServer.Game.Terrain
         /// <summary>The build-site and no-vein boxes, sent whole when they differ from the last ones (spec §5.2).</summary>
         private void SendKeepOut(bool force)
         {
-            nextKeepOut = DateTime.UtcNow + KeepOutInterval;
+            nextKeepOut = GameClock.UtcNow + KeepOutInterval;
             var keepOut = new EnvKeepOut();
             try
             {
@@ -856,7 +847,7 @@ namespace LandmarkEmulator.WorldServer.Game.Terrain
         // ---- creature navigation -----------------------------------------------------------------------------------------
 
         /// <summary>
-        /// One request per site rebuild (Game/Pathing, background thread; the call waits there, never on the world thread).
+        /// One request per site rebuild (Game/World/Pathing, background thread; the call waits there, never on the world thread).
         /// Null while the service is away or on a failed answer: the zone keeps its old grid and asks again later.
         /// </summary>
         public SolidityGrid SolidityOf(uint zone, VoxelBox box)
@@ -876,9 +867,9 @@ namespace LandmarkEmulator.WorldServer.Game.Terrain
         /// </summary>
         public IReadOnlyList<(uint Zone, List<ulong> Cells)> UpdateVeins(IEnumerable<(uint Zone, Vector3 Position)> players)
         {
-            if (DateTime.UtcNow >= nextPositions && Available)
+            if (GameClock.UtcNow >= nextPositions && Available)
             {
-                nextPositions = DateTime.UtcNow + PositionInterval;
+                nextPositions = GameClock.UtcNow + PositionInterval;
                 List<(uint Zone, Vector3 Position)> list = players.ToList();
                 Post(EnvironmentMessages.TerrainCellFamily, EnvironmentMessages.PositionsSub, 0, w =>
                 {

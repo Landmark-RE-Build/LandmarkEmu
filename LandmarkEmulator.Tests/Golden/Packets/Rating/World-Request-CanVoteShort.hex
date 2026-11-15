@@ -1,0 +1,4 @@
+# RatingBase 0xA7 fed through the receive path: contest list, votes, can-vote, unhandled and empty (RatingGoldenTests).
+## packet 0: RatingBase (opcode bytes A700), 28 bytes
+00000000  A7 00 19 92 10 00 00 00 00 00 00 04 00 00 00 34
+00000010  32 34 32 00 00 00 00 00 00 00 00 00

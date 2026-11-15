@@ -18,10 +18,10 @@ Run from `dev_commands.txt` or the admin menu's *Any command* (see [Running dev 
 
 | Command | Syntax | Who | What it does |
 |---|---|---|---|
-| `broadcast` | `broadcast <text>` | Console / admins | A System Broadcast (BaseBroadcastPacket 0x4F, Game.Broadcasts) to the targets ("System Broadcast: &lt;text&gt;" on screen and in chat). "broadcast raw &lt;text&gt;" sends kind 0 (the text alone); "broadcast from &lt;Name&gt; &lt;text&gt;" a player broadcast ("Broadcast from &lt;Name&gt;: &lt;text&gt;"). |
+| `broadcast` | `broadcast <text>` | Console / admins | A System Broadcast (BaseBroadcastPacket 0x4F, Game.Operations.Broadcasts) to the targets ("System Broadcast: &lt;text&gt;" on screen and in chat). "broadcast raw &lt;text&gt;" sends kind 0 (the text alone); "broadcast from &lt;Name&gt; &lt;text&gt;" a player broadcast ("Broadcast from &lt;Name&gt;: &lt;text&gt;"). |
 | `friendtpcooldown` | `friendtpcooldown <seconds>` | Console / admins | Teleport to Friend's cooldown at run time (0 = none, as live since 5 May 2015; 1800 = the 2014 alpha's 30 minutes). Setting FriendTeleportCooldownSeconds. |
 | `gc` | `gc` | Console / admins | Full compacting garbage collection (memory measurements), then the heap size. |
-| `kick` | `@Name kick [seconds] [reason] \| @Name kick cancel` | Console / admins (needs `@Name`) | Removes that player (Game.Kicks): warnings (PendingKickFromServer 0x65 + a readable line) during the countdown, then KickedFromServer 0x53 and the connection closes. Needs "@Name": a bare "kick" would remove everyone. |
+| `kick` | `@Name kick [seconds] [reason] \| @Name kick cancel` | Console / admins (needs `@Name`) | Removes that player (Game.Operations.Kicks): warnings (PendingKickFromServer 0x65 + a readable line) during the countdown, then KickedFromServer 0x53 and the connection closes. Needs "@Name": a bare "kick" would remove everyone. |
 | `landscapecap` | `landscapecap <n> \| full \| config \| text <id>` | Console / admins | The travel queue's per-landscape limit at run time (0 = none; "full" queues every Travel-window arrival, for single-client tests), or the text of its "place free" Game Action Queue item. Prints the queue. |
 | `maxplayers` | `maxplayers <n> \| full \| config` | Console / admins | The world's limit at run time, reported to the login server's queue with the next heartbeat (0 = no limit; "full" queues every login, for single-client tests). |
-| `shutdown` | `shutdown <seconds> [message] \| shutdown cancel` | Console / admins | The server shutdown countdown (Game.Shutdown). |
+| `shutdown` | `shutdown <seconds> [message] \| shutdown cancel` | Console / admins | The server shutdown countdown (Game.Operations.Shutdown). |

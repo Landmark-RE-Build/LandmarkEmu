@@ -1,0 +1,8 @@
+# What the sender is sent for each MarketplaceImageBase 0x107 request case (MarketplaceImageGoldenTests).
+SiteShotNotOwned: 0 packet(s)
+DesignShotWrongSize: 0 packet(s)
+DesignShotOverCap: 0 packet(s)
+DesignShotMissingBytes: 0 packet(s)
+Short: 0 packet(s)
+Empty: 0 packet(s)
+UnknownSub: 0 packet(s)

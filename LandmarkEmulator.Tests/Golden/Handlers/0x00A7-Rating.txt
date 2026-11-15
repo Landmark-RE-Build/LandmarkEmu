@@ -1,0 +1,12 @@
+# Zone handler and message table of the world server, one file per family: key (family, sub, direction) | legacy opcode | handler or message | attribute | declaring member (HandlerTableGoldenTests).
+Rating 0xA7 | - | handler ZoneSubFallback() | LandmarkEmulator.WorldServer.Network.Handlers.RatingHandler.Other(WorldSession, SubMessage)
+Rating 0xA7 | - | message ZoneFamily(Family=Rating) | RatingHandler
+Rating 0xA7 sub 0x8 ToServer | - | handler ZoneMessageHandler() | LandmarkEmulator.WorldServer.Network.Handlers.RatingHandler.AddVote(WorldSession, RatingAddVote)
+Rating 0xA7 sub 0x8 ToServer | - | message ZoneMessage(Direction=ToServer, Family=Rating, Sub=8) | RatingAddVote : IReadable, IWritable
+Rating 0xA7 sub 0x12 ToClient | - | message ZoneMessage(Direction=ToClient, Family=Rating, Sub=18) | RatingVoteReply : IReadable, IWritable
+Rating 0xA7 sub 0x18 ToServer | - | handler ZoneMessageHandler() | LandmarkEmulator.WorldServer.Network.Handlers.RatingHandler.CanVote(WorldSession, RatingCanVoteRequest)
+Rating 0xA7 sub 0x18 ToServer | - | message ZoneMessage(Direction=ToServer, Family=Rating, Sub=24) | RatingCanVoteRequest : IReadable, IWritable
+Rating 0xA7 sub 0x19 ToClient | - | message ZoneMessage(Direction=ToClient, Family=Rating, Sub=25) | RatingCanVoteReply : IReadable, IWritable
+Rating 0xA7 sub 0x1D ToServer | - | handler ZoneMessageHandler() | LandmarkEmulator.WorldServer.Network.Handlers.RatingHandler.RequestContests(WorldSession, RatingRequestContestsRequest)
+Rating 0xA7 sub 0x1D ToServer | - | message ZoneMessage(Direction=ToServer, Family=Rating, Sub=29) | RatingRequestContestsRequest : IReadable, IWritable
+Rating 0xA7 sub 0x1E ToClient | - | message ZoneMessage(Direction=ToClient, Family=Rating, Sub=30) | RatingRequestContestsReply : IReadable, IWritable

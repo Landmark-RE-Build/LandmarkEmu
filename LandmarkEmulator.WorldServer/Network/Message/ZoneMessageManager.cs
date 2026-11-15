@@ -1,30 +1,27 @@
-﻿using LandmarkEmulator.Gateway.Network.Message;
-using LandmarkEmulator.Shared;
-using LandmarkEmulator.Shared.Network;
-using LandmarkEmulator.Shared.Network.Message;
-using NLog;
-using System;
-using System.Collections.Generic;
-using System.Collections.Immutable;
-using System.Diagnostics;
-using System.Linq;
-using System.Linq.Expressions;
-using System.Reflection;
+﻿using System.Collections.Immutable;
 
 namespace LandmarkEmulator.WorldServer.Network.Message
 {
     public delegate void ZoneMessageHandlerDelegate(WorldSession session, IReadable message);
 
-    public class ZoneMessageManager : Singleton<ZoneMessageManager>
+    public partial class ZoneMessageManager : Singleton<ZoneMessageManager>
     {
         private static readonly ILogger log = LogManager.GetCurrentClassLogger();
 
-        private delegate IReadable MessageFactoryDelegate();
-
-        private ImmutableDictionary<ZoneMessageOpcode, (MessageFactoryDelegate, bool)> clientMessageFactories;
+        private ImmutableDictionary<ZoneMessageOpcode, ZoneMessageRegistry.LegacyEntry> clientMessageFactories;
         private ImmutableDictionary<Type, ZoneMessageOpcode> serverMessageOpcodes;
 
         private Dictionary<ClientProtocol, ImmutableDictionary<ZoneMessageOpcode, ZoneMessageHandlerDelegate>> clientMessageHandlers = new();
+
+        /// <summary>The models of the protocol project, both attribute forms (null until <see cref="Initialise"/>).</summary>
+        public ZoneMessageRegistry Registry { get; private set; }
+
+        /// <summary>
+        /// The new-form dispatcher (rewrite step W0.4): the models of <see cref="Registry"/> in the new form and this
+        /// assembly's bare [ZoneMessageHandler] / [ZoneFamily] handlers. WorldSession asks it first; a packet it does not
+        /// take goes on through the legacy table below unchanged. Null until <see cref="Initialise"/>.
+        /// </summary>
+        public ZoneDispatcher<WorldSession> Dispatcher { get; private set; }
 
         public void Initialise()
         {
@@ -35,25 +32,12 @@ namespace LandmarkEmulator.WorldServer.Network.Message
 
         private void InitialiseGameMessages()
         {
-            var messageFactories = new Dictionary<ZoneMessageOpcode, (MessageFactoryDelegate, bool)>();
-            var messageOpcodes = new Dictionary<Type, ZoneMessageOpcode>();
-
-            foreach (Type type in Assembly.GetExecutingAssembly().GetTypes())
-            {
-                ZoneMessageAttribute attribute = type.GetCustomAttribute<ZoneMessageAttribute>();
-                if (attribute == null)
-                    continue;
-
-                if (typeof(IReadable).IsAssignableFrom(type))
-                {
-                    NewExpression @new = Expression.New(type.GetConstructor(Type.EmptyTypes));
-                    messageFactories.Add(attribute.Opcode, (Expression.Lambda<MessageFactoryDelegate>(@new).Compile(), attribute.PrependSize));
-                }
-                messageOpcodes.Add(type, attribute.Opcode);
-            }
-
-            clientMessageFactories = messageFactories.ToImmutableDictionary();
-            serverMessageOpcodes = messageOpcodes.ToImmutableDictionary();
+            // The models live in LandmarkEmulator.Protocol (rewrite step W0.3); the registry reads both attribute forms
+            // (W0.4). This table keeps the legacy form: a factory per opcode for the readable models, every model's opcode
+            // for sending. The handlers below stay in this assembly.
+            Registry = ZoneMessageRegistry.Default;
+            clientMessageFactories = Registry.LegacyFactories.ToImmutableDictionary();
+            serverMessageOpcodes = Registry.LegacyOpcodes.ToImmutableDictionary();
             //log.Info($"Initialised {clientMessageFactories.Count} Gateway message {(clientMessageFactories.Count == 1 ? "factory" : "factories")}.");
             log.Info($"Initialised {serverMessageOpcodes.Count} Zone message(s).");
         }
@@ -62,75 +46,23 @@ namespace LandmarkEmulator.WorldServer.Network.Message
         {
             var messageHandlers = new Dictionary<ZoneMessageOpcode, ZoneMessageHandlerDelegate>();
 
-            foreach (Type type in Assembly.GetExecutingAssembly().GetTypes())
-            {
-                foreach (MethodInfo method in type.GetMethods())
-                {
-                    if (method.DeclaringType != type)
-                        continue;
-
-                    ZoneMessageHandlerAttribute attribute = method.GetCustomAttribute<ZoneMessageHandlerAttribute>();
-                    if (attribute == null)
-                        continue;
-
-                    if (!attribute.ProtocolVersion.HasFlag(version))
-                        continue;
-
-                    ParameterExpression sessionParameter = Expression.Parameter(typeof(WorldSession));
-                    ParameterExpression messageParameter = Expression.Parameter(typeof(IReadable));
-
-                    ParameterInfo[] parameterInfo = method.GetParameters();
-
-                    if (method.IsStatic)
-                    {
-                        #region Debug
-                        Debug.Assert(parameterInfo.Length == 2);
-                        Debug.Assert(typeof(WorldSession).IsAssignableFrom(parameterInfo[0].ParameterType));
-                        Debug.Assert(typeof(IReadable).IsAssignableFrom(parameterInfo[1].ParameterType));
-                        #endregion
-
-                        MethodCallExpression call = Expression.Call(method,
-                            Expression.Convert(sessionParameter, parameterInfo[0].ParameterType),
-                            Expression.Convert(messageParameter, parameterInfo[1].ParameterType));
-
-                        Expression<ZoneMessageHandlerDelegate> lambda =
-                            Expression.Lambda<ZoneMessageHandlerDelegate>(call, sessionParameter, messageParameter);
-
-                        messageHandlers.Add(attribute.Opcode, lambda.Compile());
-                    }
-                    else
-                    {
-                        #region Debug
-                        Debug.Assert(parameterInfo.Length == 1);
-                        Debug.Assert(typeof(WorldSession).IsAssignableFrom(type));
-                        Debug.Assert(typeof(IReadable).IsAssignableFrom(parameterInfo[0].ParameterType));
-                        #endregion
-
-                        MethodCallExpression call = Expression.Call(
-                            Expression.Convert(sessionParameter, type),
-                            method,
-                            Expression.Convert(messageParameter, parameterInfo[0].ParameterType));
-
-                        Expression<ZoneMessageHandlerDelegate> lambda =
-                            Expression.Lambda<ZoneMessageHandlerDelegate>(call, sessionParameter, messageParameter);
-
-                        messageHandlers.Add(attribute.Opcode, lambda.Compile());
-                    }
-                }
-            }
+            Type[] types = Assembly.GetExecutingAssembly().GetTypes();
+            foreach ((MethodInfo method, ZoneMessageHandlerAttribute attribute) in MessageHandlers.Methods<ZoneMessageHandlerAttribute>(types))
+                if (attribute.IsLegacy())
+                    messageHandlers.Add(attribute.Opcode,
+                        MessageHandlers.Compile<ZoneMessageHandlerDelegate>(method, typeof(WorldSession), typeof(IReadable)));
 
             clientMessageHandlers.Add(version, messageHandlers.ToImmutableDictionary());
+            Dispatcher = new ZoneDispatcher<WorldSession>(Registry, types);
         }
 
         public bool GetOpcode(IWritable message, out ZoneMessageOpcode opcode)
-        {
-            return serverMessageOpcodes.TryGetValue(message.GetType(), out opcode);
-        }
+            => serverMessageOpcodes.TryGetValue(message.GetType(), out opcode);
 
         public IReadable GetZoneMessage(ZoneMessageOpcode opcode, ClientProtocol version)
         {
             return clientMessageFactories.TryGetValue(opcode, out var factory)
-                ? factory.Item1.Invoke() : null;
+                ? factory.Factory.Invoke() : null;
         }
 
         public ZoneMessageHandlerDelegate GetZoneMessageHandler(ZoneMessageOpcode opcode, ClientProtocol version)
@@ -145,7 +77,7 @@ namespace LandmarkEmulator.WorldServer.Network.Message
         public bool HasPrependedSize(ZoneMessageOpcode opcode)
         {
             return clientMessageFactories.TryGetValue(opcode, out var factory)
-                ? factory.Item2 : false;
+                ? factory.PrependSize : false;
         }
     }
 }

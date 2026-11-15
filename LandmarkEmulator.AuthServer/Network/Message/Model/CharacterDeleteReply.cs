@@ -1,10 +1,11 @@
-﻿using LandmarkEmulator.Shared.Network;
-using LandmarkEmulator.Shared.Network.Message;
-
-namespace LandmarkEmulator.AuthServer.Network.Message.Model
+﻿namespace LandmarkEmulator.AuthServer.Network.Message.Model
 {
-    [AuthMessage(AuthMessageOpcode.CharacterDeleteReply, ProtocolVersion.LOGIN_ALL)]
-    public class CharacterDeleteReply : IWritable
+    /// <summary>
+    /// CharacterDeleteReply: {u64 character, u32 status, string payload}. Read is its mirror (it skipped the payload before
+    /// W3.8, when nothing called it); the server sends this reply and never takes one (<see cref="AuthMessageAttribute.ServerOnly"/>).
+    /// </summary>
+    [AuthMessage(AuthMessageOpcode.CharacterDeleteReply, ProtocolVersion.LOGIN_ALL, ServerOnly = true)]
+    public class CharacterDeleteReply : IWritable, IReadable
     {
         public ulong CharacterId { get; set; }
         public uint Status { get; set; }
@@ -14,6 +15,7 @@ namespace LandmarkEmulator.AuthServer.Network.Message.Model
         {
             CharacterId = reader.ReadULong();
             Status = reader.ReadUInt();
+            Payload = reader.ReadString();
         }
 
         public void Write(GamePacketWriter writer)

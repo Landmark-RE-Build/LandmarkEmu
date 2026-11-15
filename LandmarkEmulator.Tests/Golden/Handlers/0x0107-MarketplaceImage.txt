@@ -1,0 +1,5 @@
+# Zone handler and message table of the world server, one file per family: key (family, sub, direction) | legacy opcode | handler or message | attribute | declaring member (HandlerTableGoldenTests).
+MarketplaceImage 0x107 | - | handler ZoneSubFallback() | LandmarkEmulator.WorldServer.Network.Handlers.MarketplaceImageHandler.Other(WorldSession, SubMessage)
+MarketplaceImage 0x107 | - | message ZoneFamily(Family=MarketplaceImage) | MarketplaceImageHandler
+MarketplaceImage 0x107 sub 0x1 ToServer | - | handler ZoneMessageHandler() | LandmarkEmulator.WorldServer.Network.Handlers.MarketplaceImageHandler.UploadRequest(WorldSession, MarketplaceImageUploadRequest)
+MarketplaceImage 0x107 sub 0x1 ToServer | - | message ZoneMessage(Direction=ToServer, Family=MarketplaceImage, Sub=1) | MarketplaceImageUploadRequest : IReadable, IWritable

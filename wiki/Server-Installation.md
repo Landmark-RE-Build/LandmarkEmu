@@ -13,7 +13,7 @@ This page explains what runs, the ports, and the parts that are the same everywh
 | Container | What it is |
 |---|---|
 | `setup` | Copies the data tables from your Landmark folder into `server-data/gamedata` ([Game Data](Game-Data)), then exits. Runs at every start; the servers wait for it |
-| `db` | MariaDB: accounts and the server list (`lmemu_auth`), the shared characters (`lmemu_character`), each world's own database (`lmemu_world_<WORLD_KEY>`) |
+| `db` | MariaDB: accounts and the server list (`lmemu_auth`), the shared characters (`lmemu_character`), each world's own database (`lmemu_world_<WORLD_ID>`) |
 | `auth` | The login server, and the account service LaunchPad and the website talk to (accounts, server info, news, the update) |
 | `web` | The account sign-up website |
 | `world` | The first world: a "server" in the game's list (Serenity by default). Characters are shared between worlds; build sites, props and terrain are each world's own |

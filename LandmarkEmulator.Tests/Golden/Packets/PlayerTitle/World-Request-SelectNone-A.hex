@@ -1,0 +1,4 @@
+# What the player is sent for PlayerTitleBase 0x94 from the client, case SelectNone (PlayerTitleGoldenTests).
+## packet 0: PlayerUpdatePlayerTitleWire (opcode bytes 26001C000000), 26 bytes
+00000000  26 00 1C 00 00 00 00 00 00 00 00 00 00 00 00 00
+00000010  00 00 01 00 61 7D 00 00 00 00

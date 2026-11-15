@@ -1,0 +1,3 @@
+# ZoneDoneSendingInitialData 0x11: a second ClientIsReady, the end of a re-zone (ZoneIn.FinishZoneIn), this family's packets (ZoneInGoldenTests).
+## packet 0: ZoneDoneSendingInitialData (opcode bytes 1100), 2 bytes
+00000000  11 00

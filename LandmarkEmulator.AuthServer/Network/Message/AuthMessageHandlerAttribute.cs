@@ -1,7 +1,4 @@
-﻿using LandmarkEmulator.Shared.Network.Message;
-using System;
-
-namespace LandmarkEmulator.AuthServer.Network.Message
+﻿namespace LandmarkEmulator.AuthServer.Network.Message
 {
     [AttributeUsage(AttributeTargets.Method)]
     public class AuthMessageHandlerAttribute : Attribute

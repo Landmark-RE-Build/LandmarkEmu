@@ -1,0 +1,28 @@
+# Zone handler and message table of the world server, one file per family: key (family, sub, direction) | legacy opcode | handler or message | attribute | declaring member (HandlerTableGoldenTests).
+Template 0xF0 | - | handler ZoneSubFallback() | LandmarkEmulator.WorldServer.Network.Handlers.TemplateHandler.Other(WorldSession, SubMessage)
+Template 0xF0 | - | message ZoneFamily(Family=Template) | TemplateHandler
+Template 0xF0 sub 0x1 ToServer | - | handler ZoneMessageHandler() | LandmarkEmulator.WorldServer.Network.Handlers.TemplateHandler.ListRequest(WorldSession, TemplateListRequest)
+Template 0xF0 sub 0x1 ToServer | - | message ZoneMessage(Direction=ToServer, Family=Template, Sub=1) | TemplateListRequest : IReadable, IWritable
+Template 0xF0 sub 0x2 ToClient | - | message ZoneMessage(Direction=ToClient, Family=Template, Sub=2) | TemplateListResponse : IReadable, IWritable
+Template 0xF0 sub 0x3 ToClient | - | message ZoneMessage(Direction=ToClient, Family=Template, Sub=3) | TemplateSaveResponse : IReadable, IWritable
+Template 0xF0 sub 0x4 ToServer | - | handler ZoneMessageHandler() | LandmarkEmulator.WorldServer.Network.Handlers.TemplateHandler.VoxelData(WorldSession, TemplateVoxelDataRequest)
+Template 0xF0 sub 0x4 ToServer | - | message ZoneMessage(Direction=ToServer, Family=Template, Sub=4) | TemplateVoxelDataRequest : IReadable, IWritable
+Template 0xF0 sub 0x5 ToClient | - | message ZoneMessage(Direction=ToClient, Family=Template, Sub=5) | TemplateVoxelDataResponse : IReadable, IWritable
+Template 0xF0 sub 0x6 ToServer | - | handler ZoneMessageHandler() | LandmarkEmulator.WorldServer.Network.Handlers.TemplateHandler.Delete(WorldSession, TemplateDeleteRequest)
+Template 0xF0 sub 0x6 ToServer | - | message ZoneMessage(Direction=ToServer, Family=Template, Sub=6) | TemplateDeleteRequest : IReadable, IWritable
+Template 0xF0 sub 0x7 ToClient | - | message ZoneMessage(Direction=ToClient, Family=Template, Sub=7) | TemplateDeleteResponse : IReadable, IWritable
+Template 0xF0 sub 0xA ToServer | - | handler ZoneMessageHandler() | LandmarkEmulator.WorldServer.Network.Handlers.TemplateHandler.Rename(WorldSession, TemplateRenameRequest)
+Template 0xF0 sub 0xA ToServer | - | message ZoneMessage(Direction=ToServer, Family=Template, Sub=10) | TemplateRenameRequest : IReadable, IWritable
+Template 0xF0 sub 0xB ToClient | - | message ZoneMessage(Direction=ToClient, Family=Template, Sub=11) | TemplateRenameError : IReadable, IWritable
+Template 0xF0 sub 0xC ToClient | - | message ZoneMessage(Direction=ToClient, Family=Template, Sub=12) | TemplateUpdateResponse : IReadable, IWritable
+Template 0xF0 sub 0x11 ToClient | - | message ZoneMessage(Direction=ToClient, Family=Template, Sub=17) | TemplateAddOwnershipResponse : IReadable, IWritable
+Template 0xF0 sub 0x12 ToServer | - | handler ZoneMessageHandler() | LandmarkEmulator.WorldServer.Network.Handlers.TemplateHandler.InstanceDetails(WorldSession, TemplateInstanceDetailsRequest)
+Template 0xF0 sub 0x12 ToServer | - | message ZoneMessage(Direction=ToServer, Family=Template, Sub=18) | TemplateInstanceDetailsRequest : IReadable, IWritable
+Template 0xF0 sub 0x13 ToClient | - | message ZoneMessage(Direction=ToClient, Family=Template, Sub=19) | TemplateInstanceDetailsResponse : IReadable, IWritable
+Template 0xF0 sub 0x1B ToServer | - | handler ZoneMessageHandler() | LandmarkEmulator.WorldServer.Network.Handlers.TemplateHandler.ExportToItem(WorldSession, TemplateExportToItemRequest)
+Template 0xF0 sub 0x1B ToServer | - | message ZoneMessage(Direction=ToServer, Family=Template, Sub=27) | TemplateExportToItemRequest : IReadable, IWritable
+Template 0xF0 sub 0x1D ToServer | - | handler ZoneMessageHandler() | LandmarkEmulator.WorldServer.Network.Handlers.TemplateHandler.MaterialsData(WorldSession, TemplateMaterialsDataRequest)
+Template 0xF0 sub 0x1D ToServer | - | message ZoneMessage(Direction=ToServer, Family=Template, Sub=29) | TemplateMaterialsDataRequest : IReadable, IWritable
+Template 0xF0 sub 0x1E ToClient | - | message ZoneMessage(Direction=ToClient, Family=Template, Sub=30) | TemplateMaterialsDataResponse : IReadable, IWritable
+Template 0xF0 sub 0x1F ToServer | - | handler ZoneMessageHandler() | LandmarkEmulator.WorldServer.Network.Handlers.TemplateHandler.PurchaseMissing(WorldSession, TemplatePurchaseMissingMaterials)
+Template 0xF0 sub 0x1F ToServer | - | message ZoneMessage(Direction=ToServer, Family=Template, Sub=31) | TemplatePurchaseMissingMaterials : IReadable, IWritable

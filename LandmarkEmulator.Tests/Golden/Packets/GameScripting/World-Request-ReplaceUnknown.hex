@@ -1,0 +1,5 @@
+# What the player is sent for GameScripting 0x111 from the client, case ReplaceUnknown (GameScriptingGoldenTests).
+## packet 0: GameScriptingBase (opcode bytes 1101), 39 bytes
+00000000  11 01 0B 55 00 00 00 00 00 00 00 A1 00 10 11 00
+00000010  00 00 00 B1 00 10 11 00 00 00 00 19 BE 08 00 21
+00000020  BE 08 00 04 00 00 00

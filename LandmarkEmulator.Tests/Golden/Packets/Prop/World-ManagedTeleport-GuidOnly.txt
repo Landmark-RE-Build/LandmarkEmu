@@ -1,0 +1,2 @@
+# Props.ManagedTeleport, body GuidOnly: what the traveller and a player 3 m off are sent, and the Props log lines (TeleporterTypedTests).
+log INFO Traveller: managed teleport 0x7DAF0001 refused (no pad pair here).

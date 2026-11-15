@@ -1,0 +1,49 @@
+# EF Core model of WorldContext entity ChestItemModel (table chest_item): IEntityType.ToDebugString(LongDefault) of the design-time model, MySQL provider, MariaDB 11.4. Tests/Database/ModelTests.cs.
+EntityType: ChestItemModel
+  Properties: 
+    Id (ulong) Required PK AfterSave:Throw
+      Annotations: 
+        Relational:ColumnName: id
+        Relational:ColumnType: bigint(20) unsigned
+    AutoResupply (bool) Required ValueGenerated.OnAdd
+      Annotations: 
+        Relational:ColumnName: autoResupply
+        Relational:ColumnType: tinyint(1)
+        Relational:DefaultValue: False
+    ChestGuid (ulong) Required Index
+      Annotations: 
+        Relational:ColumnName: chestGuid
+        Relational:ColumnType: bigint(20) unsigned
+    Count (uint) Required
+      Annotations: 
+        Relational:ColumnName: count
+        Relational:ColumnType: int(10) unsigned
+    DepositorGuid (ulong) Required ValueGenerated.OnAdd
+      Annotations: 
+        Relational:ColumnName: depositorGuid
+        Relational:ColumnType: bigint(20) unsigned
+        Relational:DefaultValue: 0
+    ItemDefinitionId (uint) Required
+      Annotations: 
+        Relational:ColumnName: itemDefinitionId
+        Relational:ColumnType: int(10) unsigned
+    Slot (uint) Required
+      Annotations: 
+        Relational:ColumnName: slot
+        Relational:ColumnType: int(10) unsigned
+    Wear (float) Required ValueGenerated.OnAdd
+      Annotations: 
+        Relational:ColumnName: wear
+        Relational:ColumnType: float
+        Relational:DefaultValue: 0
+  Keys: 
+    Id PK
+      Annotations: 
+        Relational:Name: PRIMARY
+  Indexes: 
+    ChestGuid
+      Annotations: 
+        Relational:Name: chestGuid
+  Annotations: 
+    Relational:Schema: 
+    Relational:TableName: chest_item

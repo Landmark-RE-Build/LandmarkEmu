@@ -1,9 +1,4 @@
-﻿using LandmarkEmulator.Shared.Configuration;
-using Microsoft.Extensions.Configuration;
-using System;
-using System.IO;
-
-namespace LandmarkEmulator.Shared.GameTable
+﻿namespace LandmarkEmulator.Shared.GameTable
 {
     public static class GameTableFactory
     {

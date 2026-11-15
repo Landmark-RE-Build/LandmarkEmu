@@ -1,15 +1,3 @@
-using LandmarkEmulator.Internal.Social;
-using LandmarkEmulator.Shared.Network;
-using LandmarkEmulator.WorldServer.Network;
-using LandmarkEmulator.WorldServer.Network.Message.Model;
-using NLog;
-using System;
-using System.Collections.Concurrent;
-using System.Collections.Generic;
-using System.Linq;
-using System.Threading;
-using System.Threading.Tasks;
-
 namespace LandmarkEmulator.WorldServer.Game.Social
 {
     /// <summary>
@@ -34,7 +22,7 @@ namespace LandmarkEmulator.WorldServer.Game.Social
     /// Known limit: escrow and the held messages live in memory — a world that stops between taking a compose's items
     /// and the service's answer loses them (a window of one round trip).
     /// </summary>
-    internal sealed class RemoteMail
+    internal sealed partial class RemoteMail
     {
         private static readonly ILogger log = LogManager.GetCurrentClassLogger();
 
@@ -52,8 +40,8 @@ namespace LandmarkEmulator.WorldServer.Game.Social
         }
 
         private readonly Func<ISocialMessage, bool> send;
-        private readonly Func<WorldSession, ulong?> connectionOf;
-        private readonly Func<ulong, WorldSession> sessionOf;
+        private readonly Func<Player, ulong?> connectionOf;
+        private readonly Func<ulong, Player> sessionOf;
 
         private readonly object sync = new();
         private readonly Dictionary<ulong, Escrow> escrow = new();
@@ -64,9 +52,9 @@ namespace LandmarkEmulator.WorldServer.Game.Social
         private int nextQuery;
         /// <summary>Compose and system-mail tokens: unique per process, and with the start time in the high bits not reused
         /// by a restarted world.</summary>
-        private static long nextToken = DateTimeOffset.UtcNow.ToUnixTimeMilliseconds() << 16;
+        private static long nextToken = GameClock.UtcNowOffset.ToUnixTimeMilliseconds() << 16;
 
-        public RemoteMail(Func<ISocialMessage, bool> send, Func<WorldSession, ulong?> connectionOf, Func<ulong, WorldSession> sessionOf)
+        public RemoteMail(Func<ISocialMessage, bool> send, Func<Player, ulong?> connectionOf, Func<ulong, Player> sessionOf)
         {
             this.send = send;
             this.connectionOf = connectionOf;
@@ -77,51 +65,62 @@ namespace LandmarkEmulator.WorldServer.Game.Social
         public void Update()
         {
             while (worldQueue.TryDequeue(out Action action))
-            {
-                try
-                {
-                    action();
-                }
-                catch (Exception e)
-                {
-                    log.Error(e, "Mail work from the social service failed.");
-                }
-            }
+                log.Try(action, "Mail work from the social service failed.");
         }
 
         // ---- From the client --------------------------------------------------------------------------------------------
 
-        /// <summary>A MailBase request from a player on this world (World thread).</summary>
-        public void Handle(WorldSession session, MailRequest request, Action<WorldSession, uint, byte[]> forward)
+        // MailBase requests from a player on this world (World thread), read by the models in Protocol/Zone/Messages/Mail/.
+        // Each runs as the old switch ran it: an exception is logged as a warning and the request has no further effect.
+
+        /// <summary>MailComposeRequest (sub 1): checked and taken into escrow here, then ComposeRequestStage2.</summary>
+        public void Compose(Player player, MailComposeRequest request)
+            => Run(player, MailSub.ComposeRequest, () => ComposeChecked((Player)player, request));
+
+        /// <summary>MailAttachItemToComposeRequest (sub 0x15): answered here (it only checks the bag).</summary>
+        public void Attach(Player player, MailAttachItemToComposeRequest request)
+            => Run(player, MailSub.AttachItemToComposeRequest, () => Mail.AttachToCompose((Player)player, request));
+
+        /// <summary>
+        /// Inbox (7), read (9), delete (0xB) and take attachments (0x10): handed on whole (the bytes the client sent,
+        /// <see cref="ZoneMessage.Source"/>), or answered "mail service unavailable" while the service can't be reached.
+        /// </summary>
+        public void HandOn(Player player, ZoneMessage request, Action<Player, uint, byte[]> forward) => Run(player, SubOf(request), () =>
+        {
+            var session = (Player)player;
+            uint sub = SubOf(request);
+            if (connectionOf(session) is null)
+                Unavailable(session, sub, request);
+            else
+                forward(session, sub, request.Source.ToArray());
+        });
+
+        /// <summary>Any other MailBase sub: counted and logged (the old switch's default).</summary>
+        public void Unanswered(Player player, SubMessage message)
+        {
+            Network.OpcodeStats.Unanswered("Mail", message.Sub);
+            log.Debug($"Unhandled mail request 0x{message.Sub:X2}: {BitConverter.ToString(message.Body.ToArray())}");
+        }
+
+        /// <summary>The sub of a request handed on.</summary>
+        private static uint SubOf(ZoneMessage request) => request switch
+        {
+            MailInboxListRequest => MailSub.InboxListRequest,
+            MailReadMsgRequest => MailSub.ReadMsgRequest,
+            MailDeleteMsgRequest => MailSub.DeleteMsgRequest,
+            MailConsumeAttachmentRequest => MailSub.ConsumeAttachmentRequest,
+            _ => throw new ArgumentException($"{request.GetType().Name} is not handed on", nameof(request)),
+        };
+
+        private static void Run(Player player, uint sub, Action request)
         {
             try
             {
-                switch (request.SubOpcode)
-                {
-                    case Mail.ComposeRequest:
-                        Compose(session, new GamePacketReader(request.Body));
-                        break;
-                    case Mail.AttachItemRequest:
-                        Mail.Attach(session, request.Body);
-                        break;
-                    case MailMessages.InboxListRequest:
-                    case MailMessages.ReadMessageRequest:
-                    case MailMessages.DeleteMessageRequest:
-                    case MailMessages.ConsumeAttachmentRequest:
-                        if (connectionOf(session) is null)
-                            Unavailable(session, request.SubOpcode, request.Body);
-                        else
-                            forward(session, request.SubOpcode, request.Body);
-                        break;
-                    default:
-                        Network.OpcodeStats.Unanswered("Mail", request.SubOpcode);
-                        log.Debug($"Unhandled mail request 0x{request.SubOpcode:X2}: {BitConverter.ToString(request.Body)}");
-                        break;
-                }
+                request();
             }
             catch (Exception e)
             {
-                log.Warn($"Bad mail request 0x{request.SubOpcode:X2} from {session.CharacterName}: {e.Message}");
+                log.Warn($"Bad mail request 0x{sub:X2} from {player.CharacterName}: {e.Message}");
             }
         }
 
@@ -137,57 +136,35 @@ namespace LandmarkEmulator.WorldServer.Game.Social
         /// it). The inbox window ignores its result field (FUN_14358a7d0) and would open empty, so the inbox answer
         /// (result 0x13, no rows) comes with the same text as a system line.
         /// </summary>
-        private static void Unavailable(WorldSession session, uint sub, byte[] body)
+        private static void Unavailable(Player session, uint sub, ZoneMessage request)
         {
-            var reader = new GamePacketReader(body);
-            switch (sub)
+            switch (request)
             {
-                case MailMessages.InboxListRequest:
-                    Mail.Send(session, Mail.InboxListResponse, w =>
-                    {
-                        w.Write(InboxUnavailable);
-                        w.Write(session.PlayerGuid);
-                        w.WriteUShort(1);
-                        w.Write(0u);
-                    });
+                case MailInboxListRequest:
+                    session.Send(new MailInboxListResponse { ListType = InboxUnavailable, Owner = session.PlayerGuid, Flags = 1 });
                     SystemMessages.Show(session, InboxUnavailableText);
                     break;
-                case MailMessages.ReadMessageRequest:
-                    Mail.SendRead(session, new MailReadData { MailId = reader.ReadULong(), Result = ReadUnavailable });
+                case MailReadMsgRequest read:
+                    Mail.SendRead(session, new MailReadData { MailId = read.MailId, Result = ReadUnavailable });
                     break;
-                case MailMessages.DeleteMessageRequest:
-                {
-                    ulong id = reader.ReadULong();
-                    Mail.Send(session, Mail.DeleteMessageResponse, w =>
-                    {
-                        w.Write(id);
-                        w.Write(DeleteUnavailable);
-                    });
+                case MailDeleteMsgRequest delete:
+                    session.Send(new MailDeleteMsgResponse { MailId = delete.MailId, Result = DeleteUnavailable });
                     break;
-                }
-                case MailMessages.ConsumeAttachmentRequest:
-                {
-                    ulong mail = reader.ReadULong(), attachment = reader.ReadULong();
-                    Mail.Send(session, Mail.ConsumeAttachmentResponse, w =>
-                    {
-                        w.Write(mail);
-                        w.Write(attachment);
-                        w.Write(ConsumeUnavailable);
-                    });
+                case MailConsumeAttachmentRequest take:
+                    session.Send(new MailConsumeAttachmentResponse { MailId = take.MailId, AttachmentId = take.AttachmentId, Result = ConsumeUnavailable });
                     break;
-                }
             }
             log.Info($"{session.CharacterName}: mail request 0x{sub:X} while the social service is unreachable (answered unavailable).");
         }
 
-        private void Compose(WorldSession session, GamePacketReader reader)
+        private void ComposeChecked(Player session, MailComposeRequest request)
         {
             if (connectionOf(session) is not ulong connection)
             {
                 Mail.Reply(session, Mail.ServiceUnavailable);
                 return;
             }
-            uint check = Mail.ReadCompose(reader, out Mail.ComposeDraft draft);
+            uint check = Mail.ReadCompose(request, out Mail.ComposeDraft draft);
             // The Feedback button's mail names its recipient by guid only (Mail.ResolveRecipients); the service takes names.
             if (check == Mail.Success)
                 Mail.ResolveRecipients(draft, Mail.CharacterNameOf);
@@ -250,7 +227,7 @@ namespace LandmarkEmulator.WorldServer.Game.Social
             log.Debug($"{session.CharacterName}: compose {message.Token:X} to the social service ({held.Count} item(s), {draft.Coins} coins in escrow).");
         }
 
-        private static void GiveBack(WorldSession session, IEnumerable<Mail.MailItem> items, uint coins)
+        private static void GiveBack(Player session, IEnumerable<Mail.MailItem> items, uint coins)
         {
             foreach (Mail.MailItem item in items)
                 session.GiveItem(item.Definition, item.Count, new Inventory.ItemState(item.Wear));
@@ -273,11 +250,11 @@ namespace LandmarkEmulator.WorldServer.Game.Social
             {
                 if (held.Items.Count == 0 && held.Coins == 0)
                     return;
-                if (sessionOf(held.Message.SenderGuid) is WorldSession sender)
+                if (sessionOf(held.Message.SenderGuid) is Player sender)
                 {
                     // A relog that is replacing the sender's session holds the inventory and wallet that will be saved
                     // (Network.ZoneSessions.ReplacementOf, review 2026-10-18b #4).
-                    sender = Network.ZoneSessions.ReplacementOf(sender) ?? sender;
+                    sender = Network.ZoneSessions.ReplacementOf(sender.Session)?.Player ?? sender;
                     GiveBack(sender, held.Items, held.Coins);
                     log.Info($"{sender.CharacterName}: refused mail (result 0x{result.Result:X}), attachments given back.");
                     return;
@@ -292,7 +269,7 @@ namespace LandmarkEmulator.WorldServer.Game.Social
         /// <summary>ConsumeAttachmentZoneRequest (link thread → world thread).</summary>
         public void HandOver(MailConsumeZoneRequest request) => worldQueue.Enqueue(() =>
         {
-            WorldSession session = sessionOf(request.CharacterGuid);
+            Player session = sessionOf(request.CharacterGuid);
             var results = new List<(uint Slot, uint Result)>();
             foreach (MailAttachment a in request.Attachments)
             {
@@ -316,7 +293,7 @@ namespace LandmarkEmulator.WorldServer.Game.Social
         /// <summary>MailReadData (link thread → world thread): the reading window's packet.</summary>
         public void Read(MailReadData data) => worldQueue.Enqueue(() =>
         {
-            if (sessionOf(data.CharacterGuid) is WorldSession session)
+            if (sessionOf(data.CharacterGuid) is Player session)
                 Mail.SendRead(session, data);
         });
 

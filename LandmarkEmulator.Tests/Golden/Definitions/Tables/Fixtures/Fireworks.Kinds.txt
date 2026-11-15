@@ -1,0 +1,27 @@
+# LandmarkEmulator.WorldServer.Game.Fixtures.Fireworks.Kinds: the hard-coded table as recorded (Support/DefinitionsDump.cs explains the format)
+shape: list
+count: 22
+[
+  {"AbilityId":1215,"Composite":12836,"DescriptionId":577367,"ImageSetId":21692,"ItemId":4421,"Name":"Gold Fireworks","NameId":577366},
+  {"AbilityId":1216,"Composite":12837,"DescriptionId":577369,"ImageSetId":21693,"ItemId":4422,"Name":"Green Fireworks","NameId":577368},
+  {"AbilityId":1217,"Composite":12838,"DescriptionId":577370,"ImageSetId":21694,"ItemId":4423,"Name":"Purple Fireworks","NameId":577371},
+  {"AbilityId":1218,"Composite":12839,"DescriptionId":577373,"ImageSetId":21695,"ItemId":4424,"Name":"Red Fireworks","NameId":577372},
+  {"AbilityId":1219,"Composite":12840,"DescriptionId":577438,"ImageSetId":21698,"ItemId":4425,"Name":"Gold and White Fireworks","NameId":577374},
+  {"AbilityId":1220,"Composite":12841,"DescriptionId":577375,"ImageSetId":21699,"ItemId":4426,"Name":"Green and Blue Fireworks","NameId":577376},
+  {"AbilityId":1221,"Composite":12842,"DescriptionId":577377,"ImageSetId":21700,"ItemId":4427,"Name":"Purple and Pink Fireworks","NameId":577378},
+  {"AbilityId":1222,"Composite":12843,"DescriptionId":577380,"ImageSetId":21696,"ItemId":4428,"Name":"Red and Orange Fireworks","NameId":577379},
+  {"AbilityId":1223,"Composite":12855,"DescriptionId":577382,"ImageSetId":21689,"ItemId":4429,"Name":"Gold Curved Streamers","NameId":577381},
+  {"AbilityId":1224,"Composite":12856,"DescriptionId":577384,"ImageSetId":21690,"ItemId":4430,"Name":"Green Curved Streamers","NameId":577383},
+  {"AbilityId":1225,"Composite":12857,"DescriptionId":577386,"ImageSetId":21691,"ItemId":4431,"Name":"Red Curved Streamers","NameId":577385},
+  {"AbilityId":1226,"Composite":12854,"DescriptionId":577388,"ImageSetId":21701,"ItemId":4432,"Name":"Gold Straight Streamers","NameId":577387},
+  {"AbilityId":1227,"Composite":12844,"DescriptionId":577390,"ImageSetId":21703,"ItemId":4433,"Name":"Blue Triple Fan Fireworks","NameId":577389},
+  {"AbilityId":1228,"Composite":12845,"DescriptionId":577392,"ImageSetId":21702,"ItemId":4434,"Name":"Gold Triple Fan Fireworks","NameId":577391},
+  {"AbilityId":1229,"Composite":12846,"DescriptionId":577394,"ImageSetId":21704,"ItemId":4435,"Name":"Purple Triple Fan Fireworks","NameId":577393},
+  {"AbilityId":1230,"Composite":12847,"DescriptionId":577396,"ImageSetId":21705,"ItemId":4436,"Name":"Red Triple Fan Fireworks","NameId":577395},
+  {"AbilityId":1231,"Composite":12848,"DescriptionId":577398,"ImageSetId":21706,"ItemId":4437,"Name":"Gold Twinkle Fireworks","NameId":577397},
+  {"AbilityId":1232,"Composite":12849,"DescriptionId":577400,"ImageSetId":21707,"ItemId":4438,"Name":"Green Twinkle Fireworks","NameId":577399},
+  {"AbilityId":1233,"Composite":12850,"DescriptionId":577402,"ImageSetId":21708,"ItemId":4439,"Name":"Purple Twinkle Fireworks","NameId":577401},
+  {"AbilityId":1234,"Composite":12851,"DescriptionId":577404,"ImageSetId":21709,"ItemId":4440,"Name":"Red Twinkle Fireworks","NameId":577403},
+  {"AbilityId":1235,"Composite":12852,"DescriptionId":577406,"ImageSetId":21710,"ItemId":4441,"Name":"Gold Whirly Fireworks","NameId":577405},
+  {"AbilityId":1236,"Composite":12853,"DescriptionId":577408,"ImageSetId":21711,"ItemId":4442,"Name":"Purple Whirly Fireworks","NameId":577407}
+]

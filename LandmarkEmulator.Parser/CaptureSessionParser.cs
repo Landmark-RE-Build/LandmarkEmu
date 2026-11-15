@@ -1,21 +1,5 @@
-using LandmarkEmulator.AuthServer.Network.Message;
-using LandmarkEmulator.AuthServer.Network.Message.Model;
-using LandmarkEmulator.Gateway.Network.Message;
-using LandmarkEmulator.Shared.Network;
-using LandmarkEmulator.Shared.Network.Cryptography;
-using LandmarkEmulator.Shared.Network.Message;
-using LandmarkEmulator.Shared.Network.Message.Model;
-using LandmarkEmulator.Shared.Network.Packets;
 using LandmarkEmulator.WorldServer.Network;
-using LandmarkEmulator.WorldServer.Network.Message;
-using Newtonsoft.Json;
-using NLog;
-using System;
-using System.Collections.Generic;
 using System.Globalization;
-using System.IO;
-using System.Linq;
-using System.Threading;
 
 namespace LandmarkEmulator.Parser
 {
@@ -348,9 +332,7 @@ namespace LandmarkEmulator.Parser
                         _lines.Add("  [crypto] Gateway ARC4 key set from CharacterLoginReply");
                 }
                 else
-                {
                     Console.WriteLine("[crypto] CharacterLoginReply seen but EncryptionKey empty");
-                }
             }
 
             if (LogPackets)
@@ -411,7 +393,10 @@ namespace LandmarkEmulator.Parser
 
         private void HandleZonePacket(byte[] data, bool isClient, string header)
         {
-            (ZoneMessageOpcode? zoneOpcode, int offset) = WorldSession.GetOpcode(data);
+            // The conformance verb: decode, write again, compare (ZoneConformance); changes nothing below.
+            _options.Conformance?.Add(ZoneConformance.Check($"{_summary.FileName} packet {_packetIndex} (frame {_currentFrameIndex})", data, isClient));
+
+            (ZoneMessageOpcode? zoneOpcode, int offset) = ZoneOpcodeCodec.GetOpcode(data);
             if (!zoneOpcode.HasValue)
             {
                 // GetOpcode only returns named enum members; still surface the wire prefix for RE.
@@ -489,15 +474,12 @@ namespace LandmarkEmulator.Parser
                     DumpBin("TerrainCellManifest", data, isClient, opcodeHex, opcodeName);
             }
 
-            IReadable message = ZoneMessageManager.Instance.GetZoneMessage(zoneOpcode.Value, ClientProtocol.ClientProtocol_ALL);
-            if (message == null)
-                return;
-
+            // Through the protocol registry, new-form models first, then the legacy model of the opcode (W0.6).
             try
             {
-                var payload = new Span<byte>(data, offset, payloadLen).ToArray();
-                var reader = new GamePacketReader(payload);
-                CaptureReading.Read(message, reader);
+                IReadable message = ZoneDecoding.Decode(data, isClient, zoneOpcode, offset);
+                if (message == null)
+                    return;
                 if (verboseJson)
                     _lines.Add(JsonConvert.SerializeObject(message, Formatting.Indented));
             }
@@ -688,14 +670,10 @@ namespace LandmarkEmulator.Parser
             }
 
             if (message is DataWhole dataWhole)
-            {
                 FeedData(packetOptions, dataWhole);
-            }
 
             if (message is DataFragment fragment)
-            {
                 FeedFragment(packetOptions, fragment);
-            }
         }
 
         /// <summary>

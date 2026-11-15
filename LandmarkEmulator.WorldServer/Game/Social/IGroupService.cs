@@ -1,6 +1,3 @@
-using LandmarkEmulator.WorldServer.Network;
-using System.Collections.Generic;
-
 namespace LandmarkEmulator.WorldServer.Game.Social
 {
     /// <summary>
@@ -25,10 +22,10 @@ namespace LandmarkEmulator.WorldServer.Game.Social
         /// requester's member record when given (invite and join: a new group needs every member's row); false (nothing
         /// sent) while the service is unreachable or the player has not entered the world.
         /// </summary>
-        bool Request(WorldSession session, byte sub, byte[] body, byte[] memberRecord, int locationOffset);
+        bool Request(Player session, byte sub, byte[] body, byte[] memberRecord, int locationOffset);
 
         /// <summary>GroupMemberRow: a grouped player's party-frame record changed; false while unreachable.</summary>
-        bool PublishRow(WorldSession session, byte[] memberRecord, int locationOffset);
+        bool PublishRow(Player session, byte[] memberRecord, int locationOffset);
 
         /// <summary>The character's group (null = not in one), for characters this world hosts.</summary>
         GroupView Of(ulong character);

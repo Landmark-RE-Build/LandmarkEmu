@@ -1,0 +1,6 @@
+# Zone handler and message table of the world server, one file per family: key (family, sub, direction) | legacy opcode | handler or message | attribute | declaring member (HandlerTableGoldenTests).
+HudManager 0xDC | - | handler ZoneSubFallback() | LandmarkEmulator.WorldServer.Network.Handlers.HudManagerHandler.Other(WorldSession, SubMessage)
+HudManager 0xDC | - | message ZoneFamily(Family=HudManager) | HudManagerHandler
+HudManager 0xDC sub 0x1 ToServer | - | handler ZoneMessageHandler() | LandmarkEmulator.WorldServer.Network.Handlers.HudManagerHandler.RadialMenuRequest(WorldSession, HudManagerRadialMenuRequest)
+HudManager 0xDC sub 0x1 ToServer | - | message ZoneMessage(Direction=ToServer, Family=HudManager, Sub=1) | HudManagerRadialMenuRequest : IReadable, IWritable
+HudManager 0xDC sub 0x2 ToClient | - | message ZoneMessage(Direction=ToClient, Family=HudManager, Sub=2) | HudManagerRadialMenuResponse : IReadable, IWritable

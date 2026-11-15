@@ -1,0 +1,22 @@
+# EF Core model of WorldContext entity WorldPropSettingModel (table world_prop_setting): IEntityType.ToDebugString(LongDefault) of the design-time model, MySQL provider, MariaDB 11.4. Tests/Database/ModelTests.cs.
+EntityType: WorldPropSettingModel
+  Properties: 
+    PropId (ulong) Required PK AfterSave:Throw
+      Annotations: 
+        Relational:ColumnName: propId
+        Relational:ColumnType: bigint(20) unsigned
+    Key (string) Required PK AfterSave:Throw
+      Annotations: 
+        Relational:ColumnName: key
+        Relational:ColumnType: varchar(64)
+    Value (float) Required
+      Annotations: 
+        Relational:ColumnName: value
+        Relational:ColumnType: float
+  Keys: 
+    PropId, Key PK
+      Annotations: 
+        Relational:Name: PRIMARY
+  Annotations: 
+    Relational:Schema: 
+    Relational:TableName: world_prop_setting

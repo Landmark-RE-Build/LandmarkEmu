@@ -1,0 +1,26 @@
+# EF Core model of CharacterContext entity GuildMemberModel (table guild_member): IEntityType.ToDebugString(LongDefault) of the design-time model, MySQL provider, MariaDB 11.4. Tests/Database/ModelTests.cs.
+EntityType: GuildMemberModel
+  Properties: 
+    CharacterId (ulong) Required PK AfterSave:Throw
+      Annotations: 
+        Relational:ColumnName: characterId
+        Relational:ColumnType: bigint(20) unsigned
+    GuildId (ulong) Required Index
+      Annotations: 
+        Relational:ColumnName: guildId
+        Relational:ColumnType: bigint(20) unsigned
+    RankId (uint) Required
+      Annotations: 
+        Relational:ColumnName: rankId
+        Relational:ColumnType: int(10) unsigned
+  Keys: 
+    CharacterId PK
+      Annotations: 
+        Relational:Name: PRIMARY
+  Indexes: 
+    GuildId
+      Annotations: 
+        Relational:Name: guildId
+  Annotations: 
+    Relational:Schema: 
+    Relational:TableName: guild_member

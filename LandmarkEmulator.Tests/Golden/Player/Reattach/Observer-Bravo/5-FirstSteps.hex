@@ -1,0 +1,5 @@
+# Re-attach after a zone restart, step 5-FirstSteps: what Bravo, in the world nearby, was sent (Rules/PlayerSessionEndGoldenTests.cs).
+## packet 0: PlayerUpdatePosition (opcode bytes 7F00), 41 bytes
+00000000  7F 00 08 02 03 00 00 00 00 66 9A FE 79 84 A8 18
+00000010  66 9A E6 79 04 6A 18 00 00 00 00 80 3F 00 00 80
+00000020  3F 00 00 80 3F 00 00 80 3F

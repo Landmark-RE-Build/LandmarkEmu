@@ -224,10 +224,13 @@ How the code is laid out, how a request flows and how to add a packet or a setti
 | `LandmarkEmulator.EnvServer.Core` | The terrain store itself: edits, heals, ore veins, ownership, coarse copies, stamps |
 | `LandmarkEmulator.Internal` | The messages the server processes exchange with each other |
 | `LandmarkEmulator.Shared` | Code all servers share: networking, cryptography, configuration, game tables |
+| `LandmarkEmulator.Protocol` | The zone packets: every model with its family, sub and direction, the family table, the sub-opcode constants and the movement codec, shared by the world, the services and the parser (its `README.md`; one page per family in `docs/packets/`) |
+| `LandmarkEmulator.Definitions` | Static game data: the definition kinds, the store that loads `data/definitions/` (or a world database with the owner's edits), first-start seeding and schema upgrades, and the readers of the client's own tables (its `README.md`; one page per kind in `docs/definitions/`) |
 | `LandmarkEmulator.Database` | Database plumbing shared by the database projects |
 | `LandmarkEmulator.Database.Auth` | Accounts, server list and login tickets (`lmemu_auth`) |
-| `LandmarkEmulator.Database.Character` | Characters and world data (`lmemu_character`, `lmemu_world_<key>`) |
+| `LandmarkEmulator.Database.Character` | Characters and everything that travels with them (`lmemu_character`) |
 | `LandmarkEmulator.Database.Social` | The social service's database (`lmemu_social`) |
+| `LandmarkEmulator.Database.World` | Each world's own database (`lmemu_world_<WORLD_ID>`): build sites, props, chests, vendors, the world's definitions |
 | `LandmarkEmulator.LaunchPad` | LaunchPad, the players' launcher |
 | `LandmarkEmulator.PatchPacks` | The 0.695 update: pack format, the built-in file lists, checks and install (LaunchPad and the server) |
 | `LandmarkEmulator.Parser` | Reads packet captures of the live game and decodes them with the server's models |

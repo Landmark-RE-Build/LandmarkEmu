@@ -1,12 +1,7 @@
-using LandmarkEmulator.Tests.Support;
-using LandmarkEmulator.WorldServer.Game;
-using System;
-using Xunit;
-
 namespace LandmarkEmulator.Tests.Rules
 {
     /// <summary>
-    /// Build site upkeep login days (Game/SiteUpkeep.cs): live counted a day from midnight to midnight Pacific time
+    /// Build site upkeep login days (Game/Sites/SiteUpkeep.cs): live counted a day from midnight to midnight Pacific time
     /// ("12:00:00AM to 11:59:59 PM Pacific Time", developers, Upcoming Claim Upkeep Changes, 17 Mar 2015); setting
     /// UpkeepTimeZone.
     /// </summary>

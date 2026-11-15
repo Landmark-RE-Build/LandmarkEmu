@@ -1,18 +1,3 @@
-using LandmarkEmulator.Database.Character.Model;
-using LandmarkEmulator.Tests.Support;
-using LandmarkEmulator.WorldServer.Game;
-using LandmarkEmulator.WorldServer.Game.Terrain;
-using LandmarkEmulator.WorldServer.Network;
-using LandmarkEmulator.WorldServer.Network.Message;
-using LandmarkEmulator.WorldServer.Network.Message.Model;
-using System;
-using System.Collections;
-using System.Collections.Generic;
-using System.Linq;
-using System.Numerics;
-using System.Reflection;
-using Xunit;
-
 namespace LandmarkEmulator.Tests.Rules
 {
     /// <summary>
@@ -27,7 +12,8 @@ namespace LandmarkEmulator.Tests.Rules
     /// grid point 0 = (G − 1)v and a paste puts each back on the voxel it stood on, for every turn;</item>
     /// <item>the props taken are those whose body point (2 cm up their own up axis from the pivot) is in the visible box,
     /// half-open per axis (our tie rule [I], L250), and Delete, Cut, Copy, Get Inspired and the placed-design check all
-    /// use that box at their call sites (driven through Building.Handle).</item>
+    /// use that box at their call sites (driven through the receive path: VoxelConstructionHandler.ClientSelectionArea,
+    /// then Building.HandleSelection).</item>
     /// </list>
     /// Until 2026-11-01 the props boxes were up to 1.5 voxels past the + faces and pasted props landed one voxel low (two on
     /// the axes a turn flips).
@@ -49,24 +35,21 @@ namespace LandmarkEmulator.Tests.Rules
 
         private const uint PropA = 4242, PropB = 4243;
 
-        private static readonly FieldInfo ChestsField = typeof(Chests).GetField("chestProps", BindingFlags.NonPublic | BindingFlags.Static)!;
-        private static IDictionary Kinds => (IDictionary)Private.Field(typeof(StoryTools), "kindCache");
-        private readonly object previousChests;
+        private static IDictionary Kinds => StoryTools.KindCacheForTests;
+        private readonly Dictionary<uint, uint> previousChests;
         private readonly List<uint> addedKinds = new();
         private readonly List<ClaimModel> addedClaims = new();
         private readonly List<SiteTemplateInstanceModel> addedInstances = new();
         private bool touchedCell, setGround;
-        private (object Loaded, object Settings)? previousTables;
+        private (bool Loaded, Dictionary<uint, PropSettings.Definition> Settings)? previousTables;
 
-        private static readonly FieldInfo StoryLinksLoaded = typeof(StoryTools).GetField("loaded", BindingFlags.NonPublic | BindingFlags.Static)!;
-        private static readonly FieldInfo PropSettingDefinitions = typeof(PropSettings).GetField("definitions", BindingFlags.NonPublic | BindingFlags.Static)!;
 
         public SelectionOffsetTests()
         {
             // A take-down asks whether each prop is a chest and a creature spawner, from game tables that tests don't load:
             // none of them (restored on Dispose).
-            previousChests = ChestsField.GetValue(null);
-            ChestsField.SetValue(null, previousChests ?? new Dictionary<uint, uint>());
+            previousChests = Chests.ChestPropsForTests;
+            Chests.ChestPropsForTests = previousChests ?? new Dictionary<uint, uint>();
             lock (Kinds)
                 foreach (uint id in new[] { PropA, PropB })
                     if (!Kinds.Contains(id))
@@ -103,12 +86,12 @@ namespace LandmarkEmulator.Tests.Rules
                 TerrainEdits.ClearCell(Cell, zone);
             if (setGround)
                 TerrainHeights.TestGround = null;
-            if (previousTables is (object loaded, object settings))
+            if (previousTables is (bool loaded, Dictionary<uint, PropSettings.Definition> settings))
             {
-                StoryLinksLoaded.SetValue(null, loaded);
-                PropSettingDefinitions.SetValue(null, settings);
+                StoryTools.LoadedForTests = loaded;
+                PropSettings.DefinitionsForTests = settings;
             }
-            ChestsField.SetValue(null, previousChests);
+            Chests.ChestPropsForTests = previousChests;
             lock (Kinds)
                 foreach (uint id in addedKinds)
                     Kinds.Remove(id);
@@ -210,7 +193,7 @@ namespace LandmarkEmulator.Tests.Rules
             setGround = true;
             StandInForTables();
             WorldSession session = world.Session(Owner, "Selector");
-            var character = (CharacterModel)typeof(WorldSession).GetField("currentCharacter", BindingFlags.NonPublic | BindingFlags.Instance)!.GetValue(session);
+            var character = session.CharacterForTests;
             (Vector3 min, Vector3 max) = TerrainStore.LocalBounds(Cell);
             Vector3 centre = (min + max) / 2;
             character.ZoneId = zone;
@@ -233,9 +216,9 @@ namespace LandmarkEmulator.Tests.Rules
         {
             if (previousTables != null)
                 return;
-            previousTables = (StoryLinksLoaded.GetValue(null), PropSettingDefinitions.GetValue(null));
-            StoryLinksLoaded.SetValue(null, true);
-            PropSettingDefinitions.SetValue(null, PropSettingDefinitions.GetValue(null) ?? Activator.CreateInstance(PropSettingDefinitions.FieldType));
+            previousTables = (StoryTools.LoadedForTests, PropSettings.DefinitionsForTests);
+            StoryTools.LoadedForTests = true;
+            PropSettings.DefinitionsForTests ??= new Dictionary<uint, PropSettings.Definition>();
         }
 
         /// <summary>A build site (global decimetres) in the test zone; default access grants nothing (no Get Inspired).</summary>
@@ -311,6 +294,18 @@ namespace LandmarkEmulator.Tests.Rules
                 w.Write((byte)0);
             });
 
+        /// <summary>
+        /// The client packet of a ClientSelectionAreaRequest body (VoxelConstructionBase 0xF4 sub 2): the body read as
+        /// <see cref="VoxelConstructionClientSelectionAreaRequest"/> (it must read whole) and written back, its family header
+        /// first.
+        /// </summary>
+        private static byte[] Selection(byte[] body)
+        {
+            Assert.True(ZoneMessage.TryRead(body, out VoxelConstructionClientSelectionAreaRequest request));
+            Assert.Null(request.ReadError);
+            return LandmarkEmulator.Protocol.Zone.ZoneWire.Encode(request);
+        }
+
         /// <summary>The selection request's result code (VoxelConstruction Response: u8 sub 7, u32 request type 2, u32 result).</summary>
         private static uint ResultOf(IEnumerable<(ZoneMessageOpcode Opcode, byte[] Body)> sent)
         {
@@ -321,7 +316,7 @@ namespace LandmarkEmulator.Tests.Rules
         /// <summary>A Copy of the test box listing no cells, so only the box itself is checked: its result code.</summary>
         private static uint CopyResult(WorldSession session)
         {
-            Building.Handle(session, Building.AddTemporaryBlockSub, Body(Building.CopyAction));
+            FakeWorld.Feed(session, Selection(Body(Building.CopyAction)));
             return ResultOf(FakeWorld.Outgoing(session));
         }
 
@@ -546,7 +541,7 @@ namespace LandmarkEmulator.Tests.Rules
         /// The copy's props (PropsInSelection: Copy, Cut, Save Design) and StandingIn over the same visible box (what
         /// DisassembleInBox takes down) agree prop for prop, with offsets from grid point 0. That HandleDeleteOrCut passes
         /// that box to the take-down (one line for Delete and Cut) and that Get Inspired and the placed-design check use it
-        /// are checked through Building.Handle below; a Cut through Handle is not driven here, as its ClipboardData reads
+        /// are checked through Building.HandleSelection below; a Cut through it is not driven here, as its ClipboardData reads
         /// the tint table from the game data files.
         /// </summary>
         [Fact]
@@ -561,8 +556,7 @@ namespace LandmarkEmulator.Tests.Rules
             Place(Local(g[0] - 1, g[1] + 1, g[2]));                             // one past the − x face: left
 
             WorldSession session = world.Session(Owner, "Selector");
-            var character = (CharacterModel)typeof(WorldSession)
-                .GetField("currentCharacter", BindingFlags.NonPublic | BindingFlags.Instance)!.GetValue(session);
+            var character = session.CharacterForTests;
             character.ZoneId = zone;
 
             // The copy (PropsInSelection) and StandingIn over the same visible box agree prop for prop.
@@ -578,10 +572,10 @@ namespace LandmarkEmulator.Tests.Rules
             Assert.Contains(copied, c => Vector3.Distance(c.Offset, new Vector3(step, step, step)) < 1e-4f);
         }
 
-        // ---- the boxes at their call sites (Building.Handle) ------------------------------------------------------------
+        // ---- the boxes at their call sites (Building.HandleSelection) ----------------------------------------------------
 
         /// <summary>
-        /// A Delete through Building.Handle takes down the props standing in the visible box: the one on the box's floor
+        /// A Delete through Building.HandleSelection takes down the props standing in the visible box: the one on the box's floor
         /// and the one in the − half of the origin voxel's block go, the one on its top and the one in the − half of block
         /// G + S on x stay. The box before 2026-11-01, [G·v, (G + S)·v], did each of those the other way round.
         /// </summary>
@@ -600,7 +594,7 @@ namespace LandmarkEmulator.Tests.Rules
                 [Place(Local(g[0] + Size[0] - 0.25, y, z), free: true)] = "left: in the − x half of block G + S, past the + x face",
                 [Place(Local(x, y, z), free: true)] = "taken: on a voxel inside",
             };
-            Building.Handle(session, Building.AddTemporaryBlockSub, Body(Building.DeleteAction, Cell));
+            FakeWorld.Feed(session, Selection(Body(Building.DeleteAction, Cell)));
             Assert.Equal(0u, ResultOf(FakeWorld.Outgoing(session)));
             foreach ((Props.PlacedProp prop, string what) in expected)
                 Assert.True((Props.Find(prop.Spawn.Guid) == null) == what.StartsWith("taken"), $"{what}: prop at {prop.Spawn.Position}");
@@ -819,11 +813,10 @@ namespace LandmarkEmulator.Tests.Rules
                 w.Write("");
                 w.Write((byte)0);
             });
-            object request = Private.Call(typeof(Building), "ReadSelection", body);
-            var versions = (Dictionary<ulong, (uint Before, uint After)>)request.GetType().GetField("CellVersions")!.GetValue(request);
-            Assert.Equal((0x1111u, 0x2222u), versions[Cell]);
-            Assert.Equal((0x3333u, 0x4444u), versions[other]);
-            Assert.Equal(new List<ulong> { Cell, other }, (List<ulong>)request.GetType().GetField("Cells")!.GetValue(request));
+            // The request as the receive path reads it (VoxelConstructionHandler.ClientSelectionArea gets this model).
+            Assert.True(ZoneMessage.TryRead(body, out VoxelConstructionClientSelectionAreaRequest request));
+            Assert.Null(request.ReadError);
+            Assert.Equal(new[] { (Cell, 0x1111u, 0x2222u), (other, 0x3333u, 0x4444u) }, request.Cells.Select(c => (c.Cell, c.Before, c.After)));
         }
     }
 }

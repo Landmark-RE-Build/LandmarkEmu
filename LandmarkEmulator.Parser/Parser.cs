@@ -1,20 +1,9 @@
-﻿using LandmarkEmulator.AuthServer.Network.Message;
-using LandmarkEmulator.Gateway.Network.Message;
-using LandmarkEmulator.Shared.GameTable.Text;
-using LandmarkEmulator.Shared.Network.Message;
-using LandmarkEmulator.WorldServer.Network.Message;
-using Newtonsoft.Json;
-using NLog;
-using System;
-using System.Collections.Generic;
+﻿using LandmarkEmulator.Shared.GameTable.Text;
 using System.Diagnostics;
-using System.IO;
-using System.Linq;
-using System.Threading;
 
 namespace LandmarkEmulator.Parser
 {
-    public class Parser
+    public partial class Parser
     {
         protected static readonly ILogger log = LogManager.GetCurrentClassLogger();
 
@@ -43,6 +32,10 @@ namespace LandmarkEmulator.Parser
                 return args.Length == 0 ? 1 : 0;
             }
 
+            // A verb with its own sub-commands parses its arguments itself (Parser.Verbs.cs).
+            if (Verb(args[0].ToLowerInvariant()) is { RunArgs: not null } own)
+                return own.RunArgs(args);
+
             ParseCliOptions options;
             try
             {
@@ -55,19 +48,12 @@ namespace LandmarkEmulator.Parser
                 return 1;
             }
 
-            if (options.Mode is not "pack-terrain" and not "merge-cel2")
+            ParserVerb verb = Verb(options.Mode);
+            if (verb?.NeedsManagers ?? true)
                 InitManagers();
 
             var sw = Stopwatch.StartNew();
-            int exit = options.Mode switch
-            {
-                "triage" => RunTriage(options),
-                "parse" => RunParse(options),
-                "timeline" => RunTimeline(options),
-                "pack-terrain" => RunPackTerrain(options),
-                "merge-cel2" => RunMergeCel2(options),
-                _ => FailUnknownMode(options.Mode)
-            };
+            int exit = verb?.Run is { } run ? run(options) : FailUnknownMode(options.Mode);
 
             Console.WriteLine($"Finished in {sw.Elapsed:hh\\:mm\\:ss}");
             return exit;
@@ -102,7 +88,7 @@ namespace LandmarkEmulator.Parser
             TunnelDataManager.Instance.Initialise();
             AuthMessageManager.Instance.Initialise();
             GatewayMessageManager.Instance.Initialise();
-            ZoneMessageManager.Instance.Initialise();
+            // Zone packets decode through the protocol registry (ZoneDecoding), not the world server's message table.
         }
 
         private static int RunPackTerrain(ParseCliOptions options)
@@ -110,7 +96,7 @@ namespace LandmarkEmulator.Parser
             string binsDir = options.InputPath;
             string packetDumps = options.OutDir
                 ?? Path.Combine(Directory.GetCurrentDirectory(),
-                    "LandmarkEmulator.WorldServer", "Resources", "PacketDumps");
+                    "LandmarkEmulator.Tests", "Data", "PacketDumps");
 
             try
             {
@@ -168,7 +154,7 @@ namespace LandmarkEmulator.Parser
             string missIdsPath = options.InputPath;
             string packetDumps = options.OutDir
                 ?? Path.Combine(Directory.GetCurrentDirectory(),
-                    "LandmarkEmulator.WorldServer", "Resources", "PacketDumps");
+                    "LandmarkEmulator.Tests", "Data", "PacketDumps");
             string cel2Path = options.Cel2Path ?? Path.Combine(packetDumps, "TerrainCellBlobStore.bin");
             string primaryBins = options.PrimaryBinsDir
                 ?? Path.Combine(Directory.GetCurrentDirectory(),
@@ -441,7 +427,7 @@ namespace LandmarkEmulator.Parser
 
             // pack-terrain | merge-cel2 <path> [packetDumpsDir] [--out <dir>]
             int flagStart = 2;
-            if ((options.Mode is "pack-terrain" or "merge-cel2") && args.Length >= 3 && !args[2].StartsWith('-'))
+            if ((Verb(options.Mode)?.OutDirArgument ?? false) && args.Length >= 3 && !args[2].StartsWith('-'))
             {
                 options.OutDir = args[2];
                 flagStart = 3;
@@ -451,66 +437,38 @@ namespace LandmarkEmulator.Parser
             {
                 string a = args[i];
                 if (a is "--out" or "-o")
-                {
                     options.OutDir = RequireValue(args, ref i, a);
-                }
                 else if (a is "--cel2")
-                {
                     options.Cel2Path = RequireValue(args, ref i, a);
-                }
                 else if (a is "--primary-bins")
-                {
                     options.PrimaryBinsDir = RequireValue(args, ref i, a);
-                }
                 else if (a is "--fallback-bins")
-                {
                     options.FallbackBinsDir = RequireValue(args, ref i, a);
-                }
                 else if (a is "--ticket")
-                {
                     options.Ticket = RequireValue(args, ref i, a);
-                }
                 else if (a is "--scan-all")
-                {
                     options.ScanAllCaptures = true;
-                }
                 else if (a is "--opcodes" or "--dump-opcodes")
                 {
                     string list = RequireValue(args, ref i, a);
                     AddOpcodes(options.OpcodeFilter, list);
                 }
                 else if (a is "--force")
-                {
                     options.Force = true;
-                }
                 else if (a is "--from-triage")
-                {
                     options.TriagePath = RequireValue(args, ref i, a);
-                }
                 else if (a is "--quiet")
-                {
                     options.QuietProgress = true;
-                }
                 else if (a is "--no-enrich")
-                {
                     options.NoEnrich = true;
-                }
                 else if (a is "--summary-only" or "--no-packet-log")
-                {
                     options.SummaryOnly = true;
-                }
                 else if (a is "--with-timeline")
-                {
                     options.WithTimeline = true;
-                }
                 else if (a is "--dump-all-ec")
-                {
                     options.DumpAllEc = true;
-                }
                 else if (a is "--no-dump-all-ec")
-                {
                     options.DumpAllEc = false;
-                }
                 else if (a is "--dump-large")
                 {
                     string v = RequireValue(args, ref i, a);
@@ -519,9 +477,7 @@ namespace LandmarkEmulator.Parser
                     options.DumpLargeMinBytes = min == 0 ? null : min;
                 }
                 else if (a is "--no-dump-anchors")
-                {
                     options.DumpAnchors = false;
-                }
                 else if (a is "--seconds")
                 {
                     string v = RequireValue(args, ref i, a);
@@ -531,13 +487,9 @@ namespace LandmarkEmulator.Parser
                     options.TimelineSeconds = secs;
                 }
                 else if (a is "--markdown" or "--md")
-                {
                     options.TimelineMarkdownPath = RequireValue(args, ref i, a);
-                }
                 else
-                {
                     throw new ArgumentException($"Unknown argument: {a}");
-                }
             }
 
             return options;
@@ -576,17 +528,16 @@ namespace LandmarkEmulator.Parser
 
         private static void PrintUsage()
         {
-            Console.WriteLine(@"
-Usage:
-  triage       <captures-dir> [--out <dir>] [--no-enrich]
-  parse        <file-or-dir>  [--out <dir>] [--opcodes|--dump-opcodes 0xED00,0xF900,...]
-                              [--summary-only] [--with-timeline] [--seconds 60] [--markdown <path>]
-                              [--dump-all-ec|--no-dump-all-ec] [--dump-large N] [--no-dump-anchors]
-                              [--force] [--from-triage <triage.json>] [--quiet]
-  timeline     <file-or-dir>  [--out <dir>] [--seconds 60] [--markdown <path>] [--quiet]
-  pack-terrain <bins-dir> [packet-dumps-dir] [--out <packet-dumps-dir>]
-  merge-cel2   <miss-ids-file> [packet-dumps-dir] [--cel2 <path>] [--primary-bins <dir>] [--fallback-bins <dir>] [--ticket <name>]
+            Console.WriteLine(UsageText());
+        }
 
+        /// <summary>The usage text: the verbs' usage lines (Parser.Verbs.cs), then the examples and notes.</summary>
+        public static string UsageText()
+            => Environment.NewLine + "Usage:" + Environment.NewLine
+                + string.Join(Environment.NewLine, Verbs.Select(v => v.Usage.ReplaceLineEndings())) + Environment.NewLine
+                + UsageExamples.ReplaceLineEndings();
+
+        private const string UsageExamples = @"
 Examples:
   # Fast RE: dump listed opcodes only, no PacketParse.txt, include timing CSV
   dotnet run --project LandmarkEmulator.Parser -- parse capture.pcapng --opcodes 0xED00,0xF900 --summary-only --with-timeline
@@ -603,6 +554,12 @@ Examples:
   dotnet run --project LandmarkEmulator.Parser -- triage NetworkCaptures --no-enrich
   dotnet run --project LandmarkEmulator.Parser -- timeline capture.pcapng --seconds 60 --markdown AgentShare/ZoneEntryTimeline.md
 
+  # Which captured zone packets the models do not write back byte for byte
+  dotnet run --project LandmarkEmulator.Parser -- conformance LandmarkEmulator.Tests/Data/PacketDumps
+
+  # Regenerate the packet catalog docs/packets (run from the repository root), or check it
+  dotnet run --project LandmarkEmulator.Parser -- catalog [--check]
+
 Notes:
   - --opcodes / --dump-opcodes: dump bins + verbose JSON for listed opcodes only.
   - With a filter, --dump-all-ec and --dump-large default OFF (opt in). Without a filter,
@@ -614,7 +571,10 @@ Notes:
   - pack-terrain: builds TerrainCellBlobStore.bin (CEL2) from CellsUpdate bins; copies manifest/raws;
     refreshes SendSelf.bin + PROVENANCE.md. Prefer green-control 5JeosOMXzw5P1f2S (see docs/packet-dumps-terrain.md).
   - merge-cel2: adds capture blobs for listed miss cellIds into existing CEL2; does not touch manifest/spawn.
-");
-        }
+  - conformance: decodes every zone packet of the dumps (whole packets; parse's NNNN_C_* bins are client packets)
+    and captures (both directions), writes each again with its model and lists what differs. Exit 1 when one differs.
+  - catalog: one page per zone family with a model (sub, direction, class, layout, XML-doc notes; no client addresses)
+    and an index. --check writes nothing and exits 1 when a page differs; the tests run the same check.
+";
     }
 }

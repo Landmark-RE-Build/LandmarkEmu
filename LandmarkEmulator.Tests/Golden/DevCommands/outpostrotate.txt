@@ -1,0 +1,3 @@
+# Dev command outpostrotate (usage: outpostrotate [zone|here] [count]): per line '> line: replies, A <packets to the admin> B <packets to the other player> | thrown | other log levels | closed', then replies, the dev commands' log lines and the packets (DevCommandGoldenTests).
+> outpostrotate: skipped (queues an outpost rotation in the background, which writes terrain edits and the outpost marker)
+> outpostrotate here 1: skipped (queues an outpost rotation in the background, which writes terrain edits and the outpost marker)

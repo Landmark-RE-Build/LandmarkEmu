@@ -1,5 +1,3 @@
-using System;
-
 namespace LandmarkEmulator.Database.Character.Model
 {
     /// <summary>
@@ -28,5 +26,11 @@ namespace LandmarkEmulator.Database.Character.Model
         /// Read by the Showcase following digest (Game.ShowcaseFollow).
         /// </summary>
         public DateTime? ListedAt { get; set; }
+        /// <summary>
+        /// The world (ZoneServerId) a gallery listing belongs to (its <see cref="TemplateId"/> is that world's claim id):
+        /// a world lists only its own claim listings and the ones made before the column existed (0). Designs (ItemType 2)
+        /// are realm-wide and keep 0. Set by <c>CharacterContext</c> when a world adds a listing (decision D1).
+        /// </summary>
+        public uint WorldId { get; set; }
     }
 }

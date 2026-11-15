@@ -1,11 +1,8 @@
-using System;
-using System.IO;
-
 namespace LandmarkEmulator.Internal.Social
 {
     /// <summary>
     /// GuildInvitePacket (GuildBase 0x83 sub 4), shared by both places that carry it out — the world's own guild code
-    /// when the social service runs in-process (WorldServer Game/Guilds.cs) and the social service
+    /// when the social service runs in-process (WorldServer Game/Social/Guilds.cs) and the social service
     /// (SocialServer/GuildService.cs) when SOCIAL_ADDRESS is set — so both find the invitee the same way.
     /// <para>
     /// Body after the u16 sub: u64 guild, u64 invitee, string name [P]. The client's only sender is the Lua native

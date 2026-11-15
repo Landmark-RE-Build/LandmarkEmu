@@ -1,0 +1,27 @@
+# EF Core model of SocialContext entity FriendModel (table friend): IEntityType.ToDebugString(LongDefault) of the design-time model, MySQL provider, MariaDB 11.4. Tests/Database/ModelTests.cs.
+EntityType: FriendModel
+  Properties: 
+    CharacterGuid (ulong) Required PK AfterSave:Throw
+      Annotations: 
+        Relational:ColumnName: character_guid
+        Relational:ColumnType: bigint(20) unsigned
+    FriendGuid (ulong) Required PK Index AfterSave:Throw
+      Annotations: 
+        Relational:ColumnName: friend_guid
+        Relational:ColumnType: bigint(20) unsigned
+    AddedAt (DateTime) Required ValueGenerated.OnAdd
+      Annotations: 
+        Relational:ColumnName: added_at
+        Relational:ColumnType: datetime
+        Relational:DefaultValueSql: current_timestamp()
+  Keys: 
+    CharacterGuid, FriendGuid PK
+      Annotations: 
+        Relational:Name: PRIMARY
+  Indexes: 
+    FriendGuid
+      Annotations: 
+        Relational:Name: friend_guid
+  Annotations: 
+    Relational:Schema: 
+    Relational:TableName: friend

@@ -1,0 +1,205 @@
+# The client coverage list (rewrite step H7b; LandmarkEmulator.Tests/Architecture/ClientCoverageTests.cs;
+# docs/refactor-plan.md, "The ratchets"): every packet the 0.695 client sends (the C>S and both rows of
+# LandmarkEmulator.Tests/Data/client-subs-695.tsv with a sub number, or of a family without a sub-opcode) that the
+# world server does not answer, with what the receive path does with it instead. Answered (not listed): a pre-dispatch
+# stage takes it (the WorldEditing 0x10C relay, the telemetry reports), or a client model reads it and a handler takes
+# the model. One block per lane: the packet's owner in tools/refactor/packet-owners.tsv.
+#
+# Lines: <lane> <family> <sub> <reason>: <text>, family and sub in hex as client-subs-695.tsv writes them ('-': a
+# family without a sub-opcode). The reason:
+#   nohandler: a client model reads it, no handler takes it (counted unanswered);
+#   fallback:  no model; the family's [ZoneSubFallback] gets it as a SubMessage;
+#   legacy:    no new-form model; the legacy opcode path reads its model, and no handler takes it;
+#   unread:    nothing reads it (no model, no fallback): counted unanswered.
+# The text names the model or fallback and the server's enum name of the packet, when it has one.
+# The list may only shrink: the coverage only grows. A packet that gets a handler takes its line off in the same
+# commit; a packet that loses one fails until it is listed.
+
+L10  0x26  0x61  unread: no model reads PlayerNameValidationResult: counted unanswered (PlayerNameValidationResult)
+L10  0x26  0x68  unread: no model reads PlayerUpdateUpdateSteamInfo: counted unanswered (PlayerUpdateUpdateSteamInfo)
+L10  0x26  0x6D  unread: no model reads PlayerUpdateAddProxiedObject: counted unanswered (PlayerUpdateAddProxiedObject)
+L10  0x26  0x6F  unread: no model reads PlayerUpdateDeploy: counted unanswered (PlayerUpdateDeploy)
+L10  0x26  0x70  unread: no model reads PlayerUpdateSetNpcGuildDecal: counted unanswered (PlayerUpdateSetNpcGuildDecal)
+L10  0x26  0x7B  unread: no model reads PlayerUpdateUpdatePropText: counted unanswered (PlayerUpdateUpdatePropText)
+L10  0xA1  0x1  fallback: MountHandler.Other gets it
+L10  0xA1  0x6  fallback: MountHandler.Other gets it
+L10  0xA1  0x8  fallback: MountHandler.Other gets it
+L10  0xA1  0xA  fallback: MountHandler.Other gets it
+L10  0xA1  0xD  fallback: MountHandler.Other gets it
+
+L12  0x32  0x6  fallback: UiHandler.Other gets it
+L12  0x32  0xB  fallback: UiHandler.Other gets it
+L12  0x32  0xC  fallback: UiHandler.Other gets it
+L12  0x32  0x12  fallback: UiHandler.Other gets it
+L12  0x45  0x2A  fallback: InGamePurchaseHandler.Other gets it
+L12  0xBC  0x1  unread: no model reads SkillBase: counted unanswered (SkillEcho)
+L12  0xBD  0x1  unread: no model reads LoadoutsBase: counted unanswered
+
+L13  0x1E  0x4  fallback: CommandHandler.Other gets it
+L13  0x1E  0x6  fallback: CommandHandler.Other gets it
+L13  0x1E  0x7  fallback: CommandHandler.Other gets it
+L13  0x1E  0xA  fallback: CommandHandler.Other gets it
+L13  0x1E  0xC  fallback: CommandHandler.Other gets it
+L13  0x1E  0xF  fallback: CommandHandler.Other gets it
+L13  0x1E  0x11  fallback: CommandHandler.Other gets it
+L13  0x1E  0x1A  fallback: CommandHandler.Other gets it
+L13  0x1E  0x1C  fallback: CommandHandler.Other gets it
+L13  0x1E  0x1D  fallback: CommandHandler.Other gets it
+L13  0x1E  0x21  fallback: CommandHandler.Other gets it
+L13  0x1E  0x27  fallback: CommandHandler.Other gets it
+L13  0x1E  0x2A  fallback: CommandHandler.Other gets it
+L13  0x1E  0x2B  fallback: CommandHandler.Other gets it
+L13  0x1E  0x2D  fallback: CommandHandler.Other gets it
+L13  0x1E  0x2E  fallback: CommandHandler.Other gets it
+L13  0x1E  0x33  fallback: CommandHandler.Other gets it
+L13  0x1E  0x37  fallback: CommandHandler.Other gets it
+L13  0x1E  0x38  fallback: CommandHandler.Other gets it
+L13  0x1E  0x39  fallback: CommandHandler.Other gets it
+L13  0x1E  0x40  fallback: CommandHandler.Other gets it
+L13  0x1E  0x41  fallback: CommandHandler.Other gets it
+L13  0x1E  0x42  fallback: CommandHandler.Other gets it
+L13  0x1E  0x49A  fallback: CommandHandler.Other gets it
+L13  0x1E  0x4AB  fallback: CommandHandler.Other gets it
+L13  0x1E  0x4DE  fallback: CommandHandler.Other gets it
+L13  0x1E  0x4E7  fallback: CommandHandler.Other gets it
+L13  0x1E  0x4E8  fallback: CommandHandler.Other gets it
+L13  0x1E  0x4FD  fallback: CommandHandler.Other gets it
+
+L1b  0x83  0x3  fallback: GuildHandler.Other gets it
+L1b  0x83  0x7  fallback: GuildHandler.Other gets it
+L1b  0x83  0x8  fallback: GuildHandler.Other gets it
+L1b  0x83  0x9  fallback: GuildHandler.Other gets it
+
+L2  0xF9  0x22  fallback: ClaimsHandler.Other gets it
+L2  0xF9  0x24  fallback: ClaimsHandler.Other gets it
+L2  0xF9  0x25  fallback: ClaimsHandler.Other gets it
+L2  0xF9  0x38  fallback: ClaimsHandler.Other gets it
+L2  0xF9  0x39  fallback: ClaimsHandler.Other gets it
+L2  0xF9  0x3B  fallback: ClaimsHandler.Other gets it
+L2  0xF9  0x3C  fallback: ClaimsHandler.Other gets it
+L2  0xF9  0x3D  fallback: ClaimsHandler.Other gets it
+L2  0xF9  0x3E  fallback: ClaimsHandler.Other gets it
+
+L5  0x2D  0x6  fallback: InventoryHandler.Unknown gets it
+L5  0x2D  0xA  fallback: InventoryHandler.Unknown gets it
+L5  0x2D  0xC  fallback: InventoryHandler.Unknown gets it
+L5  0x2D  0x13  fallback: InventoryHandler.Unknown gets it
+L5  0x42  0xA  fallback: RecipeHandler.Unknown gets it
+L5  0x42  0xC  fallback: RecipeHandler.Unknown gets it
+L5  0x42  0xE  fallback: RecipeHandler.Unknown gets it
+L5  0x42  0x11  fallback: RecipeHandler.Unknown gets it
+L5  0x42  0x12  fallback: RecipeHandler.Unknown gets it
+L5  0x42  0x14  fallback: RecipeHandler.Unknown gets it
+L5  0x42  0x16  fallback: RecipeHandler.Unknown gets it
+L5  0x42  0x17  fallback: RecipeHandler.Unknown gets it
+L5  0x115  0x2  unread: no model reads KnownPropBase: counted unanswered (KnownPropCreatePropItemRequest)
+
+L7  0xEC  0x8  unread: no model reads TerrainCellResetAllCells: counted unanswered (TerrainCellResetAllCells)
+L7  0xEC  0x9  unread: no model reads TerrainCellResetTemporaryCells: counted unanswered (TerrainCellResetTemporaryCells)
+L7  0xF4  0x0  fallback: VoxelConstructionHandler.Other gets it
+L7  0xF5  0x1  fallback: PaletteHandler.Other gets it
+L7  0xF5  0x2  fallback: PaletteHandler.Other gets it
+
+L8  0x45  0x0  fallback: InGamePurchaseHandler.Other gets it
+L8  0x45  0xF  fallback: InGamePurchaseHandler.Other gets it
+L8  0x45  0x15  fallback: InGamePurchaseHandler.Other gets it
+L8  0x45  0x17  fallback: InGamePurchaseHandler.Other gets it
+L8  0x45  0x1C  fallback: InGamePurchaseHandler.Other gets it
+L8  0x45  0x28  fallback: InGamePurchaseHandler.Other gets it
+L8  0x45  0x38  fallback: InGamePurchaseHandler.Other gets it
+L8  0x98  0x4  fallback: FotomatHandler.Other gets it
+
+L9  0xB5  0x1  fallback: TargetHandler.Other gets it
+L9  0xB5  0x4  fallback: TargetHandler.Other gets it
+
+core  0x2A  0x1  unread: no model reads MiniGameBase: counted unanswered
+core  0x2A  0xC  unread: no model reads MiniGameBase: counted unanswered
+core  0x30  0x7  unread: no model reads ObjectiveBase: counted unanswered
+core  0x34  0x2  unread: no model reads QuestBase: counted unanswered
+core  0x34  0xE  unread: no model reads QuestBase: counted unanswered
+core  0x47  0x1  unread: no model reads ReportBase: counted unanswered
+core  0x48  0x1  unread: no model reads LiveGamerBase: counted unanswered
+core  0x62  0x1A  unread: no model reads AdminMiniGameBase: counted unanswered
+core  0x62  0x2F  unread: no model reads AdminMiniGameBase: counted unanswered
+core  0x67  0x1  unread: no model reads LobbyBase: counted unanswered
+core  0x67  0x2  unread: no model reads LobbyBase: counted unanswered
+core  0x67  0x3  unread: no model reads LobbyBase: counted unanswered
+core  0x67  0x5  unread: no model reads LobbyBase: counted unanswered
+core  0x67  0x9  unread: no model reads LobbyBase: counted unanswered
+core  0x6E  0x1  unread: no model reads RequisitionBase: counted unanswered
+core  0x6E  0x3  unread: no model reads RequisitionBase: counted unanswered
+core  0x6E  0x5  unread: no model reads RequisitionBase: counted unanswered
+core  0x8A  0xA  unread: no model reads EncounterMatchmakingBase: counted unanswered
+core  0x8D  0x4  unread: no model reads RepeatingActivityBase: counted unanswered
+core  0x8D  0x5  unread: no model reads RepeatingActivityBase: counted unanswered
+core  0x8D  0x6  unread: no model reads RepeatingActivityBase: counted unanswered
+core  0x8D  0x8  unread: no model reads RepeatingActivityBase: counted unanswered
+core  0x8D  0x9  unread: no model reads RepeatingActivityBase: counted unanswered
+core  0x9C  0x3  unread: no model reads SocialProfileBase: counted unanswered
+core  0x9C  0x4  unread: no model reads SocialProfileBase: counted unanswered
+core  0x9C  0x5  unread: no model reads SocialProfileBase: counted unanswered
+core  0x9C  0x7  unread: no model reads SocialProfileBase: counted unanswered
+core  0x9C  0x8  unread: no model reads SocialProfileBase: counted unanswered
+core  0x9C  0x9  unread: no model reads SocialProfileBase: counted unanswered
+core  0x9C  0xE  unread: no model reads SocialProfileBase: counted unanswered
+core  0x9C  0xF  unread: no model reads SocialProfileBase: counted unanswered
+core  0x9C  0x13  unread: no model reads SocialProfileBase: counted unanswered
+core  0x9C  0x15  unread: no model reads SocialProfileBase: counted unanswered
+core  0x9C  0x18  unread: no model reads SocialProfileBase: counted unanswered
+core  0x9E  0x2  unread: no model reads CoinStoreBase: counted unanswered
+core  0x9E  0x5  unread: no model reads CoinStoreBase: counted unanswered
+core  0x9E  0x8  unread: no model reads CoinStoreBase: counted unanswered
+core  0x9E  0xC  unread: no model reads CoinStoreBase: counted unanswered
+core  0x9E  0xE  unread: no model reads CoinStoreBase: counted unanswered
+core  0xA5  0x0  unread: no model reads ClientAreaTimer: counted unanswered
+core  0xAD  0x1  unread: no model reads InviteAndStartMiniGame: counted unanswered
+core  0xAD  0x3  unread: no model reads InviteAndStartMiniGame: counted unanswered
+core  0xAE  -  unread: no model reads PlayerUpdateFlourish: counted unanswered
+core  0xAF  0x1  unread: no model reads QuizBase: counted unanswered
+core  0xAF  0x3  unread: no model reads QuizBase: counted unanswered
+core  0xB8  0x1  unread: no model reads RaidsBase: counted unanswered
+core  0xBA  0x0  unread: no model reads WeaponBase: counted unanswered
+core  0xBA  0x7  unread: no model reads WeaponBase: counted unanswered
+core  0xBA  0xB  unread: no model reads WeaponBase: counted unanswered
+core  0xBA  0xC  unread: no model reads WeaponBase: counted unanswered
+core  0xBA  0xD  unread: no model reads WeaponBase: counted unanswered
+core  0xBA  0xE  unread: no model reads WeaponBase: counted unanswered
+core  0xBA  0xF  unread: no model reads WeaponBase: counted unanswered
+core  0xBA  0x10  unread: no model reads WeaponBase: counted unanswered
+core  0xBA  0x17  unread: no model reads WeaponBase: counted unanswered
+core  0xBA  0x18  unread: no model reads WeaponBase: counted unanswered
+core  0xBA  0x1A  unread: no model reads WeaponBase: counted unanswered
+core  0xBA  0x1C  unread: no model reads WeaponBase: counted unanswered
+core  0xBA  0x1D  unread: no model reads WeaponBase: counted unanswered
+core  0xBA  0x21  unread: no model reads WeaponBase: counted unanswered
+core  0xBB  -  unread: no model reads PunkBuster: counted unanswered
+core  0xBF  0x3  unread: no model reads VehicleBase: counted unanswered
+core  0xBF  0x6  unread: no model reads VehicleBase: counted unanswered
+core  0xBF  0x9  unread: no model reads VehicleBase: counted unanswered
+core  0xBF  0x11  unread: no model reads VehicleBase: counted unanswered
+core  0xBF  0x17  unread: no model reads VehicleBase: counted unanswered
+core  0xBF  0x18  unread: no model reads VehicleBase: counted unanswered
+core  0xBF  0x1A  unread: no model reads VehicleBase: counted unanswered
+core  0xBF  0x1B  unread: no model reads VehicleBase: counted unanswered
+core  0xBF  0x1C  unread: no model reads VehicleBase: counted unanswered
+core  0xBF  0x1D  unread: no model reads VehicleBase: counted unanswered
+core  0xBF  0x24  unread: no model reads VehicleBase: counted unanswered
+core  0xBF  0x25  unread: no model reads VehicleBase: counted unanswered
+core  0xC6  0x1  unread: no model reads LeaderboardBase: counted unanswered
+core  0xC6  0x2  unread: no model reads LeaderboardBase: counted unanswered
+core  0xC6  0x4  unread: no model reads LeaderboardBase: counted unanswered
+core  0xC9  -  unread: no model reads PlayerUpdateVehicleWeapon: counted unanswered
+core  0xCA  0x6  unread: no model reads ProfileStatsBase: counted unanswered
+core  0xCA  0x8  unread: no model reads ProfileStatsBase: counted unanswered
+core  0xCD  -  unread: no model reads GetRespawnLocations: counted unanswered
+core  0xCF  0x3  unread: no model reads ThrustPadBase: counted unanswered
+core  0xD1  0x1  unread: no model reads MissionsBase: counted unanswered
+core  0xE3  -  unread: no model reads PlayerUpdateVehicleCollision: counted unanswered
+core  0xE6  0x0  unread: no model reads ItemsBase: counted unanswered
+core  0xE6  0x1  unread: no model reads ItemsBase: counted unanswered
+core  0xE7  -  unread: no model reads PlayerUpdateAttachObject: counted unanswered
+core  0xE8  -  unread: no model reads PlayerUpdateDetachObject: counted unanswered
+core  0xF1  0x0  unread: no model reads ClientFacialAnim: counted unanswered
+core  0xF3  -  unread: no model reads ClientFacialAnimSettings: counted unanswered
+core  0x102  -  unread: no model reads FogOfWarZoneDataRequest: counted unanswered
+core  0x118  0x1B  unread: no model reads ContentBase: counted unanswered

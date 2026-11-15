@@ -1,0 +1,4 @@
+# SetChatBubbleColor (Command 0x1E sub 0x15) as Ben sees it: Ana's colours, again, with trailing bytes, Ben's, then Ana's and Cleo's own on entry (CommandGoldenTests).
+## packet 0: CommandBase (opcode bytes 1E00), 24 bytes
+00000000  1E 00 15 00 33 22 11 00 66 55 44 00 02 00 00 00
+00000010  01 00 13 7E 00 00 00 00

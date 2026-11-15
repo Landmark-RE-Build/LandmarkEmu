@@ -1,18 +1,7 @@
-using LandmarkEmulator.Database.Character.Model;
-using LandmarkEmulator.Tests.Support;
-using LandmarkEmulator.WorldServer.Game;
-using LandmarkEmulator.WorldServer.Game.Inventory;
-using LandmarkEmulator.WorldServer.Network;
-using LandmarkEmulator.WorldServer.Network.Message;
-using System;
-using System.Collections.Generic;
-using System.Linq;
-using Xunit;
-
 namespace LandmarkEmulator.Tests.Rules
 {
     /// <summary>
-    /// Mail attachments (Game/Mail.cs): the per-attachment stack cap (MailMaxStack, 9,000 as live, wiki Trading), no-trade
+    /// Mail attachments (Game/Social/Mail.cs): the per-attachment stack cap (MailMaxStack, 9,000 as live, wiki Trading), no-trade
     /// and trade-locked items, Player Design items, the same stack attached twice, and the wear an item keeps on the way.
     /// </summary>
     public class MailRuleTests : IDisposable
@@ -34,7 +23,7 @@ namespace LandmarkEmulator.Tests.Rules
         {
             var draft = new Mail.ComposeDraft();
             draft.Attached.AddRange(attached);
-            return Mail.CheckBag(s, draft, out _);
+            return Mail.CheckBag(s.Player, draft, out _);
         }
 
         [Fact]
@@ -105,7 +94,7 @@ namespace LandmarkEmulator.Tests.Rules
             WorldSession s = world.Session(0x106, "Sender", sword);
             var draft = new Mail.ComposeDraft();
             draft.Attached.Add((sword.Id, 1));
-            Assert.Equal(Mail.Success, Mail.CheckBag(s, draft, out var items));
+            Assert.Equal(Mail.Success, Mail.CheckBag(s.Player, draft, out var items));
             Assert.Equal(123.5f, Assert.Single(draft.Items).Wear);
             Assert.Equal((Sword, 1u), Assert.Single(items));
         }
@@ -165,7 +154,11 @@ namespace LandmarkEmulator.Tests.Rules
         public void LumensInMail_FollowTheLumenTradingRule()
         {
             world.Config.LumenTrading = false;
-            uint Read(Layout l) => Mail.ReadCompose(new LandmarkEmulator.Shared.Network.GamePacketReader(l.ToArray()), out _);
+            uint Read(Layout l)
+            {
+                Assert.True(ZoneMessage.TryRead(l.ToArray(), out MailComposeRequest request));
+                return Mail.ReadCompose(request, out _);
+            }
             Assert.Equal(Mail.NoTradeItem, Read(Compose(l => SentCoins(l, 50))));
             Assert.Equal(Mail.NoTradeItem, Read(Compose(l => AnItem(l, 0x55), l => CashOnDelivery(l, 50))));
             Assert.Equal(Mail.Success, Read(Compose(l => AnItem(l, 0x55))));
@@ -183,7 +176,8 @@ namespace LandmarkEmulator.Tests.Rules
             CharacterItemModel ore = FakeWorld.Item(Ore, 20000, slot: 3);
             WorldSession s = world.Session(0x107, "Sender", ore);
             byte[] body = new Layout().U32(1).U64(0).U32(3).U32(count).U32(Inventory.BagContainer).Bool(false).ToArray();
-            Mail.Attach(s, body);
+            Assert.True(ZoneMessage.TryRead(body, out MailAttachItemToComposeRequest request));
+            Mail.AttachToCompose(s.Player, request);
             (ZoneMessageOpcode opcode, byte[] reply) = Assert.Single(FakeWorld.Outgoing(s));
             Assert.Equal(ZoneMessageOpcode.MailBase, opcode);
             // u32 sub 0x16 AttachItemToComposeResponse, u32 result, then the request echoed.

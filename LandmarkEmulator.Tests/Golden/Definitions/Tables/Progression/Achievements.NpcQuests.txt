@@ -1,0 +1,7 @@
+# LandmarkEmulator.WorldServer.Game.Progression.Achievements.NpcQuests: the hard-coded table as recorded (Support/DefinitionsDump.cs explains the format)
+shape: list
+count: 2
+[
+  {"Id":9101,"Lumens":30,"ObjectiveId":9111,"Required":3},
+  {"Id":9102,"Lumens":15,"ObjectiveId":9112,"Required":1}
+]

@@ -1,0 +1,5 @@
+# PlayerUpdate 0x26 sub 0x51 UpdateCharacterStateDelta that ends a launch: set 0, clear bit 26, time 0 (ZoningGoldenTests).
+## packet 0: PlayerUpdateUpdateCharacterStateDeltaWire (opcode bytes 260051000000), 42 bytes
+00000000  26 00 51 00 00 00 01 01 11 7D 00 00 00 00 00 00
+00000010  00 00 00 00 00 00 00 00 00 00 00 00 00 00 00 00
+00000020  00 04 00 00 00 00 00 00 00 00

@@ -1,0 +1,6 @@
+# ClaimVendorBase 0x112 to the buyer: UpdateInventory, the responses to each request (ClaimVendorGoldenTests).
+## packet 0: ClaimVendorBase (opcode bytes 1201), 56 bytes
+00000000  12 01 01 00 00 00 34 12 00 00 00 00 00 40 01 00
+00000010  01 00 00 00 01 00 00 61 00 00 00 00 DC 05 00 00
+00000020  00 00 00 00 00 00 00 00 00 00 00 00 0A 00 00 00
+00000030  19 00 00 00 03 00 00 00

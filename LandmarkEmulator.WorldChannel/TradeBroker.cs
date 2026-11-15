@@ -1,11 +1,5 @@
-using LandmarkEmulator.Internal;
-using LandmarkEmulator.Internal.Social;
-using LandmarkEmulator.Internal.WorldChannel;
-using NLog;
-using System;
-using System.Collections.Generic;
-using System.Linq;
-using System.Text;
+using LandmarkEmulator.Protocol.Zone.Records;
+using LandmarkEmulator.Shared.Network;
 
 namespace LandmarkEmulator.WorldChannel
 {
@@ -49,7 +43,6 @@ namespace LandmarkEmulator.WorldChannel
     {
         private static readonly ILogger log = LogManager.GetCurrentClassLogger();
 
-        private const byte InitiateSub = 1, InviteSub = 2, InviteReplySub = 3, StartSessionSub = 4, CancelSub = 7, RejectedSub = 15;
         /// <summary>TradeMessage code 1 TradeCanceled (FUN_14358ee50 case 0xE).</summary>
         private const byte Canceled = 1;
 
@@ -99,18 +92,19 @@ namespace LandmarkEmulator.WorldChannel
                 return false;
             try
             {
-                var r = new InternalReader(p, 3);
+                // The client's bytes after the header, read by the zone's own models (Protocol/Zone/Messages/Trade/).
+                var r = new GamePacketReader(p[3..]);
                 switch (p[2])
                 {
-                    case InitiateSub:
-                        return Initiate(packet, r.U64());
-                    case InviteReplySub:
+                    case (byte)TradeSub.Initiate:
+                        return Initiate(packet, Read<TradeInitiate>(r).Target);
+                    case (byte)TradeSub.InviteReply:
                     {
-                        uint id = r.U32();
-                        return Reply(packet, id, r.Bool());
+                        TradeInviteReply reply = Read<TradeInviteReply>(r);
+                        return Reply(packet, reply.TradeId, reply.Accept);
                     }
-                    case CancelSub:
-                        return Cancel(packet, r.U32());
+                    case (byte)TradeSub.Cancel:
+                        return Cancel(packet, Read<TradeCancel>(r).TradeId);
                     default:
                         // The exchange subs come on Zone; if one arrives here it is the zone's.
                         return false;
@@ -174,7 +168,7 @@ namespace LandmarkEmulator.WorldChannel
             }
             if (!accept)
             {
-                Client(trade.ConnectionA, RejectedSub, w => Identity(w, trade.NameB));
+                Client(trade.ConnectionA, new TradeRejected { Decliner = Identity(trade.NameB) });
                 Zone(new TradeZoneSessionEnd { TradeId = id, Code = TradeMessages.EndSilently });
                 log.Info($"{trade.NameB} declined trade {id} with {trade.NameA}.");
                 return true;
@@ -187,8 +181,8 @@ namespace LandmarkEmulator.WorldChannel
                 log.Warn($"Trade {id}: the zone is unreachable; not opened.");
                 return true;
             }
-            Client(trade.ConnectionA, StartSessionSub, w => { w.U64(trade.CharacterB); Identity(w, trade.NameB); w.U32(id); });
-            Client(trade.ConnectionB, StartSessionSub, w => { w.U64(trade.CharacterA); Identity(w, trade.NameA); w.U32(id); });
+            Client(trade.ConnectionA, new TradeStartSession { Partner = trade.CharacterB, PartnerName = Identity(trade.NameB), TradeId = id });
+            Client(trade.ConnectionB, new TradeStartSession { Partner = trade.CharacterA, PartnerName = Identity(trade.NameA), TradeId = id });
             log.Info($"Trade {id} started: {trade.NameA} ↔ {trade.NameB}.");
             return true;
         }
@@ -247,7 +241,7 @@ namespace LandmarkEmulator.WorldChannel
                 trade.NameA = ready.NameA;
                 trade.NameB = ready.NameB;
             }
-            Client(trade.ConnectionB, InviteSub, w => { Identity(w, trade.NameA); w.U32(trade.Id); });
+            Client(trade.ConnectionB, new TradeInvite { Inviter = Identity(trade.NameA), TradeId = trade.Id });
             log.Info($"{trade.NameA} invited {trade.NameB} to trade ({trade.Id}).");
         }
 
@@ -275,17 +269,22 @@ namespace LandmarkEmulator.WorldChannel
 
         private static bool Zone(ISocialMessage message) => toZone?.Invoke(message.ToPacket()) ?? false;
 
-        /// <summary>One trade packet to a client: TradeBase 0x3E00 (bytes 3E 00), u8 sub, body.</summary>
-        private static void Client(ulong connection, byte sub, Action<InternalWriter> body)
+        /// <summary>One trade packet to a client: the model's whole wire packet (TradeBase 0x3E00, bytes 3E 00, u8 sub, body).</summary>
+        private static void Client(ulong connection, ZoneMessage message)
         {
-            var w = new InternalWriter();
-            w.U8(0x3E).U8(0x00).U8(sub);
-            body(w);
             toGateway?.Invoke(new TunnelToExternal
             {
                 Destination = new ExternalDestination(connection, GatewayChannel.Zone, ExternalDestination.Reliable),
-                Packet = w.ToArray()
+                Packet = ZoneWire.Encode(message)
             });
+        }
+
+        /// <summary>A client request's model, read strictly (a short body throws, as the hand reads did).</summary>
+        private static T Read<T>(GamePacketReader reader) where T : ZoneMessage, new()
+        {
+            var message = new T();
+            message.Read(reader);
+            return message;
         }
 
         /// <summary>
@@ -293,19 +292,7 @@ namespace LandmarkEmulator.WorldChannel
         /// length + bytes) — the zone's SendSelfToClient.CharacterIdentity with the name as the first name and the
         /// three u32 at 0, as Trades.Identity writes it.
         /// </summary>
-        private static void Identity(InternalWriter w, string firstName)
-        {
-            w.U32(0).U32(0).U32(0);
-            ClientString(w, firstName);
-            ClientString(w, "");
-        }
-
-        /// <summary>A client string: u32 byte count, UTF-8 (GamePacketWriter.Write(string)).</summary>
-        private static void ClientString(InternalWriter w, string text)
-        {
-            byte[] bytes = Encoding.UTF8.GetBytes(text ?? "");
-            w.U32((uint)bytes.Length).Bytes(bytes);
-        }
+        private static NameBlock Identity(string firstName) => new() { First = firstName ?? "" };
 
         /// <summary>Brokered trades now (for the log).</summary>
         public static int Count

@@ -1,17 +1,3 @@
-using LandmarkEmulator.Internal;
-using LandmarkEmulator.Internal.Social;
-using LandmarkEmulator.Shared.Network;
-using LandmarkEmulator.Tests.Support;
-using LandmarkEmulator.WorldServer.Game;
-using LandmarkEmulator.WorldServer.Game.Social;
-using LandmarkEmulator.WorldServer.Network;
-using LandmarkEmulator.WorldServer.Network.Message;
-using System;
-using System.Collections.Generic;
-using System.Linq;
-using System.Text;
-using Xunit;
-
 namespace LandmarkEmulator.Tests.Rules
 {
     /// <summary>
@@ -30,15 +16,14 @@ namespace LandmarkEmulator.Tests.Rules
         /// <summary>The body the client writes after the u16 sub (FUN_143389ce0): two identities {u32 × 3, string, string}.</summary>
         private static byte[] ClientBody(string target, string source)
         {
-            var bytes = new List<byte>();
-            var w = new GamePacketWriter(bytes);
+            var w = new GamePacketWriter();
             foreach (string name in new[] { target, source })
             {
                 w.Write(0u); w.Write(0u); w.Write(0u);
                 w.Write(name);
                 w.Write("");
             }
-            return bytes.ToArray();
+            return w.ToArray();
         }
 
         /// <summary>What the session was sent (taken out of its queue once): opcodes, and the bodies as text.</summary>
@@ -51,18 +36,28 @@ namespace LandmarkEmulator.Tests.Rules
         [Fact]
         public void TheClientBody_IsRead_TargetThenSource()
         {
-            Assert.True(AdminFriends.TryRead(ClientBody("Bob", "Alice"), out AdminFriends.Request request));
+            byte[] body = ClientBody("Bob", "Alice");
+            CommandForceFriendRequest model = CommandForceFriendRequest.Of(AdminFriends.ForceRemoveSub, body);
+            Assert.False(model.Truncated);
+            AdminFriends.Request request = Friends.AdminRequest(model);
             Assert.Equal("Bob", request.Target);
             Assert.Equal("Alice", request.Source);
-            Assert.Equal(ClientBody("Bob", "Alice"), AdminFriends.Write("Bob", "Alice"));
+            // The model writes the body back as the client wrote it.
+            var writer = new GamePacketWriter();
+            model.Write(writer);
+            Assert.Equal(body, writer.ToArray());
         }
 
         [Fact]
         public void AShortBody_IsUnreadable()
         {
             byte[] body = ClientBody("Bob", "Alice");
-            Assert.False(AdminFriends.TryRead(body[..10], out _));
-            Assert.False(AdminFriends.TryRead(null, out _));
+            foreach (byte[] shortBody in new[] { body[..10], Array.Empty<byte>() })
+            {
+                CommandForceFriendRequest model = CommandForceFriendRequest.Of(AdminFriends.ForceAddSub, shortBody);
+                Assert.True(model.Truncated);
+                Assert.Null(Friends.AdminRequest(model));
+            }
         }
 
         [Fact]
@@ -130,7 +125,8 @@ namespace LandmarkEmulator.Tests.Rules
         {
             WorldSession admin = world.Session(0x10, "Admin");
             var remote = new RemoteSocialService("127.0.0.1:1", 1);   // never started: no link
-            remote.AdminFriend(admin, AdminCommands.ForceRemoveFriendSub, ClientBody("Bob", "Admin"));
+            ushort sub = (ushort)CommandSub.ForceRemoveFriendRequest;
+            remote.AdminFriend(admin.Player, sub, CommandForceFriendRequest.Of(sub, ClientBody("Bob", "Admin")));
             var (opcodes, texts) = Sent(admin);
             Assert.DoesNotContain(ZoneMessageOpcode.FriendBase, opcodes, "no friends-list change");
             Assert.True(texts.Any(t => t.Contains("social service is unavailable")), "the admin is told");
@@ -140,7 +136,8 @@ namespace LandmarkEmulator.Tests.Rules
         public void Local_ADatabaseFailure_IsReported_NotClaimedAsRemoved()
         {
             WorldSession admin = world.Session(0x11, "Admin");
-            Friends.HandleAdminForce(admin, AdminCommands.ForceRemoveFriendSub, ClientBody("Bob", "Admin"));
+            ushort sub = (ushort)CommandSub.ForceRemoveFriendRequest;
+            Friends.HandleAdminForce(admin.Player, sub, Friends.AdminRequest(CommandForceFriendRequest.Of(sub, ClientBody("Bob", "Admin"))));
             var (opcodes, texts) = Sent(admin);
             Assert.DoesNotContain(ZoneMessageOpcode.FriendBase, opcodes, "no friends-list change");
             Assert.True(texts.Any(t => t.Contains("could not read or save")), "the admin is told");
@@ -150,12 +147,22 @@ namespace LandmarkEmulator.Tests.Rules
         [Fact]
         public void TheAdminCommands_GoThroughTheSocialService()
         {
-            // Both subs are admin subs (gated in AdminCommands.Handle) and the service interface carries them.
-            Assert.True(AdminCommands.IsAdminSub(AdminCommands.ForceAddFriendSub));
-            Assert.True(AdminCommands.IsAdminSub(AdminCommands.ForceRemoveFriendSub));
-            Assert.Equal(AdminFriends.ForceAddSub, AdminCommands.ForceAddFriendSub);
-            Assert.Equal(AdminFriends.ForceRemoveSub, AdminCommands.ForceRemoveFriendSub);
+            // The Command models' subs are the ones the social service's rules know, and the service interface carries them.
+            Assert.Equal((uint)AdminFriends.ForceAddSub, CommandSub.ForceAddFriendRequest);
+            Assert.Equal((uint)AdminFriends.ForceRemoveSub, CommandSub.ForceRemoveFriendRequest);
             Assert.NotNull(typeof(ISocialService).GetMethod(nameof(ISocialService.AdminFriend)));
+        }
+
+        [Fact]
+        public void ANonAdmin_IsRefused_BeforeTheSocialService()
+        {
+            // Both subs are admin subs: gated in AdminCommands.Run, so a player who is no admin changes nothing and is told
+            // nothing (an admin would at least be told what happened, as above).
+            WorldSession player = world.Session(0x12, "Player");
+            FakeWorld.Outgoing(player);
+            FakeWorld.Feed(player, ZoneWire.Of<CommandForceAddFriendRequest>(ClientBody("Bob", "Player")));
+            FakeWorld.Feed(player, ZoneWire.Of<CommandForceRemoveFriendRequest>(ClientBody("Bob", "Player")));
+            Assert.Empty(FakeWorld.Outgoing(player));
         }
     }
 }

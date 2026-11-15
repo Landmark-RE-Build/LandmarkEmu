@@ -1,9 +1,3 @@
-using LandmarkEmulator.WorldServer.Network;
-using LandmarkEmulator.WorldServer.Network.Message.Model;
-using System;
-using System.Collections.Generic;
-using System.Linq;
-
 namespace LandmarkEmulator.WorldServer.Game.Combat
 {
     /// <summary>
@@ -34,7 +28,7 @@ namespace LandmarkEmulator.WorldServer.Game.Combat
     /// live UpdateCalculatedStats capture sent as stat 1 (cStatTypeHealthBonus, text "Life").
     /// </para>
     /// </summary>
-    public static class GearStats
+    public static partial class GearStats
     {
         /// <summary>Armour weight (the item categories below).</summary>
         public enum Weight { None, Light, Medium, Heavy }
@@ -78,7 +72,7 @@ namespace LandmarkEmulator.WorldServer.Game.Combat
         /// The worn body armour: the equipped item in the chest slot with a weight category, its weight and its
         /// condition factor (<see cref="Durability.Strength"/>: half at 0 % condition, as for weapons; [I] ours).
         /// </summary>
-        private static (Weight Weight, float Strength) Worn(WorldSession session)
+        private static (Weight Weight, float Strength) Worn(Player session)
         {
             if (session.Inventory == null)
                 return (Weight.None, 1f);
@@ -95,38 +89,38 @@ namespace LandmarkEmulator.WorldServer.Game.Combat
         }
 
         /// <summary>The player's worn armour weight (dev / logs).</summary>
-        public static Weight WornWeight(WorldSession session) => Worn(session).Weight;
+        public static Weight WornWeight(Player session) => Worn(session).Weight;
 
         /// <summary>
         /// Maximum life: the Life resource's 900 (Resources.txt row 4, MAX_VALUE) plus the worn armour's bonus (halved
         /// while the armour is at 0 % condition).
         /// </summary>
-        public static uint MaxHealth(WorldSession session)
+        public static uint MaxHealth(Player session)
         {
             var (weight, strength) = Worn(session);
             return Health.MaxHealth + (uint)Math.Round(bonuses[weight].Life * strength);
         }
 
         /// <summary>Weapon damage factor from the worn armour (1 with none; the bonus part halves at 0 % condition).</summary>
-        public static float DamageFactor(WorldSession session)
+        public static float DamageFactor(Player session)
         {
             var (weight, strength) = Worn(session);
             return 1f + (bonuses[weight].Damage - 1f) * strength;
         }
 
         /// <summary>The Damage calculated stat (10) the client's attack parameters multiply: 70 × the armour factor.</summary>
-        public static float DamageStat(WorldSession session) => (float)Math.Round(BaseDamageStat * DamageFactor(session));
+        public static float DamageStat(Player session) => (float)Math.Round(BaseDamageStat * DamageFactor(session));
 
         private static readonly object sync = new();
 
         /// <summary>What each player's client was last told (max life, Damage stat), to send only changes.</summary>
-        private static readonly Dictionary<WorldSession, (uint Max, float Damage)> sent = new();
+        private static readonly Dictionary<Player, (uint Max, float Damage)> sent = new();
 
         /// <summary>
         /// World entry: records what the entry packets carry (Life with its maximum, the full calculated stat list), so
         /// later checks only send changes.
         /// </summary>
-        public static void Remember(WorldSession session)
+        public static void Remember(Player session)
         {
             lock (sync)
                 sent[session] = (MaxHealth(session), DamageStat(session));
@@ -139,7 +133,7 @@ namespace LandmarkEmulator.WorldServer.Game.Combat
         /// (stat 1 Life, stat 10 Damage) goes to the player — the client sets each listed stat on its own
         /// (FUN_142e5d990 → FUN_142e5de80), so a partial list is enough. Nothing is sent when nothing changed.
         /// </summary>
-        public static void Refresh(WorldSession session)
+        public static void Refresh(Player session)
         {
             if (session?.Inventory == null)
                 return;
@@ -158,14 +152,14 @@ namespace LandmarkEmulator.WorldServer.Game.Combat
                 Health.MaxChanged(session, old.Max, max);
             var stats = new ClientUpdateUpdateCalculatedStats { Guid = session.PlayerGuid };
             stats.Stats.AddRange(Abilities.CalculatedStats(session).Where(s => s.StatId is LifeStat or DamageStatId));
-            session.EnqueueMessage(stats);
+            session.Send(stats);
         }
 
         /// <summary>CalculatedStatDefinitions: 1 cStatTypeHealthBonus (text "Life"), 10 cStatTypeDamage.</summary>
         public const uint LifeStat = 1, DamageStatId = 10;
 
         /// <summary>A player left.</summary>
-        public static void Forget(WorldSession session)
+        public static void Forget(Player session)
         {
             lock (sync)
                 sent.Remove(session);

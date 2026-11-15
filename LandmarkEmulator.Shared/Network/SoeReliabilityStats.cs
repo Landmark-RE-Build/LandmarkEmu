@@ -1,7 +1,3 @@
-using NLog;
-using System;
-using System.Threading;
-
 namespace LandmarkEmulator.Shared.Network
 {
     /// <summary>
@@ -12,7 +8,7 @@ namespace LandmarkEmulator.Shared.Network
         public const int DefaultReportIntervalMs = 60_000;
 
         private readonly int _reportIntervalMs;
-        private long _periodStartUtcTicks = DateTime.UtcNow.Ticks;
+        private long _periodStartUtcTicks = GameClock.UtcNow.Ticks;
 
         private int _outboundFirstSend;
         private int _outboundRtoResend;
@@ -61,7 +57,7 @@ namespace LandmarkEmulator.Shared.Network
             if (session == null)
                 return;
 
-            long now = DateTime.UtcNow.Ticks;
+            long now = GameClock.UtcNow.Ticks;
             long elapsedMs = (now - Interlocked.Read(ref _periodStartUtcTicks)) / TimeSpan.TicksPerMillisecond;
             if (!force && elapsedMs < _reportIntervalMs)
                 return;

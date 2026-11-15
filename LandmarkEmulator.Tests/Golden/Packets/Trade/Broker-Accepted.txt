@@ -1,0 +1,9 @@
+# The world-channel trade broker: client packets taken, packets to the clients, trade messages to the zone (TradeBrokerGoldenTests).
+zone TradeZoneSessionStart
+take sub 1 from C0A: True
+client C0B: 3E0002000000000000000000000000060000005472616465720000000001000040
+zone ready 1073741825: True
+zone TradeZoneSessionOpen
+client C0A: 3E0004F203807D0000000000000000000000000000000007000000506172746E65720000000001000040
+client C0B: 3E0004F103807D00000000000000000000000000000000060000005472616465720000000001000040
+take sub 3 from C0B: True

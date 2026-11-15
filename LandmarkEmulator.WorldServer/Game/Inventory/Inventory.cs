@@ -1,23 +1,10 @@
-﻿using LandmarkEmulator.WorldServer.Storage;
-using LandmarkEmulator.Database.Character.Model;
-using LandmarkEmulator.Shared.Configuration;
-using LandmarkEmulator.Shared.Database;
-using LandmarkEmulator.Shared.GameTable;
-using LandmarkEmulator.WorldServer.Network.Message.Model.Shared;
-using NLog;
-using System;
-using System.Collections.Generic;
-using System.Linq;
-using System.Threading;
-using System.Threading.Tasks;
-
-namespace LandmarkEmulator.WorldServer.Game.Inventory
+﻿namespace LandmarkEmulator.WorldServer.Game.Inventory
 {
     /// <summary>
     /// A character's items: loaded from the database, sent in SendSelfToClient, changed by mining and crafting, and
     /// saved back. Containers follow the live game: 0 bag, 2 equipped, 5 resources, 8 currency.
     /// </summary>
-    public class Inventory
+    public partial class Inventory
     {
         private static readonly ILogger log = LogManager.GetCurrentClassLogger();
 
@@ -30,7 +17,7 @@ namespace LandmarkEmulator.WorldServer.Game.Inventory
         /// didn't fit in the bag wait here until "Retrieve all" (ClientInventory.MoveOverflow, InventoryBase 0x1C
         /// RequestOverflowAbsorb), for <c>OverflowExpiryHours</c> (default 24; wiki Inventory: "you must remove anything
         /// within in 24 hours or it will be unrecoverable" [W]); then they are deleted (<see cref="ExpireOverflow"/>,
-        /// Game/OverflowExpiry.cs). The client shows the countdown itself [P]: an overflow item's record carries its
+        /// Game/Items/OverflowExpiry.cs). The client shows the countdown itself [P]: an overflow item's record carries its
         /// seconds left (+0x138, timestamped on read, FUN_142c208e0), the Character.Overflow rows get "ExpirationTime" =
         /// seconds left - (now - read time) (0.695 FUN_142f258f0, owner type 1 container 7 only) and the Inventory window
         /// titles the tab "Overflow: Items expire in H:MM:SS" (Inventory SWF updateOverflowTime).
@@ -110,7 +97,7 @@ namespace LandmarkEmulator.WorldServer.Game.Inventory
         }
 
         /// <summary>Hours an overflow item waits before it is deleted (setting OverflowExpiryHours; 0 = kept).</summary>
-        private static uint OverflowExpiryHours => ConfigurationManager<WorldServerConfiguration>.Instance.Config.OverflowExpiryHours;
+        private static uint OverflowExpiryHours => WorldConfig.Current.OverflowExpiryHours;
 
         /// <summary>
         /// While overflow expires: an arrival tops up an overflow stack of the same item whose end is at most this much
@@ -119,7 +106,7 @@ namespace LandmarkEmulator.WorldServer.Game.Inventory
         internal static readonly TimeSpan SameArrivalWindow = TimeSpan.FromMinutes(1);
 
         /// <summary>When an item put in overflow now expires, or null when overflow items are kept.</summary>
-        private static DateTime? NewOverflowExpiry() => OverflowExpiryHours > 0 ? DateTime.UtcNow.AddHours(OverflowExpiryHours) : null;
+        private static DateTime? NewOverflowExpiry() => OverflowExpiryHours > 0 ? GameClock.UtcNow.AddHours(OverflowExpiryHours) : null;
 
         /// <summary>
         /// Deletes the overflow stacks whose time is up and returns them (the caller tells an online client and clears a
@@ -131,7 +118,7 @@ namespace LandmarkEmulator.WorldServer.Game.Inventory
             var gone = new List<CharacterItemModel>();
             if (OverflowExpiryHours == 0)
                 return gone;
-            DateTime now = DateTime.UtcNow;
+            DateTime now = GameClock.UtcNow;
             foreach (CharacterItemModel item in items.Where(i => i.Container == OverflowContainer).ToList())
             {
                 if (item.ExpiresAt == null)
@@ -143,7 +130,7 @@ namespace LandmarkEmulator.WorldServer.Game.Inventory
                     continue;
                 items.Remove(item);
                 ulong id = item.Id;
-                Save(c => { var m = new CharacterItemModel { Id = id }; c.CharacterItem.Attach(m); c.CharacterItem.Remove(m); });
+                SaveDelete(id);
                 gone.Add(item);
             }
             return gone;
@@ -154,7 +141,7 @@ namespace LandmarkEmulator.WorldServer.Game.Inventory
         {
             item.ExpiresAt = when;
             ulong id = item.Id;
-            Save(c => { var m = new CharacterItemModel { Id = id }; c.CharacterItem.Attach(m); m.ExpiresAt = when; c.MarkModified(m, nameof(m.ExpiresAt)); });
+            SaveItem(id, m => m.ExpiresAt = when, nameof(CharacterItemModel.ExpiresAt));
         }
 
         /// <summary>
@@ -198,31 +185,18 @@ namespace LandmarkEmulator.WorldServer.Game.Inventory
         {
             if (Interlocked.Read(ref nextItemGuid) == 0)
             {
-                var db = DatabaseManager.Instance.CharacterDatabase;
-                ulong start;
-                if (db.SeparateWorld)
-                {
-                    // Worlds sharing the character database each take guids from their own range (world n: n × 2^28 up
-                    // to the next), so two running worlds never create the same guid. The ranges stay below 2^32.
-                    ulong low = ItemGuidRange * ConfigurationManager<WorldServerConfiguration>.Instance.Config.ZoneServerId;
-                    start = Math.Max(db.GetMaxItemGuid(low, low + ItemGuidRange), low);
-                }
-                else
-                    // Start well above character ids so item and character guids can't be confused.
-                    start = Math.Max(db.GetMaxItemGuid(), 0x1000000ul);
+                // Each world's own guid range when worlds share the character database (ItemGuidAllocator).
+                ulong start = ItemGuidAllocator.Start(WorldConfig.Current.ZoneServerId);
                 Interlocked.CompareExchange(ref nextItemGuid, start, 0);
             }
             return Interlocked.Increment(ref nextItemGuid);
         }
 
-        /// <summary>Size of each world's item guid range when worlds share the character database.</summary>
-        private const ulong ItemGuidRange = 0x10000000ul;
-
         private static Dictionary<uint, (uint Slot, uint Max)> ResourceSlots
         {
             get
             {
-                return resourceSlots ??= GameTableManager.Instance.InventoryDefinitions.Entries
+                return resourceSlots ??= GameTables.InventoryDefinitions.Entries
                     .Where(e => e.InventoryType == ResourceInventoryType)
                     .GroupBy(e => e.SlotId)
                     .ToDictionary(g => g.Key, g => (g.First().SlotNumber, g.First().SlotValue));
@@ -280,7 +254,7 @@ namespace LandmarkEmulator.WorldServer.Game.Inventory
                     purse.Count = (uint)Math.Min((ulong)purse.Count + count, uint.MaxValue);
                     uint newCount = purse.Count;
                     ulong id = purse.Id;
-                    Save(c => { var m = new CharacterItemModel { Id = id }; c.CharacterItem.Attach(m); m.Count = newCount; c.MarkModified(m, nameof(m.Count)); });
+                    SaveCount(id, newCount);
                     changed.Add((purse, false));
                 }
                 else
@@ -306,7 +280,7 @@ namespace LandmarkEmulator.WorldServer.Game.Inventory
                         stack.Count += add;
                         uint newCount = stack.Count;
                         ulong id = stack.Id;
-                        Save(c => { var m = new CharacterItemModel { Id = id }; c.CharacterItem.Attach(m); m.Count = newCount; c.MarkModified(m, nameof(m.Count)); });
+                        SaveCount(id, newCount);
                         changed.Add((stack, false));
                     }
                 }
@@ -337,7 +311,7 @@ namespace LandmarkEmulator.WorldServer.Game.Inventory
                 stack.Count += add;
                 uint newCount = stack.Count;
                 ulong id = stack.Id;
-                Save(c => { var m = new CharacterItemModel { Id = id }; c.CharacterItem.Attach(m); m.Count = newCount; c.MarkModified(m, nameof(m.Count)); });
+                SaveCount(id, newCount);
                 changed.Add((stack, false));
                 left -= add;
                 if (left == 0)
@@ -394,7 +368,7 @@ namespace LandmarkEmulator.WorldServer.Game.Inventory
                 stack.Count += add;
                 uint newCount = stack.Count;
                 ulong id = stack.Id;
-                Save(c => { var m = new CharacterItemModel { Id = id }; c.CharacterItem.Attach(m); m.Count = newCount; c.MarkModified(m, nameof(m.Count)); });
+                SaveCount(id, newCount);
                 changed.Add((stack, false));
                 left -= add;
             }
@@ -442,7 +416,7 @@ namespace LandmarkEmulator.WorldServer.Game.Inventory
                     stack.Count += add;
                     uint newCount = stack.Count;
                     ulong id = stack.Id;
-                    Save(c => { var m = new CharacterItemModel { Id = id }; c.CharacterItem.Attach(m); m.Count = newCount; c.MarkModified(m, nameof(m.Count)); });
+                    SaveCount(id, newCount);
                     changed.Add((stack, false, false));
                     waiting.Count -= add;
                 }
@@ -450,7 +424,7 @@ namespace LandmarkEmulator.WorldServer.Game.Inventory
                 if (waiting.Count == 0)
                 {
                     items.Remove(waiting);
-                    Save(c => { var m = new CharacterItemModel { Id = waitingId }; c.CharacterItem.Attach(m); c.CharacterItem.Remove(m); });
+                    SaveDelete(waitingId);
                     changed.Add((waiting, true, false));
                     continue;
                 }
@@ -464,7 +438,7 @@ namespace LandmarkEmulator.WorldServer.Game.Inventory
                 {
                     // Partly merged: save its smaller count.
                     uint newCount = waiting.Count;
-                    Save(c => { var m = new CharacterItemModel { Id = waitingId }; c.CharacterItem.Attach(m); m.Count = newCount; c.MarkModified(m, nameof(m.Count)); });
+                    SaveCount(waitingId, newCount);
                     changed.Add((waiting, false, false));
                 }
             }
@@ -497,20 +471,20 @@ namespace LandmarkEmulator.WorldServer.Game.Inventory
                 stack.Count += add;
                 uint stackCount = stack.Count;
                 ulong stackId = stack.Id;
-                Save(c => { var m = new CharacterItemModel { Id = stackId }; c.CharacterItem.Attach(m); m.Count = stackCount; c.MarkModified(m, nameof(m.Count)); });
+                SaveCount(stackId, stackCount);
                 changed.Add((stack, false, false));
                 waiting.Count -= add;
             }
             if (waiting.Count == 0)
             {
                 items.Remove(waiting);
-                Save(c => { var m = new CharacterItemModel { Id = waitingId }; c.CharacterItem.Attach(m); c.CharacterItem.Remove(m); });
+                SaveDelete(waitingId);
                 changed.Add((waiting, true, false));
             }
             else if (waiting.Count != before)
             {
                 uint newCount = waiting.Count;
-                Save(c => { var m = new CharacterItemModel { Id = waitingId }; c.CharacterItem.Attach(m); m.Count = newCount; c.MarkModified(m, nameof(m.Count)); });
+                SaveCount(waitingId, newCount);
                 changed.Add((waiting, false, false));
             }
         }
@@ -543,13 +517,13 @@ namespace LandmarkEmulator.WorldServer.Game.Inventory
                 if (stack.Count == 0)
                 {
                     items.Remove(stack);
-                    Save(c => { var m = new CharacterItemModel { Id = id }; c.CharacterItem.Attach(m); c.CharacterItem.Remove(m); });
+                    SaveDelete(id);
                     changed.Add((stack, true));
                 }
                 else
                 {
                     uint newCount = stack.Count;
-                    Save(c => { var m = new CharacterItemModel { Id = id }; c.CharacterItem.Attach(m); m.Count = newCount; c.MarkModified(m, nameof(m.Count)); });
+                    SaveCount(id, newCount);
                     changed.Add((stack, false));
                 }
             }
@@ -567,11 +541,11 @@ namespace LandmarkEmulator.WorldServer.Game.Inventory
             if (stack.Count == 0)
             {
                 items.Remove(stack);
-                Save(c => { var m = new CharacterItemModel { Id = id }; c.CharacterItem.Attach(m); c.CharacterItem.Remove(m); });
+                SaveDelete(id);
                 return (stack, true);
             }
             uint newCount = stack.Count;
-            Save(c => { var m = new CharacterItemModel { Id = id }; c.CharacterItem.Attach(m); m.Count = newCount; c.MarkModified(m, nameof(m.Count)); });
+            SaveCount(id, newCount);
             return (stack, false);
         }
 
@@ -597,7 +571,7 @@ namespace LandmarkEmulator.WorldServer.Game.Inventory
         /// </summary>
         public static uint? EquippedSlotFor(uint equipSlotId)
         {
-            equipSlotToContainerSlot ??= GameTableManager.Instance.InventoryDefinitions.Entries
+            equipSlotToContainerSlot ??= GameTables.InventoryDefinitions.Entries
                 .Where(e => e.InventoryType == EquippedInventoryType)
                 .GroupBy(e => e.SlotId)
                 .ToDictionary(g => g.Key, g => g.OrderBy(e => e.Param2 == 0 ? 0 : 1).ThenBy(e => e.SortOrder).First().SlotNumber);
@@ -641,7 +615,7 @@ namespace LandmarkEmulator.WorldServer.Game.Inventory
             long needed = 0;
             foreach (var group in incoming.GroupBy(x => x.Definition))
             {
-                if (group.Key == Game.DesignItems.PlayerDesignItem)
+                if (group.Key == Game.Construction.DesignItems.PlayerDesignItem)
                 {
                     needed += group.Count();
                     continue;
@@ -717,7 +691,7 @@ namespace LandmarkEmulator.WorldServer.Game.Inventory
 
         /// <summary>How many slots a container has for this character: the bag, the vault; 0 for anything else.</summary>
         public uint CapacityOf(uint container)
-            => container == BagContainer ? BagSize : container == VaultContainer ? Game.ItemUses.VaultSizeOf(characterId) : 0;
+            => container == BagContainer ? BagSize : container == VaultContainer ? Game.Items.ItemUses.VaultSizeOf(characterId) : 0;
 
         private uint? FirstFree(uint container)
         {
@@ -782,14 +756,14 @@ namespace LandmarkEmulator.WorldServer.Game.Inventory
         {
             item.TradeableAfter = when;
             ulong id = item.Id;
-            Save(c => { var m = new CharacterItemModel { Id = id }; c.CharacterItem.Attach(m); m.TradeableAfter = when; c.MarkModified(m, nameof(m.TradeableAfter)); });
+            SaveItem(id, m => m.TradeableAfter = when, nameof(CharacterItemModel.TradeableAfter));
         }
 
         private void SetCount(CharacterItemModel item, uint count)
         {
             item.Count = count;
             ulong id = item.Id;
-            Save(c => { var m = new CharacterItemModel { Id = id }; c.CharacterItem.Attach(m); m.Count = count; c.MarkModified(m, nameof(m.Count)); });
+            SaveCount(id, count);
         }
 
         /// <summary>
@@ -907,7 +881,7 @@ namespace LandmarkEmulator.WorldServer.Game.Inventory
         /// </summary>
         private static bool Fits(CharacterItemModel item, uint equippedSlot)
         {
-            equippedSlots ??= GameTableManager.Instance.InventoryDefinitions.Entries
+            equippedSlots ??= GameTables.InventoryDefinitions.Entries
                 .Where(e => e.InventoryType == EquippedInventoryType)
                 .Select(e => (e.SlotId, e.SlotNumber))
                 .ToHashSet();
@@ -977,11 +951,11 @@ namespace LandmarkEmulator.WorldServer.Game.Inventory
         {
             ulong id = item.Id;
             float wear = item.Wear;
-            Save(c => { var m = new CharacterItemModel { Id = id }; c.CharacterItem.Attach(m); m.Wear = wear; c.MarkModified(m, nameof(m.Wear)); });
+            SaveItem(id, m => m.Wear = wear, nameof(CharacterItemModel.Wear));
         }
 
         /// <summary>Setting ItemAutoResupply: items keep their auto-resupply switch (default on = live).</summary>
-        public static bool AutoResupplyKept => ConfigurationManager<WorldServerConfiguration>.Instance.Config?.ItemAutoResupply ?? true;
+        public static bool AutoResupplyKept => WorldConfig.Current?.ItemAutoResupply ?? true;
 
         /// <summary>
         /// Sets an item's auto-resupply switch and saves it (Inventory 0x2D sub 0x0D InventoryPacketToggleAutoResupply,
@@ -996,7 +970,7 @@ namespace LandmarkEmulator.WorldServer.Game.Inventory
                 return false;
             item.AutoResupply = on;
             ulong id = item.Id;
-            Save(c => { var m = new CharacterItemModel { Id = id }; c.CharacterItem.Attach(m); m.AutoResupply = on; c.MarkModified(m, nameof(m.AutoResupply)); });
+            SaveItem(id, m => m.AutoResupply = on, nameof(CharacterItemModel.AutoResupply));
             return true;
         }
 
@@ -1007,7 +981,7 @@ namespace LandmarkEmulator.WorldServer.Game.Inventory
         /// Is a store purchase still in its waiting period (the client's "fraud timer": TransferItemResponse 0x12 "Item
         /// can't be traded if it has fraud timer on it"; texts 577061 / 562759)? Trades, mail and chests refuse it.
         /// </summary>
-        public static bool IsTradeLocked(CharacterItemModel item) => item.TradeableAfter is DateTime t && t > DateTime.UtcNow;
+        public static bool IsTradeLocked(CharacterItemModel item) => item.TradeableAfter is DateTime t && t > GameClock.UtcNow;
 
         /// <summary>Has the stack no instance state, so other items of its kind may join it?</summary>
         private static bool IsPlain(CharacterItemModel item) => StateOf(item).IsPlain;
@@ -1020,7 +994,7 @@ namespace LandmarkEmulator.WorldServer.Game.Inventory
             item.Container = container;
             item.Slot = slot;
             ulong id = item.Id;
-            Save(c => { var m = new CharacterItemModel { Id = id }; c.CharacterItem.Attach(m); m.Container = container; m.Slot = slot; c.MarkModified(m, nameof(m.Container), nameof(m.Slot)); });
+            SaveItem(id, m => { m.Container = container; m.Slot = slot; }, nameof(CharacterItemModel.Container), nameof(CharacterItemModel.Slot));
             // Into overflow starts its time; out of it ends it.
             if (container == OverflowContainer && item.ExpiresAt == null && OverflowExpiryHours > 0)
                 SetExpiresAt(item, NewOverflowExpiry());
@@ -1069,7 +1043,7 @@ namespace LandmarkEmulator.WorldServer.Game.Inventory
         {
             lock (saveLock)
             {
-                saveChain = saveChain.ContinueWith(_ => DatabaseManager.Instance.CharacterDatabase.Save(action)).Unwrap()
+                saveChain = saveChain.ContinueWith(_ => Db.Characters.Save(action)).Unwrap()
                     .ContinueWith(t =>
                     {
                         if (t.IsFaulted)
@@ -1077,6 +1051,17 @@ namespace LandmarkEmulator.WorldServer.Game.Inventory
                     });
             }
         }
+
+        /// <summary>Queues writing an item's new count.</summary>
+        private void SaveCount(ulong id, uint count) => SaveItem(id, m => m.Count = count, nameof(CharacterItemModel.Count));
+
+        /// <summary>Queues deleting an item's row.</summary>
+        private void SaveDelete(ulong id)
+            => Save(c => { var m = new CharacterItemModel { Id = id }; c.CharacterItem.Attach(m); c.CharacterItem.Remove(m); });
+
+        /// <summary>Queues writing some fields of an item: a stub with its id, the new values, only those fields marked.</summary>
+        private void SaveItem(ulong id, Action<CharacterItemModel> set, params string[] fields)
+            => Save(c => { var m = new CharacterItemModel { Id = id }; c.CharacterItem.Attach(m); set(m); c.MarkModified(m, fields); });
 
         /// <summary>
         /// The client's view of an item, laid out like the live game's (see the SendSelf capture).
@@ -1096,7 +1081,7 @@ namespace LandmarkEmulator.WorldServer.Game.Inventory
                 SecondsSinceLastCast = int.MaxValue,   // never used
                 // An overflow item's seconds left: the client counts it down ("Overflow: Items expire in H:MM:SS").
                 TimedDeleteSeconds = item.Container == OverflowContainer && item.ExpiresAt is DateTime end
-                    ? (uint)Math.Clamp(Math.Ceiling((end - DateTime.UtcNow).TotalSeconds), 0, int.MaxValue) : 0
+                    ? (uint)Math.Clamp(Math.Ceiling((end - GameClock.UtcNow).TotalSeconds), 0, int.MaxValue) : 0
             };
             FillDefinition(packet, item.ItemDefinitionId);
             if (item.ItemDefinitionId == DesignItems.PlayerDesignItem)
@@ -1111,13 +1096,25 @@ namespace LandmarkEmulator.WorldServer.Game.Inventory
         private static Dictionary<uint, float> costMultipliers;
 
         /// <summary>
+        /// A row of the client's RefItemQuality.txt as the server reads it (step S10 of the rework: the typed client-table
+        /// reader, columns by header name). Nullable, so that a row without a cost multiplier cell is told apart and
+        /// skipped, as the reader before it skipped a row of fewer than five cells.
+        /// </summary>
+        [ClientTable("RefItemQuality.txt", Lenient = true)]
+        private sealed class QualityRow
+        {
+            public uint? Id { get; set; }
+            public float? CostMultiplier { get; set; }
+        }
+
+        /// <summary>
         /// The definition header of an item record as the live server sent it: definition id, the definition's
         /// quality (the tooltip's name colour and category icon) and that quality's cost multiplier.
         /// </summary>
         public static void FillDefinition(InventoryItem packet, uint definitionId)
         {
-            costMultipliers ??= GameDataFiles.Rows("RefItemQuality.txt").Where(r => r.Length > 4)
-                .ToDictionary(r => uint.Parse(r[0]), r => float.Parse(r[4], System.Globalization.CultureInfo.InvariantCulture));
+            costMultipliers ??= GameDataTables.Rows<QualityRow>().Where(r => r is { Id: not null, CostMultiplier: not null })
+                .ToDictionary(r => r.Id.Value, r => r.CostMultiplier.Value);
             uint quality = ItemDefinitionManager.Get(definitionId)?.Quality ?? 0;
             packet.Definition.DefinitionId = definitionId;
             packet.Definition.Random.Quality = quality;

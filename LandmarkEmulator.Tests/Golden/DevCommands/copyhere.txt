@@ -1,0 +1,9 @@
+# Dev command copyhere (usage: copyhere <voxels>): per line '> line: replies, A <packets to the admin> B <packets to the other player> | thrown | other log levels | closed', then replies, the dev commands' log lines and the packets (DevCommandGoldenTests).
+> copyhere: replies 1, A 1, B 0
+  reply usage: copyhere <voxels>
+  log W Dev command (DevAlpha (golden)): usage: copyhere <voxels>
+  A 69005A8608000000000001000000070000006D6573736167651800000075736167653A20636F707968657265203C766F78656C733E000000000000000000000000
+> copyhere 10: replies 0, A 0, B 0
+  log I DevAlpha's clipboard holds 0 prop(s).
+  log I DevBravo's clipboard holds 0 prop(s).
+  log I Dev command run for 2 player(s): copyhere 10

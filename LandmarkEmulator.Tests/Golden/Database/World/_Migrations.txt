@@ -1,0 +1,4 @@
+# Migrations of WorldContext in apply order (Database.GetMigrations()). Tests/Database/ModelTests.cs.
+20261113000000_WorldBaseline
+20261114090000_DefinitionTables
+20261114100000_GalleryComment

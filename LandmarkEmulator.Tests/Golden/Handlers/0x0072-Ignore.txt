@@ -1,0 +1,4 @@
+# Zone handler and message table of the world server, one file per family: key (family, sub, direction) | legacy opcode | handler or message | attribute | declaring member (HandlerTableGoldenTests).
+Ignore 0x72 sub 0x1 ToClient | - | message ZoneMessage(Direction=ToClient, Family=Ignore, Sub=1) | IgnoreList : IReadable, IWritable
+Ignore 0x72 sub 0x2 ToClient | - | message ZoneMessage(Direction=ToClient, Family=Ignore, Sub=2) | IgnoreAdd : IReadable, IWritable
+Ignore 0x72 sub 0x3 ToClient | - | message ZoneMessage(Direction=ToClient, Family=Ignore, Sub=3) | IgnoreRemove : IReadable, IWritable

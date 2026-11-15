@@ -1,0 +1,11 @@
+# LandmarkEmulator.WorldServer.Game.Items.Unlockers.tintGroupItem: the hard-coded table as recorded (Support/DefinitionsDump.cs explains the format)
+shape: dictionary, key: UInt32, comparer: default
+count: 6
+{
+  "2": 4419,
+  "5": 4419,
+  "6": 4419,
+  "7": 4419,
+  "8": 4419,
+  "9": 4419
+}

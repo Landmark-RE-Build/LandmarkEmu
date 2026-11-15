@@ -1,11 +1,4 @@
-﻿using LandmarkEmulator.Shared.Configuration;
-using System;
-using System.Collections.Concurrent;
-using System.Collections.Generic;
-using System.Linq;
-using System.Net;
-
-namespace LandmarkEmulator.Shared.Network
+﻿namespace LandmarkEmulator.Shared.Network
 {
     public class NetworkManager<T> : Singleton<NetworkManager<T>> where T : NetworkSession, new()
     {
@@ -163,9 +156,6 @@ namespace LandmarkEmulator.Shared.Network
         /// <summary>
         /// Using the <see cref="Connection"/> for this <see cref="NetworkManager{T}"/>, send data to the given <see cref="IPEndPoint"/>.
         /// </summary>
-        public void SendData(IPEndPoint ep, byte[] data)
-        {
-            connection.SendBytes(ep, data);
-        }
+        public void SendData(IPEndPoint ep, byte[] data) => connection.SendBytes(ep, data);
     }
 }

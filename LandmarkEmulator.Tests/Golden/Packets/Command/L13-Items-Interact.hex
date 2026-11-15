@@ -1,0 +1,5 @@
+# InteractRequest 0x09, SelectPlayer 0x16, FreeInteractionNpc 0x17, BuilderMode 0x5A and InteractionItem 0x4C (the Build Site Flag: InteractionClaim 0x4D) fed through the receive path (CommandGoldenTests).
+## packet 0: CommandBase (opcode bytes 1E00), 8 bytes
+00000000  1E 00 4D 00 02 00 00 00
+## packet 1: CommandBase (opcode bytes 1E00), 8 bytes
+00000000  1E 00 4D 00 02 00 00 00

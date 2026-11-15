@@ -1,0 +1,56 @@
+{
+  "file": "LandmarkEmulator.WorldServer/Game/Games/InstancedGames.cs",
+  "class": "InstancedGames",
+  "parts": {
+    "Rules": [
+      "Parameter", "IsGameTable", "EnsureLoaded", "LoadRules", "ValuesFor", "ApplyValues", "ParameterKey",
+      "TableSettings", "RulesFor", "DescribeRules"
+    ],
+    "Queries": [
+      "HasGame", "GameOn", "GameOf", "GameAt", "GameByGuid", "InRunningGame"
+    ],
+    "Rounds": [
+      "SyncWithProps", "BeginCountdown", "DevStart", "DevScore", "DevEnd", "StartRound", "EndRound", "ShowBanner",
+      "ResetScores", "SetState", "Describe"
+    ],
+    "Players": [
+      "TeamNumberOf", "Handle", "Join", "JoinGame", "Leave", "SendToCaverns", "RemovePlayer", "Forget", "Observe",
+      "PickTeam", "TeamAllowsPlayers", "TeamName", "Title", "EndObservation"
+    ],
+    "Scoring": [
+      "Hit", "Died", "CheckScoreVictory", "CompleteAdventure", "CreatureKilled", "AddSideScore"
+    ],
+    "ControlPoints": [
+      "ControlPointProp", "ControlPointOwner", "SetUpControlPoints", "SideOf", "TickControlPoints",
+      "AnnounceCapture", "DescribePoints"
+    ],
+    "Respawn": [
+      "RequestedRespawn", "Respawn", "MoveToSpawn", "SyncArrived"
+    ],
+    "Network": [
+      "WriteInfo", "Broadcast", "SendRemoval", "RemovalBody", "Begin", "SendMembership", "SendState", "Watchers"
+    ],
+    "Hud": [
+      "WriteHudEntry", "WriteHudEntryTail", "ClientSide", "Bar", "BarsShown", "ScoreGoal", "Bars", "BarKey",
+      "SendHudAll", "RefreshBars", "SendPropStates", "SendPropInteractions", "SendHud", "WriteBars"
+    ],
+    "Scoreboard": [
+      "SendScoreboardTo", "SendScoreboard", "BuildScoreboard", "SendTeamMembers", "SendEvent", "WriteEventTail"
+    ]
+  },
+  "headers": {
+    "Rules": "Rule sets from the client's Ig* tables (rule sets, rules, rule type parameters and their overrides), which props are Game Tables, a table's own settings applied to its rule set, and the dev listing of the resolved rule sets.",
+    "Queries": "Lookups: the game on a build site, the game a player is in or stands at, a game by its table's guid, and whether a player is in a running round.",
+    "Rounds": "A game's rounds: following the placed Game Tables, the countdown, starting and ending a round, the winner banner, scores reset, state changes, and the dev commands that start, score, end and describe a game.",
+    "Players": "Players and teams: the InstancedGameBase request handler, joining, leaving, being removed or forgotten, observing, the trip to the Chaos Caverns after an adventure, picking a team and team names.",
+    "Scoring": "Points: hits and deaths in a round (PvP rules, kill feed), score victories, adventure completion, creature kills and side scores.",
+    "ControlPoints": "Zone control: the control point props of a round, capturing and holding them, ticks of points, capture announcements, and the dev listing of their state.",
+    "Respawn": "Respawning: the player's respawn request, moving players to spawn points (a re-zone) and syncing them once the client has arrived.",
+    "Network": "InstancedGameBase packets shared by the parts: the site record in the claim packets, a line to every player, membership, state and removal packets, and who watches a game.",
+    "Hud": "The game HUD: entries and score bars (sent again only when they change), the overhead prop states and interactions (control-point labels and capture bars).",
+    "Scoreboard": "The scoreboard (during and at the end of a round), the team member lists and the kill feed events."
+  },
+  "allowFieldMoves": [
+    "ControlPointProp"
+  ]
+}

@@ -1,0 +1,11 @@
+# Dev command treepools (usage: treepools [fell <n>|now]): per line '> line: replies, A <packets to the admin> B <packets to the other player> | thrown | other log levels | closed', then replies, the dev commands' log lines and the packets (DevCommandGoldenTests).
+> treepools: replies 0, A 0, B 0
+  log I Landscape 406: no census yet (not requested).
+  log I Landscape 406: no census yet (not requested).
+  log I Dev command run for 2 player(s): treepools
+> treepools fell 2: replies 0, A 0, B 0 | thrown ArgumentNullException x1, DirectoryNotFoundException x1 | log W1
+  log E Dev command failed (DevAlpha (golden)): treepools fell 2
+> treepools now: replies 0, A 0, B 0
+  log I treepools now: 0 queued respawn(s) on landscape 406 due now.
+  log I treepools now: 0 queued respawn(s) on landscape 406 due now.
+  log I Dev command run for 2 player(s): treepools now

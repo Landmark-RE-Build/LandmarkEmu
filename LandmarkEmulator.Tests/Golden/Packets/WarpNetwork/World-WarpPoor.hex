@@ -1,0 +1,7 @@
+# What the player is sent for WarpNetwork 0x113, case WarpPoor (TravelGoldenTests).
+## packet 0: ShowSystemMessage (opcode bytes 6900), 74 bytes
+00000000  69 00 5A 86 08 00 00 00 00 00 01 00 00 00 07 00
+00000010  00 00 6D 65 73 73 61 67 65 21 00 00 00 59 6F 75
+00000020  20 63 61 6E 27 74 20 61 66 66 6F 72 64 20 74 6F
+00000030  20 74 72 61 76 65 6C 20 74 68 65 72 65 2E 00 00
+00000040  00 00 00 00 00 00 00 00 00 00

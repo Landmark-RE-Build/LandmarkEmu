@@ -1,0 +1,47 @@
+# EF Core model of AuthContext entity ZoneServerModel (table zone_server): IEntityType.ToDebugString(LongDefault) of the design-time model, MySQL provider, MariaDB 11.4. Tests/Database/ModelTests.cs.
+EntityType: ZoneServerModel
+  Properties: 
+    Id (ulong) Required PK AfterSave:Throw ValueGenerated.OnAdd
+      Annotations: 
+        MySql:ValueGenerationStrategy: IdentityColumn
+        Relational:ColumnName: id
+        Relational:ColumnType: bigint(20) unsigned
+    Flags (uint) Required ValueGenerated.OnAdd
+      Annotations: 
+        Relational:ColumnName: flags
+        Relational:ColumnType: int(10) unsigned
+        Relational:DefaultValue: 0
+    Heartbeat (DateTime?)
+      Annotations: 
+        Relational:ColumnName: heartbeat
+        Relational:ColumnType: datetime
+    Host (string) Required ValueGenerated.OnAdd
+      Annotations: 
+        Relational:ColumnName: host
+        Relational:ColumnType: varchar(64)
+        Relational:DefaultValue: 127.0.0.1
+    MaxPlayers (uint) Required ValueGenerated.OnAdd
+      Annotations: 
+        Relational:ColumnName: maxPlayers
+        Relational:ColumnType: int(10) unsigned
+        Relational:DefaultValue: 0
+    NameId (uint) Required ValueGenerated.OnAdd
+      Annotations: 
+        Relational:ColumnName: nameId
+        Relational:ColumnType: int(10) unsigned
+        Relational:DefaultValue: 62147
+    PlayersOnline (uint) Required ValueGenerated.OnAdd
+      Annotations: 
+        Relational:ColumnName: playersOnline
+        Relational:ColumnType: int(10) unsigned
+        Relational:DefaultValue: 0
+    Port (ushort) Required ValueGenerated.OnAdd
+      Annotations: 
+        Relational:ColumnName: port
+        Relational:ColumnType: smallint(5) unsigned
+        Relational:DefaultValue: 19000
+  Keys: 
+    Id PK
+  Annotations: 
+    Relational:Schema: 
+    Relational:TableName: zone_server

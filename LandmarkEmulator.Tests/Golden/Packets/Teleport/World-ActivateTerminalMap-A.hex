@@ -1,0 +1,3 @@
+# What the traveller is sent for TeleportBase 0xFC, case ActivateTerminalMap (TravelGoldenTests).
+## packet 0: TeleportBase (opcode bytes FC00), 12 bytes
+00000000  FC 00 01 01 E8 03 00 00 00 00 00 2B

@@ -1,0 +1,9 @@
+# Sub sweep of family 0x0103 FogOfWarZoneDataReply (u32 sub-opcode, width from: unread): per case 'sub body: A <packets to the sender> B <packets to the observer> | unanswered | thrown | log levels | closed', then the packets (SubSweepGoldenTests).
+- base-only: A 0 B 0 | log W1
+0xFFFFFFFF empty: A 0 B 0 | log W1
+0xFFFFFFFF zero1: A 0 B 0 | log W1
+0xFFFFFFFF zero2: A 0 B 0 | log W1
+0xFFFFFFFF zero4: A 0 B 0 | log W1
+0xFFFFFFFF zero7: A 0 B 0 | log W1
+0xFFFFFFFF zero64: A 0 B 0 | log W1
+0xFFFFFFFF ff64: A 0 B 0 | log W1

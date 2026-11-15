@@ -1,0 +1,5 @@
+# InspectBase 0x91 fed through the receive path: what the inspecting player is sent (InspectGoldenTests).
+## packet 0: InspectBase (opcode bytes 9100), 47 bytes
+00000000  91 00 01 01 02 80 7D 00 00 00 00 20 00 00 00 00
+00000010  00 00 00 00 00 00 00 00 00 00 00 00 00 00 00 00
+00000020  00 00 00 00 00 00 00 00 00 00 00 00 00 00 00

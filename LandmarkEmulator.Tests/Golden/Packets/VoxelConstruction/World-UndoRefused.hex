@@ -1,0 +1,10 @@
+# VoxelConstructionBase 0xF4 sub 7 Response to a refused undo and redo, with the UndoStackChange after each (VoxelConstructionGoldenTests).
+## packet 0: VoxelConstructionBase (opcode bytes F400), 12 bytes
+00000000  F4 00 07 03 00 00 00 0E 00 00 00 00
+## packet 1: ToolBase (opcode bytes 1701), 15 bytes
+00000000  17 01 02 00 00 00 00 01 00 00 00 00 00 00 00
+## packet 2: VoxelConstructionBase (opcode bytes F400), 12 bytes
+00000000  F4 00 07 03 00 00 00 0E 00 00 00 00
+## packet 3: ToolBase (opcode bytes 1701), 28 bytes
+00000000  17 01 02 01 00 00 00 00 00 00 00 01 00 00 00 09
+00000010  00 00 00 4D 6F 76 65 20 50 72 6F 70

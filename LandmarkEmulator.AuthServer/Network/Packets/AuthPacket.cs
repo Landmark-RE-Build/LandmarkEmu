@@ -1,9 +1,4 @@
-﻿using LandmarkEmulator.AuthServer.Network.Message;
-using LandmarkEmulator.Shared.Network;
-using LandmarkEmulator.Shared.Network.Message;
-using System.Collections.Generic;
-
-namespace LandmarkEmulator.AuthServer.Network.Packets
+﻿namespace LandmarkEmulator.AuthServer.Network.Packets
 {
     public class AuthPacket
     {
@@ -28,11 +23,10 @@ namespace LandmarkEmulator.AuthServer.Network.Packets
         {
             Opcode = opcode;
 
-            List<byte> data = new();
-            var writer = new GamePacketWriter(data);
+            var writer = new GamePacketWriter();
             message.Write(writer);
 
-            Data = data.ToArray();
+            Data = writer.ToArray();
             Size = (uint)Data.Length;
         }
     }

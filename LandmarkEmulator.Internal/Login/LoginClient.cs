@@ -1,9 +1,3 @@
-using LandmarkEmulator.Internal.Social;
-using System;
-using System.Collections.Generic;
-using System.Threading;
-using System.Threading.Tasks;
-
 namespace LandmarkEmulator.Internal.Login
 {
     /// <summary>

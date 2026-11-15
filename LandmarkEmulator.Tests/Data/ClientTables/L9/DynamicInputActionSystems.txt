@@ -1,0 +1,7 @@
+#*ID^STATE_MACHINE_ID^
+# a comment line
+1^10^
+2^20^
+
+3^99^
+x4^10

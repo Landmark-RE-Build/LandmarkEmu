@@ -1,0 +1,90 @@
+# EF Core model of AuthContext entity AccountModel (table account): IEntityType.ToDebugString(LongDefault) of the design-time model, MySQL provider, MariaDB 11.4. Tests/Database/ModelTests.cs.
+EntityType: AccountModel
+  Properties: 
+    Id (ulong) Required PK AfterSave:Throw ValueGenerated.OnAdd
+      Annotations: 
+        MySql:ValueGenerationStrategy: IdentityColumn
+        Relational:ColumnName: id
+        Relational:ColumnType: bigint(20) unsigned
+    CreateTime (DateTime) Required ValueGenerated.OnAdd
+      Annotations: 
+        Relational:ColumnName: createTime
+        Relational:ColumnType: datetime
+        Relational:DefaultValueSql: current_timestamp()
+    MemberStipendAt (DateTime?)
+      Annotations: 
+        Relational:ColumnName: memberStipendAt
+        Relational:ColumnType: datetime
+    MemberType (byte) Required ValueGenerated.OnAdd
+      Annotations: 
+        Relational:ColumnName: memberType
+        Relational:ColumnType: tinyint(3) unsigned
+        Relational:DefaultValue: 0
+    MemberUntil (DateTime?)
+      Annotations: 
+        Relational:ColumnName: memberUntil
+        Relational:ColumnType: datetime
+    Salt (string) Required Index ValueGenerated.OnAdd
+      Annotations: 
+        Relational:ColumnName: s
+        Relational:ColumnType: varchar(32)
+        Relational:DefaultValue: 
+    ServerTicket (string) Required ValueGenerated.OnAdd
+      Annotations: 
+        Relational:ColumnName: serverTicket
+        Relational:ColumnType: varchar(32)
+        Relational:DefaultValue: 
+    ServerTicketIssuedAt (DateTime?)
+      Annotations: 
+        Relational:ColumnName: serverTicketIssuedAt
+        Relational:ColumnType: datetime
+    ServerTicketWorld (uint) Required ValueGenerated.OnAdd
+      Annotations: 
+        Relational:ColumnName: serverTicketWorld
+        Relational:ColumnType: int(10) unsigned
+        Relational:DefaultValue: 0
+    SessionKey (string) Required ValueGenerated.OnAdd
+      Annotations: 
+        Relational:ColumnName: sessionKey
+        Relational:ColumnType: varchar(32)
+        Relational:DefaultValue: 
+    SessionKeyExpiration (DateTime) Required ValueGenerated.OnAdd
+      Annotations: 
+        Relational:ColumnName: sessionKeyExpiration
+        Relational:ColumnType: datetime
+        Relational:DefaultValueSql: current_timestamp()
+    TrialKeyMailed (bool) Required ValueGenerated.OnAdd
+      Annotations: 
+        Relational:ColumnName: trialKeyMailed
+        Relational:ColumnType: tinyint(1)
+        Relational:DefaultValue: False
+    TrialRedeemed (bool) Required ValueGenerated.OnAdd
+      Annotations: 
+        Relational:ColumnName: trialRedeemed
+        Relational:ColumnType: tinyint(1)
+        Relational:DefaultValue: False
+    Username (string) Required Index ValueGenerated.OnAdd
+      Annotations: 
+        Relational:ColumnName: username
+        Relational:ColumnType: varchar(255)
+        Relational:DefaultValue: 
+    Verifier (string) Required Index ValueGenerated.OnAdd
+      Annotations: 
+        Relational:ColumnName: v
+        Relational:ColumnType: varchar(512)
+        Relational:DefaultValue: 
+  Keys: 
+    Id PK
+  Indexes: 
+    Salt
+      Annotations: 
+        Relational:Name: salt
+    Username
+      Annotations: 
+        Relational:Name: username
+    Verifier
+      Annotations: 
+        Relational:Name: verifier
+  Annotations: 
+    Relational:Schema: 
+    Relational:TableName: account

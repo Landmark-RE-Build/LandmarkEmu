@@ -1,0 +1,32 @@
+# LandmarkEmulator.WorldServer.Game.Npc.CreatureWeapons.RuinSpawners: the hard-coded table as recorded (Support/DefinitionsDump.cs explains the format)
+shape: list
+count: 27
+[
+  {"Spawner":2702,"Name":"Barren Patroller","Model":1457,"As":2450},
+  {"Spawner":2703,"Name":"Barren Melee","Model":1457,"As":2450},
+  {"Spawner":2704,"Name":"Barren Ranged","Model":1457,"As":2445},
+  {"Spawner":2705,"Name":"Barren Caster","Model":1457,"As":2456},
+  {"Spawner":2706,"Name":"Barren BOSS","Model":1457,"As":2455},
+  {"Spawner":2707,"Name":"Scalewind Patroller","Model":1569,"As":2469},
+  {"Spawner":2708,"Name":"Scalewind Melee","Model":1573,"As":2461},
+  {"Spawner":2709,"Name":"Scalewind Ranged","Model":1570,"As":2498},
+  {"Spawner":2710,"Name":"Scalewind Caster","Model":1571,"As":2465},
+  {"Spawner":2711,"Name":"Scalewind BOSS","Model":1575,"As":2476},
+  {"Spawner":2712,"Name":"Highfall Patroller","Model":1123,"As":2595},
+  {"Spawner":2713,"Name":"Highfall Melee","Model":1124,"As":2598},
+  {"Spawner":2714,"Name":"Highfall Ranged","Model":1150,"As":2599},
+  {"Spawner":2715,"Name":"Highfall Caster","Model":1662,"As":2486},
+  {"Spawner":2716,"Name":"Highfall BOSS","Model":1125,"As":2493},
+  {"Spawner":2717,"Name":"NovaTech Patroller","Model":1022,"As":2477},
+  {"Spawner":2719,"Name":"NovaTech Human","Model":1147,"As":2504},
+  {"Spawner":2720,"Name":"NovaTech BOSS","Model":1147,"As":2505},
+  {"Spawner":2721,"Name":"Ebonguard Patroller","Model":1116,"As":2534},
+  {"Spawner":2722,"Name":"Ebonguard Melee","Model":1104,"As":2518},
+  {"Spawner":2723,"Name":"Ebonguard Ranged","Model":1110,"As":2526},
+  {"Spawner":2724,"Name":"Ebonguard Caster","Model":1106,"As":2522},
+  {"Spawner":2725,"Name":"Ebonguard BOSS","Model":1103,"As":2517},
+  {"Spawner":2726,"Name":"Stoneskin Patroller","Model":1615,"As":2601},
+  {"Spawner":2727,"Name":"Stoneskin Melee","Model":1620,"As":2602},
+  {"Spawner":2728,"Name":"Stoneskin Ranged","Model":1608,"As":2607},
+  {"Spawner":2729,"Name":"Stoneskin Caster","Model":1618,"As":2606}
+]

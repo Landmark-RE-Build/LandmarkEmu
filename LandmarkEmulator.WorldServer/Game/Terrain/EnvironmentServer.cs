@@ -6,7 +6,7 @@
     /// the <see cref="RemoteEnvironmentServer"/> to the `envserver` container (spec §7 steps 3-6). Callers see the same
     /// interface either way.
     /// </summary>
-    public static class EnvironmentServer
+    public static partial class EnvironmentServer
     {
         private static readonly NLog.ILogger log = NLog.LogManager.GetCurrentClassLogger();
 

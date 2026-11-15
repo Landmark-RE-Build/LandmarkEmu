@@ -32,7 +32,7 @@ Run from `dev_commands.txt` or the admin menu's *Any command* (see [Running dev 
 | `pathing` | `pathing [on\|off]` | Console / admins | Creature navigation — the walkable floors at the player's spot and each creature within 40 m (nav kind, straight line to the player, path), logged; on / off switches it until the restart (setting CreaturePathing). |
 | `pathquery` | `pathquery dx dy dz` | Console / admins (the target must be an admin) | The PathFindVisualize tool's DebugPathQueryRequest (0x1E / 0x4A7) from the player to that offset, answered in chat (AdminCommands.DebugPathQuery; admins only, as from the client). |
 | `projectile` | `projectile <definition> [distance] [speed]` | Console / admins | Projectiles fly at the player from N / S / E / W; Delete at arrival. speed 0 = the definition's own. |
-| `sight` | `sight` | Console / admins | Line-of-sight check of the creatures near the player (Game/Sight.cs), logged. |
+| `sight` | `sight` | Console / admins | Line-of-sight check of the creatures near the player (Game/Sessions/Sight.cs), logged. |
 | `sitepathing` | `sitepathing [on\|off]` | Console / admins | Story creatures' build-site navigation — every site / dug outpost grid held, logged; on / off switches it until the restart (setting SitePathing). |
 | `slay` | `slay [radius]` | Console / admins | The nearest creature dies as if this player killed it (loot bag, goals). |
 | `states` | `states` | Console / admins | Combat states on the player and the creatures within 25 m. |

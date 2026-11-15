@@ -1,0 +1,9 @@
+# Dev command beginprop (usage: beginprop <prop id> | beginprop #<item id>): per line '> line: replies, A <packets to the admin> B <packets to the other player> | thrown | other log levels | closed', then replies, the dev commands' log lines and the packets (DevCommandGoldenTests).
+> beginprop: replies 1, A 1, B 0
+  reply usage: beginprop <prop id> | beginprop #<item id>
+  log W Dev command (DevAlpha (golden)): usage: beginprop <prop id> | beginprop #<item id>
+  A 69005A8608000000000001000000070000006D6573736167653100000075736167653A20626567696E70726F70203C70726F702069643E207C20626567696E70726F7020233C6974656D2069643E000000000000000000000000
+> beginprop 1: replies 0, A 0, B 0 | log D2
+  log I Dev command run for 2 player(s): beginprop 1
+> beginprop #3253: replies 0, A 0, B 0
+  log I Dev command run for 2 player(s): beginprop #3253

@@ -1,0 +1,17 @@
+# LandmarkEmulator.WorldServer.Game.Production.BarrenRecipes.All: the hard-coded table as recorded (Support/DefinitionsDump.cs explains the format)
+shape: list
+count: 12
+[
+  {"DescriptionId":574388,"ImageSetId":11008,"ItemId":900701,"Name":"Recipe: Barren Bowman","NameId":574376,"PropId":2445,"PropItemId":3156},
+  {"DescriptionId":574389,"ImageSetId":11055,"ItemId":900702,"Name":"Recipe: Barren Coldmage","NameId":574377,"PropId":2459,"PropItemId":3170},
+  {"DescriptionId":574390,"ImageSetId":11009,"ItemId":900703,"Name":"Recipe: Barren Fireshot","NameId":574378,"PropId":2446,"PropItemId":3157},
+  {"DescriptionId":574391,"ImageSetId":11058,"ItemId":900704,"Name":"Recipe: Barren Flameblade","NameId":574379,"PropId":2451,"PropItemId":3162},
+  {"DescriptionId":574392,"ImageSetId":11051,"ItemId":900705,"Name":"Recipe: Barren Flamemage","NameId":574380,"PropId":2456,"PropItemId":3167},
+  {"DescriptionId":574393,"ImageSetId":11057,"ItemId":900706,"Name":"Recipe: Barren Grunt","NameId":574381,"PropId":2450,"PropItemId":3161},
+  {"DescriptionId":574394,"ImageSetId":11020,"ItemId":900707,"Name":"Recipe: Barren Icebrute","NameId":574382,"PropId":2452,"PropItemId":3163},
+  {"DescriptionId":574395,"ImageSetId":11053,"ItemId":900708,"Name":"Recipe: Barren Lightbringer","NameId":574383,"PropId":2457,"PropItemId":3168},
+  {"DescriptionId":574396,"ImageSetId":11064,"ItemId":900709,"Name":"Recipe: Barren Protector","NameId":574384,"PropId":2453,"PropItemId":3164},
+  {"DescriptionId":574397,"ImageSetId":11012,"ItemId":900710,"Name":"Recipe: Barren Shadowshot","NameId":574385,"PropId":2447,"PropItemId":3158},
+  {"DescriptionId":574398,"ImageSetId":11052,"ItemId":900711,"Name":"Recipe: Barren Stormmancer","NameId":574386,"PropId":2458,"PropItemId":3169},
+  {"DescriptionId":574399,"ImageSetId":11010,"ItemId":900712,"Name":"Recipe: Barren Stormshot","NameId":574387,"PropId":2448,"PropItemId":3159}
+]

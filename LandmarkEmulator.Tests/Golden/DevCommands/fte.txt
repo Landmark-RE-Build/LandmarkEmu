@@ -1,0 +1,11 @@
+# Dev command fte (usage: fte <id> | fte clear): per line '> line: replies, A <packets to the admin> B <packets to the other player> | thrown | other log levels | closed', then replies, the dev commands' log lines and the packets (DevCommandGoldenTests).
+> fte: replies 1, A 1, B 0
+  reply usage: fte <id> | fte clear
+  log W Dev command (DevAlpha (golden)): usage: fte <id> | fte clear
+  A 69005A8608000000000001000000070000006D6573736167651B00000075736167653A20667465203C69643E207C2066746520636C656172000000000000000000000000
+> fte 1: replies 0, A 1, B 1 | thrown NullReferenceException x6 | log D2 E2
+  log I Dev command run for 2 player(s): fte 1
+  A 6D00020100000000
+  B 6D00020100000000
+> fte clear: replies 0, A 0, B 0 | thrown NullReferenceException x6 | log E2
+  log I Dev command run for 2 player(s): fte clear

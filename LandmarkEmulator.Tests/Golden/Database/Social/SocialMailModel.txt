@@ -1,0 +1,71 @@
+# EF Core model of SocialContext entity SocialMailModel (table social_mail): IEntityType.ToDebugString(LongDefault) of the design-time model, MySQL provider, MariaDB 11.4. Tests/Database/ModelTests.cs.
+EntityType: SocialMailModel
+  Properties: 
+    Id (ulong) Required PK AfterSave:Throw ValueGenerated.OnAdd
+      Annotations: 
+        MySql:ValueGenerationStrategy: IdentityColumn
+        Relational:ColumnName: id
+        Relational:ColumnType: bigint(20) unsigned
+    Body (string) Required ValueGenerated.OnAdd
+      Annotations: 
+        Relational:ColumnName: body
+        Relational:ColumnType: varchar(4096)
+        Relational:DefaultValue: 
+    GuildId (ulong) Required ValueGenerated.OnAdd
+      Annotations: 
+        Relational:ColumnName: guild_id
+        Relational:ColumnType: bigint(20) unsigned
+        Relational:DefaultValue: 0
+    IsRead (bool) Required ValueGenerated.OnAdd
+      Annotations: 
+        Relational:ColumnName: is_read
+        Relational:ColumnType: tinyint(1)
+        Relational:DefaultValue: False
+    Kind (uint) Required ValueGenerated.OnAdd
+      Annotations: 
+        Relational:ColumnName: kind
+        Relational:ColumnType: int(10) unsigned
+        Relational:DefaultValue: 0
+    RecipientGuid (ulong) Required Index
+      Annotations: 
+        Relational:ColumnName: recipient_guid
+        Relational:ColumnType: bigint(20) unsigned
+    SenderGuid (ulong) Required
+      Annotations: 
+        Relational:ColumnName: sender_guid
+        Relational:ColumnType: bigint(20) unsigned
+    SenderName (string) Required ValueGenerated.OnAdd
+      Annotations: 
+        Relational:ColumnName: sender_name
+        Relational:ColumnType: varchar(64)
+        Relational:DefaultValue: 
+    SentAt (DateTime) Required
+      Annotations: 
+        Relational:ColumnName: sent_at
+        Relational:ColumnType: datetime
+    Subject (string) Required ValueGenerated.OnAdd
+      Annotations: 
+        Relational:ColumnName: subject
+        Relational:ColumnType: varchar(128)
+        Relational:DefaultValue: 
+    Token (ulong) Required Index ValueGenerated.OnAdd
+      Annotations: 
+        Relational:ColumnName: token
+        Relational:ColumnType: bigint(20) unsigned
+        Relational:DefaultValue: 0
+  Navigations: 
+    Attachments (List<SocialMailAttachmentModel>) Collection ToDependent SocialMailAttachmentModel
+  Keys: 
+    Id PK
+      Annotations: 
+        Relational:Name: PRIMARY
+  Indexes: 
+    RecipientGuid
+      Annotations: 
+        Relational:Name: recipient_guid
+    Token
+      Annotations: 
+        Relational:Name: token
+  Annotations: 
+    Relational:Schema: 
+    Relational:TableName: social_mail

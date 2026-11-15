@@ -1,0 +1,9 @@
+# Dev command durabilityof (usage: durabilityof <item def>): per line '> line: replies, A <packets to the admin> B <packets to the other player> | thrown | other log levels | closed', then replies, the dev commands' log lines and the packets (DevCommandGoldenTests).
+> durabilityof: replies 1, A 1, B 0
+  reply usage: durabilityof <item def>
+  log W Dev command (DevAlpha (golden)): usage: durabilityof <item def>
+  A 69005A8608000000000001000000070000006D6573736167651E00000075736167653A206475726162696C6974796F66203C6974656D206465663E000000000000000000000000
+> durabilityof 3253: replies 0, A 0, B 0
+  log I DevAlpha: item 3253 wear 0 condition 100%
+  log I DevBravo: item 3253 wear 0 condition 100%
+  log I Dev command run for 2 player(s): durabilityof 3253

@@ -1,0 +1,214 @@
+# DDL of WorldContext: Database.GenerateCreateScript(), MySQL provider (Pomelo), MariaDB 11.4. Tests/Database/ModelTests.cs.
+ALTER DATABASE CHARACTER SET utf8mb4;
+
+
+CREATE TABLE `chest_item` (
+    `id` bigint(20) unsigned NOT NULL,
+    `chestGuid` bigint(20) unsigned NOT NULL,
+    `itemDefinitionId` int(10) unsigned NOT NULL,
+    `count` int(10) unsigned NOT NULL,
+    `slot` int(10) unsigned NOT NULL,
+    `wear` float NOT NULL DEFAULT 0,
+    `depositorGuid` bigint(20) unsigned NOT NULL DEFAULT 0,
+    `autoResupply` tinyint(1) NOT NULL DEFAULT FALSE,
+    CONSTRAINT `PRIMARY` PRIMARY KEY (`id`)
+) CHARACTER SET=utf8mb4;
+
+
+CREATE TABLE `claim` (
+    `id` bigint(20) unsigned NOT NULL,
+    `ownerGuid` bigint(20) unsigned NOT NULL DEFAULT 0,
+    `name` varchar(64) CHARACTER SET utf8mb4 NULL DEFAULT '',
+    `minX` double NOT NULL DEFAULT 0.0,
+    `minY` double NOT NULL DEFAULT 0.0,
+    `minZ` double NOT NULL DEFAULT 0.0,
+    `maxX` double NOT NULL DEFAULT 0.0,
+    `maxY` double NOT NULL DEFAULT 0.0,
+    `maxZ` double NOT NULL DEFAULT 0.0,
+    `defaultPermissions` int(10) unsigned NOT NULL DEFAULT 0,
+    `groupPermissions` int(10) unsigned NOT NULL DEFAULT 0,
+    `guildPermissions` int(10) unsigned NOT NULL DEFAULT 0,
+    `zoneId` int(10) unsigned NOT NULL DEFAULT 406,
+    `timeHour` int(11) NOT NULL DEFAULT -1,
+    `timeRate` float NOT NULL DEFAULT 1,
+    `visitorTimeHour` int(11) NOT NULL DEFAULT -1,
+    `visitorTimeRate` float NOT NULL DEFAULT 1,
+    `description` varchar(512) CHARACTER SET utf8mb4 NOT NULL DEFAULT '',
+    `tags` varchar(512) CHARACTER SET utf8mb4 NOT NULL DEFAULT '',
+    `playMode` tinyint(1) NOT NULL DEFAULT FALSE,
+    `adventureFlags` bigint(20) unsigned NOT NULL DEFAULT 0,
+    `inventory` varchar(4096) CHARACTER SET utf8mb4 NOT NULL DEFAULT '',
+    CONSTRAINT `PRIMARY` PRIMARY KEY (`id`)
+) CHARACTER SET=utf8mb4;
+
+
+CREATE TABLE `claim_permission` (
+    `claimId` bigint(20) unsigned NOT NULL,
+    `characterId` bigint(20) unsigned NOT NULL,
+    `mask` int(10) unsigned NOT NULL DEFAULT 0,
+    CONSTRAINT `PRIMARY` PRIMARY KEY (`claimId`, `characterId`)
+) CHARACTER SET=utf8mb4;
+
+
+CREATE TABLE `claim_vendor_item` (
+    `id` bigint(20) unsigned NOT NULL,
+    `vendorId` bigint(20) unsigned NOT NULL,
+    `ownerGuid` bigint(20) unsigned NOT NULL,
+    `itemDefinitionId` int(10) unsigned NOT NULL,
+    `count` int(10) unsigned NOT NULL,
+    `price` int(10) unsigned NOT NULL,
+    `feePaid` int(10) unsigned NOT NULL,
+    `listedAt` datetime NOT NULL,
+    CONSTRAINT `PRIMARY` PRIMARY KEY (`id`)
+) CHARACTER SET=utf8mb4;
+
+
+CREATE TABLE `definition` (
+    `kind` varchar(64) CHARACTER SET utf8mb4 NOT NULL,
+    `defKey` varchar(191) CHARACTER SET utf8mb4 NOT NULL,
+    `sortOrder` int(11) NOT NULL,
+    `baseline` longtext CHARACTER SET utf8mb4 NULL,
+    `baselineHash` char(64) CHARACTER SET utf8mb4 NULL,
+    `patch` longtext CHARACTER SET utf8mb4 NULL,
+    `state` varchar(16) CHARACTER SET utf8mb4 NOT NULL DEFAULT 'baseline',
+    `conflict` tinyint(1) NOT NULL DEFAULT FALSE,
+    `schemaVersion` int(11) NOT NULL,
+    `updatedBy` varchar(64) CHARACTER SET utf8mb4 NOT NULL DEFAULT '',
+    `updatedAt` datetime NOT NULL,
+    CONSTRAINT `PRIMARY` PRIMARY KEY (`kind`, `defKey`)
+) CHARACTER SET=utf8mb4;
+
+
+CREATE TABLE `definition_history` (
+    `id` bigint(20) unsigned NOT NULL AUTO_INCREMENT,
+    `kind` varchar(64) CHARACTER SET utf8mb4 NOT NULL,
+    `defKey` varchar(191) CHARACTER SET utf8mb4 NOT NULL DEFAULT '',
+    `changedAt` datetime NOT NULL,
+    `changedBy` varchar(64) CHARACTER SET utf8mb4 NOT NULL DEFAULT '',
+    `action` varchar(32) CHARACTER SET utf8mb4 NOT NULL DEFAULT '',
+    `oldData` longtext CHARACTER SET utf8mb4 NULL,
+    `newData` longtext CHARACTER SET utf8mb4 NULL,
+    CONSTRAINT `PRIMARY` PRIMARY KEY (`id`)
+) CHARACTER SET=utf8mb4;
+
+
+CREATE TABLE `definition_kind` (
+    `kind` varchar(64) CHARACTER SET utf8mb4 NOT NULL,
+    `schemaVersion` int(11) NOT NULL,
+    `baselineVersion` varchar(32) CHARACTER SET utf8mb4 NOT NULL DEFAULT '',
+    `baselineHash` char(64) CHARACTER SET utf8mb4 NOT NULL DEFAULT '',
+    `envelope` longtext CHARACTER SET utf8mb4 NOT NULL,
+    `seededAt` datetime NOT NULL,
+    `mergedAt` datetime NOT NULL,
+    `editable` tinyint(1) NOT NULL DEFAULT TRUE,
+    CONSTRAINT `PRIMARY` PRIMARY KEY (`kind`)
+) CHARACTER SET=utf8mb4;
+
+
+CREATE TABLE `gallery_comment` (
+    `id` bigint(20) unsigned NOT NULL AUTO_INCREMENT,
+    `claimId` bigint(20) unsigned NOT NULL,
+    `authorGuid` bigint(20) unsigned NOT NULL,
+    `authorName` varchar(64) CHARACTER SET utf8mb4 NOT NULL DEFAULT '',
+    `text` varchar(512) CHARACTER SET utf8mb4 NOT NULL DEFAULT '',
+    `createdAt` datetime NOT NULL,
+    CONSTRAINT `PRIMARY` PRIMARY KEY (`id`)
+) CHARACTER SET=utf8mb4;
+
+
+CREATE TABLE `site_template_instance` (
+    `id` bigint(20) unsigned NOT NULL AUTO_INCREMENT,
+    `zoneId` int(10) unsigned NOT NULL,
+    `siteGuid` bigint(20) unsigned NOT NULL,
+    `templateGuid` bigint(20) unsigned NOT NULL,
+    `placedBy` bigint(20) unsigned NOT NULL,
+    `minX` double NOT NULL,
+    `minY` double NOT NULL,
+    `minZ` double NOT NULL,
+    `maxX` double NOT NULL,
+    `maxY` double NOT NULL,
+    `maxZ` double NOT NULL,
+    `placedAt` datetime NOT NULL,
+    CONSTRAINT `PRIMARY` PRIMARY KEY (`id`)
+) CHARACTER SET=utf8mb4;
+
+
+CREATE TABLE `world_area` (
+    `id` bigint(20) unsigned NOT NULL,
+    `zoneId` int(10) unsigned NOT NULL,
+    `ownerId` bigint(20) unsigned NOT NULL,
+    `propId` bigint(20) unsigned NOT NULL,
+    `data` blob NOT NULL,
+    CONSTRAINT `PRIMARY` PRIMARY KEY (`id`)
+) CHARACTER SET=utf8mb4;
+
+
+CREATE TABLE `world_prop` (
+    `id` bigint(20) unsigned NOT NULL,
+    `propId` int(10) unsigned NOT NULL DEFAULT 0,
+    `modelId` int(10) unsigned NOT NULL DEFAULT 0,
+    `nameId` int(10) unsigned NOT NULL DEFAULT 0,
+    `ownerGuid` bigint(20) unsigned NOT NULL DEFAULT 0,
+    `positionX` float NOT NULL DEFAULT 0,
+    `positionY` float NOT NULL DEFAULT 0,
+    `positionZ` float NOT NULL DEFAULT 0,
+    `rotationX` float NOT NULL DEFAULT 0,
+    `rotationY` float NOT NULL DEFAULT 0,
+    `rotationZ` float NOT NULL DEFAULT 0,
+    `rotationW` float NOT NULL DEFAULT 1,
+    `scale` float NOT NULL DEFAULT 1,
+    `zoneId` int(10) unsigned NOT NULL DEFAULT 406,
+    `tintAlias` varchar(64) CHARACTER SET utf8mb4 NOT NULL DEFAULT '',
+    `customName` varchar(128) CHARACTER SET utf8mb4 NOT NULL DEFAULT '',
+    `text` varchar(1024) CHARACTER SET utf8mb4 NOT NULL DEFAULT '',
+    `disabled` tinyint(1) NOT NULL DEFAULT FALSE,
+    `packGroup` bigint(20) unsigned NOT NULL DEFAULT 0,
+    `packSpawner` int(10) unsigned NOT NULL DEFAULT 0,
+    `paidByItem` int(10) unsigned NOT NULL DEFAULT 0,
+    `paidByItemGuid` bigint(20) unsigned NOT NULL DEFAULT 0,
+    CONSTRAINT `PRIMARY` PRIMARY KEY (`id`)
+) CHARACTER SET=utf8mb4;
+
+
+CREATE TABLE `world_prop_binding` (
+    `id` bigint(20) unsigned NOT NULL,
+    `sourceId` bigint(20) unsigned NOT NULL,
+    `eventId` int(10) unsigned NOT NULL,
+    `targetId` bigint(20) unsigned NOT NULL,
+    `actionId` int(10) unsigned NOT NULL,
+    CONSTRAINT `PRIMARY` PRIMARY KEY (`id`)
+) CHARACTER SET=utf8mb4;
+
+
+CREATE TABLE `world_prop_setting` (
+    `propId` bigint(20) unsigned NOT NULL,
+    `key` varchar(64) CHARACTER SET utf8mb4 NOT NULL,
+    `value` float NOT NULL,
+    CONSTRAINT `PRIMARY` PRIMARY KEY (`propId`, `key`)
+) CHARACTER SET=utf8mb4;
+
+
+CREATE INDEX `chestGuid` ON `chest_item` (`chestGuid`);
+
+
+CREATE INDEX `ownerGuid` ON `claim` (`ownerGuid`);
+
+
+CREATE INDEX `vendorId` ON `claim_vendor_item` (`vendorId`);
+
+
+CREATE INDEX `kindOrder` ON `definition` (`kind`, `sortOrder`);
+
+
+CREATE INDEX `kindKey` ON `definition_history` (`kind`, `defKey`);
+
+
+CREATE INDEX `claimId` ON `gallery_comment` (`claimId`);
+
+
+CREATE INDEX `site` ON `site_template_instance` (`zoneId`, `siteGuid`);
+
+
+CREATE INDEX `ownerGuid` ON `world_prop` (`ownerGuid`);
+
+

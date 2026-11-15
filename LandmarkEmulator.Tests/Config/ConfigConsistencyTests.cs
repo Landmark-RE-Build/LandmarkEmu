@@ -1,10 +1,3 @@
-using LandmarkEmulator.Tests.Support;
-using System;
-using System.Collections.Generic;
-using System.IO;
-using System.Linq;
-using System.Text.RegularExpressions;
-using Xunit;
 using static LandmarkEmulator.Tests.Config.ConfigSources;
 
 namespace LandmarkEmulator.Tests.Config
@@ -34,6 +27,7 @@ namespace LandmarkEmulator.Tests.Config
         {
             ["Network"] = "structured; Docker sets Network__Port",
             ["Database"] = "structured; Docker sets the connection strings",
+            ["Definitions"] = "structured; the container reads the definition files shipped beside the program",
             ["StoreLumenPrices"] = "the JSON dictionary form of STORE_PRICES",
         };
 

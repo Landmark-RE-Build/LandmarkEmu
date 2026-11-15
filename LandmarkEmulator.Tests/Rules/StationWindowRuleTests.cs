@@ -1,21 +1,7 @@
-using LandmarkEmulator.Database.Character.Model;
-using LandmarkEmulator.Tests.Support;
-using LandmarkEmulator.WorldServer.Game;
-using LandmarkEmulator.WorldServer.Network;
-using LandmarkEmulator.WorldServer.Network.Message;
-using LandmarkEmulator.WorldServer.Network.Message.Model;
-using System;
-using System.Collections;
-using System.Collections.Generic;
-using System.Linq;
-using System.Numerics;
-using System.Reflection;
-using Xunit;
-
 namespace LandmarkEmulator.Tests.Rules
 {
     /// <summary>
-    /// The server closes a station window its player walked away from (Game/Crafting CloseWindowsAway). A Spire's own
+    /// The server closes a station window its player walked away from (Game/Production/Crafting CloseWindowsAway). A Spire's own
     /// Replicators and Repair Station are template props, not placed ones: until 2026-10-21 their position was not found
     /// and every Spire station window was closed half a second after it opened.
     /// </summary>
@@ -55,7 +41,7 @@ namespace LandmarkEmulator.Tests.Rules
         {
             ulong guid = System.Threading.Interlocked.Increment(ref nextGuid);
             WorldSession s = world.Session(guid, "Crafter" + (guid & 0xFFFF));
-            var character = (CharacterModel)typeof(WorldSession).GetField("currentCharacter", BindingFlags.NonPublic | BindingFlags.Instance)!.GetValue(s)!;
+            var character = s.CharacterForTests;
             character.PositionX = at.X;
             character.PositionY = at.Y;
             character.PositionZ = at.Z;
@@ -70,17 +56,17 @@ namespace LandmarkEmulator.Tests.Rules
             WorldSession s = At(world, new Vector3(103f, 50f, 100f));
             try
             {
-                Crafting.StationOpened(s, 53, station);
+                Crafting.StationOpened(s.Player, 53, station);
                 Tick();
                 Assert.False(Closed(s));                                       // 3 m away: open
-                var character = (CharacterModel)typeof(WorldSession).GetField("currentCharacter", BindingFlags.NonPublic | BindingFlags.Instance)!.GetValue(s)!;
+                var character = s.CharacterForTests;
                 character.PositionX = 130f;
                 Tick();
                 Assert.True(Closed(s));                                        // 30 m away: closed
             }
             finally
             {
-                Crafting.StationClosed(s);
+                Crafting.StationClosed(s.Player);
             }
         }
 
@@ -97,15 +83,15 @@ namespace LandmarkEmulator.Tests.Rules
             WorldSession s = At(world, new Vector3(103f, 50f, 100f));
             try
             {
-                Crafting.StationOpened(s, 53, station);
-                Assert.False(Crafting.StationTooFar(s, station));             // 3 m away: crafts
-                var character = (CharacterModel)typeof(WorldSession).GetField("currentCharacter", BindingFlags.NonPublic | BindingFlags.Instance)!.GetValue(s)!;
+                Crafting.StationOpened(s.Player, 53, station);
+                Assert.False(Crafting.StationTooFar(s.Player, station));             // 3 m away: crafts
+                var character = s.CharacterForTests;
                 character.PositionX = 130f;
-                Assert.True(Crafting.StationTooFar(s, station));              // 30 m away: too far
+                Assert.True(Crafting.StationTooFar(s.Player, station));              // 30 m away: too far
             }
             finally
             {
-                Crafting.StationClosed(s);
+                Crafting.StationClosed(s.Player);
             }
         }
 
@@ -117,12 +103,12 @@ namespace LandmarkEmulator.Tests.Rules
             WorldSession s = At(world, new Vector3(10f, 0f, 0f));               // clicked 10 m from its pivot
             try
             {
-                Crafting.StationOpened(s, 53, station);
-                Assert.False(Crafting.StationTooFar(s, station));
+                Crafting.StationOpened(s.Player, 53, station);
+                Assert.False(Crafting.StationTooFar(s.Player, station));
             }
             finally
             {
-                Crafting.StationClosed(s);
+                Crafting.StationClosed(s.Player);
             }
         }
 
@@ -134,13 +120,49 @@ namespace LandmarkEmulator.Tests.Rules
             WorldSession s = At(world, new Vector3(10f, 0f, 0f));               // clicked 10 m from its pivot
             try
             {
-                Crafting.StationOpened(s, 53, station);
+                Crafting.StationOpened(s.Player, 53, station);
                 Tick();
                 Assert.False(Closed(s));
             }
             finally
             {
-                Crafting.StationClosed(s);
+                Crafting.StationClosed(s.Player);
+            }
+        }
+
+        /// <summary>
+        /// The repair window (a station whose CraftingStations.txt row has CRAFTING_STATION_TYPE_ID 6), which
+        /// StationOpened looks up in the shared GameTables facade since step S10: a repair station of the table is
+        /// remembered for the walk-away check, another station is not, and with no table loaded (GameTableManager not
+        /// initialised, as in every test) the facade's table is null and no station counts as one, as before.
+        /// </summary>
+        [Fact]
+        public void RepairStation_IsTheTablesType6Station()
+        {
+            using var world = new FakeWorld();
+            WorldSession s = At(world, new Vector3(5f, 0f, 5f));
+            IReadOnlyDictionary<Type, object> before = GameTables.SnapshotForTests();
+            try
+            {
+                // No CraftingStations stand-in (whatever an earlier test left): the table GameTableManager has not loaded.
+                GameTables.RestoreForTests(before.Where(t => t.Key != typeof(CraftingStationsRow)).ToDictionary(t => t.Key, t => t.Value));
+                Assert.Null(GameTables.CraftingStations);
+                Crafting.StationOpened(s.Player, 70, 0);
+                Assert.False(Crafting.OpenRepairWindowsForTests.ContainsKey(s.Player));
+                GameTables.UseForTests(new KeyedClientTable<CraftingStationsRow>(new[]
+                {
+                    new CraftingStationsRow { Id = 70, CraftingStationTypeId = 6 },
+                    new CraftingStationsRow { Id = 71, CraftingStationTypeId = 1 },
+                }));
+                Crafting.StationOpened(s.Player, 71, 0);
+                Assert.False(Crafting.OpenRepairWindowsForTests.ContainsKey(s.Player));
+                Crafting.StationOpened(s.Player, 70, 0);
+                Assert.True(Crafting.OpenRepairWindowsForTests.ContainsKey(s.Player));
+            }
+            finally
+            {
+                Crafting.StationClosed(s.Player);
+                GameTables.RestoreForTests(before);
             }
         }
     }

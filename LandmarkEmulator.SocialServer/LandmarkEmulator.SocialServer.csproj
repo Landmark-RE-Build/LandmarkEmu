@@ -18,6 +18,7 @@
     <ProjectReference Include="..\LandmarkEmulator.Database.Social\LandmarkEmulator.Database.Social.csproj" />
     <ProjectReference Include="..\LandmarkEmulator.Internal\LandmarkEmulator.Internal.csproj" />
     <ProjectReference Include="..\LandmarkEmulator.Shared\LandmarkEmulator.Shared.csproj" />
+    <ProjectReference Include="..\LandmarkEmulator.Protocol\LandmarkEmulator.Protocol.csproj" />
   </ItemGroup>
 
   <ItemGroup>

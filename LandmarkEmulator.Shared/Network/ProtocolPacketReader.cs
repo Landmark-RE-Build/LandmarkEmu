@@ -1,9 +1,4 @@
-﻿using NLog;
-using System;
-using System.Buffers.Binary;
-using System.Text;
-
-namespace LandmarkEmulator.Shared.Network
+﻿namespace LandmarkEmulator.Shared.Network
 {
     public class ProtocolPacketReader
     {

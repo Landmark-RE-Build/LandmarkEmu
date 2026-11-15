@@ -1,0 +1,103 @@
+{
+  "file": "LandmarkEmulator.EnvServer.Core/Terrain/TerrainEdits.cs",
+  "class": "TerrainEdits",
+  "parts": {
+    "Loading": [
+      "Load",
+      "RepairInteriorAir",
+      "HasInteriorAir",
+      "AdoptOldDestruction",
+      "LoadZone",
+      "PackCellFiles"
+    ],
+    "Healing": [
+      "HealMargin",
+      "SetRegenerationDelay",
+      "MarkPermanent",
+      "Regenerate",
+      "HealCell",
+      "KeepsFor",
+      "RefreshOpenHoles"
+    ],
+    "Shapes": [
+      "Sphere",
+      "OpenAirMargin",
+      "AboveGround",
+      "Ball",
+      "ShellDepth",
+      "CavesKnown",
+      "OffsetByte",
+      "SmoothOffsets",
+      "SurfaceVertices",
+      "PlaceVertex",
+      "Field"
+    ],
+    "Destruction": [
+      "RevertBox",
+      "BuildSolid",
+      "BuildHas",
+      "ForCylinder",
+      "DestroyArea",
+      "HealArea"
+    ],
+    "Diffs": [
+      "SetOverlay",
+      "MaterialDelta",
+      "MayApply",
+      "ApplyDiff",
+      "Prepare",
+      "AcceptsBaseZero",
+      "HoldsClientCopy",
+      "Commit",
+      "ChangedIndices"
+    ],
+    "Cells": [
+      "Locate",
+      "VoxelValue",
+      "Read",
+      "ClearCell",
+      "Write",
+      "Describe",
+      "CellAt",
+      "ToGlobal",
+      "ToLocal",
+      "Has",
+      "HasLayers",
+      "Solidity",
+      "Compose"
+    ],
+    "Versions": [
+      "Zones",
+      "Versions",
+      "WithCell",
+      "CopyCell",
+      "CurrentVersion",
+      "LayerVersion",
+      "versionSamples",
+      "SampleVersion",
+      "LayerVersions",
+      "VersionOf",
+      "BuildUpdate",
+      "TouchBuildLayers",
+      "ManifestEntries",
+      "migrationChecked",
+      "MigrateToLayers"
+    ]
+  },
+  "headers": {
+    "Loading": "Start-up load of the terrain store: each landscape's cell pack (older one-file-per-cell folders packed once), the one-time repairs run after it (interior empty space written as air, older destruction cells adopted by the heal queue).",
+    "Healing": "Regrowth of destroyed ground: the regeneration delay, cells marked permanent (server stamps), the heal pass driven by the heal queue (one heal per destruction, never inside build sites) and the hole surfaces rebuilt next to a healed hole. The heal sweep's short list of layer-0 keys (PoiKeysOf) stays in the main file with the other background short lists.",
+    "Shapes": "Server-made terrain shapes: the dig sphere outside build sites, the dev test ball, and the surface work behind them (smoothing shell, hole-wall vertices on the generated ground, vertex placement and the ground-minus-holes density). The tuning statics with initialisers (RimMode, OffsetMode, ShellMaterial) stay in the main file.",
+    "Destruction": "Ground reverted inside a box, and the temporary destruction on build sites (0.695 Play Mode): the build-layer tests, the cylinder walk, destroying an area and healing it again. The heal time AreaDestructionHeal (initialised) stays in the main file.",
+    "Diffs": "Player edits as the client sends them (an 8000-byte changed mask plus a cell): the material difference, the edit permission check, applying a diff, the two-step prepare / commit of a build edit with the NewVersion 0 rule, and the changed-mask indices. The diagnostic Compare stays in the main file with LastOutside (its doc comment sits on that initialised field), as does lastZeroEdit.",
+    "Cells": "Reading and writing single voxels and whole cell layers (the sparse undo / redo values), the dev cell report, the local / global coordinate helpers and the solidity read used for whole-site checks.",
+    "Versions": "Cell layer versions and what is built from them: the landscapes and layers held, cell reads for TerrainLod, the CellsUpdate packet of a cell, the zone-in manifest entries, the version research samples, new building-layer versions after design changes and the one-time move to layers."
+  },
+  "allowFieldMoves": [
+    "HealMargin",
+    "OpenAirMargin",
+    "ShellDepth",
+    "versionSamples",
+    "migrationChecked"
+  ]
+}

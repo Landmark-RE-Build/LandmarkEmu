@@ -1,10 +1,3 @@
-using LandmarkEmulator.Tests.Support;
-using LandmarkEmulator.WorldServer.Game.Npc;
-using LandmarkEmulator.WorldServer.Network;
-using System;
-using System.Collections;
-using Xunit;
-
 namespace LandmarkEmulator.Tests.Rules
 {
     /// <summary>
@@ -42,16 +35,16 @@ namespace LandmarkEmulator.Tests.Rules
         {
             WorldSession other = world.Session(Other, "Other");
             WorldSession asked = world.Session(Asked, "Asked");
-            Assert.False(WorldNpcs.DialogResponse(other, id, true));   // left for Story Tools / nobody
-            Assert.True(WorldNpcs.DialogResponse(asked, id, true));
-            Assert.True(WorldNpcs.DialogResponse(asked, id, true));    // ours, already answered: still consumed
+            Assert.False(WorldNpcs.DialogResponse(other.Player, id, true));   // left for Story Tools / nobody
+            Assert.True(WorldNpcs.DialogResponse(asked.Player, id, true));
+            Assert.True(WorldNpcs.DialogResponse(asked.Player, id, true));    // ours, already answered: still consumed
         }
 
         [Fact]
         public void StoryToolsIds_AreNotWorldNpcQuestions()
         {
             WorldSession asked = world.Session(Asked, "Asked");
-            Assert.False(WorldNpcs.DialogResponse(asked, 0x7A_0000, true));
+            Assert.False(WorldNpcs.DialogResponse(asked.Player, 0x7A_0000, true));
         }
     }
 }

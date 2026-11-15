@@ -1,6 +1,3 @@
-using LandmarkEmulator.Shared.Network;
-using LandmarkEmulator.Shared.Network.Message;
-
 namespace LandmarkEmulator.Gateway.Network.Message.Model
 {
     /// <summary>
@@ -8,11 +5,18 @@ namespace LandmarkEmulator.Gateway.Network.Message.Model
     /// The client only logs it (FUN_142d582a0, NetInfo.log "RECEIVED=OnChannelIsRoutable channel=%d isRoutable=%d"),
     /// which makes it a cheap marker in tests of back-end restarts.
     /// </summary>
-    [GatewayMessage(GatewayMessageOpcode.ChannelIsRoutable, ProtocolVersion.ExternalGatewayApi_3)]
-    public class ChannelIsRoutable : IWritable
+    [GatewayMessage(GatewayMessageOpcode.ChannelIsRoutable, ProtocolVersion.ExternalGatewayApi_3, ServerOnly = true)]
+    public class ChannelIsRoutable : IWritable, IReadable
     {
         public bool IsRoutable { get; set; }
         public bool Second { get; set; }
+
+        /// <summary>The mirror of <see cref="Write"/> (for the parser and the tests; <see cref="GatewayMessageAttribute.ServerOnly"/>).</summary>
+        public void Read(GamePacketReader reader)
+        {
+            IsRoutable = reader.ReadBool();
+            Second = reader.ReadBool();
+        }
 
         public void Write(GamePacketWriter writer)
         {
@@ -22,9 +26,13 @@ namespace LandmarkEmulator.Gateway.Network.Message.Model
     }
 
     /// <summary>ConnectionIsNotRoutable (opcode 8, no body); the client only logs it (FUN_142d58300).</summary>
-    [GatewayMessage(GatewayMessageOpcode.ConnectionIsNotRoutable, ProtocolVersion.ExternalGatewayApi_3)]
-    public class ConnectionIsNotRoutable : IWritable
+    [GatewayMessage(GatewayMessageOpcode.ConnectionIsNotRoutable, ProtocolVersion.ExternalGatewayApi_3, ServerOnly = true)]
+    public class ConnectionIsNotRoutable : IWritable, IReadable
     {
+        public void Read(GamePacketReader reader)
+        {
+        }
+
         public void Write(GamePacketWriter writer)
         {
         }
@@ -35,13 +43,16 @@ namespace LandmarkEmulator.Gateway.Network.Message.Model
     /// name, u32 n, n × string). Kept whole for the gateway's command handler.
     /// </summary>
     [GatewayMessage(GatewayMessageOpcode.GatewayCommand, ProtocolVersion.ExternalGatewayApi_3)]
-    public class GatewayCommand : IReadable
+    public class GatewayCommand : IReadable, IWritable
     {
-        public byte[] Packet { get; private set; }
+        public byte[] Packet { get; private set; } = Array.Empty<byte>();
 
         public void Read(GamePacketReader reader)
         {
             Packet = reader.ReadBytes(reader.BytesRemaining);
         }
+
+        /// <summary>The mirror of <see cref="Read"/> (for the parser and the tests).</summary>
+        public void Write(GamePacketWriter writer) => writer.WriteBytes(Packet);
     }
 }

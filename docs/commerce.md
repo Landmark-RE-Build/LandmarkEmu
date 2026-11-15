@@ -5,16 +5,18 @@ gifting, and **Player Studio**, where players sold their designs on the marketpl
 has no real money and no Station Cash: the store and Player Studio designs cost Lumens (or nothing with `FREE_STORE`);
 Player Studio is rebuilt as the client drives it.
 
-Server code: `LandmarkEmulator.WorldServer/Game/Commerce.cs` (Player Studio, account info),
-`Network/Handlers/InteractionHandler.cs` (wallet 0x0B → 0x0C, upkeep). Tables: `player_studio_product`,
+Server code: `LandmarkEmulator.WorldServer/Game/Economy/Commerce.cs` (Player Studio, account info),
+`Network/Handlers/Economy/InGamePurchaseHandler.cs` (wallet 0x0B → 0x0C, upkeep). Tables: `player_studio_product`,
 `player_studio_review`, `mail.kind`. With the shared commerce service (`COMMERCE_ADDRESS`), the same rules and packets
 run in `LandmarkEmulator.CommerceServer` and its own database `lmemu_commerce` — see **Where it runs** below.
 
 **0.695 numbering.** The 0.695 client inserted TemplateProductCreate at sub 0x30 and moved every sub ≥ 0x30 up by one
 (research/trace/0695/coverage-695.md §0x45: 33 renumbered, bodies "same"). This page gives the 0.589 numbers; the server
 speaks the 0.695 ones natively (protocol.md §1.6: every sub ≥ 0x30 here is one higher on the wire, e.g. AccountStore
-0x39, Search 0x3E / 0x3F), and `Commerce.FromWire` maps 0.695's 0x30 TemplateProductCreate onto 0x2F ProductCreate
-(same body first, research/trace/0695/packets-695.md §12). (Until 2026-10-16 the commerce code shifted the subs a second time; until
+0x39, Search 0x3E / 0x3F), and 0.695's 0x30 TemplateProductCreate has its own model,
+`InGamePurchaseTemplateProductCreate`, which `Network/Handlers/Economy/InGamePurchaseHandler` handles as 0x2F
+ProductCreate (same body first, research/trace/0695/packets-695.md §12; `Commerce.FromWire` did the mapping until
+Phase 4 lane L8). (Until 2026-10-16 the commerce code shifted the subs a second time; until
 2026-10-17 a header translation at the gateway turned 0.695 numbers into these.)
 
 ## Wire format
@@ -39,7 +41,7 @@ requests are written by the commerce manager (`DAT_145351c48 + 0x32050`) through
 | 0x0D / 0x0E | C→S / S→C | Server status | — / `bool` (0.695 FUN_143256750: exactly one byte, then Lua `OnReceiveServerStatus(bool)`) | answered `true` (in-process since 2026-10-18, as the commerce service; no shipped script asks, L124) |
 | 0x36 / 0x38 | C→S / S→C | The player's own products (account store) | | built (Commerce.SendAccountStore) |
 | 0x3D / 0x3E | C→S / S→C | Search (world map search bar) | `{string query, u32}` / `{string query, u32 n × {u32, u32}, u32 count, u32 n × u64 site}` (FUN_143184530) | built (Claims.Search) |
-| 0x49 / 0x45 | C→S / S→C | Site screenshots | `{u32 action, u32 index, u64 site, …}` / `{u64 site, u64, bool}` | built (Game/SiteScreenshots.cs) |
+| 0x49 / 0x45 | C→S / S→C | Site screenshots | `{u32 action, u32 index, u64 site, …}` / `{u64 site, u64, bool}` | built (Game/Sites/SiteScreenshots.cs) |
 | 0x4C / 0x4D | C→S / S→C | Is template valid | `{u64 design, u32 n × u64 inner design}` / `{u64 design, bool}`: the client holds the ProductCreate of a design containing other designs until true (FUN_1431ad850); false = 0x16 TemplateContainsModifiedSubTemplate | built (the player's own design is valid) |
 
 ## Player Studio registration
@@ -199,14 +201,14 @@ rule [P]:
   `u32`, `string`, `string`, `u8 zip code on file`. The balance also becomes the Character.Currencies row ItemID -1
   "DBC" (FUN_142fd19b0), which the inventory shows as its Daybreak Cash counter.
 
-The server (Game/Commerce.cs) runs it in **Lumens**:
+The server (Game/Economy/Commerce.cs) runs it in **Lumens**:
 
 - 0x2E at world entry: minimum fee = 100 DBC × `LUMENS_PER_DBC` (`Store.LumensFor`: **130 Lumens**), fee percent =
   10 × `LUMENS_PER_DBC` rounded to a whole percent (**13**), minimum price **25** (the price stays the creator's
   Daybreak Cash figure, as the buyer's Lumen price is computed from it). Fee = 130 Lumens up to a price of 1,000, then
   13 % (2,000 → 260; 29,600 → 3,848). With the fee off or `FREE_STORE`: `{0, 0, 25}`.
 - The wallet carries the player's Lumens while the fee is charged (0 otherwise), answered by the zone in both commerce
-  modes and re-sent unasked whenever the Lumens change (WorldSession.SendCurrencies), so the client's check is current.
+  modes and re-sent unasked whenever the Lumens change (Player.SendCurrencies), so the client's check is current.
   Side effect: the inventory's Daybreak Cash counter shows the Lumen count too.
 - ProductCreate: after the zone's checks the fee (computed exactly as the client does, `StudioRules.ListingFee`) is
   taken; short → 0x10. It is given back only if the server then refuses the listing (save failure; with the commerce
@@ -250,7 +252,7 @@ the design at save time, send it as TemplateData `Contributors`, and split the s
 ## Buying a listed design (Showcase → Player Studio)
 
 The live marketplace sold accepted designs for the creator's Daybreak Cash price. This server has no Daybreak Cash, so
-the Showcase page (`Resources/Web`, `Game/WebPages.cs`) has a **Player Studio** tab listing every accepted design product
+the Showcase page (`Resources/Web`, `Game/ClientUi/WebPages.cs`) has a **Player Studio** tab listing every accepted design product
 with its price in **Lumens** (`GET /api/studio`: `price` = what the buyer pays, `creatorPrice` = the price as set);
 **Buy** (`POST /api/studio/take`, `Commerce.TakeDesign`; dev command `pstake <product>`) takes the Lumens and gives the
 player a copy of the design:
@@ -326,7 +328,7 @@ Messages: `LandmarkEmulator.Internal/Commerce/CommerceMessages.cs` (ours; resear
 Live's Showcase following (Update Notes 27 Aug 2014: follow creators and tags, and a daily in-game mail with what they
 listed; docs/showcase.md **Following and the daily mail**) belonged to the one
 commerce back end every world used, so with `COMMERCE_ADDRESS` set it runs in the service
-(`LandmarkEmulator.CommerceServer/FollowService.cs`); without it nothing changes (the world's `Game/ShowcaseFollow.cs`).
+(`LandmarkEmulator.CommerceServer/FollowService.cs`); without it nothing changes (the world's `Game/Social/ShowcaseFollow.cs`).
 Both use the same limits, tag rules and mail text (`LandmarkEmulator.Internal/Commerce/FollowDigest.cs`).
 
 - **Storage** (`lmemu_commerce`, made at start like the other tables): creators in `following` (the client's

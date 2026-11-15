@@ -1,0 +1,6 @@
+# What the player is sent for AchievementBase 0x92 from the client, case PropsToYou, then the tracker it would get back (AchievementGoldenTests).
+## packet 0: AchievementBase (opcode bytes 9200), 20 bytes
+00000000  92 00 08 D7 01 00 00 2A 05 00 00 00 00 00 3E 00
+00000010  00 00 00 00
+## packet 1: AchievementBase (opcode bytes 9200), 11 bytes
+00000000  92 00 0B 01 00 00 00 E0 01 00 00

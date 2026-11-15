@@ -1,0 +1,36 @@
+# Zone handler and message table of the world server, one file per family: key (family, sub, direction) | legacy opcode | handler or message | attribute | declaring member (HandlerTableGoldenTests).
+GameScripting 0x111 | - | handler ZoneSubFallback() | LandmarkEmulator.WorldServer.Network.Handlers.GameScriptingHandler.Other(WorldSession, SubMessage)
+GameScripting 0x111 | - | message ZoneFamily(Family=GameScripting) | GameScriptingHandler
+GameScripting 0x111 sub 0x1 ToClient | - | message ZoneMessage(Direction=ToClient, Family=GameScripting, Sub=1) | ObjectScriptingSupportedObjectsResponse : IReadable, IWritable
+GameScripting 0x111 sub 0x2 ToClient | - | message ZoneMessage(Direction=ToClient, Family=GameScripting, Sub=2) | ObjectScriptingSupportedEventsResponse : IReadable, IWritable
+GameScripting 0x111 sub 0x3 ToClient | - | message ZoneMessage(Direction=ToClient, Family=GameScripting, Sub=3) | ObjectScriptingSupportedActionsResponse : IReadable, IWritable
+GameScripting 0x111 sub 0x4 ToClient | - | message ZoneMessage(Direction=ToClient, Family=GameScripting, Sub=4) | ObjectScriptingSupportedActionsEventsAndDefaultsResponse : IReadable, IWritable
+GameScripting 0x111 sub 0x5 ToClient | - | message ZoneMessage(Direction=ToClient, Family=GameScripting, Sub=5) | ObjectScriptingAddBindingResponse : IReadable, IWritable
+GameScripting 0x111 sub 0x6 ToClient | - | message ZoneMessage(Direction=ToClient, Family=GameScripting, Sub=6) | ObjectScriptingListBindingsResponse : IReadable, IWritable
+GameScripting 0x111 sub 0x7 ToClient | - | message ZoneMessage(Direction=ToClient, Family=GameScripting, Sub=7) | ObjectScriptingRemoveBindingResponse : IReadable, IWritable
+GameScripting 0x111 sub 0x8 ToClient | - | message ZoneMessage(Direction=ToClient, Family=GameScripting, Sub=8) | ObjectScriptingRemoveAllBindingsResponse : IReadable, IWritable
+GameScripting 0x111 sub 0x9 ToClient | - | message ZoneMessage(Direction=ToClient, Family=GameScripting, Sub=9) | ObjectScriptingRestoreDefaultsResponse : IReadable, IWritable
+GameScripting 0x111 sub 0xA ToClient | - | message ZoneMessage(Direction=ToClient, Family=GameScripting, Sub=10) | ObjectScriptingPotentialLinkResponse : IReadable, IWritable
+GameScripting 0x111 sub 0xB ToClient | - | message ZoneMessage(Direction=ToClient, Family=GameScripting, Sub=11) | ObjectScriptingRemoveAddBindingResponse : IReadable, IWritable
+GameScripting 0x111 sub 0xC ToServer | - | handler ZoneMessageHandler() | LandmarkEmulator.WorldServer.Network.Handlers.GameScriptingHandler.SupportedObjects(WorldSession, ObjectScriptingSupportedObjectsRequest)
+GameScripting 0x111 sub 0xC ToServer | - | message ZoneMessage(Direction=ToServer, Family=GameScripting, Sub=12) | ObjectScriptingSupportedObjectsRequest : IReadable, IWritable
+GameScripting 0x111 sub 0xD ToServer | - | handler ZoneMessageHandler() | LandmarkEmulator.WorldServer.Network.Handlers.GameScriptingHandler.SupportedEvents(WorldSession, ObjectScriptingSupportedEventsRequest)
+GameScripting 0x111 sub 0xD ToServer | - | message ZoneMessage(Direction=ToServer, Family=GameScripting, Sub=13) | ObjectScriptingSupportedEventsRequest : IReadable, IWritable
+GameScripting 0x111 sub 0xE ToServer | - | handler ZoneMessageHandler() | LandmarkEmulator.WorldServer.Network.Handlers.GameScriptingHandler.SupportedActions(WorldSession, ObjectScriptingSupportedActionsRequest)
+GameScripting 0x111 sub 0xE ToServer | - | message ZoneMessage(Direction=ToServer, Family=GameScripting, Sub=14) | ObjectScriptingSupportedActionsRequest : IReadable, IWritable
+GameScripting 0x111 sub 0xF ToServer | - | handler ZoneMessageHandler() | LandmarkEmulator.WorldServer.Network.Handlers.GameScriptingHandler.SupportedActionsEventsAndDefaults(WorldSession, ObjectScriptingSupportedActionsEventsAndDefaultsRequest)
+GameScripting 0x111 sub 0xF ToServer | - | message ZoneMessage(Direction=ToServer, Family=GameScripting, Sub=15) | ObjectScriptingSupportedActionsEventsAndDefaultsRequest : IReadable, IWritable
+GameScripting 0x111 sub 0x10 ToServer | - | handler ZoneMessageHandler() | LandmarkEmulator.WorldServer.Network.Handlers.GameScriptingHandler.AddBinding(WorldSession, ObjectScriptingAddBindingRequest)
+GameScripting 0x111 sub 0x10 ToServer | - | message ZoneMessage(Direction=ToServer, Family=GameScripting, Sub=16) | ObjectScriptingAddBindingRequest : IReadable, IWritable
+GameScripting 0x111 sub 0x11 ToServer | - | handler ZoneMessageHandler() | LandmarkEmulator.WorldServer.Network.Handlers.GameScriptingHandler.ListBindings(WorldSession, ObjectScriptingListBindingsRequest)
+GameScripting 0x111 sub 0x11 ToServer | - | message ZoneMessage(Direction=ToServer, Family=GameScripting, Sub=17) | ObjectScriptingListBindingsRequest : IReadable, IWritable
+GameScripting 0x111 sub 0x12 ToServer | - | handler ZoneMessageHandler() | LandmarkEmulator.WorldServer.Network.Handlers.GameScriptingHandler.RemoveBinding(WorldSession, ObjectScriptingRemoveBindingRequest)
+GameScripting 0x111 sub 0x12 ToServer | - | message ZoneMessage(Direction=ToServer, Family=GameScripting, Sub=18) | ObjectScriptingRemoveBindingRequest : IReadable, IWritable
+GameScripting 0x111 sub 0x13 ToServer | - | handler ZoneMessageHandler() | LandmarkEmulator.WorldServer.Network.Handlers.GameScriptingHandler.RemoveAllBindings(WorldSession, ObjectScriptingRemoveAllBindingsRequest)
+GameScripting 0x111 sub 0x13 ToServer | - | message ZoneMessage(Direction=ToServer, Family=GameScripting, Sub=19) | ObjectScriptingRemoveAllBindingsRequest : IReadable, IWritable
+GameScripting 0x111 sub 0x14 ToServer | - | handler ZoneMessageHandler() | LandmarkEmulator.WorldServer.Network.Handlers.GameScriptingHandler.RestoreDefaults(WorldSession, ObjectScriptingRestoreDefaultsRequest)
+GameScripting 0x111 sub 0x14 ToServer | - | message ZoneMessage(Direction=ToServer, Family=GameScripting, Sub=20) | ObjectScriptingRestoreDefaultsRequest : IReadable, IWritable
+GameScripting 0x111 sub 0x15 ToServer | - | handler ZoneMessageHandler() | LandmarkEmulator.WorldServer.Network.Handlers.GameScriptingHandler.PotentialLink(WorldSession, ObjectScriptingPotentialLinkRequest)
+GameScripting 0x111 sub 0x15 ToServer | - | message ZoneMessage(Direction=ToServer, Family=GameScripting, Sub=21) | ObjectScriptingPotentialLinkRequest : IReadable, IWritable
+GameScripting 0x111 sub 0x16 ToServer | - | handler ZoneMessageHandler() | LandmarkEmulator.WorldServer.Network.Handlers.GameScriptingHandler.RemoveAddBinding(WorldSession, ObjectScriptingRemoveAddBindingRequest)
+GameScripting 0x111 sub 0x16 ToServer | - | message ZoneMessage(Direction=ToServer, Family=GameScripting, Sub=22) | ObjectScriptingRemoveAddBindingRequest : IReadable, IWritable

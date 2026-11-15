@@ -1,0 +1,7 @@
+# Dev command sitemusic (usage: sitemusic <ClaimMusic id>): per line '> line: replies, A <packets to the admin> B <packets to the other player> | thrown | other log levels | closed', then replies, the dev commands' log lines and the packets (DevCommandGoldenTests).
+> sitemusic: replies 1, A 1, B 0
+  reply usage: sitemusic <ClaimMusic id>
+  log W Dev command (DevAlpha (golden)): usage: sitemusic <ClaimMusic id>
+  A 69005A8608000000000001000000070000006D6573736167652000000075736167653A20736974656D75736963203C436C61696D4D757369632069643E000000000000000000000000
+> sitemusic 1: replies 0, A 0, B 0
+  log I Dev command run for 2 player(s): sitemusic 1

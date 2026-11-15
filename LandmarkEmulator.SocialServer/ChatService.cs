@@ -1,16 +1,8 @@
-using LandmarkEmulator.Database.Social.Model;
-using LandmarkEmulator.Internal.Social;
-using LandmarkEmulator.Shared.Network;
-using NLog;
-using System;
-using System.Collections.Generic;
-using System.Linq;
-
 namespace LandmarkEmulator.SocialServer
 {
     /// <summary>
     /// Chat that reaches players wherever they are (social-service.md §5.1 item 5, §6 step 5): the routed part of the
-    /// world server's Game/Chat.cs and its Game/ChatRooms.cs, same client packets (traced there; ChatBase 0x13 "same"
+    /// world server's Game/Social/Chat.cs and its Game/Social/ChatRooms.cs, same client packets (traced there; ChatBase 0x13 "same"
     /// in 0.695: coverage-695.md), now across every world:
     /// <list type="bullet">
     /// <item>Tells (channel 1): to the named player on any world (by guid when the client sent one, else by name); the
@@ -34,22 +26,20 @@ namespace LandmarkEmulator.SocialServer
     {
         private static readonly ILogger log = LogManager.GetCurrentClassLogger();
 
-        private static readonly byte[] ChatBase = { 0x13, 0x00 };
+        // The client packets are the world's models (Protocol/Zone/Messages/Chat/), sent as models (SocialHub.SendTo), and
+        // the forwarded room requests are read with the same models. The routed line's body (ChatLineSub) is this
+        // service's own forward, not a client packet.
 
         private const ushort Tell = 1, GuildChat = 5, OfficerChat = 6, PartyChat = 8, PublicChannel = 9, RoomChannel = 10;
-        /// <summary>
-        /// The fixed part of the client's trailing block (vec4, u64, u32 × 3, u8 × 2; writer FUN_1433562c0); after it the
-        /// u16 public channel id (channel 9) or the room name (channel 10). Same as the world server's Chat.TrailingFixedLength.
-        /// </summary>
-        private const int TrailingFixedLength = 16 + 8 + 4 + 4 + 4 + 1 + 1;
         /// <summary>General: public channel id 0, the client's name for it (FUN_143b67f50(0)).</summary>
         private const ushort GeneralId = 0;
         private const string GeneralName = "General";
-        private const ushort KindMessage = 0, KindTargetNotFound = 2, KindTargetOffline = 3;
-        private const ushort ChatSub = 1, TellEchoSub = 5, RoomInfo = 0x09, JoinResponse = 0x0B, LeaveResponse = 0x0D;
+        private const ushort KindMessage = PacketChat.KindMessage, KindTargetNotFound = PacketChat.KindTargetNotFound,
+            KindTargetOffline = PacketChat.KindTargetOffline;
         private const uint Success = 1, AlreadyInRoom = 8, InvalidPassword = 12, InTooManyRooms = 15, RoomNameTooLong = 17,
             PasswordTooLong = 18, LeaveRoomNotFound = 22, LeaveNotInRoom = 23;
-        private const uint KindEntered = 1, KindUsersJoined = 2, KindUserLeft = 5;
+        private const uint KindEntered = PlayerPublicChatRoomInfoNotification.KindEntered,
+            KindUsersJoined = PlayerPublicChatRoomInfoNotification.KindUsersJoined, KindUserLeft = PlayerPublicChatRoomInfoNotification.KindUserLeft;
         /// <summary>Client constants Chat.PlayerPublicMaxChatRooms 10, Chat.MaxRoomNameCharLength 32, Chat.MaxRoomPasswordCharLength 32.</summary>
         private const int MaxRoomsPerPlayer = 10, MaxNameLength = 32, MaxPasswordLength = 32;
 
@@ -84,11 +74,11 @@ namespace LandmarkEmulator.SocialServer
             }
             try
             {
-                var r = new GamePacketReader(request.Body);
                 switch (request.Sub)
                 {
                     case SocialMessages.ChatLineSub:
                     {
+                        var r = new GamePacketReader(request.Body);
                         ushort kind = r.ReadUShort(), channel = r.ReadUShort();
                         ulong to = r.ReadULong();
                         string toName = r.ReadString(), message = r.ReadString();
@@ -98,8 +88,9 @@ namespace LandmarkEmulator.SocialServer
                     }
                     case SocialMessages.JoinRoomSub:
                     {
-                        string name = r.ReadString().Trim();
-                        string password = r.BytesRemaining >= 4 ? r.ReadString().Trim() : "";
+                        PlayerPublicChatJoinRoomRequest join = ReadModel<PlayerPublicChatJoinRoomRequest>(request.Body);
+                        string name = join.Room.Trim();
+                        string password = join.Password.Trim();
                         int space = name.IndexOf(' ');
                         if (password.Length == 0 && space > 0)
                             (name, password) = (name[..space], name[(space + 1)..].Trim());
@@ -107,7 +98,7 @@ namespace LandmarkEmulator.SocialServer
                         break;
                     }
                     case SocialMessages.LeaveRoomSub:
-                        Leave(player, r.ReadString().Trim());
+                        Leave(player, ReadModel<PlayerPublicChatLeaveRoomRequest>(request.Body).Room.Trim());
                         break;
                 }
             }
@@ -118,7 +109,7 @@ namespace LandmarkEmulator.SocialServer
         }
 
         /// <summary>
-        /// ChatChannelOn (0x22) / ChatChannelOff (0x23) {string channel} handed on by the zone (client: Lua Ui.ChannelOn /
+        /// ChatChannelOn (0x22) / ChatChannelOff (0x23) (<see cref="CommandChatChannelRequest"/>) handed on by the zone (client: Lua Ui.ChannelOn /
         /// Ui.ChannelOff only): join or leave General. The client has no answer class, so nothing goes back.
         /// </summary>
         public void HandleChannel(WorldLink world, ClientRequestForward request)
@@ -126,22 +117,21 @@ namespace LandmarkEmulator.SocialServer
             OnlineCharacter player = hub.Presence.FindConnected(world, request.CharacterGuid, request.ConnectionId);
             if (player == null)
                 return;
-            string name;
-            try
+            CommandChatChannelRequest channel = request.Sub == SocialMessages.ChatChannelOn
+                ? (ZoneMessage.TryRead(request.Body, out CommandChatChannelOn join) ? join : null)
+                : (ZoneMessage.TryRead(request.Body, out CommandChatChannelOff leave) ? leave : null);
+            if (channel == null)
             {
-                name = new GamePacketReader(request.Body).ReadString().Trim();
-            }
-            catch (Exception e) when (e is not OutOfMemoryException)
-            {
-                log.Debug($"Unreadable chat channel request 0x{request.Sub:X} from {player}: {e.Message}");
+                log.Debug($"Unreadable chat channel request 0x{request.Sub:X} from {player}.");
                 return;
             }
+            string name = channel.Channel.Trim();
             if (!string.Equals(name, GeneralName, StringComparison.OrdinalIgnoreCase))
             {
                 log.Debug($"{player} asked to switch unknown chat channel '{name}': ignored.");
                 return;
             }
-            bool on = request.Sub == SocialMessages.ChatChannelOn;
+            bool on = channel.On;
             if (on ? leftGeneral.Remove(player.Guid) : leftGeneral.Add(player.Guid))
                 log.Info($"{player} {(on ? "joined" : "left")} {GeneralName}.");
         }
@@ -201,14 +191,7 @@ namespace LandmarkEmulator.SocialServer
             }
             if (!hub.Ignores.Ignoring(target.Guid, sender.Guid))
                 hub.SendTo(target, Build(KindMessage, Tell, sender.Guid, sender.Name, target.Guid, message, rest, target.Name));
-            hub.SendTo(sender, Packet(w =>
-            {
-                w.WriteUShort(TellEchoSub);
-                w.Write(target.Guid);
-                WriteName(w, target.Name);
-                w.Write(message);
-                w.Write(false);
-            }));
+            hub.SendTo(sender, new TellEcho { TargetGuid = target.Guid, TargetName = PacketChat.NameOf(target.Name), Message = message });
             log.Info($"[tell] {sender.Name} -> {target.Name}: {message}");
         }
 
@@ -228,7 +211,7 @@ namespace LandmarkEmulator.SocialServer
                 : rooms.Values.Count(r => r.Members.ContainsKey(player.Guid)) >= MaxRoomsPerPlayer ? InTooManyRooms
                 : room != null && room.Password.Length > 0 && room.Password != password ? InvalidPassword
                 : Success;
-            SendResult(player, JoinResponse, room?.Name ?? name, result);
+            hub.SendTo(player, new PlayerPublicChatJoinRoomResponse { Room = room?.Name ?? name, Result = result });
             if (result != Success)
                 return;
             if (room == null)
@@ -245,7 +228,7 @@ namespace LandmarkEmulator.SocialServer
         {
             uint result = !rooms.TryGetValue(name, out Room room) ? LeaveRoomNotFound
                 : !room.Members.ContainsKey(player.Guid) ? LeaveNotInRoom : Success;
-            SendResult(player, LeaveResponse, room?.Name ?? name, result);
+            hub.SendTo(player, new PlayerPublicChatLeaveRoomResponse { Room = room?.Name ?? name, Result = result });
             if (result != Success)
                 return;
             RemoveMember(room, player.Guid, player.Name);
@@ -273,81 +256,38 @@ namespace LandmarkEmulator.SocialServer
                     BuildInfo(room.Name, new Dictionary<ulong, string> { [character] = name }, KindUserLeft));
         }
 
-        private void SendResult(OnlineCharacter player, ushort sub, string name, uint result)
-            => hub.SendTo(player, Packet(w =>
+        /// <summary>
+        /// PlayerPublicChatRoomInfoNotification (0x09) about the given users, as one wire packet (it goes to one character or
+        /// to many).
+        /// </summary>
+        private static byte[] BuildInfo(string name, IReadOnlyDictionary<ulong, string> users, uint kind)
+            => ZoneWire.Encode(new PlayerPublicChatRoomInfoNotification
             {
-                w.WriteUShort(sub);
-                w.Write(name);
-                w.Write(result);
-            }));
-
-        /// <summary>RoomInfoNotification (0x09): {string room, u32 n × ChatUser {u64 guid, name block}, u32 kind}.</summary>
-        private static byte[] BuildInfo(string name, IReadOnlyDictionary<ulong, string> users, uint kind) => Packet(w =>
-        {
-            w.WriteUShort(RoomInfo);
-            w.Write(name);
-            w.Write((uint)users.Count);
-            foreach ((ulong guid, string user) in users)
-            {
-                w.Write(guid);
-                WriteName(w, user);
-            }
-            w.Write(kind);
-        });
+                Room = name, Users = users.Select(u => ChatUser.Of(u.Key, u.Value)).ToList(), Kind = kind
+            });
 
         // ---- Packets ----------------------------------------------------------------------------------------------------
 
-        /// <summary>PacketChat (sub 1): kind, channel, sender guid, target guid, sender name, target name, message, trailing fields.</summary>
-        private static byte[] Build(ushort kind, ushort channel, ulong from, string fromName, ulong to, string message, byte[] rest,
-            string toName = "") => Packet(w =>
-        {
-            w.WriteUShort(ChatSub);
-            w.WriteUShort(kind);
-            w.WriteUShort(channel);
-            w.Write(from);
-            w.Write(to);
-            WriteName(w, fromName);
-            WriteName(w, toName ?? "");
-            w.Write(message);
-            w.WriteBytes(rest);
-        });
-
         /// <summary>
-        /// The room a channel-10 line is for: the string after the fixed trailing block (writer FUN_1433562c0; the field
-        /// after the position is a u64, not a string).
+        /// A forwarded room request's body read with the world's model (the exceptions of a body that does not read are the
+        /// old reads' ones: the caller's debug line).
         /// </summary>
-        private static string RoomNameOf(byte[] rest)
+        private static T ReadModel<T>(byte[] body) where T : ZoneMessage, new()
         {
-            try
-            {
-                var r = new GamePacketReader(rest);
-                r.ReadBytes(TrailingFixedLength);
-                return r.ReadString();
-            }
-            catch (Exception)
-            {
-                return null;
-            }
+            var model = new T { Source = body };
+            model.Read(new GamePacketReader(body));
+            return model;
         }
 
-        /// <summary>The public channel id of a channel-9 line (u16 after the fixed trailing block); ushort.MaxValue when missing.</summary>
-        private static ushort PublicChannelOf(byte[] rest)
-            => rest != null && rest.Length >= TrailingFixedLength + 2 ? BitConverter.ToUInt16(rest, TrailingFixedLength) : ushort.MaxValue;
+        /// <summary>PacketChat (sub 1) as one wire packet: kind, channel, sender, target, names, message, trailing fields.</summary>
+        private static byte[] Build(ushort kind, ushort channel, ulong from, string fromName, ulong to, string message, byte[] rest,
+            string toName = "")
+            => ZoneWire.Encode(PacketChat.Of(kind, channel, from, fromName, to, toName, message, rest));
 
-        private static void WriteName(GamePacketWriter w, string first)
-        {
-            w.Write(0u);
-            w.Write(0u);
-            w.Write(0u);
-            w.Write(first ?? "");
-            w.Write("");
-        }
+        /// <summary>The room a channel-10 line is for (<see cref="PacketChat.RoomNameOf"/>); null when unreadable.</summary>
+        private static string RoomNameOf(byte[] rest) => PacketChat.RoomNameOf(rest);
 
-        private static byte[] Packet(Action<GamePacketWriter> write)
-        {
-            var output = new List<byte>(ChatBase);
-            write(new GamePacketWriter(output));
-            return output.ToArray();
-        }
+        /// <summary>The public channel id of a channel-9 line (<see cref="PacketChat.PublicChannelOf"/>); ushort.MaxValue when missing.</summary>
+        private static ushort PublicChannelOf(byte[] rest) => PacketChat.PublicChannelOf(rest);
     }
 }

@@ -1,13 +1,3 @@
-using LandmarkEmulator.Tests.Support;
-using LandmarkEmulator.WorldServer.Game;
-using LandmarkEmulator.WorldServer.Game.Terrain;
-using LandmarkEmulator.WorldServer.Network;
-using System;
-using System.Collections.Generic;
-using System.Linq;
-using System.Reflection;
-using Xunit;
-
 namespace LandmarkEmulator.Tests.Rules
 {
     /// <summary>
@@ -39,11 +29,11 @@ namespace LandmarkEmulator.Tests.Rules
             using var world = new FakeWorld(c => c.FreeBuild = true);
             WorldSession builder = world.Session(0x7100_0000_0000_0051, "Builder");
 
-            Assert.Null(Building.Budget(builder));              // the Environment Server checks nothing
+            Assert.Null(Building.Budget(builder.Player));              // the Environment Server checks nothing
             Assert.True(PayFor(builder, 500));                  // placed
-            Assert.Equal(0u, builder.Inventory.CountOf(RawRubyItem));
+            Assert.Equal(0u, builder.Player.Inventory.CountOf(RawRubyItem));
             Assert.True(PayFor(builder, -500));                 // taken down again: no free Raw Ruby
-            Assert.Equal(0u, builder.Inventory.CountOf(RawRubyItem));
+            Assert.Equal(0u, builder.Player.Inventory.CountOf(RawRubyItem));
         }
 
         [Fact]
@@ -52,8 +42,8 @@ namespace LandmarkEmulator.Tests.Rules
             using var world = new FakeWorld(c => c.FreeBuild = true);
             WorldSession builder = world.Session(0x7100_0000_0000_0053, "Builder");
             // Logged in while FreeBuild was off: their client still checks materials itself, so the server does too.
-            typeof(WorldSession).GetProperty(nameof(WorldSession.FreeBuildAtLogin))!.SetValue(builder, false);
-            Assert.NotNull(Building.Budget(builder));
+            builder.SetFreeBuildAtLoginForTests(false);
+            Assert.NotNull(Building.Budget(builder.Player));
             Assert.False(PayFor(builder, 10));
         }
 
@@ -76,7 +66,7 @@ namespace LandmarkEmulator.Tests.Rules
             using var world = new FakeWorld();
             WorldSession builder = world.Session(0x7100_0000_0000_0052, "Builder");
 
-            MaterialBudget budget = Building.Budget(builder);
+            MaterialBudget budget = Building.Budget(builder.Player);
             Assert.NotNull(budget);
             Assert.False(budget.Covers(new Dictionary<ushort, int> { [RawRuby] = 10 }, out uint missing));
             Assert.Equal(RawRubyItem, missing);

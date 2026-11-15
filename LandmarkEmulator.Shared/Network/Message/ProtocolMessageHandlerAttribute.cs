@@ -1,6 +1,4 @@
-﻿using System;
-
-namespace LandmarkEmulator.Shared.Network.Message
+﻿namespace LandmarkEmulator.Shared.Network.Message
 {
     [AttributeUsage(AttributeTargets.Method)]
     public class ProtocolMessageHandlerAttribute : Attribute

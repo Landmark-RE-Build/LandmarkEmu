@@ -1,9 +1,4 @@
-﻿using System;
-using System.Collections.Generic;
-using System.IO;
-using System.Linq;
-using System.Net;
-using System.Text;
+﻿using System.Net;
 using System.Threading.Tasks;
 using static LandmarkEmulator.Parser.Parser;
 
@@ -68,7 +63,7 @@ namespace LandmarkEmulator.Parser
                 // Next eight represnts the protocol encapsulated in the datagram. 
                 ByProtocol = binaryReader.ReadByte();
 
-                if (ProtocolType != Protocol.TCP)
+                if (ProtocolType != Parser.Protocol.TCP)
                     return;
 
                 // Next sixteen bits contain the checksum of the header. 
@@ -110,17 +105,11 @@ namespace LandmarkEmulator.Parser
                 // Calculate the IP version. The four bits of the IP header 
                 // contain the IP version. 
                 if ((ByVersionAndHeaderLength >> 4) == 4)
-                {
                     return "IP v4";
-                }
                 else if ((ByVersionAndHeaderLength >> 4) == 6)
-                {
                     return "IP v6";
-                }
                 else
-                {
                     return "Unknown";
-                }
             }
         }
 
@@ -160,17 +149,11 @@ namespace LandmarkEmulator.Parser
                 // fragmented or not). 
                 int nFlags = usFlagsAndOffset >> 13;
                 if (nFlags == 2)
-                {
                     return "Don't fragment";
-                }
                 else if (nFlags == 1)
-                {
                     return "More fragments to come";
-                }
                 else
-                {
                     return nFlags.ToString();
-                }
             }
         }
 
@@ -194,7 +177,9 @@ namespace LandmarkEmulator.Parser
             }
         }
 
-        public Protocol ProtocolType
+        // Parser.Protocol, qualified: the LandmarkEmulator.Protocol project's namespace (referenced since rewrite step M4)
+        // is found before the `using static Parser` import, so a bare `Protocol` would name that namespace.
+        public Parser.Protocol ProtocolType
         {
             get
             {
@@ -202,16 +187,14 @@ namespace LandmarkEmulator.Parser
                 // of the datagram. 
                 if (ByProtocol == 6) // A value of six represents the TCP protocol. 
                 {
-                    return Protocol.TCP;
+                    return Parser.Protocol.TCP;
                 }
                 else if (ByProtocol == 17)  // Seventeen for UDP. 
                 {
-                    return Protocol.UDP;
+                    return Parser.Protocol.UDP;
                 }
                 else
-                {
-                    return Protocol.Unknown;
-                }
+                    return Parser.Protocol.Unknown;
             }
         }
 

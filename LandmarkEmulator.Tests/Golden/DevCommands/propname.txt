@@ -1,0 +1,7 @@
+# Dev command propname (usage: propname <prop hex> [name]): per line '> line: replies, A <packets to the admin> B <packets to the other player> | thrown | other log levels | closed', then replies, the dev commands' log lines and the packets (DevCommandGoldenTests).
+> propname: replies 1, A 1, B 0
+  reply usage: propname <prop hex> [name]
+  log W Dev command (DevAlpha (golden)): usage: propname <prop hex> [name]
+  A 69005A8608000000000001000000070000006D6573736167652100000075736167653A2070726F706E616D65203C70726F70206865783E205B6E616D655D000000000000000000000000
+> propname 1A Golden: replies 0, A 0, B 0
+  log I Dev command run for 2 player(s): propname 1A Golden

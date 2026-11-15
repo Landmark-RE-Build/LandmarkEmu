@@ -1,0 +1,9 @@
+# Dev command reviveby (usage: reviveby <dead player>): per line '> line: replies, A <packets to the admin> B <packets to the other player> | thrown | other log levels | closed', then replies, the dev commands' log lines and the packets (DevCommandGoldenTests).
+> reviveby: replies 1, A 1, B 0
+  reply usage: reviveby <dead player>
+  log W Dev command (DevAlpha (golden)): usage: reviveby <dead player>
+  A 69005A8608000000000001000000070000006D6573736167651D00000075736167653A207265766976656279203C6465616420706C617965723E000000000000000000000000
+> reviveby DevBravo: replies 0, A 1, B 1
+  log I Dev command run for 2 player(s): reviveby DevBravo
+  A 69005A8608000000000001000000070000006D6573736167651F0000005468657265206973206E6F206F6E65206865726520746F207265766976652E000000000000000000000000
+  B 69005A8608000000000001000000070000006D6573736167651F0000005468657265206973206E6F206F6E65206865726520746F207265766976652E000000000000000000000000

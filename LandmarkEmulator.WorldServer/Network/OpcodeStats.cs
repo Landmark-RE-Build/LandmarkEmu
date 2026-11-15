@@ -1,11 +1,3 @@
-using NLog;
-using System;
-using System.Collections.Concurrent;
-using System.Collections.Generic;
-using System.IO;
-using System.Linq;
-using System.Threading;
-
 namespace LandmarkEmulator.WorldServer.Network
 {
     /// <summary>
@@ -14,7 +6,7 @@ namespace LandmarkEmulator.WorldServer.Network
     /// aid: re/tools/coverage.py reads the file to rank what clients really send in play against what the server answers.
     /// Movement updates are not zone packets and are not counted.
     /// </summary>
-    public static class OpcodeStats
+    public static partial class OpcodeStats
     {
         private static readonly ILogger log = LogManager.GetCurrentClassLogger();
         private static readonly ConcurrentDictionary<string, long> counts = new();
@@ -60,7 +52,7 @@ namespace LandmarkEmulator.WorldServer.Network
 
         private const int MaxLiveKeys = 4096;
         private static readonly ConcurrentDictionary<string, LiveStat> live = new();
-        private static readonly DateTime started = DateTime.UtcNow;
+        private static readonly DateTime started = GameClock.UtcNow;
 
         /// <summary>One row of the admin monitor's packet table: direction ("in" / "out"), the first wire bytes (hex).</summary>
         public sealed record Row(string Direction, string Bytes, long Count, long TotalBytes, long WorstBytes);

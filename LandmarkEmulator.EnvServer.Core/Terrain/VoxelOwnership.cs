@@ -1,11 +1,6 @@
 using LandmarkEmulator.Shared.Network;
-using NLog;
-using System;
-using System.Collections.Generic;
-using System.IO;
-using System.Linq;
 
-namespace LandmarkEmulator.WorldServer.Game.Terrain
+namespace LandmarkEmulator.EnvServer.Terrain
 {
     /// <summary>
     /// Who built each voxel — the data behind Voxel Vision (site information window → Voxel Vision: the list of
@@ -31,7 +26,7 @@ namespace LandmarkEmulator.WorldServer.Game.Terrain
     /// a blank entry (the builder rows, FUN_143603e50, skip index 0).
     /// </para>
     /// </summary>
-    public static class VoxelOwnership
+    public static partial class VoxelOwnership
     {
         private static readonly ILogger log = LogManager.GetCurrentClassLogger();
 
@@ -86,16 +81,10 @@ namespace LandmarkEmulator.WorldServer.Game.Terrain
         }
 
         /// <summary>Caller holds <see cref="sync"/>.</summary>
-        private static void MarkDirty(uint zone, ulong id, Grid grid)
-        {
-            grid.SetDirty(Zone(zone), id, true);
-        }
+        private static void MarkDirty(uint zone, ulong id, Grid grid) => grid.SetDirty(Zone(zone), id, true);
 
         /// <summary>Caller holds <see cref="sync"/>.</summary>
-        private static void ClearDirty(uint zone, ulong id, Grid grid)
-        {
-            grid.SetDirty(Zone(zone), id, false);
-        }
+        private static void ClearDirty(uint zone, ulong id, Grid grid) => grid.SetDirty(Zone(zone), id, false);
 
         /// <summary>
         /// The voxels one player owns on a landscape, per cell (voxel indices in wire order), limited to those
@@ -184,7 +173,7 @@ namespace LandmarkEmulator.WorldServer.Game.Terrain
         /// <summary>Writes changed grids (from the server tick with the terrain overlays).</summary>
         public static void Flush()
         {
-            if (folder == null || DateTime.UtcNow < retryAt)
+            if (folder == null || GameClock.UtcNow < retryAt)
                 return;
             var pending = new List<(uint Zone, ulong Id, byte[] Data)>();
             lock (sync)
@@ -239,7 +228,7 @@ namespace LandmarkEmulator.WorldServer.Game.Terrain
                 }
             }
             if (failed > 0)
-                retryAt = DateTime.UtcNow.AddSeconds(5);
+                retryAt = GameClock.UtcNow.AddSeconds(5);
             if (failed > 0 && DateTime.UtcNow >= nextWarning)
             {
                 nextWarning = DateTime.UtcNow.AddMinutes(1);

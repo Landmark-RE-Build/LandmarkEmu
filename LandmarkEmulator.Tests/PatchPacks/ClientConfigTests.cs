@@ -1,11 +1,3 @@
-using LandmarkEmulator.PatchPacks;
-using System;
-using System.Collections.Generic;
-using System.IO;
-using System.Linq;
-using System.Text.Json;
-using Xunit;
-
 namespace LandmarkEmulator.Tests.PatchPacks
 {
     /// <summary>

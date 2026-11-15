@@ -1,0 +1,12 @@
+# LandmarkEmulator.WorldServer.Game.Npc.Pets.Kinds: the hard-coded table as recorded (Support/DefinitionsDump.cs explains the format)
+shape: list
+count: 7
+[
+  {"FigurineDescription":577508,"FigurineName":577507,"Icon":21740,"Item":900101,"Model":1732,"Name":"Shadow Wolf Pup","PetName":577510},
+  {"FigurineDescription":577513,"FigurineName":577512,"Icon":21739,"Item":900102,"Model":1733,"Name":"Young Stag","PetName":577514},
+  {"FigurineDescription":577516,"FigurineName":577515,"Icon":21738,"Item":900103,"Model":1729,"Name":"Baby Cockatrice","PetName":577517},
+  {"FigurineDescription":577519,"FigurineName":577518,"Icon":21735,"Item":900104,"Model":1730,"Name":"Bunny","PetName":577520},
+  {"FigurineDescription":577522,"FigurineName":577521,"Icon":21734,"Item":900105,"Model":1731,"Name":"Beetle","PetName":577523},
+  {"FigurineDescription":577533,"FigurineName":577532,"Icon":21736,"Item":900106,"Model":1734,"Name":"Jackalope","PetName":577534},
+  {"FigurineDescription":577539,"FigurineName":577538,"Icon":21737,"Item":900107,"Model":1735,"Name":"Lop Ear Bunny","PetName":577540}
+]

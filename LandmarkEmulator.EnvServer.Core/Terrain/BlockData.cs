@@ -1,8 +1,4 @@
-﻿using System;
-using System.Collections.Generic;
-using System.IO;
-
-namespace LandmarkEmulator.WorldServer.Game.Terrain
+﻿namespace LandmarkEmulator.EnvServer.Terrain
 {
     /// <summary>
     /// A cell's voxels (VoxelFarm CBlockData): 40 × 40 × 40 voxels, each with flags (bit 0 = has a material,

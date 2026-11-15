@@ -1,0 +1,10 @@
+# Dev command lootfree (usage: lootfree <item> [count]): per line '> line: replies, A <packets to the admin> B <packets to the other player> | thrown | other log levels | closed', then replies, the dev commands' log lines and the packets (DevCommandGoldenTests).
+> lootfree: replies 1, A 1, B 0
+  reply usage: lootfree <item> [count]
+  log W Dev command (DevAlpha (golden)): usage: lootfree <item> [count]
+  A 69005A8608000000000001000000070000006D6573736167651E00000075736167653A206C6F6F7466726565203C6974656D3E205B636F756E745D000000000000000000000000
+> lootfree 3253: replies 0, A 1, B 1
+  log I lootfree: ownerless bag at <13, 20.5, 30> for 2 player(s).
+  log I Dev command run for 2 player(s): lootfree 3253
+  A FB00010100000005000000000050410000A4410000F0410000000000000000000000000000803F00000000000000000000000000000000D9B3CD3D252A3D3FE1AB9D3D
+  B FB00010100000005000000000050410000A4410000F0410000000000000000000000000000803F00000000000000000000000000000000D9B3CD3D252A3D3FE1AB9D3D

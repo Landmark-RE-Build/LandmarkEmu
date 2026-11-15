@@ -1,0 +1,19 @@
+# Model-level annotations and entity list of WorldContext (MySQL provider, MariaDB 11.4). Tests/Database/ModelTests.cs.
+Model annotations:
+  MySql:ValueGenerationStrategy: IdentityColumn
+  ProductVersion: 9.0.0
+  Relational:MaxIdentifierLength: 64
+Entities:
+  ChestItemModel -> chest_item
+  ClaimModel -> claim
+  ClaimPermissionModel -> claim_permission
+  ClaimVendorItemModel -> claim_vendor_item
+  DefinitionHistoryModel -> definition_history
+  DefinitionKindModel -> definition_kind
+  DefinitionModel -> definition
+  GalleryCommentModel -> gallery_comment
+  SiteTemplateInstanceModel -> site_template_instance
+  WorldAreaModel -> world_area
+  WorldPropBindingModel -> world_prop_binding
+  WorldPropModel -> world_prop
+  WorldPropSettingModel -> world_prop_setting

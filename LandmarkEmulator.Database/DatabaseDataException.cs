@@ -1,6 +1,4 @@
-﻿using System;
-
-namespace LandmarkEmulator.Database
+﻿namespace LandmarkEmulator.Database
 {
     public class DatabaseDataException : Exception
     {

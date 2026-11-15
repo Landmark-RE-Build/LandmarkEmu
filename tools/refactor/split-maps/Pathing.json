@@ -1,0 +1,102 @@
+{
+  "file": "LandmarkEmulator.WorldServer/Game/World/Pathing.cs",
+  "class": "Pathing",
+  "parts": {
+    "Tiles": [
+      "ColumnOf",
+      "CentreOf",
+      "Key",
+      "Unkey",
+      "Get",
+      "RequestTile",
+      "EnsureRuins",
+      "columnAir",
+      "BuildTile",
+      "Dm",
+      "FloorOf",
+      "CeilingOf",
+      "Count",
+      "NearestFloor",
+      "PassableFloor",
+      "GoalFloor"
+    ],
+    "Lines": [
+      "Line",
+      "LineCore",
+      "Step"
+    ],
+    "Paths": [
+      "PathRequest",
+      "RequestPath",
+      "Enqueue",
+      "lastFailure",
+      "Run",
+      "Trim",
+      "Node",
+      "Octile",
+      "Solve",
+      "Search",
+      "NodeId",
+      "Thin"
+    ],
+    "Sites": [
+      "MaxSites",
+      "MaxObstacleRadius",
+      "OutpostBit",
+      "sitesEnabled",
+      "SitesEnabled",
+      "Obstacle",
+      "SiteNav",
+      "SiteLayer",
+      "siteBuildsInFlight",
+      "siteBuilds",
+      "nextSiteUpdate",
+      "ColumnKey",
+      "SiteReady",
+      "MakeRoom",
+      "RemoveSite",
+      "CellsChanged",
+      "Dug",
+      "UpdateSites",
+      "Name",
+      "Local",
+      "Signature",
+      "StartBuild",
+      "ObstacleMap",
+      "Publish",
+      "SubtractSpan",
+      "SiteMonitor",
+      "ExplainSites",
+      "SiteState"
+    ],
+    "Monitor": [
+      "OutpostsChanged",
+      "Monitor",
+      "Explain",
+      "Max",
+      "Min"
+    ]
+  },
+  "headers": {
+    "Tiles": "The walkable column grid: column and tile keys, finding or requesting a tile, the outposts' ruin grids, building a tile on the background thread (cave columns from Sight, surface columns from the generated ground), and the floor lookups inside a column.",
+    "Lines": "Straight lines and single steps on built tiles (world thread): the cheap walk along the floor that is tried before any path.",
+    "Paths": "Path queries: the request queue and the background worker, the A* search over (column, floor) nodes, and thinning the waypoints with straight lines.",
+    "Sites": "Build sites and dug outposts: one coarse solidity grid per site from the Environment Server plus the placed props' footprints, rebuilt in the background when cells change or the site is dug, and its monitor and explain lines.",
+    "Monitor": "Outpost changes (dropping the tiles under a newly stamped outpost), the admin monitor's page-32 numbers, the dev explain line, and the statistics helpers."
+  },
+  "allowFieldMoves": [
+    "columnAir",
+    "lastFailure",
+    "siteBuildsInFlight",
+    "siteBuilds",
+    "siteBuildTicks",
+    "siteBuildFailures",
+    "nextSiteUpdate",
+    "lastSiteFailureLog",
+    "MaxSites",
+    "MaxObstacleRadius",
+    "OutpostBit",
+    "sitesEnabled",
+    "SitesEnabled"
+  ]
+}

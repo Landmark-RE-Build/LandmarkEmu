@@ -1,0 +1,3 @@
+# Zone handler and message table of the world server, one file per family: key (family, sub, direction) | legacy opcode | handler or message | attribute | declaring member (HandlerTableGoldenTests).
+KeepAlive 0x63 ToServer | - | handler ZoneMessageHandler() | LandmarkEmulator.WorldServer.Network.Handlers.ClientStateHandler.HandleKeepAlive(WorldSession, KeepAlive)
+KeepAlive 0x63 ToServer | - | message ZoneMessage(Direction=ToServer, Family=KeepAlive) | KeepAlive : IReadable, IWritable

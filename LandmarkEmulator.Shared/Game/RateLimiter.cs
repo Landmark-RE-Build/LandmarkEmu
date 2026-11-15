@@ -1,5 +1,3 @@
-using System;
-
 namespace LandmarkEmulator.Shared.Game
 {
     /// <summary>
@@ -21,7 +19,7 @@ namespace LandmarkEmulator.Shared.Game
             Burst = burst;
             PerSecond = perSecond;
             tokens = burst;
-            lastTicks = Environment.TickCount64;
+            lastTicks = GameClock.TickCount64;
         }
 
         /// <summary>Takes one token; false (nothing taken) when the bucket is empty.</summary>
@@ -29,7 +27,7 @@ namespace LandmarkEmulator.Shared.Game
         {
             lock (sync)
             {
-                long now = Environment.TickCount64;
+                long now = GameClock.TickCount64;
                 tokens = Math.Min(Burst, tokens + (now - lastTicks) / 1000.0 * PerSecond);
                 lastTicks = now;
                 if (tokens < 1)

@@ -1,0 +1,36 @@
+# Ratchet R0 (b), the allow-list: every game entry point left that takes packet bytes or a sub number, each with its
+# category and reason (rewrite step H7b; LandmarkEmulator.Tests/Architecture/RawEntryPointsTests.cs;
+# docs/refactor-plan.md, "Phase 2", the ratchets). raw-entry-points.txt has no count line since H7b: a method that is
+# not here fails, so the count left is explained line by line. One block per lane (the lane of the method's source
+# file, read from the PDB).
+#
+# Lines: <lane> <member> <kind> <reason>: <text>, one method each. The member is the type below its Game namespace
+# and the method's name (a nested type with a dot: RemoteEnvironmentServer.PayloadCache.Put); the kind is the one the
+# ratchet counts it under (reader, session-bytes, body-bytes, session-sub). The reasons are those of
+# raw-packet-allowlist.txt (format, codec, transport, tunnel, relay, dev, decision).
+# The list may only shrink: a new game method takes a typed message or values. When a method gets a typed signature,
+# its line goes in the same commit.
+
+L12  RightClickMenus.NotHandled  session-bytes  decision: logs a HudManager request the server does not answer with its body (a SubMessage signature is open)
+L12  Telemetry.Record  session-bytes  decision: records a telemetry report's body as the intercept hands it (the telemetry families stay on the intercept in Part 1, docs/packets/recipe.md "Telemetry families")
+L12  Telemetry.RecordZone  session-bytes  decision: the same for a zone telemetry packet, by its opcode
+L12  AdminCommands.ReportFriendResult  session-sub  decision: tells an admin how a force-add / force-remove ended; the sub says which of the two it was (a typed form is open)
+
+L1a  IGroupService.PublishRow  session-bytes  tunnel: hands a player's group member record to the group service, which relays it to the other worlds
+L1a  IGroupService.Request  session-bytes  tunnel: hands a Groups request (its sub and body) with the member record to the group service
+L1a  RemoteGroups.PublishRow  session-bytes  tunnel: the remote form of IGroupService.PublishRow (the internal link to the group service)
+L1a  RemoteGroups.Request  session-bytes  tunnel: the remote form of IGroupService.Request
+
+L1b  IWorldChannelService.ClientTelemetry  session-bytes  decision: the telemetry intercept's report to the world channel (the telemetry families stay on the intercept in Part 1)
+L1b  LocalWorldChannelService.ClientTelemetry  session-bytes  decision: its in-process form, which hands the report to Telemetry.RecordZone
+
+L2  Claims.HandleRequest  session-bytes  decision: the ClaimsBase subs with no model, from the family's fallback, counted unanswered and logged (a SubMessage signature is open)
+L2  SiteScreenshots.Store  session-bytes  format: stores the JPEG of a site screenshot as a file (image bytes, not a packet)
+
+L7  RemoteEnvironmentServer.PayloadCache.Put  body-bytes  format: keeps a cell body by zone, cell and layer versions
+L7  RemoteEnvironmentServer.PayloadCache.TryGet  body-bytes  format: looks up a cell body in that cache
+L7  Templates.Save  session-bytes  format: saves a template's block blob with its materials and props
+L7  Templates.Unanswered  session-bytes  decision: a TemplateBase request the server does not act on, counted unanswered and logged with its first 64 bytes (a SubMessage signature is open)
+L7  WorldEditing.Received  session-bytes  relay: the build cursor packet, relayed to the players nearby as the client sent it (B5)
+
+L8  Commerce.RefuseReview  session-sub  decision: refuses a review request with the answer of the request's sub (GetProductForReview or SubmitProductReview; a typed form is open)

@@ -1,10 +1,3 @@
-using LandmarkEmulator.WorldServer.Game.Terrain;
-using System;
-using System.Collections.Generic;
-using System.Linq;
-using System.Numerics;
-using Xunit;
-
 namespace LandmarkEmulator.Tests.Rules
 {
     /// <summary>

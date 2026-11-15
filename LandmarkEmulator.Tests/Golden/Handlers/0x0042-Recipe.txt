@@ -1,0 +1,30 @@
+# Zone handler and message table of the world server, one file per family: key (family, sub, direction) | legacy opcode | handler or message | attribute | declaring member (HandlerTableGoldenTests).
+Recipe 0x42 | - | handler ZoneSubFallback() | LandmarkEmulator.WorldServer.Network.Handlers.RecipeHandler.Unknown(WorldSession, SubMessage)
+Recipe 0x42 | - | message ZoneFamily(Family=Recipe) | RecipeHandler
+Recipe 0x42 sub 0x1 ToServer | - | handler ZoneMessageHandler() | LandmarkEmulator.WorldServer.Network.Handlers.RecipeHandler.StartRequest(WorldSession, RecipeStartRequest)
+Recipe 0x42 sub 0x1 ToServer | - | message ZoneMessage(Direction=ToServer, Family=Recipe, Sub=1) | RecipeStartRequest : IReadable, IWritable
+Recipe 0x42 sub 0x2 ToClient | - | message ZoneMessage(Direction=ToClient, Family=Recipe, Sub=2) | RecipeStartResponse : IReadable, IWritable
+Recipe 0x42 sub 0x3 ToServer | - | handler ZoneMessageHandler() | LandmarkEmulator.WorldServer.Network.Handlers.RecipeHandler.CancelRequest(WorldSession, RecipeCancelRequest)
+Recipe 0x42 sub 0x3 ToServer | - | message ZoneMessage(Direction=ToServer, Family=Recipe, Sub=3) | RecipeCancelRequest : IReadable, IWritable
+Recipe 0x42 sub 0x4 ToClient | - | message ZoneMessage(Direction=ToClient, Family=Recipe, Sub=4) | RecipeCancelResponse : IReadable, IWritable
+Recipe 0x42 sub 0x5 ToClient | - | message ZoneMessage(Direction=ToClient, Family=Recipe, Sub=5) | RecipeCompleteResponse : IReadable, IWritable
+Recipe 0x42 sub 0x6 ToServer | - | handler ZoneMessageHandler() | LandmarkEmulator.WorldServer.Network.Handlers.RecipeHandler.CraftWindowEnableRequest(WorldSession, RecipeCraftWindowEnableRequest)
+Recipe 0x42 sub 0x6 ToServer | - | message ZoneMessage(Direction=ToServer, Family=Recipe, Sub=6) | RecipeCraftWindowEnableRequest : IReadable, IWritable
+Recipe 0x42 sub 0x7 ToClient | - | message ZoneMessage(Direction=ToClient, Family=Recipe, Sub=7) | RecipeCraftWindowEnableResponse : IReadable, IWritable
+Recipe 0x42 sub 0x8 ToClient | - | message ZoneMessage(Direction=ToClient, Family=Recipe, Sub=8) | RecipeAddRecipeResponse : IReadable, IWritable
+Recipe 0x42 sub 0x18 ToServer | - | handler ZoneMessageHandler() | LandmarkEmulator.WorldServer.Network.Handlers.RecipeHandler.SalvagingStartRequest(WorldSession, RecipeSalvagingStartRequest)
+Recipe 0x42 sub 0x18 ToServer | - | message ZoneMessage(Direction=ToServer, Family=Recipe, Sub=24) | RecipeSalvagingStartRequest : IReadable, IWritable
+Recipe 0x42 sub 0x19 ToServer | - | handler ZoneMessageHandler() | LandmarkEmulator.WorldServer.Network.Handlers.RecipeHandler.SalvagingAddItemRequest(WorldSession, RecipeSalvagingAddItemRequest)
+Recipe 0x42 sub 0x19 ToServer | - | message ZoneMessage(Direction=ToServer, Family=Recipe, Sub=25) | RecipeSalvagingAddItemRequest : IReadable, IWritable
+Recipe 0x42 sub 0x1A ToClient | - | message ZoneMessage(Direction=ToClient, Family=Recipe, Sub=26) | RecipeSalvagingAddItemResponse : IReadable, IWritable
+Recipe 0x42 sub 0x1C ToServer | - | handler ZoneMessageHandler() | LandmarkEmulator.WorldServer.Network.Handlers.RecipeHandler.ComponentImageSetIdsRequest(WorldSession, RecipeComponentImageSetIdsRequest)
+Recipe 0x42 sub 0x1C ToServer | - | message ZoneMessage(Direction=ToServer, Family=Recipe, Sub=28) | RecipeComponentImageSetIdsRequest : IReadable, IWritable
+Recipe 0x42 sub 0x1D ToClient | - | message ZoneMessage(Direction=ToClient, Family=Recipe, Sub=29) | RecipeComponentImageSetIdsResponse : IReadable, IWritable
+Recipe 0x42 sub 0x1F ToClient | - | message ZoneMessage(Direction=ToClient, Family=Recipe, Sub=31) | RecipeHideRecipeResponse : IReadable, IWritable
+Recipe 0x42 sub 0x20 ToClient | - | message ZoneMessage(Direction=ToClient, Family=Recipe, Sub=32) | RecipeUnhideRecipeResponse : IReadable, IWritable
+Recipe 0x42 sub 0x21 ToServer | - | handler ZoneMessageHandler() | LandmarkEmulator.WorldServer.Network.Handlers.RecipeHandler.RepairItemRequest(WorldSession, RecipeRepairItemRequest)
+Recipe 0x42 sub 0x21 ToServer | - | message ZoneMessage(Direction=ToServer, Family=Recipe, Sub=33) | RecipeRepairItemRequest : IReadable, IWritable
+Recipe 0x42 sub 0x22 ToClient | - | message ZoneMessage(Direction=ToClient, Family=Recipe, Sub=34) | RecipeRepairItemResponse : IReadable, IWritable
+Recipe 0x42 sub 0x23 ToServer | - | handler ZoneMessageHandler() | LandmarkEmulator.WorldServer.Network.Handlers.RecipeHandler.PlayerOpenCraftingWindow(WorldSession, RecipePlayerOpenCraftingWindow)
+Recipe 0x42 sub 0x23 ToServer | - | message ZoneMessage(Direction=ToServer, Family=Recipe, Sub=35) | RecipePlayerOpenCraftingWindow : IReadable, IWritable
+Recipe 0x42 sub 0x24 ToClient | - | message ZoneMessage(Direction=ToClient, Family=Recipe, Sub=36) | RecipeZoneCraftingWindow : IReadable, IWritable

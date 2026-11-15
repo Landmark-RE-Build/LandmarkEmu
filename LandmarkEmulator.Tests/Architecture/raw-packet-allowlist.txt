@@ -1,0 +1,122 @@
+# Ratchet R0 (a), the allow-list: every raw packet site left in the scanned code, each with its category and reason
+# (rewrite steps W3.6 and H7b; LandmarkEmulator.Tests/Architecture/RawPacketSitesTests.cs; docs/refactor-plan.md,
+# "Phase 2", the ratchets). Since step H7b raw-packet-sites.txt has no count line: a site that is not here fails, so
+# the count left is explained line by line. The raw send API is closed (enqueue-raw, enqueue-all-raw, send-raw and
+# raw-message are here only). One block per lane (the lane of the file in tools/refactor/lanes.tsv).
+#
+# Lines: <lane> <path> <kind> <count> <reason>: <text>, the count exactly what the file has of that kind. The reason is
+#   format:    a file-format reader or writer: game data, placement and asset files, the terrain store, the definition
+#              dumps, captures (bytes of a file, not of a zone packet the server answers);
+#   codec:     codec infrastructure: the packet readers and writers themselves, a protocol's frame, the internal
+#              message primitives, the parser reading captures with the models, the sign-in cryptography's hex;
+#   transport: a link or socket layer under the packets (not a zone packet site);
+#   tunnel:    a packet another process built, handed on as it came (the social, commerce and group services);
+#   relay:     a client's packet relayed to other clients as the client sent it (WorldEditing 0x10C, B5);
+#   dev:       a developer tool that sends or feeds the bytes it is given or builds (DevCommands);
+#   decision:  raw for now by an open decision, named in the text (a model or helper it waits for, a data task).
+# The list may only shrink: a new raw site is a model, not a new line or a higher count. When a site goes, lower its
+# count (a line whose count reaches 0 goes).
+
+L11  LandmarkEmulator.WorldServer/Game/World/Caves.cs  bitconverter-read  10  format: the landscape placement files' cavern pieces (version, piece count, each piece's type, position and property group)
+L11  LandmarkEmulator.WorldServer/Game/World/Graveyards.Arrivals.cs  bitconverter-read  7  format: the beginning-area records of a version 14 placement file (position, kind, property group)
+L11  LandmarkEmulator.WorldServer/Game/World/Graveyards.Landscape.cs  bitconverter-read  5  format: the graveyard tiles of a landscape placement file (piece type and position)
+L11  LandmarkEmulator.WorldServer/Game/World/LandmarksOfLandmark.cs  bitconverter-read  3  format: a cell file's header (cell count, record type and length) while it is copied
+L11  LandmarkEmulator.WorldServer/Game/World/ProceduralPlacement.cs  bitconverter-read  4  format: the BMP header of a placement mask (pixel offset, width, height, bits per pixel)
+L11  LandmarkEmulator.WorldServer/Game/World/WarpNetwork.cs  bitconverter-read  6  format: the graveyard tiles of a placement file (piece type, position, property group) for the warp points
+
+L12  LandmarkEmulator.WorldChannel/Sinks.cs  bitconverter-read  1  decision: a world-channel sink takes PlayerUpdate 0x26 sub 0x68 by the u32 sub of the tunnelled packet (the tunnel carries whole packets; a model read there is open)
+L12  LandmarkEmulator.WorldServer/Game/Operations/AdminMonitor.cs  new-writer  1  decision: ProceduralBody writes the admin monitor's procedural page body (the client's admin page; a model for it is open)
+L12  LandmarkEmulator.WorldServer/Game/Operations/AdminMonitor.cs  hex-body  1  decision: the monitor names the opcode of an OpcodeStats key (its header bytes as hex text), not a body it sends
+L12  LandmarkEmulator.WorldServer/Game/Operations/DevCommands.ClientCode.cs  hex-body  1  dev: ClientCodeTargets decodes the "send" command's hex to look for client Lua that opens the player's desktop browser
+L12  LandmarkEmulator.WorldServer/Game/Operations/DevCommands.Debug.cs  hex-body  3  dev: the "send" packet hex, and the "guildpacket" / "mailpacket" body hex handled as if the client sent it
+L12  LandmarkEmulator.WorldServer/Game/Operations/DevCommands.Debug.cs  send-raw  1  dev: "send" sends the whole packet it is given (opcode bytes included)
+L12  LandmarkEmulator.WorldServer/Game/Operations/DevCommands.Items.cs  new-writer  1  dev: "vault" without "a" writes Command 0x1E sub 0x50 as {u16 0, u64}, a test layout CommandInteractionVault has no field for (decided: stays raw)
+L12  LandmarkEmulator.WorldServer/Game/Operations/DevCommands.Items.cs  enqueue-raw  1  dev: "vault" without "a" queues that body under CommandBase
+L12  LandmarkEmulator.WorldServer/Game/Operations/DevCommands.World.cs  bitconverter-bytes  4  dev: "treefall" writes PlayerUpdate 0x2D from its arguments, a packet for experiments
+L12  LandmarkEmulator.WorldServer/Game/Operations/DevCommands.World.cs  send-raw  1  dev: "treefall" sends that packet whole
+L12  LandmarkEmulator.WorldServer/Game/Operations/IconExport.cs  binary-primitives  15  format: the game's .pack asset files (their big-endian directory) and the PNG files the icon export writes
+L12  LandmarkEmulator.WorldServer/Game/Operations/Telemetry.cs  new-reader  1  decision: Decode reads the telemetry bodies the intercept hands it (the telemetry families stay on the intercept in Part 1, docs/packets/recipe.md "Telemetry families")
+
+L1a  LandmarkEmulator.SocialServer/GroupService.cs  binary-primitives  2  tunnel: HideLocation / MarkLinkdead patch a copy of a group member record the service relays to another world
+
+L1b  LandmarkEmulator.SocialServer/ChatService.cs  new-reader  2  decision: the internal chat-line body RouteChat writes (the tunnel's own layout), and ReadModel's throwing model read of a forwarded room request (a core throwing-read helper is open)
+L1b  LandmarkEmulator.SocialServer/GuildService.Requests.cs  new-reader  1  decision: ReadModel, a throwing model read of a forwarded guild request (a core throwing-read helper is open)
+L1b  LandmarkEmulator.SocialServer/MailService.cs  new-reader  1  decision: ReadModel, a throwing model read of a forwarded mail request (a core throwing-read helper is open)
+L1b  LandmarkEmulator.WorldChannel/TradeBroker.cs  new-reader  1  decision: TryTake reads a tunnelled trade packet with the zone's trade models after its own header check (take-and-drop; a model read of the whole packet is open)
+L1b  LandmarkEmulator.WorldServer/Game/Social/Guilds.Requests.cs  new-reader  1  decision: ReadModel, a throwing model read of a guild request body (a core throwing-read helper is open)
+L1b  LandmarkEmulator.WorldServer/Game/Social/Mail.cs  new-reader  1  decision: ReadModel, a throwing model read of a mail request body (a core throwing-read helper is open)
+L1b  LandmarkEmulator.WorldServer/Game/Social/RemoteSocialService.cs  enqueue-raw  1  tunnel: Deliver queues a social service packet for its player as the service built it
+L1b  LandmarkEmulator.WorldServer/Game/Social/RemoteSocialService.cs  send-raw  1  tunnel: Deliver sends a service packet whose opcode the world does not know whole
+L1b  LandmarkEmulator.WorldServer/Game/Social/RemoteSocialService.cs  new-writer  1  tunnel: RouteChat writes the internal chat-line body the social service reads (SocialServer ChatService)
+
+L2  LandmarkEmulator.WorldServer/Game/Operations/Reports.cs  bitconverter-read  1  decision: FindXml takes the report's XML as the last length-prefixed string that starts with '<' (a heuristic over the report body; a decoded report model is open)
+L2  LandmarkEmulator.WorldServer/Game/Sites/Pioneer.cs  bitconverter-read  9  format: the cavern pieces of a landscape placement file (piece count, type and position) for the Pioneer sites
+
+L3  LandmarkEmulator.WorldServer/Game/Fixtures/LootChests.cs  bitconverter-read  5  format: the tiles of a .cpa placement file (piece type and position) for the loot chests (decided)
+
+L4  LandmarkEmulator.WorldServer/Game/Progression/Achievements.Template.cs  binary-primitives  2  format: the little-endian cursor over the achievement template file
+
+L5  LandmarkEmulator.WorldServer/Game/Inventory/ItemDefinitionManager.cs  new-reader  1  format: Parse reads the fields the server needs from a decompressed item definition record of the definition data
+L5  LandmarkEmulator.WorldServer/Game/Items/ItemUses.cs  bitconverter-read  3  format: GrantIdOf reads the kept item definition record (its LZ4 chunk header and the grant id field)
+
+L7  LandmarkEmulator.WorldServer/Game/Construction/SiteDesigns.cs  bitconverter-bytes  5  format: the site design blob (cell ids, block layer count and packed sizes)
+L7  LandmarkEmulator.WorldServer/Game/Construction/Templates.cs  bitconverter-read  9  format: the template block blobs (cell id, layer type and length records) read and moved to the template's corner
+L7  LandmarkEmulator.WorldServer/Game/Construction/Templates.cs  bitconverter-bytes  1  format: the moved cell id written back into the copied template blob
+L7  LandmarkEmulator.WorldServer/Game/Construction/WorldEditing.cs  bitconverter-read  5  relay: Received, SubOf, TimeOf, KeyOffset and SkipString read the client's cursor packet (its sub, header value and builder guid) before relaying it
+L7  LandmarkEmulator.WorldServer/Game/Construction/WorldEditing.cs  bitconverter-bytes  1  relay: KeyOffset looks for the builder guid by value in a PreviewSetup packet
+L7  LandmarkEmulator.WorldServer/Game/Construction/WorldEditing.cs  send-raw  1  relay: the cursor packet goes to each viewer as the builder's client sent it, ahead of the queue
+
+L8  LandmarkEmulator.WorldServer/Game/Economy/StoreBundles.cs  zonewire-encode  1  decision: the store bundle packet is encoded to compare it with the last one sent to that player (a model value equality is open)
+L8  LandmarkEmulator.WorldServer/Game/WorldChannel/RemoteCommerceService.cs  enqueue-raw  1  tunnel: Deliver queues a commerce service packet for its player as the service built it
+L8  LandmarkEmulator.WorldServer/Game/WorldChannel/RemoteCommerceService.cs  send-raw  1  tunnel: Deliver sends a service packet whose opcode the world does not know whole
+
+L9  LandmarkEmulator.WorldServer/Game/Combat/Abilities.Casts.cs  bitconverter-read  1  decision: the cast's target guid read from the request's unparsed tail (reading it from a model field is open)
+L9  LandmarkEmulator.WorldServer/Game/Combat/Abilities.Travel.cs  bitconverter-read  1  decision: FindPlayerIn looks for a player guid in the request's unparsed tail (reading it from a model field is open)
+L9  LandmarkEmulator.WorldServer/Game/Combat/CasterInfo.cs  bitconverter-bytes  3  decision: the captured CasterInfo bodies patched in place (the cooldown floats, the ability id); a data task turns them into model values
+L9  LandmarkEmulator.WorldServer/Game/Combat/CasterInfo.cs  hex-body  2  decision: the captured CasterInfo bodies kept as hex text; a data task turns them into model values
+
+core  LandmarkEmulator.AuthServer/Network/AuthSession.cs  new-reader  1  codec: the login session reads a message model from its packet's body
+core  LandmarkEmulator.AuthServer/Network/AuthSession.cs  new-writer  1  codec: SendPacket writes the login frame (opcode byte, body)
+core  LandmarkEmulator.AuthServer/Network/Packets/AuthPacket.cs  new-reader  1  codec: the login packet's frame read (opcode byte, body)
+core  LandmarkEmulator.AuthServer/Network/Packets/AuthPacket.cs  new-writer  1  codec: the login packet's frame written
+core  LandmarkEmulator.Definitions/Captures/CapturedDumps.cs  new-reader  1  format: a replayed definition dump read with its record model (dump to JSON)
+core  LandmarkEmulator.Definitions/Captures/CapturedDumps.cs  writer-build  1  format: the record written back to compare with the dump's bytes
+core  LandmarkEmulator.Definitions/Captures/CapturedDumps.cs  bitconverter-bytes  1  format: a u16 field value of a dump record written as its bytes
+core  LandmarkEmulator.Definitions/Captures/DefinitionChecks.cs  new-reader  1  format: the definition round-trip check reads a dump's bytes with the model
+core  LandmarkEmulator.Definitions/Captures/DefinitionChecks.cs  writer-build  3  format: the check writes the model back (directly and after a JSON round trip) to compare the bytes
+core  LandmarkEmulator.Definitions/Captures/DefinitionPackets.cs  writer-build  7  format: the definition dumps' bodies built from the definition files' models
+core  LandmarkEmulator.Definitions/Captures/ItemBlockCacheFile.cs  new-reader  1  format: the item block cache file read
+core  LandmarkEmulator.Definitions/Captures/ItemBlockCacheFile.cs  new-writer  1  format: the item block cache file written
+core  LandmarkEmulator.EnvServer.Core/Terrain/CellPack.cs  bitconverter-read  4  format: the cell pack file's entry headers (key, version, length, saved time) read
+core  LandmarkEmulator.EnvServer.Core/Terrain/CellPack.cs  bitconverter-bytes  8  format: the cell pack file's entry headers written
+core  LandmarkEmulator.EnvServer.Core/Terrain/TemplateInstanceLookup.cs  bitconverter-bytes  4  format: the template instance lookup blob (entry count, guid, voxel bounds)
+core  LandmarkEmulator.EnvServer.Core/Terrain/TerrainEdits.Loading.cs  bitconverter-read  1  format: the version prefix of an old one-file-per-cell file, packed once at start-up
+core  LandmarkEmulator.EnvServer.Core/Terrain/TerrainMaterials.cs  bitconverter-read  4  format: the BMP header of a biome map (pixel offset, width, height, bits per pixel)
+core  LandmarkEmulator.EnvServer.Core/Terrain/TerrainStore.cs  new-writer  5  format: the terrain store's cell bodies (the CellsUpdate block layers, the form a cell is stored and sent in)
+core  LandmarkEmulator.EnvServer.Core/Terrain/TerrainStore.cs  bitconverter-bytes  3  format: the packed length and transaction prefixes of those cell bodies, and a geometry blob's length
+core  LandmarkEmulator.Gateway/Network/GatewaySession.cs  new-reader  2  decision: the gateway frame's message read (codec), and HandleGatewayCommand reading a gateway command's name and arguments by hand (a model for the command is open)
+core  LandmarkEmulator.Gateway/Network/GatewaySession.cs  new-writer  1  codec: SendPacket writes the gateway frame (opcode and channel byte, body)
+core  LandmarkEmulator.Gateway/Network/Packets/GatewayPacket.cs  new-reader  1  codec: the gateway packet's frame read
+core  LandmarkEmulator.Gateway/Network/Packets/GatewayPacket.cs  new-writer  1  codec: the gateway packet's frame written
+core  LandmarkEmulator.Internal/Environment/EnvironmentMessages.cs  bitconverter-read  2  codec: the internal environment message's packed voxel values
+core  LandmarkEmulator.Internal/InternalBuffer.cs  binary-primitives  6  codec: the internal message reader and writer's own u16 / u32 / u64 primitives
+core  LandmarkEmulator.Internal/InternalLink.cs  send-raw  2  transport: the internal link's own SendRaw (its declaration and Send's call): serialised internal messages, not zone packets
+core  LandmarkEmulator.Internal/InternalLink.cs  binary-primitives  2  transport: the internal link's length prefix of each frame, written and read
+core  LandmarkEmulator.Parser/CaptureEnrichment.cs  new-reader  2  codec: the parser reads captured packets with the models (CaptureReading)
+core  LandmarkEmulator.Parser/CaptureSessionParser.cs  new-reader  2  codec: the parser reads captured packets with the models
+core  LandmarkEmulator.Parser/PcapUdpReader.cs  bitconverter-read  1  format: the link type of a capture file's frame
+core  LandmarkEmulator.Parser/TerrainCel2Packer.cs  bitconverter-read  7  format: the client's cel2 terrain cache file (cell ids, versions, layers)
+core  LandmarkEmulator.Parser/UdpHeader.cs  bitconverter-read  2  format: the ports of a captured UDP header
+core  LandmarkEmulator.Parser/ZoneDecoding.cs  new-reader  1  codec: the parser reads a captured zone packet with its model
+core  LandmarkEmulator.Shared/Network/Cryptography/PasswordProvider.cs  hex-body  3  codec: the stored password hash and salt as hex text (sign-in cryptography, not a packet)
+core  LandmarkEmulator.Shared/Network/Cryptography/Srp.cs  hex-body  2  codec: the SRP prime and numbers as hex text (sign-in cryptography, not a packet)
+core  LandmarkEmulator.Shared/Network/DataStreamOutput.cs  binary-primitives  1  codec: the big-endian length prefix of a framed data stream
+core  LandmarkEmulator.Shared/Network/GamePacketReader.cs  binary-primitives  7  codec: the packet reader's own primitives
+core  LandmarkEmulator.Shared/Network/GamePacketWriter.cs  new-writer  1  codec: GamePacketWriter.Build makes its writer
+core  LandmarkEmulator.Shared/Network/GamePacketWriter.cs  binary-primitives  8  codec: the packet writer's own primitives
+core  LandmarkEmulator.Shared/Network/GameSession.cs  bitconverter-read  1  codec: the session's CRC seed taken from four random bytes
+core  LandmarkEmulator.Shared/Network/GameSession.cs  send-raw  1  transport: SendPacket hands an encoded protocol packet (opcode, body, CRC) to the socket
+core  LandmarkEmulator.Shared/Network/ProtocolPacketReader.cs  binary-primitives  8  codec: the protocol (SOE) packet reader's own primitives
+core  LandmarkEmulator.Shared/Network/ProtocolPacketWriter.cs  binary-primitives  8  codec: the protocol (SOE) packet writer's own primitives
+core  LandmarkEmulator.WorldServer/Network/WorldSession.Network.cs  new-reader  1  codec: the legacy opcode path reads its model from the packet body
+core  LandmarkEmulator.WorldServer/Network/WorldSession.Network.cs  new-writer  1  codec: SendPacket writes the zone frame (header, body)

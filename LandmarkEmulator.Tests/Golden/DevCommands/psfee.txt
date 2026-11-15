@@ -1,0 +1,9 @@
+# Dev command psfee (usage: psfee [price]): per line '> line: replies, A <packets to the admin> B <packets to the other player> | thrown | other log levels | closed', then replies, the dev commands' log lines and the packets (DevCommandGoldenTests).
+> psfee: replies 0, A 2, B 0 | thrown NullReferenceException x1
+  log E Dev command failed (DevAlpha (golden)): psfee
+  A 45002E00820000000D00000019000000
+  A 45000C0001000000000000000000000000000000000000000001
+> psfee 30: replies 0, A 2, B 0 | thrown NullReferenceException x1
+  log E Dev command failed (DevAlpha (golden)): psfee 30
+  A 45002E00820000000D00000019000000
+  A 45000C0001000000000000000000000000000000000000000001

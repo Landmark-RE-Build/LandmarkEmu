@@ -1,19 +1,4 @@
-﻿using LandmarkEmulator.Database.Character.Model;
-using LandmarkEmulator.Tests.Support;
-using LandmarkEmulator.WorldServer.Game;
-using LandmarkEmulator.WorldServer.Game.Terrain;
-using LandmarkEmulator.WorldServer.Network;
-using LandmarkEmulator.WorldServer.Network.Message;
-using LandmarkEmulator.WorldServer.Network.Message.Model;
-using System;
-using System.Collections;
-using System.Collections.Generic;
-using System.Linq;
-using System.Numerics;
-using System.Reflection;
-using Xunit;
-
-namespace LandmarkEmulator.Tests.Rules
+﻿namespace LandmarkEmulator.Tests.Rules
 {
     /// <summary>
     /// The Spire area and trees under new build sites (player report 2026-10-31: "players should not be able to claim the Spire
@@ -120,10 +105,10 @@ namespace LandmarkEmulator.Tests.Rules
 
             // A player who has that region on screen.
             WorldSession viewer = world.Session(0x7100_0000_0000_0041, "Viewer");
-            var players = (List<WorldSession>)Private.Field(typeof(PlayerManager), "players");
+            var players = PlayerManager.PlayersForTests;
             lock (Private.Field(typeof(PlayerManager), "sync"))
-                players.Add(viewer);
-            var sent = (IDictionary)Private.Field(typeof(Gathering), "sent");
+                players.Add(viewer.Player);
+            PlayerKeyed sent = Private.Keyed(typeof(Gathering), "sent");
             long region = (long)Private.Call(typeof(Gathering), "Pack", zone, treeRx, treeRz);
             lock (Private.Field(typeof(Gathering), "sync"))
                 sent[viewer] = new HashSet<long> { region };
@@ -141,7 +126,7 @@ namespace LandmarkEmulator.Tests.Rules
             finally
             {
                 lock (Private.Field(typeof(PlayerManager), "sync"))
-                    players.Remove(viewer);
+                    players.Remove(viewer.Player);
                 lock (Private.Field(typeof(Gathering), "sync"))
                     sent.Remove(viewer);
             }

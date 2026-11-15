@@ -1,24 +1,11 @@
-﻿using LandmarkEmulator.AuthServer.Network.Message;
-using LandmarkEmulator.AuthServer.Network.Message.Model;
-using LandmarkEmulator.AuthServer.Network.Message.Model.TunnelData;
-using LandmarkEmulator.AuthServer.Network.Message.Static;
-using LandmarkEmulator.AuthServer.Zone;
+﻿using LandmarkEmulator.AuthServer.Zone;
 using LandmarkEmulator.AuthServer.Zone.Static;
-using LandmarkEmulator.Database.Auth.Model;
 using LandmarkEmulator.Database.Character;
-using LandmarkEmulator.Database.Character.Model;
-using LandmarkEmulator.Shared.Database;
+using LandmarkEmulator.Definitions;
 using LandmarkEmulator.Shared.Game;
-using LandmarkEmulator.Shared.Game.Entity.Static;
 using LandmarkEmulator.Shared.Game.Events;
-using LandmarkEmulator.Shared.GameTable;
 using LandmarkEmulator.Shared.Network.Cryptography;
-using LandmarkEmulator.Shared.Network.Message;
 using Microsoft.EntityFrameworkCore.ChangeTracking;
-using NLog;
-using System;
-using System.Collections.Generic;
-using System.Linq;
 
 namespace LandmarkEmulator.AuthServer.Network.Handlers
 {
@@ -180,9 +167,7 @@ namespace LandmarkEmulator.AuthServer.Network.Handlers
 
                         // Add customisations
                         foreach (var customisation in model.Customisation)
-                        {
                             characterPayload.Model.Customisations.Add(new(customisation.Slot, customisation.Option, customisation.Tint));
-                        }
 
                         // What the character wears: last equipped Char_ clothing (dump items + Cosmetics outfits).
                         characterPayload.CharacterAttachments.AddRange(WornAttachments(model));

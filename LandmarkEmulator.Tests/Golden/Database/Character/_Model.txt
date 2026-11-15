@@ -1,0 +1,27 @@
+# Model-level annotations and entity list of CharacterContext (MySQL provider, MariaDB 11.4). Tests/Database/ModelTests.cs.
+Model annotations:
+  MySql:ValueGenerationStrategy: IdentityColumn
+  ProductVersion: 9.0.0
+  Relational:MaxIdentifierLength: 64
+Entities:
+  CharacterActionSlotModel -> character_action_slot
+  CharacterCustomisationModel -> character_customisation
+  CharacterFriendModel -> character_friend
+  CharacterIgnoreModel -> character_ignore
+  CharacterInventoryFilterModel -> character_inventory_filter
+  CharacterItemModel -> character_item
+  CharacterModel -> character
+  CharacterNpcFlagModel -> character_npc_flag
+  CharacterObjectiveModel -> character_objective
+  CharacterPaletteEntryModel -> character_palette_entry
+  CharacterPreferenceModel -> character_preference
+  CharacterRecipeModel -> character_recipe
+  CharacterUnlockModel -> character_unlock
+  GuildMemberModel -> guild_member
+  GuildModel -> guild
+  MailModel -> mail
+  PlayerStudioProductModel -> player_studio_product
+  PlayerStudioReviewModel -> player_studio_review
+  ShowcaseDigestRunModel -> showcase_digest_run
+  ShowcaseFollowModel -> showcase_follow
+  TemplateModel -> template

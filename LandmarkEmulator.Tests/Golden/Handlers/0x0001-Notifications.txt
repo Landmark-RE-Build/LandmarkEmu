@@ -1,0 +1,9 @@
+# Zone handler and message table of the world server, one file per family: key (family, sub, direction) | legacy opcode | handler or message | attribute | declaring member (HandlerTableGoldenTests).
+Notifications 0x1 | - | handler ZoneSubFallback() | LandmarkEmulator.WorldServer.Network.Handlers.NotificationsHandler.Other(WorldSession, SubMessage)
+Notifications 0x1 | - | message ZoneFamily(Family=Notifications) | NotificationsHandler
+Notifications 0x1 sub 0x1 ToServer | - | handler ZoneMessageHandler() | LandmarkEmulator.WorldServer.Network.Handlers.NotificationsHandler.List(WorldSession, ListNotifications)
+Notifications 0x1 sub 0x1 ToServer | - | message ZoneMessage(Direction=ToServer, Family=Notifications, Sub=1) | ListNotifications : IReadable, IWritable
+Notifications 0x1 sub 0x2 ToServer | - | handler ZoneMessageHandler() | LandmarkEmulator.WorldServer.Network.Handlers.NotificationsHandler.Add(WorldSession, AddNotification)
+Notifications 0x1 sub 0x2 ToServer | - | message ZoneMessage(Direction=ToServer, Family=Notifications, Sub=2) | AddNotification : IReadable, IWritable
+Notifications 0x1 sub 0x3 ToServer | - | handler ZoneMessageHandler() | LandmarkEmulator.WorldServer.Network.Handlers.NotificationsHandler.Update(WorldSession, UpdateNotification)
+Notifications 0x1 sub 0x3 ToServer | - | message ZoneMessage(Direction=ToServer, Family=Notifications, Sub=3) | UpdateNotification : IReadable, IWritable

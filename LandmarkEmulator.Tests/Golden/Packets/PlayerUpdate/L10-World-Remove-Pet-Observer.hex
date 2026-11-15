@@ -1,0 +1,3 @@
+# The same dismissal: what another player on the landscape is sent (NpcRemoveGoldenTests).
+## packet 0: PlayerUpdateRemovePlayerWire (opcode bytes 260001000000), 16 bytes
+00000000  26 00 01 00 00 00 00 00 01 00 00 00 00 00 50 52

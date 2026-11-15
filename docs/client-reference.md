@@ -133,7 +133,7 @@ straight from the install (`GameDirectory`; in Docker your `GAME_DIR`, mounted r
 | `icons/<image set>.png` | Item icons for the Showcase pages, exported from the client's images (showcase.md "Icons"). |
 
 The item definitions are not read from the install: the server sends the live item list it was captured with
-(`LandmarkEmulator.WorldServer/Resources/PacketDumps/44-CommandBase`, protocol.md §5).
+(`LandmarkEmulator.Tests/Data/PacketDumps/44-CommandBase`, protocol.md §5).
 
 Other useful client tables (read when researching):
 - `Models.txt`: model ids → `.adr`.

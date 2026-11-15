@@ -1,0 +1,12 @@
+{
+  "$schema": "../../schemas/storage-expansions.schema.json",
+  "kind": "storage-expansions",
+  "schemaVersion": 1,
+  "meta": {"notes":"A storage expansion item: each use raises one storage size (an unlock of the character: 3 BagSize, 5 VaultSize, 6 DesignStorage in Unlocks) by step, from start up to max; container is the inventory container whose size it is (0 the bag, 1 the vault), 4294967295 for the design storage, which is no container. The values were the constants Inventory.DefaultBagSize / MaxBagSize / BagContainer and ItemUses.DefaultVaultSize / VaultContainer / DefaultDesignStorage, which stay for their other readers. The order carries no meaning. The S0 golden Golden/Definitions/Tables/Items/ItemUses.expansions.txt pins the loaded rows.","provenance":"[P] itemId: the client's item records of the three expansions. [I] the sizes: the server's own (the bag 40 to 100, the vault 60 to 120 in steps of 20, the design storage 6 to 48 million voxels).","source":"server rule: the storage expansions (until rewrite step S6 the expansions table of ItemUses.cs)"},
+  "envelope": {},
+  "entries": [
+    {"itemId":3711,"name":"Inventory","unlockKind":3,"start":40,"step":20,"max":100,"container":0},
+    {"itemId":3710,"name":"Vault","unlockKind":5,"start":60,"step":20,"max":120,"container":1},
+    {"itemId":3712,"name":"Design","unlockKind":6,"start":6000000,"step":6000000,"max":48000000,"container":4294967295}
+  ]
+}

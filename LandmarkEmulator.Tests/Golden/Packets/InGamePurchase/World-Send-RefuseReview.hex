@@ -1,0 +1,9 @@
+# InGamePurchaseBase 0x45 world send sites called directly; listing fee off, then on where it matters (InGamePurchaseGoldenTests).
+## packet 0: InGamePurchaseBase (opcode bytes 4500), 5 bytes
+00000000  45 00 44 00 00
+## packet 1: InGamePurchaseBase (opcode bytes 4500), 80 bytes
+00000000  45 00 41 00 00 00 00 00 00 00 00 00 00 00 00 00
+00000010  00 00 00 00 00 00 00 00 00 00 00 00 00 00 00 00
+00000020  00 00 00 00 00 00 00 00 00 00 00 00 00 00 00 00
+00000030  00 00 00 00 00 00 00 00 00 00 00 00 00 00 00 00
+00000040  00 00 00 00 00 00 00 00 00 00 00 00 00 00 00 00

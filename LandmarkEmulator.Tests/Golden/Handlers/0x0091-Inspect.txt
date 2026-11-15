@@ -1,0 +1,8 @@
+# Zone handler and message table of the world server, one file per family: key (family, sub, direction) | legacy opcode | handler or message | attribute | declaring member (HandlerTableGoldenTests).
+Inspect 0x91 | - | handler ZoneSubFallback() | LandmarkEmulator.WorldServer.Network.Handlers.InspectHandler.Other(WorldSession, SubMessage)
+Inspect 0x91 | - | message ZoneFamily(Family=Inspect) | InspectHandler
+Inspect 0x91 sub 0x1 ToClient | - | message ZoneMessage(Direction=ToClient, Family=Inspect, Sub=1) | InspectStartInspect : IReadable, IWritable
+Inspect 0x91 sub 0x2 ToServer | - | handler ZoneMessageHandler() | LandmarkEmulator.WorldServer.Network.Handlers.InspectHandler.StopInspect(WorldSession, InspectStopInspect)
+Inspect 0x91 sub 0x2 ToServer | - | message ZoneMessage(Direction=ToServer, Family=Inspect, Sub=2) | InspectStopInspect : IReadable, IWritable
+Inspect 0x91 sub 0x3 ToServer | - | handler ZoneMessageHandler() | LandmarkEmulator.WorldServer.Network.Handlers.InspectHandler.RequestInspectPlayer(WorldSession, InspectRequestInspectPlayer)
+Inspect 0x91 sub 0x3 ToServer | - | message ZoneMessage(Direction=ToServer, Family=Inspect, Sub=3) | InspectRequestInspectPlayer : IReadable, IWritable

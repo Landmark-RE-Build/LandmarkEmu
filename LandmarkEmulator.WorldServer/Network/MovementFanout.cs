@@ -1,10 +1,3 @@
-using LandmarkEmulator.Internal;
-using LandmarkEmulator.WorldServer.Network.Message;
-using LandmarkEmulator.WorldServer.Network.Message.Model;
-using LandmarkEmulator.WorldServer.Network.Packets;
-using System;
-using System.Collections.Generic;
-using System.Linq;
 
 namespace LandmarkEmulator.WorldServer.Network
 {
@@ -27,7 +20,7 @@ namespace LandmarkEmulator.WorldServer.Network
     /// time b &lt; c snapped the mover back by a tick's motion. First-queued order allowed that.
     /// </para>
     /// </summary>
-    public static class MovementFanout
+    public static partial class MovementFanout
     {
         private sealed class Pending
         {
@@ -73,15 +66,13 @@ namespace LandmarkEmulator.WorldServer.Network
             }
             if (!GatewayLink.Connected)
                 return;
-            byte[] opcode = WorldSession.GetOpcodeBytes(ZoneMessageOpcode.PlayerUpdatePosition);
-            bool prepend = ZoneMessageManager.Instance.HasPrependedSize(ZoneMessageOpcode.PlayerUpdatePosition);
             foreach (((uint transientId, _), Pending p) in InTimeOrder(items, p => p.Movement))
             {
-                var body = new ZonePacket(ZoneMessageOpcode.PlayerUpdatePosition,
-                    new PlayerUpdatePosition { TransientId = transientId, Movement = p.Movement }, prepend);
-                var bytes = new byte[opcode.Length + body.Data.Length];
-                opcode.CopyTo(bytes, 0);
-                body.Data.CopyTo(bytes, opcode.Length);
+                // The model's whole wire packet: its family header (7F 00, no sub, no size in front) and its body.
+                ZonePacket body = ZonePacket.Of(new PlayerUpdatePosition { TransientId = transientId, Movement = p.Movement });
+                var bytes = new byte[body.Header.Length + body.Data.Length];
+                body.Header.CopyTo(bytes, 0);
+                body.Data.CopyTo(bytes, body.Header.Length);
                 OpcodeStats.Sent(bytes);
                 GatewayLink.Send(new TunnelToExternalList
                 {
@@ -94,23 +85,16 @@ namespace LandmarkEmulator.WorldServer.Network
         }
 
         /// <summary>
-        /// A movement body's time: the u32 after its type byte (the client's serializer FUN_142c141c0 writes u8 type,
-        /// u32 time, u8, then the type's fields; the server's own bodies, Creatures.MovementBody, have the same head) [P].
-        /// 0 for a body too short to have one.
-        /// </summary>
-        public static uint TimeOf(byte[] movement) => movement != null && movement.Length >= 5 ? BitConverter.ToUInt32(movement, 1) : 0u;
-
-        /// <summary>
         /// The pending (mover, kind) bodies in send order: movers in first-queued order, each mover's bodies oldest first
-        /// by <see cref="TimeOf"/> (compared as a signed difference from the mover's first body, so a u32 wrap inside one
-        /// tick still sorts right; equal times keep their queued order). A newer position-only body then never goes out
-        /// before an older full one (see the class notes).
+        /// by their time (<see cref="MovementFrame.TimeOf"/>; compared as a signed difference from the mover's first
+        /// body, so a u32 wrap inside one tick still sorts right; equal times keep their queued order). A newer
+        /// position-only body then never goes out before an older full one (see the class notes).
         /// </summary>
         public static List<KeyValuePair<(uint, byte), T>> InTimeOrder<T>(IEnumerable<KeyValuePair<(uint, byte), T>> items, Func<T, byte[]> movement)
             => items.GroupBy(i => i.Key.Item1).SelectMany(mover =>
             {
-                uint first = TimeOf(movement(mover.First().Value));
-                return mover.OrderBy(i => unchecked((int)(TimeOf(movement(i.Value)) - first)));
+                uint first = MovementFrame.TimeOf(movement(mover.First().Value));
+                return mover.OrderBy(i => unchecked((int)(MovementFrame.TimeOf(movement(i.Value)) - first)));
             }).ToList();
     }
 }

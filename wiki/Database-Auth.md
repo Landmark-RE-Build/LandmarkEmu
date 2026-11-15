@@ -17,7 +17,7 @@ One row per account: the SRP-6a login data (salt and verifier; no password is st
 | `id` | bigint(20) unsigned |  |  | PK, auto |  |
 | `createTime` | datetime |  | `current_timestamp()` |  |  |
 | `memberType` | tinyint(3) unsigned |  | `0` |  | Membership type as the client keeps it: 0 none, 1 trial (Lua Ui.IsTrialMember), 2 member (Ui.ShouldShowMemberNagScreen is false only for 2). |
-| `memberStipendAt` | datetime | yes |  |  | When the account last got the member Lumen stipend (Game/Membership, every 30 days while a member). |
+| `memberStipendAt` | datetime | yes |  |  | When the account last got the member Lumen stipend (Game/Progression/Membership, every 30 days while a member). |
 | `memberUntil` | datetime | yes |  |  | When the membership ends (UTC); null = never had one. |
 | `s` | varchar(32) |  |  | index |  |
 | `serverTicket` | varchar(32) |  |  |  |  |

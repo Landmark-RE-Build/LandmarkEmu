@@ -1,0 +1,13 @@
+# WorldShutdownNotice 0x5F (and the kick warning's 0x65): Shutdown's warning steps to everyone online (ServerNoticeGoldenTests).
+## packet 0: WorldShutdownNotice (opcode bytes 5F00), 36 bytes
+00000000  5F 00 58 02 00 00 16 00 00 00 52 65 73 74 61 72
+00000010  74 20 66 6F 72 20 74 68 65 20 75 70 64 61 74 65
+00000020  00 00 00 00
+## packet 1: ClientPendingKickFromServer (opcode bytes 6500), 38 bytes
+00000000  65 00 1C 00 00 00 54 68 65 20 73 65 72 76 65 72
+00000010  20 69 73 20 73 68 75 74 74 69 6E 67 20 64 6F 77
+00000020  6E 2E 1E 00 00 00
+## packet 2: WorldShutdownNotice (opcode bytes 5F00), 14 bytes
+00000000  5F 00 1E 00 00 00 00 00 00 00 00 00 00 00
+## packet 3: WorldShutdownNotice (opcode bytes 5F00), 14 bytes
+00000000  5F 00 00 00 00 00 00 00 00 00 00 00 00 00

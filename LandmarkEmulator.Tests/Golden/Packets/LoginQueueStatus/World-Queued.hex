@@ -1,0 +1,5 @@
+# The travel queue's packets to the waiting player (LoginQueueStatus 0xE0, TeleportBase 0xFC), case Queued (TravelGoldenTests).
+## packet 0: LoginQueueStatus (opcode bytes E000), 39 bytes
+00000000  E0 00 00 00 00 00 00 00 00 00 01 00 00 00 3C 00
+00000010  00 00 3C 00 00 00 00 00 00 00 00 00 00 00 00 00
+00000020  00 00 00 00 00 00 00

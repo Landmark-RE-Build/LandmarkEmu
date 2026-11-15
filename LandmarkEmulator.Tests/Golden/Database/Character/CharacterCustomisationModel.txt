@@ -1,0 +1,36 @@
+# EF Core model of CharacterContext entity CharacterCustomisationModel (table character_customisation): IEntityType.ToDebugString(LongDefault) of the design-time model, MySQL provider, MariaDB 11.4. Tests/Database/ModelTests.cs.
+EntityType: CharacterCustomisationModel
+  Properties: 
+    Id (ulong) Required PK FK AfterSave:Throw ValueGenerated.OnAdd
+      Annotations: 
+        Relational:ColumnName: id
+        Relational:ColumnType: bigint(20) unsigned
+        Relational:DefaultValue: 0
+    Slot (uint) Required PK AfterSave:Throw ValueGenerated.OnAdd
+      Annotations: 
+        Relational:ColumnName: slot
+        Relational:ColumnType: int(10) unsigned
+        Relational:DefaultValue: 0
+    Option (uint) Required ValueGenerated.OnAdd
+      Annotations: 
+        Relational:ColumnName: option
+        Relational:ColumnType: int(10) unsigned
+        Relational:DefaultValue: 0
+    Tint (uint) Required ValueGenerated.OnAdd
+      Annotations: 
+        Relational:ColumnName: tint
+        Relational:ColumnType: int(10) unsigned
+        Relational:DefaultValue: 0
+  Navigations: 
+    Character (CharacterModel) ToPrincipal CharacterModel Inverse: Customisation
+  Keys: 
+    Id, Slot PK
+      Annotations: 
+        Relational:Name: PRIMARY
+  Foreign keys: 
+    CharacterCustomisationModel {'Id'} -> CharacterModel {'Id'} Required Cascade ToDependent: Customisation ToPrincipal: Character
+      Annotations: 
+        Relational:Name: FK__character_customisation_id__character_id
+  Annotations: 
+    Relational:Schema: 
+    Relational:TableName: character_customisation

@@ -1,0 +1,12 @@
+# L13.tsv: the packet-owner rows lane L13 added itself (Phase 5, Command 0x1E; tools/refactor/README.md "Lane
+# ownership"). Same columns as tools/refactor/packet-owners.tsv. The lane edits this file; lane_check.py checks every
+# row: its own owner, no family row, a base the lane already owns a row of, one owner per (base, sub, direction) and
+# one lane per (base, sub) across packet-owners.tsv and every file here.
+base	family	sub	name	dir	owner	source	files
+0x1E	Command	0x15	SetChatBubbleColor	S>C	L13	server	LandmarkEmulator.WorldServer/Game/Social/ChatBubbleColor.cs
+0x1E	Command	0x5B	Random_0x5B	S>C	L13	server	LandmarkEmulator.WorldServer/Game/Social/RandomRoll.cs
+0x1E	Command	0x17	FreeInteractionNpc	C>S	L13	server	LandmarkEmulator.WorldServer/Network/Handlers/Core/CommandHandler.Interaction.cs
+0x1E	Command	0x4D	InteractionClaim	S>C	L13	server	LandmarkEmulator.WorldServer/Game/Sites/Claims.Placement.cs
+0x1E	Command	0x50	InteractionVault	S>C	L13	server	LandmarkEmulator.WorldServer/Game/Items/Vaults.cs
+0x1E	Command	0x4B5	VerifyAdminTarget	S>C	L13	server	LandmarkEmulator.WorldServer/Game/Operations/AdminCommands.cs
+0x1E	Command	0x42A	ClientTime	S>C	L13	server	LandmarkEmulator.WorldServer/Game/Operations/AdminCommands.cs

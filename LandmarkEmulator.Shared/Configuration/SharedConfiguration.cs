@@ -1,11 +1,6 @@
-﻿using Microsoft.Extensions.Configuration;
-using System;
-using System.Collections.Generic;
-using System.Linq;
-
-namespace LandmarkEmulator.Shared.Configuration
+﻿namespace LandmarkEmulator.Shared.Configuration
 {
-    public static class SharedConfiguration
+    public static partial class SharedConfiguration
     {
         public static IConfiguration Configuration { get; private set; }
 

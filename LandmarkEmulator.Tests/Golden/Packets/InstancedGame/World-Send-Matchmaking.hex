@@ -1,0 +1,5 @@
+# InstancedGame 0x10D sent to the two players of a hand-made game, case Matchmaking (InstancedGameGoldenTests).
+## packet 0: InstancedGameBase (opcode bytes 0D01), 42 bytes
+00000000  0D 01 1A 00 00 00 01 00 D0 10 00 00 00 00 01 00
+00000010  00 00 02 00 00 00 03 00 00 00 04 00 00 00 01 00
+00000020  00 00 05 00 00 00 00 00 00 00

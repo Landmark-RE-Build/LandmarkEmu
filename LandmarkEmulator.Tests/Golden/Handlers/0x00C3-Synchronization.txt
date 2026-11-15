@@ -1,0 +1,3 @@
+# Zone handler and message table of the world server, one file per family: key (family, sub, direction) | legacy opcode | handler or message | attribute | declaring member (HandlerTableGoldenTests).
+Synchronization 0xC3 Both | - | handler ZoneMessageHandler() | LandmarkEmulator.WorldServer.Network.Handlers.ZoneInHandler.Sychronization(WorldSession, Synchronization)
+Synchronization 0xC3 Both | - | message ZoneMessage(Family=Synchronization) | Synchronization : IReadable, IWritable

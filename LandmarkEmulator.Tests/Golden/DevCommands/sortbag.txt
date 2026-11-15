@@ -1,0 +1,5 @@
+# Dev command sortbag (usage: sortbag): per line '> line: replies, A <packets to the admin> B <packets to the other player> | thrown | other log levels | closed', then replies, the dev commands' log lines and the packets (DevCommandGoldenTests).
+> sortbag: replies 0, A 0, B 0
+  log I DevAlpha sortbag: 1 items, 0 moved; first now 3253.
+  log I DevBravo sortbag: 1 items, 0 moved; first now 3253.
+  log I Dev command run for 2 player(s): sortbag

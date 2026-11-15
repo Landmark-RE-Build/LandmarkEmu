@@ -1,0 +1,9 @@
+# Dev command weaponattack (usage: weaponattack <basic|charged|power|special> [times]): per line '> line: replies, A <packets to the admin> B <packets to the other player> | thrown | other log levels | closed', then replies, the dev commands' log lines and the packets (DevCommandGoldenTests).
+> weaponattack: replies 1, A 1, B 0
+  reply usage: weaponattack <basic|charged|power|special> [times]
+  log W Dev command (DevAlpha (golden)): usage: weaponattack <basic|charged|power|special> [times]
+  A 69005A8608000000000001000000070000006D6573736167653900000075736167653A20776561706F6E61747461636B203C62617369637C636861726765647C706F7765727C7370656369616C3E205B74696D65735D000000000000000000000000
+> weaponattack basic 2: replies 0, A 0, B 0 | thrown ArgumentNullException x1
+  log E Dev command failed (DevAlpha (golden)): weaponattack basic 2
+> weaponattack special: replies 0, A 0, B 0 | thrown ArgumentNullException x1
+  log E Dev command failed (DevAlpha (golden)): weaponattack special

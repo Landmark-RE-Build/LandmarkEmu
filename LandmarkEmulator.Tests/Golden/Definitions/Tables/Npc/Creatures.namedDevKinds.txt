@@ -1,0 +1,11 @@
+# LandmarkEmulator.WorldServer.Game.Npc.Creatures.namedDevKinds: the hard-coded table as recorded (Support/DefinitionsDump.cs explains the format)
+shape: list
+count: 6
+[
+  {"Id":"fungus","Name":"Fiery Fungus"},
+  {"Id":"abomination","Name":"Abomination"},
+  {"Id":"chomper","Name":"Forest Chomper"},
+  {"Id":"woodslaug","Name":"Wood Slaug"},
+  {"Id":"catapult","Name":"Highfall Catapult"},
+  {"Id":"healer","Name":"Healer"}
+]

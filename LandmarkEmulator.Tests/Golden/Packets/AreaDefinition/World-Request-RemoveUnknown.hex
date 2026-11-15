@@ -1,0 +1,4 @@
+# What both players are sent for AreaDefinition 0xEA from the client, case RemoveUnknown (AreaDefinitionGoldenTests).
+## packet 0: AreaDefinitionRequestResponse (opcode bytes EA000600), 28 bytes
+00000000  EA 00 06 00 00 00 00 00 00 00 00 00 00 00 00 99
+00000010  00 00 00 00 00 00 00 00 01 00 00 00

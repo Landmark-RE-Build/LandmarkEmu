@@ -1,24 +1,10 @@
-using LandmarkEmulator.Tests.Support;
-using LandmarkEmulator.WorldServer.Game;
-using LandmarkEmulator.WorldServer.Network;
-using LandmarkEmulator.WorldServer.Network.Handlers;
-using LandmarkEmulator.WorldServer.Network.Message;
-using LandmarkEmulator.WorldServer.Network.Message.Model;
-using System;
-using System.Collections;
-using System.Collections.Generic;
-using System.Linq;
-using System.Numerics;
-using System.Reflection;
-using Xunit;
-
 namespace LandmarkEmulator.Tests.Rules
 {
     /// <summary>
     /// The loading-screen stream hold (PlayerManager "Stream hold", setting StreamHoldUntilLoaded): while a login's or a
     /// re-zone's loading screen is up, only what the arrival stands on goes out (the placed props under it, the Spire's
     /// deck); the other placed props, the Spire's stations, the warp crystals and the ticked streams (creatures, trees,
-    /// chests, outposts: <see cref="WorldSession.StreamsOnHold"/>) wait for the client's ClientLoading {0}, or for the
+    /// chests, outposts: <see cref="Player.StreamsOnHold"/>) wait for the client's ClientLoading {0}, or for the
     /// limit. It works around the 0.695 client's 64 allocator slots on 16+ thread CPUs (docs/terrain.md "Allocator slots").
     /// </summary>
     public class StreamHoldRuleTests : IDisposable
@@ -32,14 +18,12 @@ namespace LandmarkEmulator.Tests.Rules
         private readonly List<WorldSession> added = new();
         private readonly List<Props.PlacedProp> placed = new();
 
-        private static IList Players => (IList)Private.Field(typeof(PlayerManager), "players");
-        private static IDictionary Holds => (IDictionary)Private.Field(typeof(PlayerManager), "holds");
+        private static PlayerKeyed Holds => Private.Keyed(typeof(PlayerManager), "holds");
         private static object PropsSync => Private.Field(typeof(Props), "sync");
 
-        private static readonly FieldInfo ChestsField = typeof(Chests).GetField("chestProps", BindingFlags.NonPublic | BindingFlags.Static)!;
-        private static readonly FieldInfo CreaturesField = typeof(StoryTools).GetField("creatureProps", BindingFlags.NonPublic | BindingFlags.Static)!;
-        private static IDictionary Kinds => (IDictionary)Private.Field(typeof(StoryTools), "kindCache");
-        private readonly object previousChests, previousCreatures;
+        private static IDictionary Kinds => StoryTools.KindCacheForTests;
+        private readonly Dictionary<uint, uint> previousChests;
+        private readonly HashSet<uint> previousCreatures;
         private readonly bool addedKind;
 
         public StreamHoldRuleTests()
@@ -47,10 +31,10 @@ namespace LandmarkEmulator.Tests.Rules
             world = new FakeWorld();
             // A prop spawn asks whether the prop is a chest, a creature prop or a Link tool, from game tables that tests
             // don't load: none of them (restored on Dispose).
-            previousChests = ChestsField.GetValue(null);
-            ChestsField.SetValue(null, previousChests ?? new Dictionary<uint, uint>());
-            previousCreatures = CreaturesField.GetValue(null);
-            CreaturesField.SetValue(null, previousCreatures ?? new HashSet<uint>());
+            previousChests = Chests.ChestPropsForTests;
+            Chests.ChestPropsForTests = previousChests ?? new Dictionary<uint, uint>();
+            previousCreatures = StoryTools.CreaturePropsForTests;
+            StoryTools.CreaturePropsForTests = previousCreatures ?? new HashSet<uint>();
             lock (Kinds)
                 if (!Kinds.Contains(1u))
                 {
@@ -67,9 +51,9 @@ namespace LandmarkEmulator.Tests.Rules
         {
             foreach (WorldSession s in added)
             {
-                Players.Remove(s);
+                PlayerManager.PlayersForTests.Remove(s.Player);
                 Holds.Remove(s);
-                Props.Forget(s);
+                Props.Forget(s.Player);
             }
             lock (PropsSync)
                 foreach (Props.PlacedProp p in placed)
@@ -81,8 +65,8 @@ namespace LandmarkEmulator.Tests.Rules
             ((IDictionary)Private.Field(typeof(Spire), "sites")).Remove(Zone);
             ((IDictionary)Private.Field(typeof(WarpNetwork), "underground")).Remove(Zone);
             ((IDictionary)Private.Field(typeof(WarpNetwork), "crystals")).Remove(Zone);
-            ChestsField.SetValue(null, previousChests);
-            CreaturesField.SetValue(null, previousCreatures);
+            Chests.ChestPropsForTests = previousChests;
+            StoryTools.CreaturePropsForTests = previousCreatures;
             if (addedKind)
                 lock (Kinds)
                     Kinds.Remove(1u);
@@ -140,11 +124,10 @@ namespace LandmarkEmulator.Tests.Rules
         private WorldSession Player(ulong guid, string name, bool loading)
         {
             WorldSession s = world.Session(guid, name);
-            var character = (LandmarkEmulator.Database.Character.Model.CharacterModel)typeof(WorldSession)
-                .GetField("currentCharacter", BindingFlags.NonPublic | BindingFlags.Instance)!.GetValue(s)!;
+            var character = s.CharacterForTests;
             character.ZoneId = Zone;
-            s.LoadingScreenDown = !loading;
-            Players.Add(s);
+            s.Player.LoadingScreenDown = !loading;
+            PlayerManager.PlayersForTests.Add(s.Player);
             added.Add(s);
             return s;
         }
@@ -153,8 +136,7 @@ namespace LandmarkEmulator.Tests.Rules
         private static void EnterWorld(WorldSession s)
         {
             object hold = Private.Call(typeof(PlayerManager), "BeginEntryHold", s, DateTime.UtcNow);
-            MethodInfo send = typeof(PlayerManager).GetMethod("SendWorldObjects", BindingFlags.NonPublic | BindingFlags.Static)!;
-            send.Invoke(null, new[] { s, hold, true, false });
+            Private.Call(typeof(PlayerManager), "SendWorldObjects", s, hold, true, false);
         }
 
         private static List<ulong> PropsSent(WorldSession s)
@@ -171,13 +153,8 @@ namespace LandmarkEmulator.Tests.Rules
                 $"sent [{string.Join(", ", sent.Select(g => $"0x{g:X}"))}]");
         }
 
-        private static PlayerUpdateLoading Loading(byte value)
-        {
-            var m = new PlayerUpdateLoading();
-            typeof(InformationalMessage).GetProperty(nameof(InformationalMessage.Body))!.GetSetMethod(true)!
-                .Invoke(m, new object[] { new[] { value } });
-            return m;
-        }
+        /// <summary>The client's PlayerUpdate ClientLoading packet {u8 value} (26 00 6C 00 00 00, then the byte).</summary>
+        private static byte[] Loading(byte value) => ZoneWire.Of<PlayerUpdateLoading>(new[] { value });
 
         private static void ShowOverdue(DateTime at) => Private.Call(typeof(PlayerManager), "ShowOverdue", at);
 
@@ -191,18 +168,18 @@ namespace LandmarkEmulator.Tests.Rules
             EnterWorld(s);
 
             AssertSent(s, NearProp, DeckProp);
-            Assert.True(s.StreamsOnHold);   // creatures, trees, chests, outposts wait (their ticks ask this)
-            Assert.False(Props.StreamStarted(s));
+            Assert.True(s.Player.StreamsOnHold);   // creatures, trees, chests, outposts wait (their ticks ask this)
+            Assert.False(Props.StreamStarted(s.Player));
 
-            MiscHandler.HandleLoading(s, Loading(1));   // a screen coming up: nothing
+            FakeWorld.Feed(s, Loading(1));   // a screen coming up: nothing
             Assert.Empty(PropsSent(s));
 
-            MiscHandler.HandleLoading(s, Loading(0));
+            FakeWorld.Feed(s, Loading(0));
 
             AssertSent(s, FarProp, StationProp, Crystal);   // nothing twice
-            Assert.False(s.StreamsOnHold);
-            Assert.True(Props.StreamStarted(s));
-            Assert.False(PlayerManager.IsHeld(s));
+            Assert.False(s.Player.StreamsOnHold);
+            Assert.True(Props.StreamStarted(s.Player));
+            Assert.False(PlayerManager.IsHeld(s.Player));
         }
 
         [Fact]
@@ -215,13 +192,13 @@ namespace LandmarkEmulator.Tests.Rules
 
             ShowOverdue(now + PlayerManager.StreamHoldLimit - TimeSpan.FromSeconds(2));
             Assert.Empty(PropsSent(s));
-            Assert.True(s.StreamsOnHold);
+            Assert.True(s.Player.StreamsOnHold);
 
             ShowOverdue(now + PlayerManager.StreamHoldLimit + TimeSpan.FromSeconds(1));
             AssertSent(s, FarProp, StationProp, Crystal);
-            Assert.False(s.StreamsOnHold);
+            Assert.False(s.Player.StreamsOnHold);
 
-            MiscHandler.HandleLoading(s, Loading(0));   // a late drop sends nothing again
+            FakeWorld.Feed(s, Loading(0));   // a late drop sends nothing again
             Assert.Empty(PropsSent(s));
         }
 
@@ -245,49 +222,49 @@ namespace LandmarkEmulator.Tests.Rules
             EnterWorld(s);
 
             AssertSent(s, NearProp, FarProp, DeckProp, StationProp, Crystal);
-            Assert.False(s.StreamsOnHold);
-            Assert.True(PlayerManager.IsHeld(s));   // the introductions still wait for the drop (unchanged)
+            Assert.False(s.Player.StreamsOnHold);
+            Assert.True(PlayerManager.IsHeld(s.Player));   // the introductions still wait for the drop (unchanged)
         }
 
         [Fact]
         public void ReZone_HeldUntilItsOwnDrop_NotTheScreenBefore()
         {
             WorldSession s = Player(0x7E84, "Traveller", loading: false);
-            PlayerManager.RezoneStarted(s, changedLandscape: false);
-            Assert.True(s.StreamsOnHold);
+            PlayerManager.RezoneStarted(s.Player, changedLandscape: false);
+            Assert.True(s.Player.StreamsOnHold);
 
-            MiscHandler.HandleLoading(s, Loading(0));   // the screen before this re-zone's zone-in: ignored
-            Assert.True(s.StreamsOnHold);
+            FakeWorld.Feed(s, Loading(0));   // the screen before this re-zone's zone-in: ignored
+            Assert.True(s.Player.StreamsOnHold);
 
-            PlayerManager.Reintroduce(s);   // the zone-in (MiscHandler.FinishZoneIn): only the arrival and the deck
+            PlayerManager.Reintroduce(s.Player);   // the zone-in (ZoneIn.FinishZoneIn): only the arrival and the deck
             AssertSent(s, NearProp, DeckProp);
-            Assert.True(s.StreamsOnHold);
-            Assert.Equal(Spire.SpirePart.Deck, PlayerManager.SpirePartSent(s));   // FinishRezone re-asserts the deck only
+            Assert.True(s.Player.StreamsOnHold);
+            Assert.Equal(Spire.SpirePart.Deck, PlayerManager.SpirePartSent(s.Player));   // FinishRezone re-asserts the deck only
 
-            MiscHandler.HandleLoading(s, Loading(0));
+            FakeWorld.Feed(s, Loading(0));
             AssertSent(s, FarProp, StationProp, Crystal);
-            Assert.False(s.StreamsOnHold);
-            Assert.Equal(Spire.SpirePart.All, PlayerManager.SpirePartSent(s));
+            Assert.False(s.Player.StreamsOnHold);
+            Assert.Equal(Spire.SpirePart.All, PlayerManager.SpirePartSent(s.Player));
         }
 
         [Fact]
         public void ReZone_TheLimitRunsFromTheZoneIn()
         {
             WorldSession s = Player(0x7E85, "SlowLoad", loading: false);
-            PlayerManager.RezoneStarted(s, changedLandscape: false);
+            PlayerManager.RezoneStarted(s.Player, changedLandscape: false);
             DateTime started = DateTime.UtcNow;
 
             ShowOverdue(started + PlayerManager.StreamHoldLimit + TimeSpan.FromSeconds(1));
-            Assert.True(s.StreamsOnHold);   // no zone-in yet: the client is still loading the re-zone
+            Assert.True(s.Player.StreamsOnHold);   // no zone-in yet: the client is still loading the re-zone
 
-            PlayerManager.Reintroduce(s);
+            PlayerManager.Reintroduce(s.Player);
             FakeWorld.Outgoing(s);
             DateTime zoneIn = DateTime.UtcNow;
             ShowOverdue(zoneIn + PlayerManager.StreamHoldLimit - TimeSpan.FromSeconds(2));
-            Assert.True(s.StreamsOnHold);
+            Assert.True(s.Player.StreamsOnHold);
 
             ShowOverdue(zoneIn + PlayerManager.StreamHoldLimit + TimeSpan.FromSeconds(1));
-            Assert.False(s.StreamsOnHold);
+            Assert.False(s.Player.StreamsOnHold);
             AssertSent(s, FarProp, StationProp, Crystal);
         }
 
@@ -295,12 +272,12 @@ namespace LandmarkEmulator.Tests.Rules
         public void ReZone_NeverZonedIn_ReleasedWithTheReZoneLimit()
         {
             WorldSession s = Player(0x7E86, "Lost", loading: false);
-            PlayerManager.RezoneStarted(s, changedLandscape: false);
+            PlayerManager.RezoneStarted(s.Player, changedLandscape: false);
 
             ShowOverdue(DateTime.UtcNow + PlayerManager.RezoneHoldLimit + TimeSpan.FromSeconds(1));
 
-            Assert.False(s.StreamsOnHold);
-            Assert.False(PlayerManager.IsHeld(s));
+            Assert.False(s.Player.StreamsOnHold);
+            Assert.False(PlayerManager.IsHeld(s.Player));
             Assert.Empty(PropsSent(s));   // nothing was owed: its Reintroduce, when it comes, sends everything
         }
 
@@ -311,20 +288,20 @@ namespace LandmarkEmulator.Tests.Rules
             EnterWorld(s);
             FakeWorld.Outgoing(s);
 
-            PlayerManager.RezoneStarted(s, changedLandscape: false);   // e.g. put on a Starting Location at zone-in
-            s.RezoneInFlight = true;
-            MiscHandler.HandleLoading(s, Loading(0));   // the login screen's drop: belongs to the screen before
-            Assert.True(s.StreamsOnHold);
+            PlayerManager.RezoneStarted(s.Player, changedLandscape: false);   // e.g. put on a Starting Location at zone-in
+            s.Player.RezoneInFlight = true;
+            FakeWorld.Feed(s, Loading(0));   // the login screen's drop: belongs to the screen before
+            Assert.True(s.Player.StreamsOnHold);
             Assert.Empty(PropsSent(s));
 
-            Props.Forget(s);   // the re-zone's ClientIsReady: its client has no prop any more
-            PlayerManager.Reintroduce(s);
-            s.RezoneInFlight = false;   // Teleport.FinishRezone
+            Props.Forget(s.Player);   // the re-zone's ClientIsReady: its client has no prop any more
+            PlayerManager.Reintroduce(s.Player);
+            s.Player.RezoneInFlight = false;   // Teleport.FinishRezone
             AssertSent(s, NearProp, DeckProp);
 
-            MiscHandler.HandleLoading(s, Loading(0));
+            FakeWorld.Feed(s, Loading(0));
             AssertSent(s, FarProp, StationProp, Crystal);
-            Assert.False(s.StreamsOnHold);
+            Assert.False(s.Player.StreamsOnHold);
         }
 
         [Fact]
@@ -333,11 +310,11 @@ namespace LandmarkEmulator.Tests.Rules
             WorldSession s = Player(0x7E88, "Busy", loading: true);
             EnterWorld(s);
             FakeWorld.Outgoing(s);
-            s.RezoneInFlight = true;   // a re-zone went out without RezoneStarted (not in the world list then)
+            s.Player.RezoneInFlight = true;   // a re-zone went out without RezoneStarted (not in the world list then)
 
             ShowOverdue(DateTime.UtcNow + PlayerManager.StreamHoldLimit + TimeSpan.FromSeconds(1));
 
-            Assert.False(s.LoadingHoldsStreams);
+            Assert.False(s.Player.LoadingHoldsStreams);
             Assert.Empty(PropsSent(s));   // its Reintroduce sends them
         }
 
@@ -346,12 +323,12 @@ namespace LandmarkEmulator.Tests.Rules
         {
             WorldSession s = Player(0x7E89, "Gone", loading: true);
             EnterWorld(s);
-            Players.Remove(s);   // PruneDead → Leave (dead-client timeout), or a logout
+            PlayerManager.PlayersForTests.Remove(s.Player);   // PruneDead → Leave (dead-client timeout), or a logout
 
             ShowOverdue(DateTime.UtcNow);
 
-            Assert.False(PlayerManager.IsHeld(s));
-            Assert.False(s.LoadingHoldsStreams);
+            Assert.False(PlayerManager.IsHeld(s.Player));
+            Assert.False(s.Player.LoadingHoldsStreams);
         }
 
         [Fact]
@@ -359,11 +336,11 @@ namespace LandmarkEmulator.Tests.Rules
         {
             // Covers() needs a templated Spire (a corner): emulate one by asking for the whole Spire as Enter would there.
             WorldSession s = Player(0x7E8A, "OnDeck", loading: true);
-            Spire.Enter(s, Spire.SpirePart.All);
+            Spire.Enter(s.Player, Spire.SpirePart.All);
             AssertSent(s, DeckProp, StationProp);
-            Spire.Enter(s, Spire.SpirePart.Deck);
+            Spire.Enter(s.Player, Spire.SpirePart.Deck);
             AssertSent(s, DeckProp);
-            Spire.Enter(s, Spire.SpirePart.Rest);
+            Spire.Enter(s.Player, Spire.SpirePart.Rest);
             AssertSent(s, StationProp);
         }
     }

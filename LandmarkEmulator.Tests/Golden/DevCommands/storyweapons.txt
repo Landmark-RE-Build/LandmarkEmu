@@ -1,0 +1,8 @@
+# Dev command storyweapons (usage: storyweapons <creature guid hex> [1 equipped|0 sheathed]): per line '> line: replies, A <packets to the admin> B <packets to the other player> | thrown | other log levels | closed', then replies, the dev commands' log lines and the packets (DevCommandGoldenTests).
+> storyweapons: replies 1, A 1, B 0
+  reply usage: storyweapons <creature guid hex> [1 equipped|0 sheathed]
+  log W Dev command (DevAlpha (golden)): usage: storyweapons <creature guid hex> [1 equipped|0 sheathed]
+  A 69005A8608000000000001000000070000006D6573736167653F00000075736167653A2073746F7279776561706F6E73203C63726561747572652067756964206865783E205B312065717569707065647C302073686561746865645D000000000000000000000000
+> storyweapons 1A 1: replies 0, A 0, B 0
+  log I storyweapons 1A 1: no change (already so, dead or not a story creature)
+  log I Dev command run for 2 player(s): storyweapons 1A 1

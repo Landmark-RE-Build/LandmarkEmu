@@ -1,13 +1,4 @@
-using LandmarkEmulator.Internal;
-using LandmarkEmulator.Internal.Social;
-using LandmarkEmulator.Internal.WorldChannel;
-using NLog;
-using System;
 using System.Collections.Concurrent;
-using System.Collections.Generic;
-using System.Linq;
-using System.Text;
-using System.Threading;
 
 namespace LandmarkEmulator.WorldChannel
 {
@@ -46,7 +37,7 @@ namespace LandmarkEmulator.WorldChannel
     {
         private static readonly ILogger log = LogManager.GetCurrentClassLogger();
 
-        private const byte AddVoteSub = 8, VoteReplySub = 0x12, CanVoteSub = 0x18, CanVoteReplySub = 0x19;
+        private const byte AddVoteSub = (byte)RatingSub.AddVote, CanVoteSub = (byte)RatingSub.CanVoteRequest;
 
         /// <summary>A request whose ClaimInfoReply has not arrived after this long is dropped (the client repeats UI requests).</summary>
         private static readonly TimeSpan PendingLifetime = TimeSpan.FromSeconds(30);
@@ -125,21 +116,15 @@ namespace LandmarkEmulator.WorldChannel
             }
         }
 
-        /// <summary>AddVote (Ratings.HandleAddVote): the "Claims" category is ours.</summary>
+        /// <summary>AddVote (Ratings.AddVote): the "Claims" category is ours.</summary>
         private static bool AddVote(TunnelFromExternal packet)
         {
-            string category, itemId;
-            try
+            if (!ZoneMessage.TryRead(Body(packet), out RatingAddVote vote))
             {
-                var r = new InternalReader(packet.Packet, 3);
-                category = r.Str();
-                itemId = r.Str();
-            }
-            catch (Exception e)
-            {
-                log.Debug($"Unreadable AddVote from connection {packet.ConnectionId:X}: {e.Message}");
+                log.Debug($"Unreadable AddVote from connection {packet.ConnectionId:X}.");
                 return true;
             }
+            string category = vote.Category, itemId = vote.ItemId;
             if (category != "Claims")
                 return false;
             if (!ulong.TryParse(itemId, out ulong claimId) || claimId > uint.MaxValue)
@@ -151,27 +136,20 @@ namespace LandmarkEmulator.WorldChannel
             return true;
         }
 
-        /// <summary>CanVoteRequest (Ratings.HandleCanVote): the first of the four strings that parses as a number is the site.</summary>
+        /// <summary>CanVoteRequest (Ratings.CanVote): the first of the four strings that parses as a number is the site.</summary>
         private static bool CanVote(TunnelFromExternal packet)
         {
             ulong claimId = 0;
             string key = "";
-            try
+            // A shorter body than expected: answer for what was found (as Ratings.CanVote; the model reads leniently).
+            ZoneMessage.TryRead(Body(packet), out RatingCanVoteRequest canVote);
+            foreach (string text in canVote?.Strings ?? new List<string>())
             {
-                var r = new InternalReader(packet.Packet, 3);
-                for (int i = 0; i < 4; i++)
+                if (ulong.TryParse(text, out ulong id) && claimId == 0)
                 {
-                    string text = r.Str();
-                    if (ulong.TryParse(text, out ulong id) && claimId == 0)
-                    {
-                        claimId = id;
-                        key = text;
-                    }
+                    claimId = id;
+                    key = text;
                 }
-            }
-            catch (Exception)
-            {
-                // A shorter body than expected: answer for what was found (as Ratings.HandleCanVote).
             }
             var request = new Pending { CanVote = true, Connection = packet.ConnectionId, Character = packet.CharacterGuid, ClaimId = claimId, Key = key };
             if (claimId == 0 || claimId > uint.MaxValue)
@@ -242,13 +220,7 @@ namespace LandmarkEmulator.WorldChannel
             }
             bool counted = !own && info.Listed && votes.Add(request.Character, request.ClaimId);
             ulong total = votes.Total(request.ClaimId);
-            SendClient(request.Connection, VoteReplySub, w =>
-            {
-                w.U64(request.Character);
-                ClientString(w, request.Key);
-                w.Bool(counted);
-                w.U64(total);
-            });
+            SendClient(request.Connection, new RatingVoteReply { Voter = request.Character, ItemId = request.Key ?? "", Counted = counted, Total = total });
             if (counted)
                 Zone(new RatingVoteCounted { Voter = request.Character, ClaimId = request.ClaimId, Owner = info.Owner });
             else
@@ -262,13 +234,7 @@ namespace LandmarkEmulator.WorldChannel
 
         private static void SendCanVoteReply(Pending request, bool may)
         {
-            SendClient(request.Connection, CanVoteReplySub, w =>
-            {
-                w.U64(request.ClaimId);
-                ClientString(w, request.Key);
-                w.Bool(may);
-                w.U64(0);
-            });
+            SendClient(request.Connection, new RatingCanVoteReply { ClaimId = request.ClaimId, Key = request.Key ?? "", MayVote = may, TimeCanVote = 0 });
         }
 
         /// <summary>The zone link is gone: requests waiting for its answer are dropped (the client's like does nothing, spec §7).</summary>
@@ -280,24 +246,17 @@ namespace LandmarkEmulator.WorldChannel
 
         private static bool Zone(ISocialMessage message) => toZone?.Invoke(message.ToPacket()) ?? false;
 
-        /// <summary>One rating packet to a client: RatingBase 0xA700 (bytes A7 00), u8 sub, body.</summary>
-        private static void SendClient(ulong connection, byte sub, Action<InternalWriter> body)
+        /// <summary>The client's bytes after the family header (A7 00, u8 sub): what the request models read.</summary>
+        private static byte[] Body(TunnelFromExternal packet) => packet.Packet.AsSpan(3).ToArray();
+
+        /// <summary>One rating packet to a client: the model's whole wire packet (RatingBase 0xA700, bytes A7 00, u8 sub, body).</summary>
+        private static void SendClient(ulong connection, ZoneMessage message)
         {
-            var w = new InternalWriter();
-            w.U8(0xA7).U8(0x00).U8(sub);
-            body(w);
             toGateway?.Invoke(new TunnelToExternal
             {
                 Destination = new ExternalDestination(connection, GatewayChannel.Zone, ExternalDestination.Reliable),
-                Packet = w.ToArray()
+                Packet = ZoneWire.Encode(message)
             });
-        }
-
-        /// <summary>A client string: u32 byte count, UTF-8 (GamePacketWriter.Write(string)).</summary>
-        private static void ClientString(InternalWriter w, string text)
-        {
-            byte[] bytes = Encoding.UTF8.GetBytes(text ?? "");
-            w.U32((uint)bytes.Length).Bytes(bytes);
         }
 
         public static void Stop() => work.CompleteAdding();

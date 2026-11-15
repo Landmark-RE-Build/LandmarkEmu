@@ -71,11 +71,11 @@ was Terminate's bool (it was true, which made the client print a chat line for t
 
 - StaticZoneData has a DUEL_ENCOUNTER_ID column; it is 0 for every zone, so duels were not configured.
 - No encounter definition file ships with the client; the live 0.589 server used this base for the death window
-  (0x7D / 0x7E), which the server sends (Game/Health.cs).
+  (0x7D / 0x7E), which the server sends (Game/Combat/Health.cs).
 
 Matchmaking for encounters is a separate family (EncounterMatchmaking, base 0x8A: queues, match invitations).
 
-## Server (Game/Encounters.cs)
+## Server (Game/Combat/Encounters.cs)
 
 The flow the client requires, verified in a running client with a scripted duel and a Frida probe on the client
 handlers (they only run on exactly-read packets):
@@ -104,7 +104,7 @@ of the world-channel service) the server is split the same way:
 
 | Part | In-process (default, or the service away) | World-channel container linked (`docker/worldchannel`) |
 |---|---|---|
-| Challenge (/duel), the range / landscape / online checks | Game/Encounters.cs Challenge | zone checks, then **EncounterCreateDuel** (0x2C/0x10051) to the service, which holds the challenge (one minute) |
+| Challenge (/duel), the range / landscape / online checks | Game/Combat/Encounters.cs Challenge | zone checks, then **EncounterCreateDuel** (0x2C/0x10051) to the service, which holds the challenge (one minute) |
 | Answer (/duelaccept, /dueldecline — zone commands; client 0x69 — World channel) | Encounters.Answer | commands → **EncounterDuelAnswer** (0x10053); 0x69 reaches the service directly |
 | Lifecycle packets: Details 0x72, ZoneIsReady 0x6B, PlayerEnter 2, State 0x6A, Terminate 0x79, Shutdown 6 | Encounters.cs | LandmarkEmulator.WorldChannel/EncounterBroker.cs, byte-identical (Encounter numbers are the same in 0.695, sent as given; Zone-channel destination as before) |
 | Client requests 0x67 / 0x69 / 0x6C / 0x6D / 0x7C | Encounters.Handle | EncounterBroker.TryTake takes those of its encounters / challenges (ids from 0x40000001); the rest go on to the zone (an encounter the zone started while the service was away) |

@@ -1,0 +1,11 @@
+{
+  "$schema": "../../schemas/npc-quest-goals.schema.json",
+  "kind": "npc-quest-goals",
+  "schemaVersion": 1,
+  "meta": {"notes":"One entry per NPC quest goal: id, objectiveId (its one objective), required (the count) and lumens (the reward). The goal records themselves are achievements/npc-quests.json; with the client's texts loaded the server gives them the texts of a live goal at load (Achievements.ApplyNpcQuestTexts). The S0 golden Golden/Definitions/Tables/Progression/Achievements.NpcQuests.txt pins the loaded rows.","provenance":"Ours: the server's own quests for its world NPCs (Game.Npc.WorldNpcs), not live content. Ids 9101 / 9102, objectives 9111 / 9112.","source":"server-made: the world NPCs' Journal goals (until rewrite step S6 the NpcQuests table of Achievements.NpcQuests.cs)"},
+  "envelope": {},
+  "entries": [
+    {"id":9101,"objectiveId":9111,"required":3,"lumens":30,"note":"Scout's Errand: defeat 3 Fiery Fungus (Fungus Scout)."},
+    {"id":9102,"objectiveId":9112,"required":1,"lumens":15,"note":"Herbalist's Gift: accept a thank-you (count 1) after the Scout quest."}
+  ]
+}

@@ -1,12 +1,3 @@
-using LandmarkEmulator.Database.Character.Model;
-using LandmarkEmulator.WorldServer.Game;
-using LandmarkEmulator.WorldServer.Game.Terrain;
-using System;
-using System.Collections.Generic;
-using System.IO;
-using System.Linq;
-using Xunit;
-
 namespace LandmarkEmulator.Tests.Rules
 {
     /// <summary>
@@ -218,10 +209,11 @@ namespace LandmarkEmulator.Tests.Rules
                 MinX = 0, MinY = 0, MinZ = 0, MaxX = 50 * v - 0.01, MaxY = 4 * v, MaxZ = 4 * v,
                 PlacedAt = new DateTime(2026, 10, 26, 12, 0, 0, DateTimeKind.Utc)
             };
-            // TemplateBasicData stands in as just its first field, the template guid (the real one reads the design store).
-            byte[] body = TemplateInstances.DetailsBody(row, w => w.Write(row.TemplateGuid));
+            // The design's TemplateBasicData is an empty one with the template guid (the real one reads the design store).
+            TemplateInstanceDetailsResponse details = TemplateInstances.Details(row, new TemplateBasicData { Guid = row.TemplateGuid });
+            Assert.Equal(TemplateInstances.DetailsResponseSub, (byte)typeof(TemplateInstanceDetailsResponse).GetCustomAttribute<ZoneMessageAttribute>()!.Sub!.Value);
+            byte[] body = Wire.Write(details);
             using var r = new BinaryReader(new MemoryStream(body));
-            Assert.Equal(TemplateInstances.DetailsResponseSub, r.ReadByte());
             r.ReadUInt64();                                         // +0x18
             Assert.Equal(TemplateInstances.GuidOf(row), r.ReadUInt64());   // instance guid
             Assert.Equal(0xABCDEFul, r.ReadUInt64());               // template guid (FUN_1431109c0's key)

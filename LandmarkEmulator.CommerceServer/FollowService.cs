@@ -1,14 +1,8 @@
-using LandmarkEmulator.Internal.Commerce;
-using NLog;
-using System;
-using System.Collections.Generic;
-using System.Linq;
-
 namespace LandmarkEmulator.CommerceServer
 {
     /// <summary>
     /// Showcase following and its daily digest mail in the commerce service (OPEN-LEADS L137; the world's in-process code
-    /// is Game/ShowcaseFollow.cs, whose class notes have the live sources and the client trace). With COMMERCE_ADDRESS set
+    /// is Game/Social/ShowcaseFollow.cs, whose class notes have the live sources and the client trace). With COMMERCE_ADDRESS set
     /// the products live here, so the follows and the digest do too, like live's one commerce back end serving every world.
     /// <list type="bullet">
     /// <item><b>The list</b>: creators (table following, shared with the client's FollowCreator 0x35 / UnFollowCreator 0x36,

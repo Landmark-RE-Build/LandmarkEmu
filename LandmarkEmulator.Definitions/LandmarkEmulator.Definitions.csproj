@@ -1,0 +1,21 @@
+<Project Sdk="Microsoft.NET.Sdk">
+
+  <!--
+    LandmarkEmulator.Definitions: the server's static game data as JSON definitions (data/definitions), the typed kinds,
+    the definition store and its sources (files or the world database), seeding / upgrades, and the typed readers of the
+    client's own tables. Rewrite plan: docs/refactor-plan.md, "Static data" and "Project references".
+    References Shared, Protocol (the wire records live there) and Database.World (the definitions repository interface).
+    Shared must never reference this project (no cycle).
+  -->
+
+  <PropertyGroup>
+    <TargetFramework>net10.0</TargetFramework>
+  </PropertyGroup>
+
+  <ItemGroup>
+    <ProjectReference Include="..\LandmarkEmulator.Shared\LandmarkEmulator.Shared.csproj" />
+    <ProjectReference Include="..\LandmarkEmulator.Protocol\LandmarkEmulator.Protocol.csproj" />
+    <ProjectReference Include="..\LandmarkEmulator.Database.World\LandmarkEmulator.Database.World.csproj" />
+  </ItemGroup>
+
+</Project>

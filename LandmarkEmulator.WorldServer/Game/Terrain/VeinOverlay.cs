@@ -1,11 +1,4 @@
-using LandmarkEmulator.Shared.Network;
 using LandmarkEmulator.WorldServer.Game;
-using LandmarkEmulator.WorldServer.Network;
-using LandmarkEmulator.WorldServer.Network.Message;
-using NLog;
-using System;
-using System.Collections.Generic;
-using System.Linq;
 
 namespace LandmarkEmulator.WorldServer.Game.Terrain
 {
@@ -14,7 +7,7 @@ namespace LandmarkEmulator.WorldServer.Game.Terrain
     /// distance markers), used by the NovaTech Holoseeker and the prospecting gadgets. Verified in the client
     /// (2026-10-11).
     ///
-    /// TerrainCell 0xEC, sub as a u32 (the body starts with its 2 high bytes):
+    /// TerrainCell 0xEC, sub as a u32 (the models <see cref="TerrainCellDetectVeins"/> and <see cref="TerrainCellEndDetectVeins"/>):
     /// - 0x10 DetectVeins (reader FUN_14309bd90, handler FUN_1430ac8c0 → FUN_143605060 per vein): u32 n × vein
     ///   {u32 ResourceVeinGroupVeins id, f64 ×3 from, f64 ×3 to (global dm), u32}, f32 range (the effect keeps
     ///   range², must be &gt; 0), f32 fade, f32 duration, u32 n × u32 material filter (empty = all), u32 overlay id.
@@ -40,7 +33,7 @@ namespace LandmarkEmulator.WorldServer.Game.Terrain
         /// <paramref name="which"/> accepts, when given). One packet; cells already shown are skipped by the client.
         /// Returns how many vein cells were sent.
         /// </summary>
-        public static int Send(WorldSession session, uint overlay, float radius, Func<uint, bool> which = null)
+        public static int Send(Player session, uint overlay, float radius, Func<uint, bool> which = null)
         {
             var cells = new List<(uint Id, (double, double, double) From, (double, double, double) To)>();
             foreach ((OreVeins.Vein vein, _, _) in EnvironmentServer.Instance.VeinsNear(session.Position, radius, session.ZoneId))
@@ -51,35 +44,28 @@ namespace LandmarkEmulator.WorldServer.Game.Terrain
                         var b = vein.Points[Math.Min(i + SegmentPoints, vein.Points.Count - 1)];
                         cells.Add((vein.GroupVeinId, (a.X, a.Y, a.Z), (b.X, b.Y, b.Z)));
                     }
-            var output = new List<byte>();
-            var w = new GamePacketWriter(output);
-            w.WriteBytes(new byte[2]);   // the TerrainCell sub-opcode is a u32 (the opcode supplies 2 bytes)
-            w.Write((uint)cells.Count);
-            foreach ((uint id, var from, var to) in cells)
+            session.Send(new TerrainCellDetectVeins
             {
-                w.Write(id);
-                w.Write(from.Item1); w.Write(from.Item2); w.Write(from.Item3);
-                w.Write(to.Item1); w.Write(to.Item2); w.Write(to.Item3);
-                w.Write(0u);
-            }
-            w.Write(DrawRange);
-            w.Write(FadeTime);
-            w.Write(Duration);
-            w.Write(0u);          // no material filter
-            w.Write(overlay);
-            session.EnqueueMessage(ZoneMessageOpcode.TerrainCellDetectVeins, output.ToArray());
+                Segments = cells.Select(c => new TerrainCellVeinSegment
+                {
+                    VeinId = c.Id,
+                    FromX = c.From.Item1, FromY = c.From.Item2, FromZ = c.From.Item3,
+                    ToX = c.To.Item1, ToY = c.To.Item2, ToZ = c.To.Item3,
+                }).ToList(),
+                DrawRange = DrawRange,
+                FadeTime = FadeTime,
+                Duration = Duration,
+                MaterialFilters = new List<uint>(),   // no material filter (all)
+                Overlay = overlay,
+            });
             log.Debug($"Vein overlay {overlay} for {session.CharacterName}: {cells.Count} vein segment(s) within {radius} m.");
             return cells.Count;
         }
 
         /// <summary>Removes one overlay's vein effects (EndDetectVeins).</summary>
-        public static void End(WorldSession session, uint overlay)
+        public static void End(Player session, uint overlay)
         {
-            var output = new List<byte>();
-            var w = new GamePacketWriter(output);
-            w.WriteBytes(new byte[2]);
-            w.Write(overlay);
-            session.EnqueueMessage(ZoneMessageOpcode.TerrainCellEndDetectVeins, output.ToArray());
+            session.Send(new TerrainCellEndDetectVeins { Overlay = overlay });
         }
     }
 }

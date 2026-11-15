@@ -1,0 +1,14 @@
+# Zone handler and message table of the world server, one file per family: key (family, sub, direction) | legacy opcode | handler or message | attribute | declaring member (HandlerTableGoldenTests).
+Chat 0x13 | - | handler ZoneSubFallback() | LandmarkEmulator.WorldServer.Network.Handlers.ChatHandler.Other(WorldSession, SubMessage)
+Chat 0x13 | - | message ZoneFamily(Family=Chat) | ChatHandler
+Chat 0x13 sub 0x1 Both | - | handler ZoneMessageHandler() | LandmarkEmulator.WorldServer.Network.Handlers.ChatHandler.Line(WorldSession, PacketChat)
+Chat 0x13 sub 0x1 Both | - | message ZoneMessage(Family=Chat, Sub=1) | PacketChat : IReadable, IWritable
+Chat 0x13 sub 0x4 ToClient | - | message ZoneMessage(Direction=ToClient, Family=Chat, Sub=4) | ChatFromStringId : IReadable, IWritable
+Chat 0x13 sub 0x5 ToClient | - | message ZoneMessage(Direction=ToClient, Family=Chat, Sub=5) | TellEcho : IReadable, IWritable
+Chat 0x13 sub 0x9 ToClient | - | message ZoneMessage(Direction=ToClient, Family=Chat, Sub=9) | PlayerPublicChatRoomInfoNotification : IReadable, IWritable
+Chat 0x13 sub 0xA ToServer | - | handler ZoneMessageHandler() | LandmarkEmulator.WorldServer.Network.Handlers.ChatHandler.JoinRoom(WorldSession, PlayerPublicChatJoinRoomRequest)
+Chat 0x13 sub 0xA ToServer | - | message ZoneMessage(Direction=ToServer, Family=Chat, Sub=10) | PlayerPublicChatJoinRoomRequest : IReadable, IWritable
+Chat 0x13 sub 0xB ToClient | - | message ZoneMessage(Direction=ToClient, Family=Chat, Sub=11) | PlayerPublicChatJoinRoomResponse : IReadable, IWritable
+Chat 0x13 sub 0xC ToServer | - | handler ZoneMessageHandler() | LandmarkEmulator.WorldServer.Network.Handlers.ChatHandler.LeaveRoom(WorldSession, PlayerPublicChatLeaveRoomRequest)
+Chat 0x13 sub 0xC ToServer | - | message ZoneMessage(Direction=ToServer, Family=Chat, Sub=12) | PlayerPublicChatLeaveRoomRequest : IReadable, IWritable
+Chat 0x13 sub 0xD ToClient | - | message ZoneMessage(Direction=ToClient, Family=Chat, Sub=13) | PlayerPublicChatLeaveRoomResponse : IReadable, IWritable

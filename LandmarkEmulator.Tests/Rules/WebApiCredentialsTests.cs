@@ -1,9 +1,5 @@
 using LandmarkEmulator.WebAPI;
 using Microsoft.AspNetCore.Http;
-using System.IO;
-using System.Text;
-using System.Threading.Tasks;
-using Xunit;
 
 namespace LandmarkEmulator.Tests.Rules
 {

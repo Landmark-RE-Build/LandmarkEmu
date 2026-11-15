@@ -1,0 +1,15 @@
+# LandmarkEmulator.WorldServer.Game.Economy.Store.MarketplaceProducts: the hard-coded table as recorded (Support/DefinitionsDump.cs explains the format)
+shape: list
+count: 10
+[
+  {"DaybreakCash":799,"Group":"Build Site Expansion","Item":900001,"Section":"Build Sites","Source":"799 Daybreak Cash on live (1 Apr 2016)"},
+  {"DaybreakCash":499,"Group":"Crimson Parlor","Item":4419,"Section":"Cosmetics","Source":"499 Daybreak Cash on live (2016)"},
+  {"DaybreakCash":499,"Group":"Pets","Item":900101,"Section":"Cosmetics","Source":"live price not known: placeholder"},
+  {"DaybreakCash":499,"Group":"Pets","Item":900102,"Section":"Cosmetics","Source":"live price not known: placeholder"},
+  {"DaybreakCash":499,"Group":"Pets","Item":900103,"Section":"Cosmetics","Source":"live price not known: placeholder"},
+  {"DaybreakCash":499,"Group":"Pets","Item":900104,"Section":"Cosmetics","Source":"live price not known: placeholder"},
+  {"DaybreakCash":499,"Group":"Pets","Item":900105,"Section":"Cosmetics","Source":"live price not known: placeholder"},
+  {"DaybreakCash":499,"Group":"Pets","Item":900106,"Section":"Cosmetics","Source":"live price not known: placeholder"},
+  {"DaybreakCash":0,"Group":"Reward Chests","Item":4514,"Section":"Decorations","Source":"the Lumen Station's price"},
+  {"DaybreakCash":0,"Group":"Reward Chests","Item":4515,"Section":"Decorations","Source":"the Lumen Station's price"}
+]

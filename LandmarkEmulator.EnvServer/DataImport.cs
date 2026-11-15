@@ -1,9 +1,3 @@
-using NLog;
-using System;
-using System.Collections.Generic;
-using System.IO;
-using System.Linq;
-
 namespace LandmarkEmulator.EnvServer
 {
     /// <summary>
@@ -16,7 +10,7 @@ namespace LandmarkEmulator.EnvServer
     /// <para>
     /// The markers are translated into the service's own records too (spec §4.2): outposts695d.txt (the zone's current
     /// outpost marker: cavern, ruin, corner voxel) → ruins.tsv; spire_base*.txt (corner cell) and landmarks_of_landmark.txt
-    /// → stamps.tsv. The zone's markers stay where they are and remain the zone's (Game/Outposts.cs, Spire.cs and
+    /// → stamps.tsv. The zone's markers stay where they are and remain the zone's (Game/World/Outposts.cs, Spire.cs and
     /// LandmarksOfLandmark.cs decide placement from them, lead L127); the service's copies record what it holds.
     /// </para>
     /// </summary>
@@ -40,7 +34,7 @@ namespace LandmarkEmulator.EnvServer
             if (string.IsNullOrWhiteSpace(source) || !Directory.Exists(source))
                 return string.IsNullOrWhiteSpace(source) ? "no source set (ImportFrom), starting from this folder" : $"source {source} not found, starting from this folder";
             if (Directory.Exists(target) && (Directory.EnumerateFiles(target, "*.cell", SearchOption.AllDirectories).Any()
-                || Directory.EnumerateFiles(target, LandmarkEmulator.WorldServer.Game.Terrain.CellPack.FileName, SearchOption.AllDirectories).Any()))
+                || Directory.EnumerateFiles(target, CellPack.FileName, SearchOption.AllDirectories).Any()))
             {
                 File.WriteAllText(marker, $"skipped {DateTime.UtcNow:u}: {target} already held cells; {source} not copied");
                 return $"skipped: {target} already holds cells";

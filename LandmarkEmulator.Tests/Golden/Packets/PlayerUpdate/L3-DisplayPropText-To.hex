@@ -1,0 +1,11 @@
+# PlayerUpdate 0x26 sub 0x79 DisplayPropText to one player: plain, a question, empty (PlayerUpdatePropTextGoldenTests).
+## packet 0: PlayerUpdateDisplayPropText (opcode bytes 260079000000), 53 bytes
+00000000  26 00 79 00 00 00 00 00 00 00 00 00 00 00 01 00
+00000010  7F 7D 00 00 00 00 12 00 00 00 48 65 6C 6C 6F 20
+00000020  3C 62 3E 74 68 65 72 65 3C 2F 62 3E 04 00 00 00
+00000030  06 00 00 00 00
+## packet 1: PlayerUpdateDisplayPropText (opcode bytes 260079000000), 49 bytes
+00000000  26 00 79 00 00 00 01 00 7E 7D 00 00 00 00 01 00
+00000010  7F 7D 00 00 00 00 0E 00 00 00 4F 70 65 6E 20 74
+00000020  68 65 20 67 61 74 65 3F 04 00 00 00 00 00 00 00
+00000030  01

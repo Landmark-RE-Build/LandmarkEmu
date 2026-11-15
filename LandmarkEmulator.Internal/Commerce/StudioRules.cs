@@ -1,9 +1,7 @@
-using System;
-
 namespace LandmarkEmulator.Internal.Commerce
 {
     /// <summary>
-    /// Player Studio price rules shared by the world (in-process commerce, Game/Commerce.cs) and the commerce service
+    /// Player Studio price rules shared by the world (in-process commerce, Game/Economy/Commerce.cs) and the commerce service
     /// (LandmarkEmulator.CommerceServer/ProductService.cs), so both refuse and accept the same prices (docs/commerce.md
     /// "The creator's price"). Prices are the creator's, in the units the client's submission window uses (Daybreak Cash
     /// on live; a buyer pays them × LUMENS_PER_DBC in Lumens).
@@ -13,7 +11,7 @@ namespace LandmarkEmulator.Internal.Commerce
         /// <summary>
         /// Lowest price of any design: the client's own hard check (0.589 FUN_1431b7c20 / 0.695 FUN_143262c00: price
         /// &lt; 0x19 refuses the form) [P], any price above 25 SC (wiki Player Studio) [W]. Also
-        /// the minimum price the server sends in CommerceConfiguration 0x2E (Game/Commerce.SendConfiguration).
+        /// the minimum price the server sends in CommerceConfiguration 0x2E (Game/Economy/Commerce.SendConfiguration).
         /// </summary>
         public const uint MinPrice = 25;
 

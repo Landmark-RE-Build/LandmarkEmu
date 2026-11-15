@@ -1,0 +1,20 @@
+# Zone handler and message table of the world server, one file per family: key (family, sub, direction) | legacy opcode | handler or message | attribute | declaring member (HandlerTableGoldenTests).
+VoxelConstruction 0xF4 | - | handler ZoneSubFallback() | LandmarkEmulator.WorldServer.Network.Handlers.VoxelConstructionHandler.Other(WorldSession, SubMessage)
+VoxelConstruction 0xF4 | - | message ZoneFamily(Family=VoxelConstruction) | VoxelConstructionHandler
+VoxelConstruction 0xF4 sub 0x1 ToServer | - | handler ZoneMessageHandler() | LandmarkEmulator.WorldServer.Network.Handlers.VoxelConstructionHandler.ApplyDiff(WorldSession, VoxelConstructionApplyDiffRequest)
+VoxelConstruction 0xF4 sub 0x1 ToServer | - | message ZoneMessage(Direction=ToServer, Family=VoxelConstruction, Sub=1) | VoxelConstructionApplyDiffRequest : IReadable, IWritable
+VoxelConstruction 0xF4 sub 0x2 ToServer | - | handler ZoneMessageHandler() | LandmarkEmulator.WorldServer.Network.Handlers.VoxelConstructionHandler.ClientSelectionArea(WorldSession, VoxelConstructionClientSelectionAreaRequest)
+VoxelConstruction 0xF4 sub 0x2 ToServer | - | message ZoneMessage(Direction=ToServer, Family=VoxelConstruction, Sub=2) | VoxelConstructionClientSelectionAreaRequest : IReadable, IWritable
+VoxelConstruction 0xF4 sub 0x3 ToServer | - | handler ZoneMessageHandler() | LandmarkEmulator.WorldServer.Network.Handlers.VoxelConstructionHandler.ClientUndoRedo(WorldSession, VoxelConstructionClientUndoRedoRequest)
+VoxelConstruction 0xF4 sub 0x3 ToServer | - | message ZoneMessage(Direction=ToServer, Family=VoxelConstruction, Sub=3) | VoxelConstructionClientUndoRedoRequest : IReadable, IWritable
+VoxelConstruction 0xF4 sub 0x4 ToServer | - | handler ZoneMessageHandler() | LandmarkEmulator.WorldServer.Network.Handlers.VoxelConstructionHandler.Ownership(WorldSession, VoxelConstructionOwnershipRequest)
+VoxelConstruction 0xF4 sub 0x4 ToServer | - | message ZoneMessage(Direction=ToServer, Family=VoxelConstruction, Sub=4) | VoxelConstructionOwnershipRequest : IReadable, IWritable
+VoxelConstruction 0xF4 sub 0x5 ToServer | - | handler ZoneMessageHandler() | LandmarkEmulator.WorldServer.Network.Handlers.VoxelConstructionHandler.OffGridPasteClient(WorldSession, VoxelConstructionOffGridPasteClientRequest)
+VoxelConstruction 0xF4 sub 0x5 ToServer | - | message ZoneMessage(Direction=ToServer, Family=VoxelConstruction, Sub=5) | VoxelConstructionOffGridPasteClientRequest : IReadable, IWritable
+VoxelConstruction 0xF4 sub 0x6 ToClient | - | message ZoneMessage(Direction=ToClient, Family=VoxelConstruction, Sub=6) | VoxelConstructionClipboardData : IReadable, IWritable
+VoxelConstruction 0xF4 sub 0x7 ToClient | - | message ZoneMessage(Direction=ToClient, Family=VoxelConstruction, Sub=7) | VoxelConstructionResponse : IReadable, IWritable
+VoxelConstruction 0xF4 sub 0x8 ToClient | - | message ZoneMessage(Direction=ToClient, Family=VoxelConstruction, Sub=8) | VoxelConstructionUnknownPropList : IReadable, IWritable
+VoxelConstruction 0xF4 sub 0x9 ToClient | - | message ZoneMessage(Direction=ToClient, Family=VoxelConstruction, Sub=9) | VoxelConstructionMissingPropList : IReadable, IWritable
+VoxelConstruction 0xF4 sub 0xA ToClient | - | message ZoneMessage(Direction=ToClient, Family=VoxelConstruction, Sub=10) | VoxelConstructionResponseObserved : IReadable, IWritable
+VoxelConstruction 0xF4 sub 0x16 ToClient | - | message ZoneMessage(Direction=ToClient, Family=VoxelConstruction, Sub=22) | VoxelConstructionOwnershipUpToDateResponse : IReadable, IWritable
+VoxelConstruction 0xF4 sub 0x17 ToClient | - | message ZoneMessage(Direction=ToClient, Family=VoxelConstruction, Sub=23) | VoxelConstructionOwnershipDataResponse : IReadable, IWritable

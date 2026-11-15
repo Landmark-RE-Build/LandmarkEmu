@@ -1,0 +1,4 @@
+# What both players are sent for AreaDefinition 0xEA from the client, case CreateSphere (AreaDefinitionGoldenTests).
+## packet 0: AreaDefinitionCreateTriggerAreaResponse (opcode bytes EA000800), 28 bytes
+00000000  EA 00 08 00 00 00 00 00 00 00 00 00 00 00 00 00
+00000010  51 00 00 00 00 00 00 00 00 00 00 00

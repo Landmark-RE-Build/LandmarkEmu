@@ -1,0 +1,29 @@
+# UpdatePropInteractionState 0xFD behaviour 2, the story tools' queued prop states for three viewers (StoryToolsPropStateGoldenTests).
+## packet 0: UpdatePropInteractionState (opcode bytes FD00), 43 bytes
+00000000  FD 00 01 00 6F FD 00 00 00 00 02 00 00 00 45 06
+00000010  E9 75 05 00 00 00 FF FF FF FF 00 00 00 00 00 00
+00000020  00 00 00 00 00 00 00 00 00 00 00
+## packet 1: UpdatePropInteractionState (opcode bytes FD00), 43 bytes
+00000000  FD 00 10 00 6F FD 00 00 00 00 02 00 00 00 8B 55
+00000010  7B 68 00 00 00 00 FF FF FF FF 00 00 00 00 00 00
+00000020  00 00 00 00 00 00 00 00 00 00 00
+## packet 2: UpdatePropInteractionState (opcode bytes FD00), 43 bytes
+00000000  FD 00 10 00 6F FD 00 00 00 00 02 00 00 00 81 40
+00000010  03 DE 01 00 00 00 FF FF FF FF 00 00 00 00 00 00
+00000020  00 00 00 00 00 00 00 00 00 00 00
+## packet 3: UpdatePropInteractionState (opcode bytes FD00), 43 bytes
+00000000  FD 00 01 00 6F FD 00 00 00 00 02 00 00 00 45 06
+00000010  E9 75 05 00 00 00 FF FF FF FF 00 00 00 00 00 00
+00000020  00 00 00 00 00 00 00 00 00 00 00
+## packet 4: UpdatePropInteractionState (opcode bytes FD00), 43 bytes
+00000000  FD 00 10 00 6F FD 00 00 00 00 02 00 00 00 8B 55
+00000010  7B 68 00 00 00 00 FF FF FF FF 00 00 00 00 00 00
+00000020  00 00 00 00 00 00 00 00 00 00 00
+## packet 5: UpdatePropInteractionState (opcode bytes FD00), 43 bytes
+00000000  FD 00 10 00 6F FD 00 00 00 00 02 00 00 00 81 40
+00000010  03 DE 01 00 00 00 FF FF FF FF 00 00 00 00 00 00
+00000020  00 00 00 00 00 00 00 00 00 00 00
+## packet 6: UpdatePropInteractionState (opcode bytes FD00), 43 bytes
+00000000  FD 00 11 00 6F FD 00 00 00 00 02 00 00 00 8B 55
+00000010  7B 68 01 00 00 00 FF FF FF FF 00 00 00 00 00 00
+00000020  00 00 00 00 00 00 00 00 00 00 00

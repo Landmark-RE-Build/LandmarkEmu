@@ -1,0 +1,9 @@
+# L4.tsv: the packet-owner rows lane L4 added itself (Phase 4 core-unblock; tools/refactor/README.md "Lane ownership").
+# Same columns as tools/refactor/packet-owners.tsv. The lane edits this file; lane_check.py checks every row: its own
+# owner, no family row, a base the lane already owns a row of, one owner per (base, sub, direction) and one lane per
+# (base, sub) across packet-owners.tsv and every file here.
+base	family	sub	name	dir	owner	source	files
+0x6D	FirstTimeEvent	0x2	FirstTimeEventState	S>C	L4	server	LandmarkEmulator.WorldServer/Game/Progression/FirstTimeEvents.cs
+0x6D	FirstTimeEvent	0x5	FirstTimeEventScript	S>C	L4	server	LandmarkEmulator.WorldServer/Game/Progression/FirstTimeEvents.cs
+0x92	Achievement	0xB	AchievementTrackerInitialize	S>C	L4	server	LandmarkEmulator.WorldServer/Game/Progression/Achievements.Tracker.cs
+0x94	PlayerTitle	0x1	PlayerTitleAdd	S>C	L4	server	LandmarkEmulator.WorldServer/Game/Progression/Titles.cs

@@ -1,6 +1,4 @@
-﻿using System;
-
-namespace LandmarkEmulator.Database.Character.Model
+﻿namespace LandmarkEmulator.Database.Character.Model
 {
     /// <summary>
     /// One in-game mail message in a character's inbox (Notifications -> Open Inbox). Each recipient gets their own row.

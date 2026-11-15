@@ -1,0 +1,62 @@
+# Zone handler and message table of the world server, one file per family: key (family, sub, direction) | legacy opcode | handler or message | attribute | declaring member (HandlerTableGoldenTests).
+Claims 0xF9 | - | handler ZoneSubFallback() | LandmarkEmulator.WorldServer.Network.Handlers.ClaimsHandler.Other(WorldSession, SubMessage)
+Claims 0xF9 | - | message ZoneFamily(Family=Claims) | ClaimsHandler
+Claims 0xF9 sub 0x1 ToClient | - | message ZoneMessage(Direction=ToClient, Family=Claims, Sub=1) | ClaimsSendAllClaimBasicInfo : IReadable, IWritable
+Claims 0xF9 sub 0x4 ToClient | - | message ZoneMessage(Direction=ToClient, Family=Claims, Sub=4) | ClaimsUpdateClaimsAOI : IReadable, IWritable
+Claims 0xF9 sub 0x5 ToClient | - | message ZoneMessage(Direction=ToClient, Family=Claims, Sub=5) | ClaimsUpdateClaimInfo : IReadable, IWritable
+Claims 0xF9 sub 0x6 ToClient | - | message ZoneMessage(Direction=ToClient, Family=Claims, Sub=6) | ClaimsPlaceClaimResponse : IReadable, IWritable
+Claims 0xF9 sub 0x7 ToClient | - | message ZoneMessage(Direction=ToClient, Family=Claims, Sub=7) | ClaimsPlaceClaimComplete : IReadable, IWritable
+Claims 0xF9 sub 0x8 ToClient | - | message ZoneMessage(Direction=ToClient, Family=Claims, Sub=8) | ClaimsClaimManagmentData : IReadable, IWritable
+Claims 0xF9 sub 0x9 ToClient | - | message ZoneMessage(Direction=ToClient, Family=Claims, Sub=9) | ClaimsEditClaimItemData : IReadable, IWritable
+Claims 0xF9 sub 0xA ToClient | - | message ZoneMessage(Direction=ToClient, Family=Claims, Sub=10) | ClaimsUpkeepManagmentData : IReadable, IWritable
+Claims 0xF9 sub 0xD ToClient | - | message ZoneMessage(Direction=ToClient, Family=Claims, Sub=13) | ClaimsSendInventoryDetails : IReadable, IWritable
+Claims 0xF9 sub 0xF ToClient | - | message ZoneMessage(Direction=ToClient, Family=Claims, Sub=15) | ClaimsSendClaimsByOwner : IReadable, IWritable
+Claims 0xF9 sub 0x10 ToClient | - | message ZoneMessage(Direction=ToClient, Family=Claims, Sub=16) | ClaimsResultResponse : IReadable, IWritable
+Claims 0xF9 sub 0x11 ToClient | - | message ZoneMessage(Direction=ToClient, Family=Claims, Sub=17) | ClaimsRecievePropExclusionArea : IReadable, IWritable
+Claims 0xF9 sub 0x12 ToClient | - | message ZoneMessage(Direction=ToClient, Family=Claims, Sub=18) | ClaimsLostClaimServerConnection : IReadable, IWritable
+Claims 0xF9 sub 0x18 ToClient | - | message ZoneMessage(Direction=ToClient, Family=Claims, Sub=24) | ClaimsSubmitContestEntryResults : IReadable, IWritable
+Claims 0xF9 sub 0x19 ToServer | - | handler ZoneMessageHandler() | LandmarkEmulator.WorldServer.Network.Handlers.ClaimsHandler.RequestAllClaimBasicInfo(WorldSession, ClaimsRequestAllClaimBasicInfo)
+Claims 0xF9 sub 0x19 ToServer | - | message ZoneMessage(Direction=ToServer, Family=Claims, Sub=25) | ClaimsRequestAllClaimBasicInfo : IReadable, IWritable
+Claims 0xF9 sub 0x1A ToServer | - | handler ZoneMessageHandler() | LandmarkEmulator.WorldServer.Network.Handlers.ClaimsHandler.PlaceClaimRequest(WorldSession, ClaimsPlaceClaimRequest)
+Claims 0xF9 sub 0x1A ToServer | - | message ZoneMessage(Direction=ToServer, Family=Claims, Sub=26) | ClaimsPlaceClaimRequest : IReadable, IWritable
+Claims 0xF9 sub 0x1B ToServer | - | handler ZoneMessageHandler() | LandmarkEmulator.WorldServer.Network.Handlers.ClaimsHandler.PlaceClaimConfirm(WorldSession, ClaimsPlaceClaimConfirm)
+Claims 0xF9 sub 0x1B ToServer | - | message ZoneMessage(Direction=ToServer, Family=Claims, Sub=27) | ClaimsPlaceClaimConfirm : IReadable, IWritable
+Claims 0xF9 sub 0x1C ToServer | - | handler ZoneMessageHandler() | LandmarkEmulator.WorldServer.Network.Handlers.ClaimsHandler.RequestClaimManagmentData(WorldSession, ClaimsRequestClaimManagmentData)
+Claims 0xF9 sub 0x1C ToServer | - | message ZoneMessage(Direction=ToServer, Family=Claims, Sub=28) | ClaimsRequestClaimManagmentData : IReadable, IWritable
+Claims 0xF9 sub 0x1E ToServer | - | handler ZoneMessageHandler() | LandmarkEmulator.WorldServer.Network.Handlers.ClaimsHandler.RequestEditClaimItemData(WorldSession, ClaimsRequestEditClaimItemData)
+Claims 0xF9 sub 0x1E ToServer | - | message ZoneMessage(Direction=ToServer, Family=Claims, Sub=30) | ClaimsRequestEditClaimItemData : IReadable, IWritable
+Claims 0xF9 sub 0x20 ToServer | - | handler ZoneMessageHandler() | LandmarkEmulator.WorldServer.Network.Handlers.ClaimsHandler.RequestUpkeepManagmentData(WorldSession, ClaimsRequestUpkeepManagmentData)
+Claims 0xF9 sub 0x20 ToServer | - | message ZoneMessage(Direction=ToServer, Family=Claims, Sub=32) | ClaimsRequestUpkeepManagmentData : IReadable, IWritable
+Claims 0xF9 sub 0x23 ToServer | - | handler ZoneMessageHandler() | LandmarkEmulator.WorldServer.Network.Handlers.ClaimsHandler.ClaimRequestMoveItemToPlayer(WorldSession, ClaimsClaimRequestMoveItemToPlayer)
+Claims 0xF9 sub 0x23 ToServer | - | message ZoneMessage(Direction=ToServer, Family=Claims, Sub=35) | ClaimsClaimRequestMoveItemToPlayer : IReadable, IWritable
+Claims 0xF9 sub 0x27 ToServer | - | handler ZoneMessageHandler() | LandmarkEmulator.WorldServer.Network.Handlers.ClaimsHandler.RequestClaimsByOwner(WorldSession, ClaimsRequestClaimsByOwner)
+Claims 0xF9 sub 0x27 ToServer | - | message ZoneMessage(Direction=ToServer, Family=Claims, Sub=39) | ClaimsRequestClaimsByOwner : IReadable, IWritable
+Claims 0xF9 sub 0x2A ToServer | - | handler ZoneMessageHandler() | LandmarkEmulator.WorldServer.Network.Handlers.ClaimsHandler.SetItemName(WorldSession, ClaimsSetItemName)
+Claims 0xF9 sub 0x2A ToServer | - | message ZoneMessage(Direction=ToServer, Family=Claims, Sub=42) | ClaimsSetItemName : IReadable, IWritable
+Claims 0xF9 sub 0x2B ToServer | - | handler ZoneMessageHandler() | LandmarkEmulator.WorldServer.Network.Handlers.ClaimsHandler.SetItemDescription(WorldSession, ClaimsSetItemDescription)
+Claims 0xF9 sub 0x2B ToServer | - | message ZoneMessage(Direction=ToServer, Family=Claims, Sub=43) | ClaimsSetItemDescription : IReadable, IWritable
+Claims 0xF9 sub 0x2C ToServer | - | handler ZoneMessageHandler() | LandmarkEmulator.WorldServer.Network.Handlers.ClaimsHandler.SetTagString(WorldSession, ClaimsSetTagString)
+Claims 0xF9 sub 0x2C ToServer | - | message ZoneMessage(Direction=ToServer, Family=Claims, Sub=44) | ClaimsSetTagString : IReadable, IWritable
+Claims 0xF9 sub 0x2D ToServer | - | handler ZoneMessageHandler() | LandmarkEmulator.WorldServer.Network.Handlers.ClaimsHandler.SetItemBasicPermissions(WorldSession, ClaimsSetItemBasicPermissions)
+Claims 0xF9 sub 0x2D ToServer | - | message ZoneMessage(Direction=ToServer, Family=Claims, Sub=45) | ClaimsSetItemBasicPermissions : IReadable, IWritable
+Claims 0xF9 sub 0x2E ToServer | - | handler ZoneMessageHandler() | LandmarkEmulator.WorldServer.Network.Handlers.ClaimsHandler.SetItemIndividualPermission(WorldSession, ClaimsSetItemIndividualPermission)
+Claims 0xF9 sub 0x2E ToServer | - | message ZoneMessage(Direction=ToServer, Family=Claims, Sub=46) | ClaimsSetItemIndividualPermission : IReadable, IWritable
+Claims 0xF9 sub 0x2F ToServer | - | handler ZoneMessageHandler() | LandmarkEmulator.WorldServer.Network.Handlers.ClaimsHandler.DeleteClaimItem(WorldSession, ClaimsDeleteClaimItem)
+Claims 0xF9 sub 0x2F ToServer | - | message ZoneMessage(Direction=ToServer, Family=Claims, Sub=47) | ClaimsDeleteClaimItem : IReadable, IWritable
+Claims 0xF9 sub 0x30 ToClient | - | message ZoneMessage(Direction=ToClient, Family=Claims, Sub=48) | ClaimsDeleteClaimItemReply : IReadable, IWritable
+Claims 0xF9 sub 0x35 ToServer | - | handler ZoneMessageHandler() | LandmarkEmulator.WorldServer.Network.Handlers.ClaimsHandler.RequestPropExclusionArea(WorldSession, ClaimsRequestPropExclusionArea)
+Claims 0xF9 sub 0x35 ToServer | - | message ZoneMessage(Direction=ToServer, Family=Claims, Sub=53) | ClaimsRequestPropExclusionArea : IReadable, IWritable
+Claims 0xF9 sub 0x40 ToServer | - | handler ZoneMessageHandler() | LandmarkEmulator.WorldServer.Network.Handlers.ClaimsHandler.SetClaimTime(WorldSession, ClaimsSetClaimTime)
+Claims 0xF9 sub 0x40 ToServer | - | message ZoneMessage(Direction=ToServer, Family=Claims, Sub=64) | ClaimsSetClaimTime : IReadable, IWritable
+Claims 0xF9 sub 0x42 ToServer | - | handler ZoneMessageHandler() | LandmarkEmulator.WorldServer.Network.Handlers.ClaimsHandler.SetMusicOverrideId(WorldSession, ClaimsSetMusicOverrideId)
+Claims 0xF9 sub 0x42 ToServer | - | message ZoneMessage(Direction=ToServer, Family=Claims, Sub=66) | ClaimsSetMusicOverrideId : IReadable, IWritable
+Claims 0xF9 sub 0x44 ToServer | - | handler ZoneMessageHandler() | LandmarkEmulator.WorldServer.Network.Handlers.ClaimsHandler.OnClientRateClaim(WorldSession, ClaimsOnClientRateClaim)
+Claims 0xF9 sub 0x44 ToServer | - | message ZoneMessage(Direction=ToServer, Family=Claims, Sub=68) | ClaimsOnClientRateClaim : IReadable, IWritable
+Claims 0xF9 sub 0x45 ToServer | - | handler ZoneMessageHandler() | LandmarkEmulator.WorldServer.Network.Handlers.ClaimsHandler.UpdateAdventureFlags(WorldSession, ClaimsUpdateAdventureFlags)
+Claims 0xF9 sub 0x45 ToServer | - | message ZoneMessage(Direction=ToServer, Family=Claims, Sub=69) | ClaimsUpdateAdventureFlags : IReadable, IWritable
+Claims 0xF9 sub 0x46 ToServer | - | handler ZoneMessageHandler() | LandmarkEmulator.WorldServer.Network.Handlers.ClaimsHandler.StartClaimPlacement(WorldSession, ClaimsStartClaimPlacement)
+Claims 0xF9 sub 0x46 ToServer | - | message ZoneMessage(Direction=ToServer, Family=Claims, Sub=70) | ClaimsStartClaimPlacement : IReadable, IWritable
+Claims 0xF9 sub 0x60 ToServer | - | handler ZoneMessageHandler() | LandmarkEmulator.WorldServer.Network.Handlers.ClaimsHandler.DebugAddItemClaim(WorldSession, ClaimsDebugAddItemClaim)
+Claims 0xF9 sub 0x60 ToServer | - | message ZoneMessage(Direction=ToServer, Family=Claims, Sub=96) | ClaimsDebugAddItemClaim : IReadable, IWritable
+Claims 0xF9 sub 0x63 ToServer | - | handler ZoneMessageHandler() | LandmarkEmulator.WorldServer.Network.Handlers.ClaimsHandler.PlayerEnteredClaim(WorldSession, ClaimsPlayerEnteredClaim)
+Claims 0xF9 sub 0x63 ToServer | - | message ZoneMessage(Direction=ToServer, Family=Claims, Sub=99) | ClaimsPlayerEnteredClaim : IReadable, IWritable

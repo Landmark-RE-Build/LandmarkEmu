@@ -1,0 +1,7 @@
+# Dev command gamescore (usage: gamescore <points>): per line '> line: replies, A <packets to the admin> B <packets to the other player> | thrown | other log levels | closed', then replies, the dev commands' log lines and the packets (DevCommandGoldenTests).
+> gamescore: replies 1, A 1, B 0
+  reply usage: gamescore <points>
+  log W Dev command (DevAlpha (golden)): usage: gamescore <points>
+  A 69005A8608000000000001000000070000006D6573736167651900000075736167653A2067616D6573636F7265203C706F696E74733E000000000000000000000000
+> gamescore 5: replies 0, A 0, B 0
+  log I Dev command run for 2 player(s): gamescore 5

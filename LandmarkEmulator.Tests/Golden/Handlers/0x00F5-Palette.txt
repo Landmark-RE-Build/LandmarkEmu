@@ -1,0 +1,10 @@
+# Zone handler and message table of the world server, one file per family: key (family, sub, direction) | legacy opcode | handler or message | attribute | declaring member (HandlerTableGoldenTests).
+Palette 0xF5 | - | handler ZoneSubFallback() | LandmarkEmulator.WorldServer.Network.Handlers.PaletteHandler.Other(WorldSession, SubMessage)
+Palette 0xF5 | - | message ZoneFamily(Family=Palette) | PaletteHandler
+Palette 0xF5 sub 0x3 ToServer | - | handler ZoneMessageHandler() | LandmarkEmulator.WorldServer.Network.Handlers.PaletteHandler.AddEntry(WorldSession, PaletteAddEntry)
+Palette 0xF5 sub 0x3 ToServer | - | message ZoneMessage(Direction=ToServer, Family=Palette, Sub=3) | PaletteAddEntry : IReadable, IWritable
+Palette 0xF5 sub 0x4 ToServer | - | handler ZoneMessageHandler() | LandmarkEmulator.WorldServer.Network.Handlers.PaletteHandler.DeleteEntry(WorldSession, PaletteDeleteEntry)
+Palette 0xF5 sub 0x4 ToServer | - | message ZoneMessage(Direction=ToServer, Family=Palette, Sub=4) | PaletteDeleteEntry : IReadable, IWritable
+Palette 0xF5 sub 0x5 ToClient | - | message ZoneMessage(Direction=ToClient, Family=Palette, Sub=5) | PaletteUpdate : IReadable, IWritable
+Palette 0xF5 sub 0x7 ToServer | - | handler ZoneMessageHandler() | LandmarkEmulator.WorldServer.Network.Handlers.PaletteHandler.SlotUpdates(WorldSession, PaletteSlotUpdates)
+Palette 0xF5 sub 0x7 ToServer | - | message ZoneMessage(Direction=ToServer, Family=Palette, Sub=7) | PaletteSlotUpdates : IReadable, IWritable

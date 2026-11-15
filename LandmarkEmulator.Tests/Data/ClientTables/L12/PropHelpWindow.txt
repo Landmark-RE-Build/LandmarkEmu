@@ -1,0 +1,11 @@
+#*ID^DESCRIPTION^WINDOW_STRING^SIZE_STRING^ALIGN_STRING^
+1^Help one^ScriptObj_Test_A^Large^CenterR^
+
+# a comment line
+2^Help two^ScriptObj_Test_B^Small^Center^
+x^Unreadable id^ScriptObj_Test_C^Large^Center^
+0^Zero id^ScriptObj_Test_D^Large^Center^
+ 7^Spaced id^ScriptObj_Test_E^Large^Center^
+-3^Negative id^ScriptObj_Test_F^Large^Center^
+9
+12^No trailing caret^ScriptObj_Test_G^Large^Center

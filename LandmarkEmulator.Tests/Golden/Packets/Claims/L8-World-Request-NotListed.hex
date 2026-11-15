@@ -1,0 +1,5 @@
+# ClaimsBase 0xF9 sub 0x41 SubmitContestEntry fed through the receive path with the in-process commerce back end (ContestEntryGoldenTests).
+## packet 0: ClaimsBase (opcode bytes F900), 37 bytes
+00000000  F9 00 18 00 0D 00 00 00 55 6E 6C 69 73 74 65 64
+00000010  20 53 69 74 65 0C 00 00 00 4F 70 65 6E 20 43 6F
+00000020  6E 74 65 73 74

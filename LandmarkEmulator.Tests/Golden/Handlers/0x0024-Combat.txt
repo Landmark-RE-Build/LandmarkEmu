@@ -1,0 +1,11 @@
+# Zone handler and message table of the world server, one file per family: key (family, sub, direction) | legacy opcode | handler or message | attribute | declaring member (HandlerTableGoldenTests).
+Combat 0x24 | - | handler ZoneSubFallback() | LandmarkEmulator.WorldServer.Network.Handlers.CombatHandler.Other(WorldSession, SubMessage)
+Combat 0x24 | - | message ZoneFamily(Family=Combat) | CombatHandler
+Combat 0x24 sub 0x2 ToServer | - | handler ZoneMessageHandler() | LandmarkEmulator.WorldServer.Network.Handlers.CombatHandler.AutoAttackTarget(WorldSession, CombatAutoAttackTarget)
+Combat 0x24 sub 0x2 ToServer | - | message ZoneMessage(Direction=ToServer, Family=Combat, Sub=2) | CombatAutoAttackTarget : IReadable, IWritable
+Combat 0x24 sub 0x3 ToServer | - | handler ZoneMessageHandler() | LandmarkEmulator.WorldServer.Network.Handlers.CombatHandler.AutoAttackOff(WorldSession, CombatAutoAttackOff)
+Combat 0x24 sub 0x3 ToServer | - | message ZoneMessage(Direction=ToServer, Family=Combat, Sub=3) | CombatAutoAttackOff : IReadable, IWritable
+Combat 0x24 sub 0x4 ToServer | - | handler ZoneMessageHandler() | LandmarkEmulator.WorldServer.Network.Handlers.CombatHandler.SingleAttackTarget(WorldSession, CombatSingleAttackTarget)
+Combat 0x24 sub 0x4 ToServer | - | message ZoneMessage(Direction=ToServer, Family=Combat, Sub=4) | CombatSingleAttackTarget : IReadable, IWritable
+Combat 0x24 sub 0xA ToClient | - | message ZoneMessage(Direction=ToClient, Family=Combat, Sub=10) | CombatEnableBossDisplay : IReadable, IWritable
+Combat 0x24 sub 0xD ToClient | - | message ZoneMessage(Direction=ToClient, Family=Combat, Sub=13) | CombatLastDamageTime : IReadable, IWritable

@@ -1,6 +1,4 @@
 using LandmarkEmulator.Internal.Commerce;
-using System;
-using Xunit;
 
 namespace LandmarkEmulator.Tests.Packets
 {

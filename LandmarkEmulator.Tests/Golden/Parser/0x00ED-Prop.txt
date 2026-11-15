@@ -1,0 +1,7 @@
+# The parser's zone decoding of the Resources/PacketDumps files of one family: per dump the opcode line, then the model's JSON (ParserGoldenTests).
+== 145-PropBase
+[Zone] PropBase (0x0000ED00) | 353732 bytes
+(JSON 471660 characters, SHA-256 9C3EB11B7736DE424314CE635A16DCA6C55A6A7810F8310E524C0BDD1C8623B5; the first 60 lines, cut at 160 characters:)
+{
+  "Body": "kQYgcq4bVksBvgcAAEAAAABDaGFyX0JpcGVkX0RhcmtFbGZGZW1hbGVfRW50aXRpZXNfUENOUENfRGFya0VsZldhcnJpb3JfQ2hlc3QuYWRyAwAAACEAAABwcm9wOiBpbnRlcm5hbDogRnJlZXBvc ...
+}

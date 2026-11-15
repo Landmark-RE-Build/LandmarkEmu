@@ -1,0 +1,7 @@
+# Dev command proptint (usage: proptint <guid> [alias]): per line '> line: replies, A <packets to the admin> B <packets to the other player> | thrown | other log levels | closed', then replies, the dev commands' log lines and the packets (DevCommandGoldenTests).
+> proptint: replies 1, A 1, B 0
+  reply usage: proptint <guid> [alias]
+  log W Dev command (DevAlpha (golden)): usage: proptint <guid> [alias]
+  A 69005A8608000000000001000000070000006D6573736167651E00000075736167653A2070726F7074696E74203C677569643E205B616C6961735D000000000000000000000000
+> proptint 26 Red: replies 0, A 0, B 0
+  log I Dev command run for 2 player(s): proptint 26 Red

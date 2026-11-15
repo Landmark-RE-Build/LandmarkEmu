@@ -1,0 +1,9 @@
+# Dev command cavecheck (usage: cavecheck [zone|all]): per line '> line: replies, A <packets to the admin> B <packets to the other player> | thrown | other log levels | closed', then replies, the dev commands' log lines and the packets (DevCommandGoldenTests).
+> cavecheck: replies 0, A 0, B 0
+  log I cavecheck: landscape 406: 0 caverns: 0 floor found, 0 start in rock, 0 no floor within 200 m; 
+  log I cavecheck: landscape 406: no Underground placement file for landscape 406
+  log I Dev command run for 2 player(s): cavecheck
+> cavecheck 5: replies 0, A 0, B 0
+  log I cavecheck: landscape 5: 0 caverns: 0 floor found, 0 start in rock, 0 no floor within 200 m; 
+  log I cavecheck: landscape 5: no Underground placement file for landscape 5
+  log I Dev command run for 2 player(s): cavecheck 5

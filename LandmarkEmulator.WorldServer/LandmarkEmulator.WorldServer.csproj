@@ -10,6 +10,14 @@
 	      <CopyToOutputDirectory>PreserveNewest</CopyToOutputDirectory>
 		  <TargetPath>Resources\%(RecursiveDir)\%(Filename)%(Extension)</TargetPath>
 	  </ContentWithTargetPath>
+	  <!-- The definition files (data/definitions: items, goals, props, reference data; Game/Content/Defs.cs reads them
+	       through LandmarkEmulator.Definitions' DefinitionStore), beside the program in the build and publish output
+	       (Definitions:Path, empty = data/definitions there). The login server's project copies the same folder. -->
+	  <ContentWithTargetPath Include="..\data\definitions\**">
+	      <CopyToOutputDirectory>PreserveNewest</CopyToOutputDirectory>
+	      <CopyToPublishDirectory>PreserveNewest</CopyToPublishDirectory>
+		  <TargetPath>data\definitions\%(RecursiveDir)%(Filename)%(Extension)</TargetPath>
+	  </ContentWithTargetPath>
 	  <!-- Tint definitions (Game/ArtTints.cs): the login server's file, one copy for both servers. -->
 	  <ContentWithTargetPath Include="..\LandmarkEmulator.AuthServer\Resources\ArtTints.json">
 	      <CopyToOutputDirectory>PreserveNewest</CopyToOutputDirectory>
@@ -18,10 +26,21 @@
   </ItemGroup>
 
   <ItemGroup>
+    <!-- EF Core tools (Design/WorldContextFactory.cs: dotnet ef migrations for the world database). -->
+    <PackageReference Include="Microsoft.EntityFrameworkCore.Design" Version="9.0.0">
+      <PrivateAssets>all</PrivateAssets>
+      <IncludeAssets>runtime; build; native; contentfiles; analyzers; buildtransitive</IncludeAssets>
+    </PackageReference>
+  </ItemGroup>
+
+  <ItemGroup>
     <ProjectReference Include="..\LandmarkEmulator.EnvServer.Core\LandmarkEmulator.EnvServer.Core.csproj" />
     <ProjectReference Include="..\LandmarkEmulator.Gateway\LandmarkEmulator.Gateway.csproj" />
     <ProjectReference Include="..\LandmarkEmulator.Internal\LandmarkEmulator.Internal.csproj" />
     <ProjectReference Include="..\LandmarkEmulator.Shared\LandmarkEmulator.Shared.csproj" />
+    <ProjectReference Include="..\LandmarkEmulator.Protocol\LandmarkEmulator.Protocol.csproj" />
+    <ProjectReference Include="..\LandmarkEmulator.Definitions\LandmarkEmulator.Definitions.csproj" />
+    <ProjectReference Include="..\LandmarkEmulator.Database.World\LandmarkEmulator.Database.World.csproj" />
   </ItemGroup>
 
   <ItemGroup>

@@ -1,6 +1,4 @@
-﻿using System;
-
-namespace LandmarkEmulator.Database.Auth.Model
+﻿namespace LandmarkEmulator.Database.Auth.Model
 {
     public class AccountModel
     {
@@ -33,7 +31,7 @@ namespace LandmarkEmulator.Database.Auth.Model
 
         /// <summary>The account has used a trial key (live: "a one-time free trial") and can't use another.</summary>
         public bool TrialRedeemed { get; set; }
-        /// <summary>When the account last got the member Lumen stipend (Game/Membership, every 30 days while a member).</summary>
+        /// <summary>When the account last got the member Lumen stipend (Game/Progression/Membership, every 30 days while a member).</summary>
         public DateTime? MemberStipendAt { get; set; }
 
         /// <summary>The membership type in force at <paramref name="utcNow"/>: <see cref="MemberType"/> until it ends, then 0.</summary>

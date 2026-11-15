@@ -1,0 +1,16 @@
+# /random (Command 0x1E sub 0x5B) as Ben sees it: 5-10, 30-20, 0-3, a short body, an over-long body (CommandGoldenTests).
+## packet 0: CommandBase (opcode bytes 1E00), 24 bytes
+00000000  1E 00 5B 00 05 00 00 00 0A 00 00 00 01 00 13 7E
+00000010  00 00 00 00 05 00 00 00
+## packet 1: CommandBase (opcode bytes 1E00), 24 bytes
+00000000  1E 00 5B 00 14 00 00 00 1E 00 00 00 01 00 13 7E
+00000010  00 00 00 00 1C 00 00 00
+## packet 2: CommandBase (opcode bytes 1E00), 24 bytes
+00000000  1E 00 5B 00 01 00 00 00 03 00 00 00 01 00 13 7E
+00000010  00 00 00 00 01 00 00 00
+## packet 3: CommandBase (opcode bytes 1E00), 24 bytes
+00000000  1E 00 5B 00 07 00 00 00 64 00 00 00 01 00 13 7E
+00000010  00 00 00 00 2D 00 00 00
+## packet 4: CommandBase (opcode bytes 1E00), 24 bytes
+00000000  1E 00 5B 00 01 00 00 00 06 00 00 00 01 00 13 7E
+00000010  00 00 00 00 05 00 00 00

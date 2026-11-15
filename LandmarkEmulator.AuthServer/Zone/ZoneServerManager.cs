@@ -1,17 +1,4 @@
-﻿using LandmarkEmulator.AuthServer.Network;
-using LandmarkEmulator.AuthServer.Network.Message.Model;
-using LandmarkEmulator.Database.Auth.Model;
-using LandmarkEmulator.Shared;
-using LandmarkEmulator.Shared.Configuration;
-using LandmarkEmulator.Shared.Database;
-using LandmarkEmulator.Shared.Network;
-using NLog;
-using System;
-using System.Collections.Immutable;
-using System.Linq;
-using System.Threading.Tasks;
-
-namespace LandmarkEmulator.AuthServer.Zone
+﻿namespace LandmarkEmulator.AuthServer.Zone
 {
     public class ZoneServerManager : Singleton<ZoneServerManager>
     {

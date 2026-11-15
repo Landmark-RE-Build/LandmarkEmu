@@ -1,0 +1,46 @@
+# EF Core model of WorldContext entity ClaimVendorItemModel (table claim_vendor_item): IEntityType.ToDebugString(LongDefault) of the design-time model, MySQL provider, MariaDB 11.4. Tests/Database/ModelTests.cs.
+EntityType: ClaimVendorItemModel
+  Properties: 
+    Id (ulong) Required PK AfterSave:Throw
+      Annotations: 
+        Relational:ColumnName: id
+        Relational:ColumnType: bigint(20) unsigned
+    Count (uint) Required
+      Annotations: 
+        Relational:ColumnName: count
+        Relational:ColumnType: int(10) unsigned
+    FeePaid (uint) Required
+      Annotations: 
+        Relational:ColumnName: feePaid
+        Relational:ColumnType: int(10) unsigned
+    ItemDefinitionId (uint) Required
+      Annotations: 
+        Relational:ColumnName: itemDefinitionId
+        Relational:ColumnType: int(10) unsigned
+    ListedAt (DateTime) Required
+      Annotations: 
+        Relational:ColumnName: listedAt
+        Relational:ColumnType: datetime
+    OwnerGuid (ulong) Required
+      Annotations: 
+        Relational:ColumnName: ownerGuid
+        Relational:ColumnType: bigint(20) unsigned
+    Price (uint) Required
+      Annotations: 
+        Relational:ColumnName: price
+        Relational:ColumnType: int(10) unsigned
+    VendorId (ulong) Required Index
+      Annotations: 
+        Relational:ColumnName: vendorId
+        Relational:ColumnType: bigint(20) unsigned
+  Keys: 
+    Id PK
+      Annotations: 
+        Relational:Name: PRIMARY
+  Indexes: 
+    VendorId
+      Annotations: 
+        Relational:Name: vendorId
+  Annotations: 
+    Relational:Schema: 
+    Relational:TableName: claim_vendor_item

@@ -1,19 +1,5 @@
-using LandmarkEmulator.Database.Configuration;
 using LandmarkEmulator.Gateway;
-using LandmarkEmulator.Shared;
-using LandmarkEmulator.Shared.Configuration;
-using LandmarkEmulator.Shared.Database;
-using LandmarkEmulator.Shared.GameTable;
-using LandmarkEmulator.Shared.Network;
-using LandmarkEmulator.Shared.Network.Message;
-using LandmarkEmulator.WorldServer.Network;
-using LandmarkEmulator.WorldServer.Network.Message;
 using Microsoft.Extensions.Hosting;
-using NLog;
-using System;
-using System.Collections.Generic;
-using System.Threading;
-using System.Threading.Tasks;
 
 namespace LandmarkEmulator.WorldServer
 {
@@ -24,7 +10,7 @@ namespace LandmarkEmulator.WorldServer
         public HostedService(Microsoft.Extensions.Hosting.IHostApplicationLifetime lifetime)
         {
             // The shutdown countdown (dev command "shutdown") stops the server through the host.
-            Game.Shutdown.StopServer = lifetime.StopApplication;
+            Game.Operations.Shutdown.StopServer = lifetime.StopApplication;
         }
 
         /// <summary>
@@ -33,7 +19,7 @@ namespace LandmarkEmulator.WorldServer
         /// </summary>
         private static void RegisterInServerList()
         {
-            WorldServerConfiguration config = ConfigurationManager<WorldServerConfiguration>.Instance.Config;
+            WorldServerConfiguration config = WorldConfig.Current;
             string host = null;
             ushort port = 0;
             string address = config.PublicAddress?.Trim();
@@ -45,7 +31,7 @@ namespace LandmarkEmulator.WorldServer
                 else
                     host = address;
             }
-            DatabaseManager.Instance.AuthDatabase.RegisterZoneServer(config.ZoneServerId, config.WorldNameId, host, port).Wait();
+            Db.Auth.RegisterZoneServer(config.ZoneServerId, config.WorldNameId, host, port).Wait();
             log.Info($"World {config.ZoneServerId} registered in the server list" + (host != null ? $" at {host}:{(port != 0 ? port : config.Network.Port)}." : "."));
         }
 
@@ -53,94 +39,104 @@ namespace LandmarkEmulator.WorldServer
         {
             log.Info("Initialising...");
 
-            DatabaseManager.Instance.Initialise(ConfigurationManager<WorldServerConfiguration>.Instance.Config.Database);
+            Db.Initialise(WorldConfig.Current.Database, WorldConfig.Current.ZoneServerId);
+            // Gallery listings are this world's (decision D1: player_studio_product.worldId, CharacterContext's filter).
+            LandmarkEmulator.Database.Character.CharacterContext.GalleryWorld = (uint)WorldConfig.Current.ZoneServerId;
             // Ticket hardening: this world accepts only tickets the login server issued for it (or local test tickets).
-            Gateway.Network.GatewaySession.TicketWorld = (uint)ConfigurationManager<WorldServerConfiguration>.Instance.Config.ZoneServerId;
+            Gateway.Network.GatewaySession.TicketWorld = (uint)WorldConfig.Current.ZoneServerId;
+            // Auth, then character, then this world's own database (each under its migration lock).
             DatabaseManager.Instance.Migrate(DatabaseType.Auth);
             DatabaseManager.Instance.Migrate(DatabaseType.Character);
+            Db.MigrateWorld();
             RegisterInServerList();
             // Local social code, or the shared social service when SOCIAL_ADDRESS is set (Game/Social/SocialServices).
-            Game.Social.SocialServices.Configure(ConfigurationManager<WorldServerConfiguration>.Instance.Config.SocialAddress,
-                ConfigurationManager<WorldServerConfiguration>.Instance.Config.ZoneServerId);
+            Game.Social.SocialServices.Configure(WorldConfig.Current.SocialAddress,
+                WorldConfig.Current.ZoneServerId);
             // In-process commerce, or the shared commerce service when COMMERCE_ADDRESS is set (Game/WorldChannel/WorldChannelServices).
-            Game.WorldChannel.WorldChannelServices.Configure(ConfigurationManager<WorldServerConfiguration>.Instance.Config.CommerceAddress,
-                ConfigurationManager<WorldServerConfiguration>.Instance.Config.ZoneServerId);
+            Game.WorldChannel.WorldChannelServices.Configure(WorldConfig.Current.CommerceAddress,
+                WorldConfig.Current.ZoneServerId);
 
             GameTableManager.Instance.Initialise();
-            Game.Inventory.ItemDefinitionManager.Load(System.IO.Path.Combine(System.AppContext.BaseDirectory, "Resources", "PacketDumps", "44-CommandBase"));
+            // The definitions (items, goals, props, reference data) from the Definitions settings' source (the files of
+            // data/definitions beside the program by default; with Source = Database this world database's definition
+            // tables, seeded from or merged with the files first, with a first seed's content/loot override files taken in
+            // as the owner's patches), every kind read and checked now.
+            DefinitionStore.Load(WorldConfig.Current.Definitions, Db.World?.Definitions, Game.Content.ContentTables.OverrideImport);
+            log.Info($"Definitions: {DefinitionStore.Description}.");
+            Game.Inventory.ItemDefinitionManager.Load(Game.Content.Defs.Items, Game.Content.Defs.ItemBlocks);
 
-            Game.Props.LoadDefinitions(System.IO.Path.Combine(System.AppContext.BaseDirectory, "Resources", "PacketDumps", "145-PropBase"));
-            Game.Props.LoadWorld();
-            Game.Chests.Load();
-            Game.Claims.Load();
+            Game.Fixtures.Props.LoadDefinitions(Game.Content.Defs.PropBase);
+            Game.Fixtures.Props.LoadWorld();
+            Game.Fixtures.Chests.Load();
+            Game.Sites.Claims.Load();
             Game.WorldChannel.WorldChannelServices.Commerce.StartWebPages();
-            var worldConfig = ConfigurationManager<WorldServerConfiguration>.Instance.Config;
+            var worldConfig = WorldConfig.Current;
             if (string.IsNullOrWhiteSpace(worldConfig.GameDirectory) || !System.IO.Directory.Exists(worldConfig.GameDirectory))
                 log.Error($"WorldServer.json GameDirectory '{worldConfig.GameDirectory}' is not a Landmark 0.695 install: biomes, caves, "
                     + "models and travel data will be missing (set GAME_DIR in .env with Docker, see README.md and docs/docker.md).");
-            Game.Watchdog.Start(worldConfig.HealthFile, worldConfig.WatchdogSeconds);
+            Game.Operations.Watchdog.Start(worldConfig.HealthFile, worldConfig.WatchdogSeconds);
             // A client silent this long (a crash, a killed process, a lost network) is disconnected and leaves the world
             // (the in-process gateway; a separate gateway applies its own copy of the setting).
             SocketHeartbeat.DefaultTimeoutSeconds = worldConfig.ClientTimeoutSeconds;
-            Game.RestartSchedule.Configure(worldConfig.RestartSchedule, worldConfig.RestartTimeZone,
+            Game.Operations.RestartSchedule.Configure(worldConfig.RestartSchedule, worldConfig.RestartTimeZone,
                 worldConfig.RestartWarningSeconds, worldConfig.RestartMessage);
-            Game.Terrain.TerrainMaterials.Load(worldConfig.GameDirectory, worldConfig.Continent,
-                landscapeWidth: zone => Game.Landscapes.Get(zone)?.Extents.X);
+            TerrainMaterials.Load(worldConfig.GameDirectory, worldConfig.Continent,
+                landscapeWidth: zone => Game.World.Landscapes.Get(zone)?.Extents.X);
             // The Environment Server (terrain / voxel back end: overlays, edits, heals, veins, ownership, LOD copies,
             // stamps): in this process (it sees the zone's build sites through Claims.BoxesIn), or the `envserver`
             // container when ENVSERVER_ADDRESS is set (sent the sites and Spire platforms as boxes); the zone side talks to
             // it only through IEnvironmentServer (trace/architecture/terrain-service.md).
-            Game.Terrain.EnvironmentServer.Configure(worldConfig.EnvServerAddress, worldConfig.ZoneServerId, Game.Claims.BoxesIn,
-                Game.Claims.AllBoxes, Game.Spire.PlatformBoxes, TimeSpan.FromSeconds(worldConfig.EnvServerStartupWaitSeconds));
+            Game.Terrain.EnvironmentServer.Configure(worldConfig.EnvServerAddress, worldConfig.ZoneServerId, Game.Sites.Claims.BoxesIn,
+                Game.Sites.Claims.AllBoxes, Game.World.Spire.PlatformBoxes, TimeSpan.FromSeconds(worldConfig.EnvServerStartupWaitSeconds));
             // The vein layer's Pioneer rules before it loads (in-process store; a separate Environment Server reads its own).
-            Game.Terrain.OreVeins.PioneerSurfaceVeins = Game.Terrain.OreVeins.ParseSurfaceVeins(worldConfig.PioneerSurfaceVeins);
-            Game.Terrain.OreVeins.PioneerSurfaceIron = worldConfig.PioneerSurfaceIron;
+            OreVeins.PioneerSurfaceVeins = OreVeins.ParseSurfaceVeins(worldConfig.PioneerSurfaceVeins);
+            OreVeins.PioneerSurfaceIron = worldConfig.PioneerSurfaceIron;
             Game.Terrain.EnvironmentServer.Instance.LoadVeins(worldConfig.GameDirectory, worldConfig.Continent);
-            Game.Terrain.CavePieces.Init(worldConfig.GameDirectory);
-            Game.Terrain.TerrainHeights.Load(worldConfig.Continent);
-            Game.Caves.Load(worldConfig.GameDirectory, worldConfig.Continent);
-            Game.WarpNetwork.Load(worldConfig.GameDirectory, worldConfig.Continent);
-            Game.LootChests.Load(worldConfig.GameDirectory, worldConfig.Continent);
+            CavePieces.Init(worldConfig.GameDirectory);
+            TerrainHeights.Load(worldConfig.Continent);
+            Game.World.Caves.Load(worldConfig.GameDirectory, worldConfig.Continent);
+            Game.World.WarpNetwork.Load(worldConfig.GameDirectory, worldConfig.Continent);
+            Game.Fixtures.LootChests.Load(worldConfig.GameDirectory, worldConfig.Continent);
             // Vendor shops off (as live): stock left in booths goes back to the owners by mail.
-            Game.Vendors.StartUp();
-            Game.Graveyards.Load(worldConfig.GameDirectory, worldConfig.SurfaceGraveyards, worldConfig.CavernGraveyardStamps);
-            Game.Achievements.Load();
-            Game.ModelFootprints.Load(worldConfig.GameDirectory);
-            Game.Landscapes.Load(worldConfig.GameDirectory);
+            Game.Economy.Vendors.StartUp();
+            Game.World.Graveyards.Load(worldConfig.GameDirectory, worldConfig.SurfaceGraveyards, worldConfig.CavernGraveyardStamps);
+            Game.Progression.Achievements.Load(Game.Content.Defs.Achievements);
+            Game.Construction.ModelFootprints.Load(worldConfig.GameDirectory);
+            Game.World.Landscapes.Load(worldConfig.GameDirectory);
             // The other landscapes' Chaos Caverns (CavernLandscapes; audit-outposts-695.md F2), after the home continent's.
-            Game.Caves.LoadLandscapes(worldConfig.GameDirectory, worldConfig.CavernLandscapes);
-            Game.Gathering.Load(System.IO.Path.Combine(System.AppContext.BaseDirectory, "gathered_nodes.txt"));
-            Game.Terrain.BlockData.KeepVertexOnly = ConfigurationManager<WorldServerConfiguration>.Instance.Config.KeepVertexOnlyVoxels;
-            Game.Terrain.TerrainLod.Enabled = ConfigurationManager<WorldServerConfiguration>.Instance.Config.TerrainLodCopies;
+            Game.World.Caves.LoadLandscapes(worldConfig.GameDirectory, worldConfig.CavernLandscapes);
+            Game.Production.Gathering.Load(System.IO.Path.Combine(System.AppContext.BaseDirectory, "gathered_nodes.txt"));
+            BlockData.KeepVertexOnly = WorldConfig.Current.KeepVertexOnlyVoxels;
+            TerrainLod.Enabled = WorldConfig.Current.TerrainLodCopies;
             Game.Terrain.EnvironmentServer.Instance.Load(System.IO.Path.Combine(System.AppContext.BaseDirectory, "TerrainEdits"));
             Game.Terrain.EnvironmentServer.Instance.BuildLodCopies();   // coarse copies of the edits, in the background
-            Game.Terrain.VoxelTemplate.Folder = System.IO.Path.Combine(worldConfig.GameDirectory ?? "", "CommonData", "Voxel", "templates");
-            Game.LandmarksOfLandmark.Load(System.IO.Path.Combine(System.AppContext.BaseDirectory, "TerrainEdits"));
-            Game.Spire.AreaEnabled = worldConfig.SpireArea;
-            Game.Creatures.LifeRange = worldConfig.CreatureLifeRange;
-            Game.Spire.Load(worldConfig.GameDirectory, System.IO.Path.Combine(System.AppContext.BaseDirectory, "TerrainEdits"));
+            VoxelTemplate.Folder = System.IO.Path.Combine(worldConfig.GameDirectory ?? "", "CommonData", "Voxel", "templates");
+            Game.World.LandmarksOfLandmark.Load(System.IO.Path.Combine(System.AppContext.BaseDirectory, "TerrainEdits"));
+            Game.World.Spire.AreaEnabled = worldConfig.SpireArea;
+            Game.Npc.Creatures.LifeRange = worldConfig.CreatureLifeRange;
+            Game.World.Spire.Load(worldConfig.GameDirectory, System.IO.Path.Combine(System.AppContext.BaseDirectory, "TerrainEdits"));
             // Tunable content tables (loot / rates) before creatures drop bags; host overrides under /data/content.
-            Game.ContentTables.Init();
+            Game.Content.ContentTables.Init();
             // World NPCs after the Spire (homes are Spire-relative offsets) and achievements / terrain heights.
             Game.Npc.WorldNpcs.Init();
             // Sites still on the old Pioneer lands 417-421 move to their replacements 464-468 (after the Spires: a new spot
             // keeps clear of the land's Spire; MoveOldPioneerSites, idempotent).
-            Game.Pioneer.MoveOldSites();
-            Game.Outposts.Load(System.IO.Path.Combine(System.AppContext.BaseDirectory, "TerrainEdits"));
+            Game.Sites.Pioneer.MoveOldSites();
+            Game.World.Outposts.Load(System.IO.Path.Combine(System.AppContext.BaseDirectory, "TerrainEdits"));
             // The cavern graveyards stamped in earlier runs: their cells marked permanent again before the first heal pass
             // (the stamping itself runs in the background on a landscape's first visit).
-            Game.Graveyards.LoadStamps(System.IO.Path.Combine(System.AppContext.BaseDirectory, "TerrainEdits"));
+            Game.World.Graveyards.LoadStamps(System.IO.Path.Combine(System.AppContext.BaseDirectory, "TerrainEdits"));
             // The slate slabs under new Pioneer sites (L180): which are done, and the ones a restart interrupted.
-            Game.Pioneer.LoadSlabs(System.IO.Path.Combine(System.AppContext.BaseDirectory, "TerrainEdits"));
+            Game.Sites.Pioneer.LoadSlabs(System.IO.Path.Combine(System.AppContext.BaseDirectory, "TerrainEdits"));
             // The placed Player Studio designs into their cells' building layer (Voxel Vision's "Templates").
-            Game.TemplateInstances.PushAll();
+            Game.Construction.TemplateInstances.PushAll();
             // The home continent's underground portal crystals onto their cavern graveyards' stamped ground (L130).
-            Game.WarpNetwork.SettleOnGraveyards();
+            Game.World.WarpNetwork.SettleOnGraveyards();
             // The /membership command (TASKS 3.12), registered before anyone zones in.
-            Game.Membership.Initialise();
+            Game.Progression.Membership.Initialise();
             // The zone, world and gateway slash-command lists must not share a name (OPEN-LEADS L74); after every
             // DynamicCommands.Register (Membership's /membership is the last).
-            Game.DynamicCommands.CheckUniqueNames();
+            Game.Operations.DynamicCommands.CheckUniqueNames();
             // Start-up reads (templates, cave data, stamping) leave a lot of garbage: one compacting collection so the
             // idle server doesn't hold it (measured: ~1.19 GB before, ~0.93 GB after).
             System.Runtime.GCSettings.LargeObjectHeapCompactionMode = System.Runtime.GCLargeObjectHeapCompactionMode.CompactOnce;
@@ -156,14 +152,14 @@ namespace LandmarkEmulator.WorldServer
             // is logged — at most once a minute per system, the loop runs ~1000 times a second — instead of ending the
             // world thread and with it the server.
             var lastFailure = new Dictionary<string, DateTime>();
-            // Each system's time goes to the admin monitor (/admin/monitor "Update systems", Game/AdminMonitor).
+            // Each system's time goes to the admin monitor (/admin/monitor "Update systems", Game/Operations/AdminMonitor).
             void Run(string name, Action update)
             {
-                long started = System.Diagnostics.Stopwatch.GetTimestamp();
+                long started = GameClock.GetTimestamp();
                 try
                 {
                     update();
-                    Game.AdminMonitor.RecordSystem(name, System.Diagnostics.Stopwatch.GetTimestamp() - started);
+                    Game.Operations.AdminMonitor.RecordSystem(name, GameClock.GetTimestamp() - started);
                 }
                 catch (Exception e)
                 {
@@ -178,8 +174,8 @@ namespace LandmarkEmulator.WorldServer
 
             ThreadManager.Instance.Initialise(lastTick =>
             {
-                long tickStarted = System.Diagnostics.Stopwatch.GetTimestamp();
-                Run("watchdog", Game.Watchdog.Update);
+                long tickStarted = GameClock.GetTimestamp();
+                Run("watchdog", Game.Operations.Watchdog.Update);
                 Run("network", () =>
                 {
                     if (GatewayLink.Enabled)
@@ -187,76 +183,76 @@ namespace LandmarkEmulator.WorldServer
                     else
                         NetworkManager<ClientSession>.Instance.Update(lastTick);
                 });
-                Run("dev commands", () => Game.DevCommands.Update(Game.PlayerManager.Snapshot()));
-                Run("crafting", Game.Crafting.Update);
-                Run("achievements", Game.Achievements.Update);
-                Run("props", Game.Props.Update);
-                Run("build mode", Game.BuildModeHolster.Update);   // closes a cancelled bag placement's build mode once due
-                Run("gathering", Game.Gathering.Update);
-                Run("claims", Game.Claims.Update);
+                Run("dev commands", () => Game.Operations.DevCommands.Update(Game.Sessions.PlayerManager.Snapshot()));
+                Run("crafting", Game.Production.Crafting.Update);
+                Run("achievements", Game.Progression.Achievements.Update);
+                Run("props", Game.Fixtures.Props.Update);
+                Run("build mode", Game.Construction.BuildModeHolster.Update);   // closes a cancelled bag placement's build mode once due
+                Run("gathering", Game.Production.Gathering.Update);
+                Run("claims", Game.Sites.Claims.Update);
                 // The sites left on an event island that closed at this start (EventIslandExpireOnClose; once).
-                Run("event island expiry", Game.Landscapes.UpdateEventExpiry);
+                Run("event island expiry", Game.World.Landscapes.UpdateEventExpiry);
                 // The old Pioneer lands' site move, when start-up couldn't reach the Environment Server (once).
-                Run("old pioneer sites", Game.Pioneer.UpdateOldSites);
-                Run("pioneer slabs", Game.Pioneer.UpdateSlabs);
-                Run("health", Game.Health.Update);
-                Run("buffs", Game.Buffs.Update);
-                Run("pets", Game.Pets.Update);
-                Run("party frames", Game.Groups.Update);
-                Run("world editing", Game.WorldEditing.Update);
-                Run("heroic movement", Game.HeroicMovement.Update);
-                Run("creatures", Game.Creatures.Update);
+                Run("old pioneer sites", Game.Sites.Pioneer.UpdateOldSites);
+                Run("pioneer slabs", Game.Sites.Pioneer.UpdateSlabs);
+                Run("health", Game.Combat.Health.Update);
+                Run("buffs", Game.Combat.Buffs.Update);
+                Run("pets", Game.Npc.Pets.Update);
+                Run("party frames", Game.Social.Groups.Update);
+                Run("world editing", Game.Construction.WorldEditing.Update);
+                Run("heroic movement", Game.Combat.HeroicMovement.Update);
+                Run("creatures", Game.Npc.Creatures.Update);
                 Run("world npcs", Game.Npc.WorldNpcs.Update);
-                Run("site pathing", Game.Pathing.UpdateSites);
+                Run("site pathing", Game.World.Pathing.UpdateSites);
                 Run("combat states", Game.Combat.Statuses.Update);
-                Run("outposts", Game.Outposts.Update);
-                Run("warp network", Game.WarpNetwork.Update);
-                Run("landmarks of landmark", Game.LandmarksOfLandmark.Update);
-                Run("loot chests", Game.LootChests.Update);
-                Run("graveyards", Game.Graveyards.Update);
-                Run("site games", Game.InstancedGames.Update);
-                Run("grief", Game.Grief.Update);
-                Run("story tools", Game.StoryTools.Update);
-                Run("prop settings", Game.PropSettings.Flush);
-                Run("deferred re-zones", Game.Teleport.Update);
-                Run("movement effects", Game.MovementEffects.Update);
-                Run("ability timers", Game.Abilities.Update);
-                Run("travel queue", Game.TravelQueue.Update);
+                Run("outposts", Game.World.Outposts.Update);
+                Run("warp network", Game.World.WarpNetwork.Update);
+                Run("landmarks of landmark", Game.World.LandmarksOfLandmark.Update);
+                Run("loot chests", Game.Fixtures.LootChests.Update);
+                Run("graveyards", Game.World.Graveyards.Update);
+                Run("site games", Game.Games.InstancedGames.Update);
+                Run("grief", Game.Combat.Grief.Update);
+                Run("story tools", Game.Games.StoryTools.Update);
+                Run("prop settings", Game.Fixtures.PropSettings.Flush);
+                Run("deferred re-zones", Game.World.Teleport.Update);
+                Run("movement effects", Game.Combat.MovementEffects.Update);
+                Run("ability timers", Game.Combat.Abilities.Update);
+                Run("travel queue", Game.World.TravelQueue.Update);
                 Run("web pages", Game.WorldChannel.WorldChannelServices.Commerce.UpdateWebPages);
                 Run("store", Game.WorldChannel.WorldChannelServices.Commerce.UpdateSignIns);
-                Run("showcase following", Game.ShowcaseFollow.Update);
+                Run("showcase following", Game.Social.ShowcaseFollow.Update);
                 Run("encounters", Game.WorldChannel.WorldChannelServices.WorldChannel.Update);
-                Run("restart schedule", Game.RestartSchedule.Update);
-                Run("shutdown", Game.Shutdown.Update);
-                Run("kicks", Game.Kicks.Update);
+                Run("restart schedule", Game.Operations.RestartSchedule.Update);
+                Run("shutdown", Game.Operations.Shutdown.Update);
+                Run("kicks", Game.Operations.Kicks.Update);
                 Run("social", Game.Social.SocialServices.Update);
-                Run("players", Game.PlayerManager.Update);
-                Run("overflow expiry", Game.OverflowExpiry.Update);
-                Run("heartbeat", Game.ServerHeartbeat.Update);
+                Run("players", Game.Sessions.PlayerManager.Update);
+                Run("overflow expiry", Game.Items.OverflowExpiry.Update);
+                Run("heartbeat", Game.Operations.ServerHeartbeat.Update);
                 Run("terrain regeneration", Game.Terrain.ZoneTerrain.Regenerate);
                 Run("ore veins", Game.Terrain.ZoneTerrain.UpdateVeins);
                 Run("terrain", () => Game.Terrain.EnvironmentServer.Instance.Flush());
                 Run("terrain layers (one-time move)", () => Game.Terrain.EnvironmentServer.Instance.MigrateToLayers());
                 Run("terrain LOD", () => Game.Terrain.EnvironmentServer.Instance.UpdateLodCopies());
                 Run("environment server link", Game.Terrain.EnvironmentServer.Update);
-                Run("admin monitor", Game.AdminMonitor.Update);
-                Run("admin path queries", Game.AdminCommands.Update);
-                Run("membership", Game.Membership.Update);
-                Game.AdminMonitor.RecordTick(System.Diagnostics.Stopwatch.GetTimestamp() - tickStarted);
+                Run("admin monitor", Game.Operations.AdminMonitor.Update);
+                Run("admin path queries", Game.Operations.AdminCommands.Update);
+                Run("membership", Game.Progression.Membership.Update);
+                Game.Operations.AdminMonitor.RecordTick(GameClock.GetTimestamp() - tickStarted);
             });
 
             // The gateway in its own process (GATEWAY_INTERNAL_ADDRESS, gateway-service.md), or in this one on the world port.
-            string gateway = ConfigurationManager<WorldServerConfiguration>.Instance.Config.GatewayInternalAddress;
+            string gateway = WorldConfig.Current.GatewayInternalAddress;
             if (string.IsNullOrWhiteSpace(gateway))
                 gateway = Environment.GetEnvironmentVariable("GATEWAY_INTERNAL_ADDRESS");
-            if (GatewayLink.Start(gateway, (uint)ConfigurationManager<WorldServerConfiguration>.Instance.Config.ZoneServerId))
+            if (GatewayLink.Start(gateway, (uint)WorldConfig.Current.ZoneServerId))
             {
                 // The world-channel service (channel 1) hands its packets on through the zone's own internal port.
                 if (int.TryParse(Environment.GetEnvironmentVariable("ZONE_INTERNAL_PORT"), out int zonePort))
                     GatewayLink.ListenForServices(zonePort);
             }
             else
-                NetworkManager<ClientSession>.Instance.Initialise(ConfigurationManager<WorldServerConfiguration>.Instance.Config.Network);
+                NetworkManager<ClientSession>.Instance.Initialise(WorldConfig.Current.Network);
 
             //CommandManager.Instance.Initialise(new AuthCommandHandler());
 
@@ -268,30 +264,30 @@ namespace LandmarkEmulator.WorldServer
         {
             log.Info($"Ending Service...");
             // The login server hears first, so nobody is sent in while the world closes (it re-reads within 3 s).
-            Game.Shutdown.BeginStopping();
-            Game.ServerHeartbeat.Stopped();
+            Game.Operations.Shutdown.BeginStopping();
+            Game.Operations.ServerHeartbeat.Stopped();
             // Players see the shutdown notice before the connection drops.
-            Game.Shutdown.NotifyStopping();
+            Game.Operations.Shutdown.NotifyStopping();
             System.Threading.Thread.Sleep(1000);
             // Up to a minute: a client still loading (the item definitions alone take ~15 s) only reads its relogin
             // session when it is done, and must still be connected then - if the server closes first, the client sees
             // the drop while starting its relogin and quits (2026-10-14). Ends as soon as everyone has left.
             // At least 5 s even with nobody connected: a client given the world's address just before the login server
             // heard of the shutdown (it re-reads every 3 s) is still on its way.
-            Game.Shutdown.SendPlayersToCharacterSelect(TimeSpan.FromSeconds(60), TimeSpan.FromSeconds(5));
+            Game.Operations.Shutdown.SendPlayersToCharacterSelect(TimeSpan.FromSeconds(60), TimeSpan.FromSeconds(5));
 
             if (GatewayLink.Enabled)
                 GatewayLink.Stop();
             else
                 NetworkManager<ClientSession>.Instance.Shutdown();
-            Game.ServerHeartbeat.Stopped();
+            Game.Operations.ServerHeartbeat.Stopped();
             Game.Social.SocialServices.Stop();
             Game.WorldChannel.WorldChannelServices.Stop();
             Game.Terrain.EnvironmentServer.Stop();
 
             ThreadManager.Instance.Shutdown();
             // The gathering state is saved at most every 10 s: write the last changes (felled trees, free spots).
-            Game.Gathering.Flush();
+            Game.Production.Gathering.Flush();
 
             log.Info($"Service Ended!");
             return Task.CompletedTask;

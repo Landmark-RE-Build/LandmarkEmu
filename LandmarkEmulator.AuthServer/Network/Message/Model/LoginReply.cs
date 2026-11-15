@@ -1,8 +1,4 @@
-﻿using LandmarkEmulator.Shared.Network;
-using LandmarkEmulator.Shared.Network.Message;
-using System.Collections.Generic;
-
-namespace LandmarkEmulator.AuthServer.Network.Message.Model
+﻿namespace LandmarkEmulator.AuthServer.Network.Message.Model
 {
     /// <summary>
     /// LoginReply (0x02, login protocol LoginUdp_10: the 0.589 and 0.695 clients). Binary reader FUN_143a54c80 (0.695;

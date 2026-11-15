@@ -1,9 +1,3 @@
-using System;
-using System.Collections;
-using System.Collections.Generic;
-using System.Linq;
-using System.Reflection;
-
 // A small xUnit-compatible surface (the attributes and Assert methods these tests use), so the test files read as plain
 // xUnit and can move to the real packages unchanged. Run by Framework/TestRunner.cs. See the .csproj for why.
 namespace Xunit
@@ -130,8 +124,7 @@ namespace Xunit
             var items = collection.Cast<object>().ToList();
             if (items.Count != 0)
                 throw new XunitException((userMessage == null ? "" : userMessage + "\n")
-                    + $"Assert.Empty() failure: {items.Count} item(s):\n  " + string.Join("\n  ", items.Take(60).Select(Show))
-                    + (items.Count > 60 ? "\n  …" : ""));
+                    + $"Assert.Empty() failure: {items.Count} item(s):\n  " + string.Join("\n  ", items.Select(Show)));
         }
 
         public static void NotEmpty(IEnumerable collection, string userMessage = null)
@@ -144,7 +137,8 @@ namespace Xunit
         {
             var items = collection.ToList();
             if (items.Count != 1)
-                throw new XunitException($"Assert.Single() failure: {items.Count} items.");
+                throw new XunitException($"Assert.Single() failure: {items.Count} items."
+                    + (items.Count == 0 ? "" : "\n  " + string.Join("\n  ", items.Select(i => Show(i)))));
             return items[0];
         }
 
@@ -158,7 +152,7 @@ namespace Xunit
         {
             var items = collection.ToList();
             if (!items.Any(i => filter(i)))
-                throw new XunitException($"Assert.Contains() failure: no item matches. Items: {string.Join(" | ", items.Take(10).Select(i => Show(i)))}");
+                throw new XunitException($"Assert.Contains() failure: no item matches. {items.Count} item(s): {string.Join(" | ", items.Select(i => Show(i)))}");
         }
 
         public static void Same(object expected, object actual)
@@ -209,9 +203,12 @@ namespace Xunit
 
         public static void Fail(string message) => throw new XunitException(message);
 
+        /// <summary>Runs <paramref name="action"/> on every item; the failure names every item that failed, not only the
+        /// first.</summary>
         public static void All<T>(IEnumerable<T> collection, Action<T> action)
         {
             int index = 0;
+            var failures = new List<string>();
             foreach (T item in collection)
             {
                 try
@@ -220,10 +217,14 @@ namespace Xunit
                 }
                 catch (XunitException e)
                 {
-                    throw new XunitException($"Assert.All() failure at item {index} ({Show(item)}): {e.Message}");
+                    failures.Add($"item {index} ({Show(item)}): {e.Message}");
                 }
                 index++;
             }
+            if (failures.Count == 1)
+                throw new XunitException($"Assert.All() failure at {failures[0]}");
+            if (failures.Count > 1)
+                throw new XunitException($"Assert.All() failure: {failures.Count} of {index} items:\n  " + string.Join("\n  ", failures));
         }
 
         private static bool AreEqual<T>(T expected, T actual)
@@ -244,7 +245,7 @@ namespace Xunit
                 case null: return "null";
                 case string s: return $"\"{s}\"";
                 case byte[] bytes: return bytes.Length == 0 ? "(empty)" : BitConverter.ToString(bytes).Replace('-', ' ');
-                case IEnumerable e: return "[" + string.Join(", ", e.Cast<object>().Take(64).Select(Show)) + "]";
+                case IEnumerable e: return "[" + string.Join(", ", e.Cast<object>().Select(Show)) + "]";
                 default: return value.ToString();
             }
         }

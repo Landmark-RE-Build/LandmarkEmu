@@ -35,7 +35,7 @@ services:
     command: ["sh", "-c", "sed 's/\\r$$//' /project/docker/setup.sh | sh"]
 
   # The item icons for the world's web pages (Showcase store: GET /icons/<id>.png), made from your own game folder
-  # (read-only) by the world server's icon export (LandmarkEmulator.WorldServer/Game/IconExport.cs, docs/showcase.md
+  # (read-only) by the world server's icon export (LandmarkEmulator.WorldServer/Game/Operations/IconExport.cs, docs/showcase.md
   # "Icons"). Icons already there are kept, and a later start with the same game files returns at once. Nothing waits
   # for it: the world serves each icon as soon as it is written, and a failed export only leaves the pages without icons.
   icons:

@@ -1,0 +1,4 @@
+# MOTD 0x5A: PlayerManager.SendMotd twice in one login (ServerNoticeGoldenTests).
+## packet 0: MOTD (opcode bytes 5A00), 29 bytes
+00000000  5A 00 13 00 00 00 57 65 6C 63 6F 6D 65 20 74 6F
+00000010  20 4C 61 6E 64 6D 61 72 6B 00 00 00 00

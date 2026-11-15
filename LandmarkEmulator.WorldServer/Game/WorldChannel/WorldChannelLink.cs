@@ -1,10 +1,3 @@
-using LandmarkEmulator.Internal;
-using LandmarkEmulator.Internal.Social;
-using LandmarkEmulator.Internal.WorldChannel;
-using LandmarkEmulator.WorldServer.Network;
-using NLog;
-using System.Threading;
-
 namespace LandmarkEmulator.WorldServer.Game.WorldChannel
 {
     /// <summary>
@@ -121,7 +114,7 @@ namespace LandmarkEmulator.WorldServer.Game.WorldChannel
                     Ratings.BrokerRefused(refused.Voter, refused.ClaimId, refused.Reason);
                     break;
                 case TradeZoneSessionStart start:
-                    (WorldSession a, WorldSession b) = Trades.BrokerStart(generation, (int)start.TradeId, start.CharacterA, start.CharacterB);
+                    (Player a, Player b) = Trades.BrokerStart(generation, (int)start.TradeId, start.CharacterA, start.CharacterB);
                     if (a == null)
                         Reply(link, new TradeZoneSessionEnd { TradeId = start.TradeId, Code = TradeMessages.EndSilently });
                     else

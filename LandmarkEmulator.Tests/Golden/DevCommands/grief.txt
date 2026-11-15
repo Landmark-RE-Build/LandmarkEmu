@@ -1,0 +1,15 @@
+# Dev command grief (usage: grief [level <n>|points <n>|damage <n>|award <damage>|show|reset]): per line '> line: replies, A <packets to the admin> B <packets to the other player> | thrown | other log levels | closed', then replies, the dev commands' log lines and the packets (DevCommandGoldenTests).
+> grief: replies 0, A 1, B 1 | log I2
+  log I Dev command run for 2 player(s): grief
+  A C00003
+  B C00003
+> grief level 2: replies 0, A 2, B 2 | thrown NullReferenceException x6 | log I2 E2
+  log I Dev command run for 2 player(s): grief level 2
+  A C000020000000002000000
+  A 69000CDB000000000000000000000000000000000000
+  B C000020000000002000000
+  B 69000CDB000000000000000000000000000000000000
+> grief show: replies 0, A 1, B 1
+  log I Dev command run for 2 player(s): grief show
+  A C00001FFFFFFFFFFFFFFFF
+  B C00001FFFFFFFFFFFFFFFF

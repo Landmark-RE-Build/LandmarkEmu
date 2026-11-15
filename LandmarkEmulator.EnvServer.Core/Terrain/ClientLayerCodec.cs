@@ -1,8 +1,6 @@
-using NLog;
-using System;
 using System.Runtime.InteropServices;
 
-namespace LandmarkEmulator.WorldServer.Game.Terrain
+namespace LandmarkEmulator.EnvServer.Terrain
 {
     /// <summary>
     /// The version the game client gives a layer of a cell: CRC32 of its own compressed layer (CompressBlockData,

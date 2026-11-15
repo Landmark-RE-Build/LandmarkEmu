@@ -1,6 +1,4 @@
 using MySqlConnector;
-using NLog;
-using System;
 using System.Text.RegularExpressions;
 
 namespace LandmarkEmulator.WorldChannel

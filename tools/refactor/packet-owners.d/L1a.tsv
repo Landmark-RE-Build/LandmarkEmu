@@ -1,0 +1,30 @@
+# L1a.tsv: the packet-owner rows lane L1a added itself (Phase 4 core-unblock; tools/refactor/README.md "Lane ownership").
+# Same columns as tools/refactor/packet-owners.tsv. The lane edits this file; lane_check.py checks every row: its own
+# owner, no family row, a base the lane already owns a row of, one owner per (base, sub, direction) and one lane per
+# (base, sub) across packet-owners.tsv and every file here.
+base	family	sub	name	dir	owner	source	files
+0x4D	Friend	0x8		S>C	L1a	server	LandmarkEmulator.WorldServer/Game/Social/Friends.cs,LandmarkEmulator.SocialServer/ClientPackets.cs,LandmarkEmulator.SocialServer/FriendService.cs
+0x2B	Groups	0x3		C>S	L1a	server	LandmarkEmulator.WorldServer/Game/Social/Groups.cs,LandmarkEmulator.SocialServer/GroupService.cs
+0x2B	Groups	0x4		C>S	L1a	server	LandmarkEmulator.WorldServer/Game/Social/Groups.cs,LandmarkEmulator.SocialServer/GroupService.cs
+0x2B	Groups	0x5		C>S	L1a	server	LandmarkEmulator.WorldServer/Game/Social/Groups.cs,LandmarkEmulator.SocialServer/GroupService.cs
+0x2B	Groups	0x6		C>S	L1a	server	LandmarkEmulator.WorldServer/Game/Social/Groups.cs,LandmarkEmulator.SocialServer/GroupService.cs
+0x2B	Groups	0x7		C>S	L1a	server	LandmarkEmulator.WorldServer/Game/Social/Groups.cs,LandmarkEmulator.SocialServer/GroupService.cs
+0x2B	Groups	0x8		C>S	L1a	server	LandmarkEmulator.WorldServer/Game/Social/Groups.cs,LandmarkEmulator.SocialServer/GroupService.cs
+0x2B	Groups	0x9		C>S	L1a	server	LandmarkEmulator.WorldServer/Game/Social/Groups.cs,LandmarkEmulator.SocialServer/GroupService.cs
+0x2B	Groups	0xD		C>S	L1a	server	LandmarkEmulator.WorldServer/Game/Social/Groups.cs,LandmarkEmulator.SocialServer/GroupService.cs
+0x2B	Groups	0xE		C>S	L1a	server	LandmarkEmulator.WorldServer/Game/Social/Groups.cs,LandmarkEmulator.SocialServer/GroupService.cs
+0x2B	Groups	0x10		C>S	L1a	server	LandmarkEmulator.WorldServer/Game/Social/Groups.cs,LandmarkEmulator.SocialServer/GroupService.cs
+0x2B	Groups	0x26		C>S	L1a	server	LandmarkEmulator.WorldServer/Game/Social/Groups.cs,LandmarkEmulator.SocialServer/GroupService.cs
+0x2B	Groups	0x3		S>C	L1a	server	LandmarkEmulator.WorldServer/Game/Social/Groups.cs,LandmarkEmulator.SocialServer/GroupService.cs
+0x2B	Groups	0x7		S>C	L1a	server	LandmarkEmulator.WorldServer/Game/Social/Groups.cs,LandmarkEmulator.SocialServer/GroupService.cs
+0x2B	Groups	0x8		S>C	L1a	server	LandmarkEmulator.WorldServer/Game/Social/Groups.cs,LandmarkEmulator.SocialServer/GroupService.cs
+0x2B	Groups	0x9		S>C	L1a	server	LandmarkEmulator.WorldServer/Game/Social/Groups.cs,LandmarkEmulator.SocialServer/GroupService.cs
+0x2B	Groups	0xE		S>C	L1a	server	LandmarkEmulator.WorldServer/Game/Social/Groups.cs,LandmarkEmulator.SocialServer/GroupService.cs
+0x2B	Groups	0x10		S>C	L1a	server	LandmarkEmulator.WorldServer/Game/Social/Groups.cs,LandmarkEmulator.SocialServer/GroupService.cs
+0x2B	Groups	0x11		S>C	L1a	server	LandmarkEmulator.WorldServer/Game/Social/Groups.cs,LandmarkEmulator.SocialServer/GroupService.cs
+0x2B	Groups	0x12		S>C	L1a	server	LandmarkEmulator.WorldServer/Game/Social/Groups.cs,LandmarkEmulator.SocialServer/GroupService.cs
+0x2B	Groups	0x13		S>C	L1a	server	LandmarkEmulator.WorldServer/Game/Social/Groups.cs,LandmarkEmulator.SocialServer/GroupService.cs
+0x2B	Groups	0x15		S>C	L1a	server	LandmarkEmulator.WorldServer/Game/Social/Groups.cs,LandmarkEmulator.SocialServer/GroupService.cs
+0x2B	Groups	0x16		S>C	L1a	server	LandmarkEmulator.WorldServer/Game/Social/Groups.cs,LandmarkEmulator.SocialServer/GroupService.cs
+0x2B	Groups	0x17		S>C	L1a	server	LandmarkEmulator.WorldServer/Game/Social/Groups.cs,LandmarkEmulator.SocialServer/GroupService.cs
+0x2B	Groups	0x24		S>C	L1a	server	LandmarkEmulator.WorldServer/Game/Social/Groups.cs,LandmarkEmulator.SocialServer/GroupService.cs

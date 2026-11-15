@@ -1,0 +1,6 @@
+# Dev command contestphase (usage: contestphase <id> <entries|voting|judging>): per line '> line: replies, A <packets to the admin> B <packets to the other player> | thrown | other log levels | closed', then replies, the dev commands' log lines and the packets (DevCommandGoldenTests).
+> contestphase: replies 1, A 1, B 0
+  reply usage: contestphase <id> <entries|voting|judging>
+  log W Dev command (DevAlpha (golden)): usage: contestphase <id> <entries|voting|judging>
+  A 69005A8608000000000001000000070000006D6573736167653100000075736167653A20636F6E746573747068617365203C69643E203C656E74726965737C766F74696E677C6A756467696E673E000000000000000000000000
+> contestphase 1 voting: skipped (creates and rewrites the Contests folder's contests.json next to the server program)

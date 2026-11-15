@@ -1,0 +1,3 @@
+# The parser's zone decoding of the Resources/PacketDumps files of one family: per dump the opcode line, then the model's JSON (ParserGoldenTests).
+== PropTints.bin
+[Zone] unknown opcode, 3066 bytes

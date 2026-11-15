@@ -1,11 +1,4 @@
-﻿using LandmarkEmulator.Shared.Configuration;
-using Microsoft.Extensions.Configuration;
-using NLog;
-using System;
-using System.Collections.Generic;
-using System.Diagnostics;
-using System.IO;
-using System.Text.RegularExpressions;
+﻿using System.Text.RegularExpressions;
 
 namespace LandmarkEmulator.Shared.GameTable.Text
 {
@@ -70,10 +63,7 @@ namespace LandmarkEmulator.Shared.GameTable.Text
         /// <summary>
         /// Get Text Hash for a given NAME_ID.
         /// </summary>
-        public uint GetHash(uint id)
-        {
-            return GetHash($"Global.Text.{id}");
-        }
+        public uint GetHash(uint id) => GetHash($"Global.Text.{id}");
 
         /// <summary>
         /// Get Text Hash for a given global string identifier.

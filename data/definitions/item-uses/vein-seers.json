@@ -1,0 +1,11 @@
+{
+  "$schema": "../../schemas/vein-seers.schema.json",
+  "kind": "vein-seers",
+  "schemaVersion": 1,
+  "meta": {"notes":"The tools that show the vein overlay while equipped (Consumables.UpdateHoloseekers): every vein near the player, re-sent as the player moves. The order is the set's. The S0 golden Golden/Definitions/Tables/Items/Consumables.veinSeers.txt pins the loaded rows.","provenance":"[P] itemId and what they do: the client's item records and descriptions.","source":"server rule: the vein-seeing tools (until rewrite step S6 the veinSeers table of Consumables.cs)"},
+  "envelope": {},
+  "entries": [
+    {"itemId":3704,"note":"NovaTech Holoseeker: reveals stone, gem, and ore veins in the world via a holographic overlay"},
+    {"itemId":3257,"note":"Farseer Pick: shows outline/distance of all mined resources"}
+  ]
+}

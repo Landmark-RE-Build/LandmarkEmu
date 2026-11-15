@@ -1,0 +1,4 @@
+# PaletteBase 0xF5 sub 5 PaletteUpdate of a character without saved slots (PaletteGoldenTests).
+## packet 0: PaletteBase (opcode bytes F500), 32 bytes
+00000000  F5 00 05 00 07 00 00 00 50 61 6C 65 74 74 65 01
+00000010  00 71 7D 00 00 41 50 00 00 00 00 00 00 00 00 00

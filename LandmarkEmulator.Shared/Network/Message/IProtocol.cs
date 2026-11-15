@@ -1,6 +1,4 @@
-﻿using LandmarkEmulator.Shared.Network;
-
-namespace LandmarkEmulator.Shared.Network.Message
+﻿namespace LandmarkEmulator.Shared.Network.Message
 {
     public interface IProtocol
     {

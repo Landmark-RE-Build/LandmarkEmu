@@ -1,8 +1,6 @@
-using System.IO.Compression;
 using System.IO.Hashing;
 using System.Reflection;
 using System.Security.Cryptography;
-using System.Text.Json;
 using System.Text.Json.Serialization;
 
 namespace LandmarkEmulator.PatchPacks

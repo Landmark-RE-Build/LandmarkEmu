@@ -1,0 +1,15 @@
+{
+  "$schema": "../../schemas/drink-abilities.schema.json",
+  "kind": "drink-abilities",
+  "schemaVersion": 1,
+  "meta": {"notes":"The item abilities that are drunk: using one plays the drinking clip (Consumables.TryUse, UsePotionAnimation). The order is the set's. The S0 golden Golden/Definitions/Tables/Items/Consumables.Drinks.txt pins the loaded rows.","provenance":"[P] abilityId: the item abilities of the client's item records. [I] which are drinks: the three healing potions and the three brews, by their names.","source":"server rule: the drinks (until rewrite step S6 the Drinks table of Consumables.cs)"},
+  "envelope": {},
+  "entries": [
+    {"abilityId":443,"note":"healing potion"},
+    {"abilityId":444,"note":"healing potion"},
+    {"abilityId":445,"note":"healing potion"},
+    {"abilityId":210,"note":"Highstep Brew"},
+    {"abilityId":211,"note":"Bottled Moonlight"},
+    {"abilityId":212,"note":"Spirit of the Wolf"}
+  ]
+}

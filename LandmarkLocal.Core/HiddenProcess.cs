@@ -1,5 +1,3 @@
-using System.Diagnostics;
-
 namespace LandmarkLocal;
 
 /// <summary>Starts a child with no window and tee's stdout/stderr into a log file.</summary>
@@ -86,10 +84,7 @@ public sealed class HiddenProcess : IDisposable
         }
     }
 
-    public void Stop(TimeSpan grace)
-    {
-        StopAsync(grace).GetAwaiter().GetResult();
-    }
+    public void Stop(TimeSpan grace) => StopAsync(grace).GetAwaiter().GetResult();
 
     /// <summary>Graceful close, then kill if still running — does not block the caller thread while waiting.</summary>
     public async Task StopAsync(TimeSpan grace)

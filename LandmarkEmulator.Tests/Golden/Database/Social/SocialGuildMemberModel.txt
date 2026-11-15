@@ -1,0 +1,26 @@
+# EF Core model of SocialContext entity SocialGuildMemberModel (table social_guild_member): IEntityType.ToDebugString(LongDefault) of the design-time model, MySQL provider, MariaDB 11.4. Tests/Database/ModelTests.cs.
+EntityType: SocialGuildMemberModel
+  Properties: 
+    CharacterGuid (ulong) Required PK AfterSave:Throw
+      Annotations: 
+        Relational:ColumnName: character_guid
+        Relational:ColumnType: bigint(20) unsigned
+    GuildId (ulong) Required Index
+      Annotations: 
+        Relational:ColumnName: guild_id
+        Relational:ColumnType: bigint(20) unsigned
+    RankId (uint) Required
+      Annotations: 
+        Relational:ColumnName: rank_id
+        Relational:ColumnType: int(10) unsigned
+  Keys: 
+    CharacterGuid PK
+      Annotations: 
+        Relational:Name: PRIMARY
+  Indexes: 
+    GuildId
+      Annotations: 
+        Relational:Name: guild_id
+  Annotations: 
+    Relational:Schema: 
+    Relational:TableName: social_guild_member

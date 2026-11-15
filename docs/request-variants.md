@@ -47,7 +47,7 @@ So a native that insists on exactly one argument (Ui.TeleportToFriend, Guild.Kic
 only works from the context menu, and one that needs two (Ui.InspectPlayer) only from the radial; RadialMenuButtons puts
 each of them in a menu drawn the right way.
 
-Each request type answers with its own RadialMenuTypes menu (`Game/RightClickMenus.cs`): 2 → 4 (friend), 3 → 5 (party
+Each request type answers with its own RadialMenuTypes menu (`Game/ClientUi/RightClickMenus.cs`): 2 → 4 (friend), 3 → 5 (party
 member), 4 → 6 (guild member), 6 → 7 (chat tab), 1 → 3 (another player) or 1 (a prop the player may edit, in build
 mode). **Fixed 2026-10-21:** the request type used to be taken as the menu type, so the party window got the player
 menu, the guild roster an empty menu and a chat tab the guild member menu.
@@ -107,19 +107,19 @@ all — not a variant problem; see trace/0695/coverage-695.md), **open** (none l
 
 | Message | Senders and what they fill | Server | Status |
 |---|---|---|---|
-| CommandPacketAddFriendRequest 0x1E/0x10 {string name, u64 guid} | Ui.AddFriend and /friend add (CommandFriend FUN_1433a5e60): name, guid 0 (FUN_142d4a760); Ui.AddFriendByGuid: the actor's name when the client knows it, else "" + guid (FUN_142d4a9c0) | name, else guid (Game/Friends.cs HandleAdd, SocialServer FriendService.HandleAdd) | ok |
+| CommandPacketAddFriendRequest 0x1E/0x10 {string name, u64 guid} | Ui.AddFriend and /friend add (CommandFriend FUN_1433a5e60): name, guid 0 (FUN_142d4a760); Ui.AddFriendByGuid: the actor's name when the client knows it, else "" + guid (FUN_142d4a9c0) | name, else guid (Game/Social/Friends.cs HandleAdd, SocialServer FriendService.HandleAdd) | ok |
 | CommandPacketRemoveFriendRequest 0x1E/0x12 {name block, u64 guid} | Ui.RemoveFriend: name; Ui.RemoveFriendByGuid: empty + guid | Internal/Social/FriendRemoveRequest.cs | ok (f829c8e) |
-| CommandPacketIgnoreRequest 0x1E/0x20 {u64 guid, name block, u8 on} | Ui.IgnorePlayer / StopIgnoringPlayer and /ignore (CommandIgnore: thunk FUN_1433a2050 → FUN_1433ac760, add and stop): name, guid 0; ...ByGuid, Block / UnblockPlayerByGuid: guid, empty name; the Friend Invite popup's Ignore (FUN_1433dbd70): the asker's guid | guid, else name (Game/Ignores.cs, SocialServer IgnoreService) | ok |
-| GroupPacketInvite 0x2B/1 | Groups.GroupInvite, Ui.InviteToGroup (last argument), /invite (FUN_142dd8450 / FUN_142dd9630): name in the invitee block, guid 0 (FUN_142df14d0); Groups.GroupInviteByGuid: guid, no name (FUN_142df15d0); a GAQ accept (FUN_1433da270 → FUN_1433fc680): the stored invite with the player as inviter | name, else guid (Game/Groups.cs HandleInvite, SocialServer GroupService.Invite); in-process by guid finds only this world's players | ok |
+| CommandPacketIgnoreRequest 0x1E/0x20 {u64 guid, name block, u8 on} | Ui.IgnorePlayer / StopIgnoringPlayer and /ignore (CommandIgnore: thunk FUN_1433a2050 → FUN_1433ac760, add and stop): name, guid 0; ...ByGuid, Block / UnblockPlayerByGuid: guid, empty name; the Friend Invite popup's Ignore (FUN_1433dbd70): the asker's guid | guid, else name (Game/Social/Ignores.cs, SocialServer IgnoreService) | ok |
+| GroupPacketInvite 0x2B/1 | Groups.GroupInvite, Ui.InviteToGroup (last argument), /invite (FUN_142dd8450 / FUN_142dd9630): name in the invitee block, guid 0 (FUN_142df14d0); Groups.GroupInviteByGuid: guid, no name (FUN_142df15d0); a GAQ accept (FUN_1433da270 → FUN_1433fc680): the stored invite with the player as inviter | name, else guid (Game/Social/Groups.cs HandleInvite, SocialServer GroupService.Invite); in-process by guid finds only this world's players | ok |
 | GroupPacketKick 0x2B/5, GroupPacketSetGroupOwner 0x2B/8 | ...ByName: the client finds the member in its own party roster by name (FUN_142de9d10) and sends the guid; ...ByGuid: the guid (FUN_142df18c0 / FUN_142df1a30 / FUN_142df1d90) | guid at +16 / +8 | same |
 | GuildInvitePacket 0x83/4 {u64 guild, u64 invitee, string name} | Guild window (GuildWrapper.Invite(guild, "", name)) and /guildinvite (FUN_1433abd90): guid 0 + name; Guild.Invite one-argument path (menus): current guild, guid, "" | Internal/Social/GuildInvites.cs | ok (aded215) |
 | GuildKickPacket 0x83/0x0C {u64 guild, u64 member, string name} | Guild.Kick (roster menu, FUN_1435b7ce0): guid, ""; /guildkick and /guildremove (CommandGuildKickPlayer, FUN_1433abf90): 0 + typed name | Internal/Social/GuildKicks.cs (both servers) | **fixed** 2869412 |
 | GuildChangeMemberRankPacket 0x83/0x0A | Guild.PromoteMember / DemoteMember (FUN_142ef91f0): the next rank's name; Guild.ChangeMemberRank (FUN_1435b74d0; no shipped UI calls it): rank name + comment from Lua; **Guild.TransferGuildLeadershipConfirm** (FUN_1435b9cd0 → FUN_142efadc0): the kept promote packet naming the leader rank; /guild_debug (FUN_1433a8940, debug) | named rank, else one step; into the leader rank by the leader = transfer (Internal/Social/GuildRankChanges.cs) | **fixed** de11c3d (transfer) |
 | GuildDescriptionUpdatePacket 0x83/0x0F {u64 guild, string, string, string text} | Guild.SetDescription (FUN_1435b64e0) and Guild.RankSetDescription (FUN_1435b8b10): both put the text in the third string and nothing else that tells them apart | the last non-empty string = the guild description | same (a rank description cannot be told apart; see Former open leads) |
 | GuildMotdUpdatePacket 0x83/0x0B, GuildQuitPacket 0x83/0x0D | Guild.SetMotd / /guildmotd (FUN_1433ac210): text in the first string; Guild.Quit / /guildquit (FUN_1433ac190): the guild | as filled | same |
-| GuildRequestMutePlayerPacket 0x83/0x10 | Guild.MutePlayer and /guild_debug: one builder (FUN_142ef9b80) | Game/Guilds.cs Mute | same |
+| GuildRequestMutePlayerPacket 0x83/0x10 | Guild.MutePlayer and /guild_debug: one builder (FUN_142ef9b80) | Game/Social/Guilds.cs Mute | same |
 | Other GuildBase requests (Create, Disband, InviteReply, InviteRevoke, Petition*, Rename, UpdateRank, AppDataField) | one Lua native each, plus /guild_debug (FUN_1433a1e10 → FUN_1433a8940) for the admin | — | same |
-| GuildUpdateRankPacket 0x83/0x0E | six Guild.Rank* natives, one per field change, plus /guild_debug | whole rank record (Game/Guilds.cs UpdateRank) | same |
+| GuildUpdateRankPacket 0x83/0x0E | six Guild.Rank* natives, one per field change, plus /guild_debug | whole rank record (Game/Social/Guilds.cs UpdateRank) | same |
 | PacketMailComposeRequest 0xF8/1 {u64 ToGuid, To names, Cc names, subject, body, attachments} | Mail.SendMessage (mail window): ToGuid 0, typed names; **Mail.SendMessageForClaimFeedback** (a site's Feedback button, ClaimFeedback.as): ToGuid = the site owner, "To" empty → one empty name block (FUN_14363f210 → FUN_14363b170 for both) | Mail.ReadCompose keeps ToGuid, drops blank names; Mail.ResolveRecipients (in-process and RemoteMail) | **fixed** fd72b6f |
 | ReportPacketReportPlayer | Ui.ReportAsOffensive and /report: both by name through FUN_142d3b820 | by name | same |
 | TradeInviteReplyPacket {u32 trade, u8 accept} | Trade.RejectInvite (FUN_143642c70, 0); the trade GAQ's accept / decline (FUN_1433da3c0 / FUN_1433dc5c0 → FUN_143642e20) | as filled | same |
@@ -136,45 +136,45 @@ all — not a variant problem; see trace/0695/coverage-695.md), **open** (none l
 | InventoryPacketItemDefinitionTooltipRequest 0x2D/0x11 {u32 def, u8} | RequestDetailsForItemByDefId, RequestDetailsForRecipeByDefId, the mail coin pane (0x392) | by definition | same |
 | InventoryPacketRequestTransferItem 0x2D/0x16 | ClientInventory.TransferItem (owner type 1, container + slot), TransferItemWithOwner (owner type per argument: 1 = container, 3 / 5 = owner guid), FUN_142f24db0 | ItemLocation.Read (owner guid for types 2/3/5), Chests.Transfer | ok |
 | InventoryPacketToggleAutoResupply | CoinStoreScreen.TurnOn / TurnOffAutoResupply: {u64 item, bool} | InventoryHandler | same |
-| PacketMailConsumeAttachmentRequest | Mail.RetrieveAttachment / RetrieveAllAttachments / PayCashOnDelivery: {u64 mail, u64 attachment} | Game/Mail.cs TakeAttachments | same |
-| PacketClaimVendorSetPriceRequest 0x112/2 {u32 slot, u64 listing, u32 price} | LuaClaimVendor.SetItemPriceByGuid: slot -1 + listing; ...BySlot: slot + listing 0 | listing only (Game/Vendors.cs) | same (BySlot has no caller and no row carries a slot; see Former open leads) |
+| PacketMailConsumeAttachmentRequest | Mail.RetrieveAttachment / RetrieveAllAttachments / PayCashOnDelivery: {u64 mail, u64 attachment} | Game/Social/Mail.cs TakeAttachments | same |
+| PacketClaimVendorSetPriceRequest 0x112/2 {u32 slot, u64 listing, u32 price} | LuaClaimVendor.SetItemPriceByGuid: slot -1 + listing; ...BySlot: slot + listing 0 | listing only (Game/Economy/Vendors.cs) | same (BySlot has no caller and no row carries a slot; see Former open leads) |
 
 ### Build sites, props, tools
 
 | Message | Senders | Server | Status |
 |---|---|---|---|
-| ClaimsPacketDeleteClaimItem | Claims.DeleteClaim and Claims.RecoverFlag: identical bodies {u64} | Game/Claims.cs | same |
-| ClaimsPacketSetClaimTime {u64 claim, i32, f32, i32, f32, u8} | SetClaimTimeHour (FUN_142dd15d0) / SetClaimTimeRate (FUN_142dd1850): both send all four values (the other ones from the claim) | Game/Claims.cs | same |
-| ClaimsPacketSetItemIndividualPermission | SetAdvancedSecuritySettings: mask from arg 3; DeleteAdvancedSecuritySetting: mask 0x80000000 | 0x80000000 removes (Game/Claims.cs) | ok |
+| ClaimsPacketDeleteClaimItem | Claims.DeleteClaim and Claims.RecoverFlag: identical bodies {u64} | Game/Sites/Claims.cs | same |
+| ClaimsPacketSetClaimTime {u64 claim, i32, f32, i32, f32, u8} | SetClaimTimeHour (FUN_142dd15d0) / SetClaimTimeRate (FUN_142dd1850): both send all four values (the other ones from the claim) | Game/Sites/Claims.cs | same |
+| ClaimsPacketSetItemIndividualPermission | SetAdvancedSecuritySettings: mask from arg 3; DeleteAdvancedSecuritySetting: mask 0x80000000 | 0x80000000 removes (Game/Sites/Claims.cs) | ok |
 | CommandPacketBuilderMode {u8 on} | Voxel.ToggleBuildingMode / SetEnableBuildingMode and three native callers, one builder FUN_14346cc90 | BuildModeHolster | same |
 | PropPickUpPacket / PropDeletePacket | Prop.PickUpObject (u8 0), DisassembleObject (u8 1), ConfirmAction (delete confirm) and the build tools | PropHandler | ok |
 | PropAccess / PropSave / PropProcessorStateNotification / PropPacketEditSettingsRequest / ToolPacketActivate | the Prop.* placement natives and the build tools (FUN_142fb6290 ...); each packet one layout | PropHandler (ToolActivate is informational) | same |
 | PropPacketDialogResponse | Prop.OnConfirmNpcDialog / OnDenyNpcDialog | — | n/h |
-| AreaDefinitionUpdateDefinitionPacket / TransferShape | the Area.* natives: each sends the whole area record | Game/AreaDefinitions.cs | same |
-| TemplatePacketClientVoxelDataRequest | Templates.Paste / PasteInCurrentClaim / Select / PopulateTooltip / SelectAdminContributors and the template windows | Game/Templates.cs | same |
-| VoxelConstructionPacketClientUndoRedoRequest | VoxelClipboard.Undo / Redo and two ClientCommandProcessor commands (thunks FUN_1433a2350 / FUN_1433a2650, CommandUndo / CommandRedo by their registration [I]) | Game/Building.cs | same |
-| UIEventTriggeredPacket | Ui.UIEventTriggered, VoxelClipboard.Paste, three native callers | MiscHandler | same |
-| PalettePacketAddEntry | RadialMenu.AssignPaletteSlot, Voxel.SelectShape, FUN_142f13590 | Game/Palettes.cs | same |
-| InstancedGameRequestPacket | Claims.Join / Leave / Respawn / Gain / LoseActiveAuthorship, InstancedGame.SwitchTeam, GAQ accept / decline (FUN_1433da170 / FUN_1433dc3c0): a request type field | Game/InstancedGames.cs | same |
-| InstancedGameSetConfigurationRequestPacket | ApplyGameSettings / ResetGameSettings | Game/InstancedGames.Editor.cs | same |
+| AreaDefinitionUpdateDefinitionPacket / TransferShape | the Area.* natives: each sends the whole area record | Game/Games/AreaDefinitions.cs | same |
+| TemplatePacketClientVoxelDataRequest | Templates.Paste / PasteInCurrentClaim / Select / PopulateTooltip / SelectAdminContributors and the template windows | Game/Construction/Templates.cs | same |
+| VoxelConstructionPacketClientUndoRedoRequest | VoxelClipboard.Undo / Redo and two ClientCommandProcessor commands (thunks FUN_1433a2350 / FUN_1433a2650, CommandUndo / CommandRedo by their registration [I]) | Game/Construction/Building.cs | same |
+| UIEventTriggeredPacket | Ui.UIEventTriggered, VoxelClipboard.Paste, three native callers | UiHandler | same |
+| PalettePacketAddEntry | RadialMenu.AssignPaletteSlot, Voxel.SelectShape, FUN_142f13590 | Game/Construction/Palettes.cs | same |
+| InstancedGameRequestPacket | Claims.Join / Leave / Respawn / Gain / LoseActiveAuthorship, InstancedGame.SwitchTeam, GAQ accept / decline (FUN_1433da170 / FUN_1433dc3c0): a request type field | Game/Games/InstancedGames.cs | same |
+| InstancedGameSetConfigurationRequestPacket | ApplyGameSettings / ResetGameSettings | Game/Games/InstancedGames.Editor.cs | same |
 
 ### Travel, death, encounters
 
 | Message | Senders | Server | Status |
 |---|---|---|---|
-| WarpNetworkClientRequestPacket {u32 type, u32 zone, u32 world, u64 from, u64 to} | WarpNetwork.UpdateZoneNetwork and FUN_143172c60: type 1; WarpToNode and Teleport.TravelConfirmation (FUN_143505cf0): type 2 with the nodes | Game/WarpNetwork.cs | ok |
+| WarpNetworkClientRequestPacket {u32 type, u32 zone, u32 world, u64 from, u64 to} | WarpNetwork.UpdateZoneNetwork and FUN_143172c60: type 1; WarpToNode and Teleport.TravelConfirmation (FUN_143505cf0): type 2 with the nodes | Game/World/WarpNetwork.cs | ok |
 | PacketZoneSafeTeleportRequest (no body) | Ui.TeleportToSafePoint, Voxel.EvacLocalPlayerToSafepoint | Health.EvacuateToSafePoint | same |
 | PlayerUpdatePacketRespawn {type, ...} | Respawn.Respawn (type from Lua), ReviveSelf (10, FUN_1434350f0), ReviveAtHub (8), ReviveAtGraveyard (11), ReviveFlee (12) | 10 here (Lumen), anything else the nearest respawn site (Health.HandleRespawn) | ok (8 has no 0.695 UI caller) |
-| PlayerUpdatePacketReadyToReviveResponse | Respawn.AcceptRevivalRequest / DeclineRevivalRequest, FUN_142cdfa60 | PlayerHandler | same |
-| EncounterParticipantRequestExitPacket | Ui.QuitMiniGame, Ui.LeaveMiniGameOrEncounter, FUN_142d06480 | Game/Encounters.cs | same |
+| PlayerUpdatePacketReadyToReviveResponse | Respawn.AcceptRevivalRequest / DeclineRevivalRequest, FUN_142cdfa60 | PlayerUpdateHandler | same |
+| EncounterParticipantRequestExitPacket | Ui.QuitMiniGame, Ui.LeaveMiniGameOrEncounter, FUN_142d06480 | Game/Combat/Encounters.cs | same |
 | PacketDismountRequest | Mount.Spawn / Despawn / Dismount and four native callers | logged only (no mounts) | same |
 
 ### Commerce, store, Showcase
 
 | Message | Senders | Server | Status |
 |---|---|---|---|
-| PacketInGamePurchaseCommerceSearch {string, u8} | InGamePurchaseStoreScreen.SearchRemoteStoreBundles and the world map's claim tag filter (Ui.WorldMapClaimTagFilterUpdate → FUN_142d88400): one builder FUN_14326e2c0 | Game/Commerce.cs | same |
-| PacketInGamePurchaseCommerceProductCreate / IsTemplateValid / ProductRemove / ProductUpdate / RequestAccountStore / ModifyScreenshots / PointOfNeed / WalletInfo | the store screen's natives and the site window's (Claims.ListClaimOnGallery, DelistClaimOnGallery, EnterContest, RemoveFromContest, TakeScreenshot ...): each packet one layout | Game/Commerce.cs, SiteScreenshots, InteractionHandler | same |
+| PacketInGamePurchaseCommerceSearch {string, u8} | InGamePurchaseStoreScreen.SearchRemoteStoreBundles and the world map's claim tag filter (Ui.WorldMapClaimTagFilterUpdate → FUN_142d88400): one builder FUN_14326e2c0 | Game/Economy/Commerce.cs | same |
+| PacketInGamePurchaseCommerceProductCreate / IsTemplateValid / ProductRemove / ProductUpdate / RequestAccountStore / ModifyScreenshots / PointOfNeed / WalletInfo | the store screen's natives and the site window's (Claims.ListClaimOnGallery, DelistClaimOnGallery, EnterContest, RemoveFromContest, TakeScreenshot ...): each packet one layout | Game/Economy/Commerce.cs, SiteScreenshots, InGamePurchaseHandler | same |
 | CoinStore*, WallOfDataMarketplacePacket, Recommendations / Follow / UnFollow | store natives | — | n/h (coverage-695.md) |
 
 ### Not handled at all (no variant question)

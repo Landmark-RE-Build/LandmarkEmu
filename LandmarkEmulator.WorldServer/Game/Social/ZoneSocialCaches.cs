@@ -1,6 +1,3 @@
-using LandmarkEmulator.WorldServer.Network;
-using System.Collections.Generic;
-
 namespace LandmarkEmulator.WorldServer.Game.Social
 {
     /// <summary>
@@ -11,13 +8,13 @@ namespace LandmarkEmulator.WorldServer.Game.Social
     public interface IIgnoreCache
     {
         /// <summary>Does <paramref name="listener"/> ignore <paramref name="speaker"/>?</summary>
-        bool Ignoring(WorldSession listener, WorldSession speaker);
+        bool Ignoring(Player listener, Player speaker);
 
         /// <summary>
         /// For invitations: true (and the inviter is told "X is not accepting invitations from you.") when the invited
         /// player ignores the inviter.
         /// </summary>
-        bool Refuses(WorldSession target, WorldSession inviter);
+        bool Refuses(Player target, Player inviter);
     }
 
     /// <summary>
@@ -36,13 +33,13 @@ namespace LandmarkEmulator.WorldServer.Game.Social
         string GuildName(ulong guildId);
 
         /// <summary>Guild chat (channel 5): the sender's guildmates online in this world (the sender included).</summary>
-        List<WorldSession> MembersOf(WorldSession session);
+        List<Player> MembersOf(Player session);
 
         /// <summary>Officer chat (channel 6): the guildmates online here whose rank has JoinOfficerChat; nobody when the sender can't use it.</summary>
-        List<WorldSession> OfficersOf(WorldSession session);
+        List<Player> OfficersOf(Player session);
 
         /// <summary>Is the member muted on guild channel 5 / 6?</summary>
-        bool IsMuted(WorldSession session, ushort channel);
+        bool IsMuted(Player session, ushort channel);
     }
 
     /// <summary>

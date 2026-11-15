@@ -6,6 +6,9 @@
 
   <ItemGroup>
     <ProjectReference Include="..\LandmarkEmulator.Shared\LandmarkEmulator.Shared.csproj" />
+    <!-- The zone packet models the gateway tunnels itself (its system lines, its command list, the 0xF7 relog answer;
+         rewrite step W3.8). LandmarkEmulator.Protocol references Shared only, so this adds no other project. -->
+    <ProjectReference Include="..\LandmarkEmulator.Protocol\LandmarkEmulator.Protocol.csproj" />
   </ItemGroup>
 
 </Project>

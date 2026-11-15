@@ -1,0 +1,8 @@
+# Zone handler and message table of the world server, one file per family: key (family, sub, direction) | legacy opcode | handler or message | attribute | declaring member (HandlerTableGoldenTests).
+PlayerUpdate 0x26 sub 0x4D ToClient | - | message ZoneMessage(Direction=ToClient, Family=PlayerUpdate, Sub=77) | PlayerUpdateManagedObject : IReadable, IWritable
+PlayerUpdate 0x26 sub 0x6A ToClient | - | message ZoneMessage(Direction=ToClient, Family=PlayerUpdate, Sub=106) | PlayerUpdateInteractionInfoReply : IReadable, IWritable
+PlayerUpdate 0x26 sub 0x73 ToServer | - | handler ZoneMessageHandler() | LandmarkEmulator.WorldServer.Network.Handlers.PlayerUpdateHandler.SetEnabledFromClient(WorldSession, PlayerUpdateSetEnabledFromClient)
+PlayerUpdate 0x26 sub 0x73 ToServer | - | message ZoneMessage(Direction=ToServer, Family=PlayerUpdate, Sub=115) | PlayerUpdateSetEnabledFromClient : IReadable, IWritable
+PlayerUpdate 0x26 sub 0x73 ToClient | - | message ZoneMessage(Direction=ToClient, Family=PlayerUpdate, Sub=115) | PlayerUpdateSetEnabled : IReadable, IWritable
+PlayerUpdate 0x26 sub 0x79 ToClient | - | message ZoneMessage(Direction=ToClient, Family=PlayerUpdate, Sub=121) | PlayerUpdateDisplayPropText : IReadable, IWritable
+PlayerUpdate 0x26 sub 0x7C ToClient | - | message ZoneMessage(Direction=ToClient, Family=PlayerUpdate, Sub=124) | PlayerUpdateUpdatePropName : IReadable, IWritable

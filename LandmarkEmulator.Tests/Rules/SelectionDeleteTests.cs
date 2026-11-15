@@ -1,17 +1,4 @@
-﻿using LandmarkEmulator.Database.Character.Model;
-using LandmarkEmulator.Shared.Network;
-using LandmarkEmulator.Tests.Support;
-using LandmarkEmulator.WorldServer.Game;
-using LandmarkEmulator.WorldServer.Game.Terrain;
-using LandmarkEmulator.WorldServer.Network;
-using LandmarkEmulator.WorldServer.Network.Message;
-using System;
-using System.Collections.Generic;
-using System.Linq;
-using System.Reflection;
-using Xunit;
-
-namespace LandmarkEmulator.Tests.Rules
+﻿namespace LandmarkEmulator.Tests.Rules
 {
     /// <summary>
     /// The Selection tool's Delete key (ClientSelectionAreaRequest action 2) and Cut (1) (BuildingDelete.cs;
@@ -25,7 +12,6 @@ namespace LandmarkEmulator.Tests.Rules
         private readonly FakeWorld world = new();
         private readonly List<ulong> touched = new();
         private readonly List<ClaimModel> savedClaims;
-        private readonly List<WorldSession> players = (List<WorldSession>)Private.Field(typeof(PlayerManager), "players");
         private WorldSession joined;
 
         private const ushort Stone = 7;
@@ -50,7 +36,7 @@ namespace LandmarkEmulator.Tests.Rules
             }
             if (joined != null)
                 lock (Private.Field(typeof(PlayerManager), "sync"))
-                    players.Remove(joined);
+                    PlayerManager.PlayersForTests.Remove(joined.Player);
             foreach (ulong cell in touched.Distinct())
                 TerrainEdits.ClearCell(cell, zone);
             world.Dispose();
@@ -60,13 +46,13 @@ namespace LandmarkEmulator.Tests.Rules
         private WorldSession Builder(ulong guid, bool site)
         {
             WorldSession session = world.Session(guid, "Builder" + (guid & 0xFF));
-            var character = (CharacterModel)typeof(WorldSession).GetField("currentCharacter", BindingFlags.NonPublic | BindingFlags.Instance)!.GetValue(session);
+            var character = session.CharacterForTests;
             (System.Numerics.Vector3 min, System.Numerics.Vector3 max) = TerrainStore.LocalBounds(Cell);
             System.Numerics.Vector3 centre = (min + max) / 2;
             character.ZoneId = zone;
             (character.PositionX, character.PositionY, character.PositionZ) = (centre.X, centre.Y, centre.Z);
             lock (Private.Field(typeof(PlayerManager), "sync"))
-                players.Add(session);
+                PlayerManager.PlayersForTests.Add(session.Player);
             joined = session;
             if (site)
             {
@@ -149,7 +135,7 @@ namespace LandmarkEmulator.Tests.Rules
             // The whole wall but its top row (y 9); the client also lists the cell next to the box (its one-voxel margin).
             (uint level, uint cx, uint cy, uint cz) = TerrainStore.Decode(Cell);
             ulong margin = TerrainStore.CellId(level, cx, cy, cz + 1);
-            Building.Handle(session, Building.AddTemporaryBlockSub, Selection(Building.DeleteAction, (10, 5, 20), (5, 4, 1), Cell, margin));
+            FakeWorld.Feed(session, ZoneWire.Of<VoxelConstructionClientSelectionAreaRequest>(Selection(Building.DeleteAction, (10, 5, 20), (5, 4, 1), Cell, margin)));
 
             List<TerrainEdits.VoxelValue> after = Stored(wall);
             Assert.All(after.Where(v => v.Index % BlockData.Size < 9), v => Assert.Equal((1, (ushort)0), ((int)(v.Flags & 1), v.Material)));
@@ -173,7 +159,7 @@ namespace LandmarkEmulator.Tests.Rules
             WorldSession session = Builder(0x7100_0000_0000_0032, site: false);
             List<int> wall = Wall();
 
-            Building.Handle(session, Building.AddTemporaryBlockSub, Selection(Building.DeleteAction, (10, 5, 20), (5, 5, 1), Cell));
+            FakeWorld.Feed(session, ZoneWire.Of<VoxelConstructionClientSelectionAreaRequest>(Selection(Building.DeleteAction, (10, 5, 20), (5, 5, 1), Cell)));
 
             Assert.All(Stored(wall), v => Assert.Equal(Stone, v.Material));   // nothing erased
             var sent = FakeWorld.Outgoing(session);
@@ -188,7 +174,7 @@ namespace LandmarkEmulator.Tests.Rules
         {
             WorldSession session = Builder(0x7100_0000_0000_0033, site: true);
             Wall();
-            Building.Handle(session, Building.AddTemporaryBlockSub, Selection(9, (10, 5, 20), (5, 5, 1), Cell));
+            FakeWorld.Feed(session, ZoneWire.Of<VoxelConstructionClientSelectionAreaRequest>(Selection(9, (10, 5, 20), (5, 5, 1), Cell)));
             var sent = FakeWorld.Outgoing(session);
             Assert.NotEqual(0u, ResultOf(sent));
             Assert.False(sent.Any(p => p.Opcode == ZoneMessageOpcode.VoxelConstructionBase && p.Body[0] == 6));
@@ -239,7 +225,7 @@ namespace LandmarkEmulator.Tests.Rules
         {
             WorldSession session = Builder(0x7100_0000_0000_0034, site: true);
             ulong[] cells = Enumerable.Range(0, 1100).Select(i => TerrainStore.CellId(TerrainEdits.Level, 3000 + (uint)i, 1000, 3000)).ToArray();
-            Building.Handle(session, Building.AddTemporaryBlockSub, Selection(Building.DeleteAction, (0, 0, 0), (1, 1, 1), cells));
+            FakeWorld.Feed(session, ZoneWire.Of<VoxelConstructionClientSelectionAreaRequest>(Selection(Building.DeleteAction, (0, 0, 0), (1, 1, 1), cells)));
             var sent = FakeWorld.Outgoing(session);
             Assert.Equal(cells.Length, sent.Count(p => p.Opcode == ZoneMessageOpcode.TerrainCellClientCellUpdateResponse));
         }

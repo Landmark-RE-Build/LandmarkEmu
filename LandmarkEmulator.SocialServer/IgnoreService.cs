@@ -1,22 +1,15 @@
-using LandmarkEmulator.Database.Social.Model;
-using LandmarkEmulator.Internal.Social;
-using LandmarkEmulator.Shared.Network;
-using NLog;
-using System;
-using System.Collections.Generic;
-using System.Linq;
-
 namespace LandmarkEmulator.SocialServer
 {
     /// <summary>
-    /// Ignore lists (the client's Blocked list), moved out of the world server's Game/Ignores.cs with the same client
+    /// Ignore lists (the client's Blocked list), moved out of the world server's Game/Social/Ignores.cs with the same client
     /// behaviour (social-service.md §5.1 item 2):
     /// <list type="bullet">
-    /// <item>IgnoreRequest (Command 0x1E/0x20 {u64 guid (0 = by name), name block {u32 × 3, string first, string last},
-    /// u8 1 ignore / 0 stop}; captured from the client, re/test/scenarios/adhoc/ignoreprobe.json; Ui.IgnorePlayer…
-    /// FUN_14351fcc0 / FUN_143520cd0 / Block FUN_143521d80 / Unblock FUN_143513270).</item>
-    /// <item>Answers IgnoreBase 0x72 Add (2) / Remove (3); the list (1) on world entry. The client keeps the list (it
-    /// also feeds ClientRequirementIsOnIgnoreList) and prints IgnoreAdded / IgnoreRemoved itself. Limit 100 (ours).</item>
+    /// <item>IgnoreRequest (Command 0x1E/0x20, the model <see cref="CommandIgnoreRequest"/>: a guid (0 = by name), the
+    /// name, ignore / stop; Ui.IgnorePlayer… FUN_14351fcc0 / FUN_143520cd0 / Block FUN_143521d80 / Unblock FUN_143513270),
+    /// as the bytes the client sent, read with the same model the world reads (rewrite step W0.7).</item>
+    /// <item>Answers <see cref="IgnoreAdd"/> (0x72/2) / <see cref="IgnoreRemove"/> (0x72/3); <see cref="IgnoreList"/>
+    /// (0x72/1) on world entry. The client keeps the list (it also feeds ClientRequirementIsOnIgnoreList) and prints
+    /// IgnoreAdded / IgnoreRemoved itself. Limit 100 (ours).</item>
     /// <item>The zone enforces it for what it delivers itself (chat by range, emotes, trade / group / guild invitations,
     /// mail) from IgnoreListSync, pushed on entry and after every change (§5.4).</item>
     /// </list>
@@ -46,7 +39,10 @@ namespace LandmarkEmulator.SocialServer
         public void SendList(OnlineCharacter character)
         {
             IReadOnlyDictionary<ulong, string> list = hub.Store.GetIgnores(character.Guid);
-            hub.SendTo(character, ClientPackets.IgnoreList(list));
+            hub.SendTo(character, new IgnoreList
+            {
+                Entries = list.Select(e => new IgnoreListEntry { Guid = e.Key, Name = e.Value ?? "" }).ToList(),
+            });
             Sync(character, list);
         }
 
@@ -70,25 +66,17 @@ namespace LandmarkEmulator.SocialServer
                 log.Warn($"IgnoreRequest for {request.CharacterGuid:X} on {world} without a current connection: dropped.");
                 return;
             }
-            ulong guid;
-            string name;
-            bool add;
-            try
-            {
-                var r = new GamePacketReader(request.Body);
-                guid = r.ReadULong();
-                r.ReadUInt(); r.ReadUInt(); r.ReadUInt();
-                name = (r.ReadString() ?? "").Trim();
-                string last = (r.ReadString() ?? "").Trim();
-                if (last.Length > 0)
-                    name = (name + " " + last).Trim();
-                add = r.ReadByte() != 0;
-            }
-            catch (Exception)
+            if (!ZoneMessage.TryRead(request.Body, out CommandIgnoreRequest ignore))
             {
                 log.Warn($"Unreadable ignore request from {player}: {BitConverter.ToString(request.Body)}");
                 return;
             }
+            ulong guid = ignore.Guid;
+            string name = (ignore.Name.First ?? "").Trim();
+            string last = (ignore.Name.Last ?? "").Trim();
+            if (last.Length > 0)
+                name = (name + " " + last).Trim();
+            bool add = ignore.Ignore != 0;
 
             SocialCharacterModel target = guid != 0 ? hub.Store.GetCharacter(guid)
                 : name.Length > 0 ? hub.Store.FindCharacterByName(name) : null;
@@ -116,14 +104,14 @@ namespace LandmarkEmulator.SocialServer
                     return;
                 }
                 hub.Store.AddIgnore(player.Guid, target.Guid, target.Name);
-                hub.SendTo(player, ClientPackets.IgnoreAdd(target.Guid, target.Name));
+                hub.SendTo(player, new IgnoreAdd { Guid = target.Guid, Name = target.Name ?? "" });
                 log.Info($"{player} ignores {target.Name}.");
             }
             else
             {
                 if (!hub.Store.RemoveIgnore(player.Guid, target.Guid))
                     return;
-                hub.SendTo(player, ClientPackets.IgnoreRemove(target.Guid));
+                hub.SendTo(player, new IgnoreRemove { Guid = target.Guid });
                 log.Info($"{player} stopped ignoring {target.Name}.");
             }
             IReadOnlyDictionary<ulong, string> now = hub.Store.GetIgnores(player.Guid);

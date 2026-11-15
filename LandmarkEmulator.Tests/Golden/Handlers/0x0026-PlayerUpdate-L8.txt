@@ -1,0 +1,2 @@
+# Zone handler and message table of the world server, one file per family: key (family, sub, direction) | legacy opcode | handler or message | attribute | declaring member (HandlerTableGoldenTests).
+PlayerUpdate 0x26 sub 0x4B ToClient | - | message ZoneMessage(Direction=ToClient, Family=PlayerUpdate, Sub=75) | PlayerUpdatePlayerInGamePurchaseResult : IReadable, IWritable

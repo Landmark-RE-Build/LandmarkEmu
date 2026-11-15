@@ -1,0 +1,19 @@
+# Bravo's stream hold flags over time (Rules/PlayerGoldenTests.cs).
+       0 ms in the world: arriving=False rezone=False loading=False onHold=False
+       0 ms teleported (SetPosition): arriving=True rezone=False loading=False onHold=True
+   30000 ms +30 s: arriving=True rezone=False loading=False onHold=True
+   30000 ms ArrivalConfirmed: arriving=True rezone=False loading=False onHold=True
+   34999 ms +4.999 s: arriving=True rezone=False loading=False onHold=True
+   35001 ms +0.002 s: arriving=False rezone=False loading=False onHold=False
+   35001 ms teleported again: arriving=True rezone=False loading=False onHold=True
+   95000 ms +59.999 s: arriving=True rezone=False loading=False onHold=True
+   95002 ms +0.002 s: arriving=False rezone=False loading=False onHold=False
+   95002 ms re-zone started: arriving=False rezone=True loading=False onHold=True
+  155001 ms just before the pending re-zone limit: arriving=False rezone=True loading=False onHold=True
+  155003 ms just after it: arriving=False rezone=True loading=False onHold=False
+  155003 ms re-zone done: arriving=False rezone=False loading=False onHold=False
+  155003 ms loading-screen hold for 10 s: arriving=False rezone=False loading=True onHold=True
+  165002 ms +9.999 s: arriving=False rezone=False loading=True onHold=True
+  165004 ms +0.002 s: arriving=False rezone=False loading=False onHold=False
+  165004 ms loading-screen hold again: arriving=False rezone=False loading=True onHold=True
+  165004 ms released: arriving=False rezone=False loading=False onHold=False

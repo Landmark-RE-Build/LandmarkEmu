@@ -1,0 +1,2 @@
+# Zone handler and message table of the world server, one file per family: key (family, sub, direction) | legacy opcode | handler or message | attribute | declaring member (HandlerTableGoldenTests).
+ClientUpdate 0x29 sub 0x4 ToClient | - | message ZoneMessage(Direction=ToClient, Family=ClientUpdate, Sub=4) | ClientUpdateItemDelete : IReadable, IWritable

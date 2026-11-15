@@ -1,0 +1,10 @@
+{
+  "$schema": "../../schemas/ui-crafting-stations.schema.json",
+  "kind": "ui-crafting-stations",
+  "schemaVersion": 1,
+  "meta": {"notes":"The crafting stations whose window the client opens from its own UI, with no station prop in the world (Crafting.UiStationOpened: only these count). The order is the set's. The S0 golden Golden/Definitions/Tables/Production/Crafting.UiStations.txt pins the loaded rows.","provenance":"[P] station 55, the Lumen shop: the client opens it from the + by the coin counter (RecipeBase 0x23 PlayerOpenCraftingWindow).","source":"server rule: the UI stations (until rewrite step S6 the UiStations table of Crafting.cs)"},
+  "envelope": {},
+  "entries": [
+    {"stationId":55,"note":"the Lumen shop, behind the + by the coin counter"}
+  ]
+}

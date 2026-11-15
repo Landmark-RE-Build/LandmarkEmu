@@ -1,0 +1,6 @@
+# ClientUpdate 0x29 sub 0xC TeleportToLocation of a short move, case Snapped (ZoningGoldenTests).
+## packet 0: ClientUpdateTeleportToLocation (opcode bytes 29000C00), 51 bytes
+00000000  29 00 0C 00 00 80 7C 44 00 A0 7C 44 00 80 78 44
+00000010  00 00 80 3F 00 00 00 00 00 00 00 00 00 00 80 3F
+00000020  00 00 00 00 01 00 01 00 00 00 00 00 00 00 00 00
+00000030  00 00 00

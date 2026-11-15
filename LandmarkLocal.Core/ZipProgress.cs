@@ -45,9 +45,7 @@ public static class ZipProgress
                              || relative.EndsWith('/')
                              || string.IsNullOrEmpty(entry.Name);
                 if (isDir)
-                {
                     Directory.CreateDirectory(full);
-                }
                 else
                 {
                     Directory.CreateDirectory(Path.GetDirectoryName(full)!);

@@ -18,8 +18,8 @@ character database (realm) it uses. The Showcase web pages stay on each world an
 | Portraits | `PortraitService.cs` | Character portraits and headshots (files in its data folder) |
 | Following | `FollowService.cs` | Followed creators and tags, and the daily digest mail (`SHOWCASE_FOLLOW_DIGEST`, `SHOWCASE_DIGEST_HOUR_UTC`) |
 
-With `COMMERCE_ADDRESS` empty, each world runs the same code itself (`Game/Commerce.cs`, `Game/Contests.cs`,
-`Game/Portraits.cs`, `Game/ShowcaseFollow.cs` through `LocalCommerceService`).
+With `COMMERCE_ADDRESS` empty, each world runs the same code itself (`Game/Economy/Commerce.cs`, `Game/Economy/Contests.cs`,
+`Game/Characters/Portraits.cs`, `Game/Social/ShowcaseFollow.cs` through `LocalCommerceService`).
 
 ## Main files
 

@@ -1,0 +1,3 @@
+# Zone handler and message table of the world server, one file per family: key (family, sub, direction) | legacy opcode | handler or message | attribute | declaring member (HandlerTableGoldenTests).
+ClientLog 0x6F ToServer | - | handler ZoneMessageHandler() | LandmarkEmulator.WorldServer.Network.Handlers.ClientStateHandler.HandleClientLog(WorldSession, ClientLog)
+ClientLog 0x6F ToServer | - | message ZoneMessage(Direction=ToServer, Family=ClientLog) | ClientLog : IReadable, IWritable

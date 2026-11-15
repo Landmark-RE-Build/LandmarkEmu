@@ -1,0 +1,17 @@
+{
+  "$schema": "../../schemas/creature-kinds.schema.json",
+  "kind": "creature-kinds",
+  "schemaVersion": 1,
+  "meta": {"notes": "One entry per creature kind the dev command \"creature <id>\" names, in the table's order: id (the dev name, matched ignoring case), name, model (Models.txt row), maxHealth, damage, lootKey (loot/creature-kills.json). kobold / runt / shaman: the kobolds of the 0.589 model set. skeleton / slaug / ogre: other bipeds that share the player animation network (their .adr files name PlayerAnimationNetwork, like the kobolds), so they walk and attack with the same animation selections. wolf / deer: animals on the NPC animation network (Char_Wolf_SpiritWolf / Char_Deer_Deer .adr), tried via dev \"creature\". Story spawners whose names match Slaug / Skeleton / Ogre (BOSS, Giant) / Wolf (Hound) / Deer (Stag) / Caster / Patroller use these kinds, kobold otherwise. The S0 golden Golden/Definitions/Tables/Npc/Creatures.kindsByName.txt pins the loaded rows.", "provenance": "Models from the client's Models.txt / creature props; health, damage and loot keys are ours (server data on live, not captured).", "source": "the server's own values (until rewrite step S6 the kindsByName table of Game/Npc/Creatures.cs)"},
+  "envelope": {},
+  "entries": [
+    {"id":"kobold","name":"Kobold","model":1569,"maxHealth":500,"damage":40,"lootKey":"kobold_melee"},
+    {"id":"runt","name":"Kobold Runt","model":1573,"maxHealth":300,"damage":25,"lootKey":"kobold_runt"},
+    {"id":"shaman","name":"Kobold Shaman","model":1571,"maxHealth":400,"damage":50,"lootKey":"kobold_caster"},
+    {"id":"skeleton","name":"Skeleton","model":1457,"maxHealth":450,"damage":45,"lootKey":"skeleton"},
+    {"id":"slaug","name":"Slaug","model":1241,"maxHealth":550,"damage":55,"lootKey":"slaug"},
+    {"id":"ogre","name":"Ogre","model":1456,"maxHealth":1200,"damage":90,"lootKey":"ogre"},
+    {"id":"wolf","name":"Spirit Wolf","model":1463,"maxHealth":400,"damage":35,"lootKey":"spirit_wolf"},
+    {"id":"deer","name":"Deer","model":1462,"maxHealth":200,"damage":0,"lootKey":"deer"}
+  ]
+}

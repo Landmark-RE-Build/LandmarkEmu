@@ -1,0 +1,9 @@
+# The owner dismissing their pet (Pets.Dismiss): what the owner is sent (NpcRemoveGoldenTests).
+## packet 0: AbilityEffectEnd (opcode bytes 27000D00), 67 bytes
+00000000  27 00 0D 00 0D 00 00 00 00 00 00 00 02 80 7D 00
+00000010  00 00 00 00 00 00 00 1E 8B 51 0E 00 00 00 00 00
+00000020  00 00 00 00 00 00 00 00 02 80 7D 00 00 00 00 00
+00000030  00 00 00 00 00 00 00 06 00 00 00 00 00 00 00 00
+00000040  00 00 00
+## packet 1: PlayerUpdateRemovePlayerWire (opcode bytes 260001000000), 16 bytes
+00000000  26 00 01 00 00 00 00 00 01 00 00 00 00 00 50 52

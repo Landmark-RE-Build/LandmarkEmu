@@ -1,0 +1,23 @@
+# EF Core model of WorldContext entity ClaimPermissionModel (table claim_permission): IEntityType.ToDebugString(LongDefault) of the design-time model, MySQL provider, MariaDB 11.4. Tests/Database/ModelTests.cs.
+EntityType: ClaimPermissionModel
+  Properties: 
+    ClaimId (ulong) Required PK AfterSave:Throw
+      Annotations: 
+        Relational:ColumnName: claimId
+        Relational:ColumnType: bigint(20) unsigned
+    CharacterId (ulong) Required PK AfterSave:Throw
+      Annotations: 
+        Relational:ColumnName: characterId
+        Relational:ColumnType: bigint(20) unsigned
+    Mask (uint) Required ValueGenerated.OnAdd
+      Annotations: 
+        Relational:ColumnName: mask
+        Relational:ColumnType: int(10) unsigned
+        Relational:DefaultValue: 0
+  Keys: 
+    ClaimId, CharacterId PK
+      Annotations: 
+        Relational:Name: PRIMARY
+  Annotations: 
+    Relational:Schema: 
+    Relational:TableName: claim_permission

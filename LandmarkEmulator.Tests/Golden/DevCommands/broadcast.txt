@@ -1,0 +1,13 @@
+# Dev command broadcast (usage: broadcast <text> | broadcast raw <text> | broadcast from <Name> <text>): per line '> line: replies, A <packets to the admin> B <packets to the other player> | thrown | other log levels | closed', then replies, the dev commands' log lines and the packets (DevCommandGoldenTests).
+> broadcast: replies 1, A 1, B 0
+  reply usage: broadcast <text> | broadcast raw <text> | broadcast from <Name> <text>
+  log W Dev command (DevAlpha (golden)): usage: broadcast <text> | broadcast raw <text> | broadcast from <Name> <text>
+  A 69005A8608000000000001000000070000006D6573736167654D00000075736167653A2062726F616463617374203C746578743E207C2062726F61646361737420726177203C746578743E207C2062726F6164636173742066726F6D203C4E616D653E203C746578743E000000000000000000000000
+> broadcast Hello: replies 0, A 1, B 1 | log I1
+  log I Dev command run for 2 player(s): broadcast Hello
+  A 4F00010000000000000000000000000000000000000000000500000048656C6C6F00000000
+  B 4F00010000000000000000000000000000000000000000000500000048656C6C6F00000000
+> broadcast from DevBravo Hi: replies 0, A 1, B 1 | log I1
+  log I Dev command run for 2 player(s): broadcast from DevBravo Hi
+  A 4F00010000000000000000000000000008000000446576427261766F0000000002000000486900000000
+  B 4F00010000000000000000000000000008000000446576427261766F0000000002000000486900000000

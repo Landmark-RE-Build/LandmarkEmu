@@ -1,7 +1,3 @@
-using System.Diagnostics;
-using System.IO;
-using LandmarkEmulator.ClientLaunch;
-
 namespace LandmarkEmulator.LaunchPad
 {
     /// <summary>The Landmark install: finding it, its build, pointing it at a server and starting it.</summary>

@@ -5,15 +5,19 @@ These are the conventions the existing code follows. When in doubt, match the fi
 ## Layout
 
 - C#, .NET 10. Four spaces, braces on their own line, block-scoped namespaces named after the folder
-  (`LandmarkEmulator.WorldServer.Game`, `LandmarkEmulator.WorldServer.Network.Message.Model`).
+  (`LandmarkEmulator.WorldServer.Game`, `LandmarkEmulator.WorldServer.Network.Handlers`).
 - Public members `PascalCase`; private fields and locals `camelCase`; a class's logger is
   `private static readonly ILogger log = LogManager.GetCurrentClassLogger();` (NLog).
 - **One game system per class** in `LandmarkEmulator.WorldServer/Game/` (`Claims`, `Mail`, `InventoryFilters`, ...).
   A large system is split into partial files named `System.Part.cs` (`Achievements.Triggers.cs`,
   `InstancedGames.Rework.cs`).
-- **Packets** are classes in `Network/Message/Model/`, marked with their opcode (`[ZoneMessage(ZoneMessageOpcode.X)]`)
-  and implementing `IReadable` (client to server) and/or `IWritable` (server to client). Handlers are methods marked
-  `[ZoneMessageHandler(ZoneMessageOpcode.X)]` in `Network/Handlers/`.
+- **Packets** are classes in `LandmarkEmulator.Protocol/Zone/Messages/<Family>/` (one flat namespace,
+  `LandmarkEmulator.Protocol.Zone.Messages`; shared records in `Zone/Records/`), marked with their family, sub and
+  direction (`[ZoneMessage(ZoneBase.Claims, ClaimsSub.X, Direction.ToServer)]`, or
+  `[ZoneMessage(ZoneBase.ShowSystemMessage, Direction.ToClient)]` for a family without a sub) and implementing
+  `IReadable` (client to server) and/or `IWritable` (server to client). Handlers are methods marked
+  `[ZoneMessageHandler]` in `Network/Handlers/<Module>/`, bound by the type of their model parameter
+  (`Handle(WorldSession session, ClaimsX message)`); docs/packets/recipe.md has the whole recipe.
 - Shared code goes in `LandmarkEmulator.Shared`; messages between the servers in `LandmarkEmulator.Internal`.
 
 See [Code Documentation](Code-Documentation) for what each project does.

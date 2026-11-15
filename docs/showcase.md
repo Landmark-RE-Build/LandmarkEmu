@@ -22,7 +22,7 @@ The client adds its own routes to that address:
 
 The official pages lived on Daybreak's store servers (`store*.landmarkthegame.com`), which also delivered what
 was bought. The client data has no catalogue (`Resources/Marketing/*.txt` are empty), so the world server now
-serves these pages itself (`Game/WebPages.cs`, `Game/Store.cs`, page files in
+serves these pages itself (`Game/ClientUi/WebPages.cs`, `Game/Economy/Store.cs`, page files in
 `LandmarkEmulator.WorldServer/Resources/Web/`). With the shared commerce service (`COMMERCE_ADDRESS`) the pages stay on
 each world; their Player Studio list, "Buy", gallery listings and contest names come from the service
 (docs/commerce.md "Where it runs").
@@ -77,7 +77,7 @@ each world; their Player Studio list, "Buy", gallery listings and contest names 
 - Search box: filters both pages; the client's tag search (`SearchTags=`) fills it in. The client joins the words
   with `+` (`Fantasy+Parlor+Pack`), which the page reads as spaces.
 
-### The client's store products and the Crimson Parlor's Unlock (`Game/StoreBundles.cs`, TASKS 4.9)
+### The client's store products and the Crimson Parlor's Unlock (`Game/Economy/StoreBundles.cs`, TASKS 4.9)
 
 The client keeps its own copy of the store's products ("store bundles"). Live's store server sent them; the Crimson
 Parlor reads them. A Parlor option or tint that is not unlocked by default and not yet known is **not listed at all**
@@ -98,8 +98,8 @@ When a player's membership starts or ends the store is sent again with the new p
 client replaces its whole store each time. Buying still happens on the Showcase page (no 0.695 window shows store
 bundles: the client's store screens, its "Display store bundles containing ..." Inspect hooks and the bundle preview
 natives are called by no 0.695 script or UI movie); using the pack from the bag unlocks the options and tints
-(`Game/Unlockers.cs`), and the Unlock button goes away. The Parlor refuses a locked look that the character has not
-unlocked (`Game/Barbershop.cs`). The packet layout is in docs/protocol.md (InGamePurchase).
+(`Game/Items/Unlockers.cs`), and the Unlock button goes away. The Parlor refuses a locked look that the character has not
+unlocked (`Game/Characters/Barbershop.cs`). The packet layout is in docs/protocol.md (InGamePurchase).
 
 **The client's own buy request** (since 2026-10-18): the Lua native `InGamePurchaseStoreScreen.PurchaseBundleWithInGameCurrency`
 (0.695 FUN_1435e9400; bound by no shipped script or movie) sends **PacketClientInGamePurchase 0xD0** `{u32 Lua
@@ -165,7 +165,7 @@ Settings in `WorldServer.json`:
 - `WebPagesUrl`: the address players' browsers use (default `http://127.0.0.1:19001`; Docker:
   `http://<PUBLIC_HOST>:<WEB_PAGES_PORT>`); it is what LaunchPad writes as their `MarketplaceUrl`.
 
-## Following and the daily mail (`Game/ShowcaseFollow.cs`, OPEN-LEADS L137)
+## Following and the daily mail (`Game/Social/ShowcaseFollow.cs`, OPEN-LEADS L137)
 
 What live did (Update Notes 27 Aug 2014): players followed creators (typed by name on My Store, "Start Following") and
 tags, alone or grouped ("PVP" or "Castle" = either; "PVP Castle" = only items with both), and once a day the game
@@ -214,7 +214,7 @@ exported from the server owner's own game folder into the game data folder as `i
 server serves `GET /icons/<id>.png` from there and answers 404 for a missing one, so the pages show no icons without
 the folder. No game file is in this repository.
 
-The exporter is part of the world server (`LandmarkEmulator.WorldServer/Game/IconExport.cs`): it reads the two image
+The exporter is part of the world server (`LandmarkEmulator.WorldServer/Game/Operations/IconExport.cs`): it reads the two image
 tables and the image files (and, for the few icons not loose, only the index of `Resources/Assets/*.pack`), decodes the
 DDS files (DXT1 / DXT3 / DXT5, the formats the icons use; a PNG is copied as is) and writes PNGs. It never writes to the
 game folder. Icons already exported are kept, and a stamp file (`icons/.icons-export`) skips the whole run while the
@@ -260,7 +260,7 @@ gets a system chat line ("You can't rate your own build site." / "Only build sit
 / "You have already rated this build site."). A counted like advances the "like" daily goal and the like achievements
 of the voter and, when online, of the owner.
 
-Where it runs: in-process, `Game/Ratings.cs` keeps the likes as character_unlock rows of kind 11. With the world-channel
+Where it runs: in-process, `Game/Economy/Ratings.cs` keeps the likes as character_unlock rows of kind 11. With the world-channel
 container (`docker/worldchannel`, since 2026-10-16) `LandmarkEmulator.WorldChannel/RatingBroker.cs` answers the
 "Claims" votes and CanVoteRequest itself, with the same bytes, from its own database `lmemu_wc_<world>` (table
 `claim_vote`); it asks the zone about the site (ClaimInfoQuery 0xF9/0x10040 → reply 0x10041: owner, landscape, tags,
@@ -283,7 +283,7 @@ its ScreenshotManager captures a portrait and a headshot of the local character.
 2. posts both images to ClientConfig `[Portrait] UploadUrl` (multipart, boundary `AaBb432101234bBaA`: imageType
    `portrait`, characterId, thumbnailFile `headshot.png`, imageFile `portrait.png`).
 
-The server side is `Game/Portraits.cs`:
+The server side is `Game/Characters/Portraits.cs`:
 - **Uploads** are taken at `POST /portrait/upload`, so set `UploadUrl=http://<server>:19001/portrait/upload`.
   An upload is only kept if its CRC is the one that character announced over its own game session, so nobody can
   overwrite someone else's portrait. Images are stored as `Portraits/<character>_portrait.png` and `_headshot.png`

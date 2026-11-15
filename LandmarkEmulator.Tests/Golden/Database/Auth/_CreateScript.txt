@@ -1,0 +1,60 @@
+# DDL of AuthContext: Database.GenerateCreateScript(), MySQL provider (Pomelo), MariaDB 11.4. Tests/Database/ModelTests.cs.
+ALTER DATABASE CHARACTER SET utf8mb4;
+
+
+CREATE TABLE `account` (
+    `id` bigint(20) unsigned NOT NULL AUTO_INCREMENT,
+    `username` varchar(255) CHARACTER SET utf8mb4 NOT NULL DEFAULT '',
+    `s` varchar(32) CHARACTER SET utf8mb4 NOT NULL DEFAULT '',
+    `v` varchar(512) CHARACTER SET utf8mb4 NOT NULL DEFAULT '',
+    `sessionKey` varchar(32) CHARACTER SET utf8mb4 NOT NULL DEFAULT '',
+    `sessionKeyExpiration` datetime NOT NULL DEFAULT current_timestamp(),
+    `serverTicket` varchar(32) CHARACTER SET utf8mb4 NOT NULL DEFAULT '',
+    `serverTicketIssuedAt` datetime NULL,
+    `serverTicketWorld` int(10) unsigned NOT NULL DEFAULT 0,
+    `createTime` datetime NOT NULL DEFAULT current_timestamp(),
+    `memberType` tinyint(3) unsigned NOT NULL DEFAULT 0,
+    `memberUntil` datetime NULL,
+    `trialKeyMailed` tinyint(1) NOT NULL DEFAULT FALSE,
+    `trialRedeemed` tinyint(1) NOT NULL DEFAULT FALSE,
+    `memberStipendAt` datetime NULL,
+    CONSTRAINT `PK_account` PRIMARY KEY (`id`)
+) CHARACTER SET=utf8mb4;
+
+
+CREATE TABLE `admin` (
+    `id` bigint(20) unsigned NOT NULL AUTO_INCREMENT,
+    `entry` varchar(255) CHARACTER SET utf8mb4 NOT NULL DEFAULT '',
+    CONSTRAINT `PK_admin` PRIMARY KEY (`id`)
+) CHARACTER SET=utf8mb4;
+
+
+CREATE TABLE `zone_server` (
+    `id` bigint(20) unsigned NOT NULL AUTO_INCREMENT,
+    `nameId` int(10) unsigned NOT NULL DEFAULT 62147,
+    `host` varchar(64) CHARACTER SET utf8mb4 NOT NULL DEFAULT '127.0.0.1',
+    `port` smallint(5) unsigned NOT NULL DEFAULT 19000,
+    `flags` int(10) unsigned NOT NULL DEFAULT 0,
+    `heartbeat` datetime NULL,
+    `playersOnline` int(10) unsigned NOT NULL DEFAULT 0,
+    `maxPlayers` int(10) unsigned NOT NULL DEFAULT 0,
+    CONSTRAINT `PK_zone_server` PRIMARY KEY (`id`)
+) CHARACTER SET=utf8mb4;
+
+
+INSERT INTO `zone_server` (`id`, `flags`, `heartbeat`, `host`, `nameId`, `port`)
+VALUES (1, 1, NULL, '127.0.0.1', 62147, 19000);
+
+
+CREATE INDEX `salt` ON `account` (`s`);
+
+
+CREATE INDEX `username` ON `account` (`username`);
+
+
+CREATE INDEX `verifier` ON `account` (`v`);
+
+
+CREATE UNIQUE INDEX `entry` ON `admin` (`entry`);
+
+

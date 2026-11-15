@@ -1,0 +1,12 @@
+#*ID^ITEM_CATEGORY_ID^CRAFTING_CATEGORY_GROUP_ID^
+1^26^1^
+4^32^2^
+# a comment line
+
+5^33^2^
+6^26^1^
+7^40
+8^x^3^
+9^41^^
+10^ 42 ^3^
+11^43^4

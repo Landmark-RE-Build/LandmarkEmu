@@ -1,0 +1,45 @@
+# EF Core model of WorldContext entity DefinitionKindModel (table definition_kind): IEntityType.ToDebugString(LongDefault) of the design-time model, MySQL provider, MariaDB 11.4. Tests/Database/ModelTests.cs.
+EntityType: DefinitionKindModel
+  Properties: 
+    Kind (string) Required PK AfterSave:Throw
+      Annotations: 
+        Relational:ColumnName: kind
+        Relational:ColumnType: varchar(64)
+    BaselineHash (string) Required ValueGenerated.OnAdd
+      Annotations: 
+        Relational:ColumnName: baselineHash
+        Relational:ColumnType: char(64)
+        Relational:DefaultValue: 
+    BaselineVersion (string) Required ValueGenerated.OnAdd
+      Annotations: 
+        Relational:ColumnName: baselineVersion
+        Relational:ColumnType: varchar(32)
+        Relational:DefaultValue: 
+    Editable (bool) Required Sentinel:True ValueGenerated.OnAdd
+      Annotations: 
+        Relational:ColumnName: editable
+        Relational:ColumnType: tinyint(1)
+        Relational:DefaultValue: True
+    Envelope (string) Required
+      Annotations: 
+        Relational:ColumnName: envelope
+        Relational:ColumnType: longtext
+    MergedAt (DateTime) Required
+      Annotations: 
+        Relational:ColumnName: mergedAt
+        Relational:ColumnType: datetime
+    SchemaVersion (int) Required
+      Annotations: 
+        Relational:ColumnName: schemaVersion
+        Relational:ColumnType: int(11)
+    SeededAt (DateTime) Required
+      Annotations: 
+        Relational:ColumnName: seededAt
+        Relational:ColumnType: datetime
+  Keys: 
+    Kind PK
+      Annotations: 
+        Relational:Name: PRIMARY
+  Annotations: 
+    Relational:Schema: 
+    Relational:TableName: definition_kind

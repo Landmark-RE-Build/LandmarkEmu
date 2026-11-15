@@ -1,0 +1,5 @@
+# Dev command treefall (usage: treefall [u64 u32 u32 u32 u32 u32 f f f f]): per line '> line: replies, A <packets to the admin> B <packets to the other player> | thrown | other log levels | closed', then replies, the dev commands' log lines and the packets (DevCommandGoldenTests).
+> treefall: replies 0, A 0, B 0 | thrown ArgumentNullException x1, DirectoryNotFoundException x1 | log W1
+  log E Dev command failed (DevAlpha (golden)): treefall
+> treefall 1 2 3 4 5 6 1 2 3 4: replies 0, A 0, B 0 | thrown ArgumentNullException x1, DirectoryNotFoundException x1 | log W1
+  log E Dev command failed (DevAlpha (golden)): treefall 1 2 3 4 5 6 1 2 3 4

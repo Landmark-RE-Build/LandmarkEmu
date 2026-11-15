@@ -1,6 +1,4 @@
-﻿using System.Linq;
-
-namespace LandmarkEmulator.Shared.Network.Cryptography
+﻿namespace LandmarkEmulator.Shared.Network.Cryptography
 {
     /// <remarks>This Class is taken from https://github.com/NexusForever/NnexusForever. It meets LM's ARC4 encryption needs.</remarks>
     public class Arc4Provider
@@ -24,15 +22,9 @@ namespace LandmarkEmulator.Shared.Network.Cryptography
             }
         }
 
-        public void Encrypt(byte[] buffer)
-        {
-            CycleBuffer(buffer);
-        }
+        public void Encrypt(byte[] buffer) => CycleBuffer(buffer);
 
-        public void Decrypt(byte[] buffer)
-        {
-            CycleBuffer(buffer);
-        }
+        public void Decrypt(byte[] buffer) => CycleBuffer(buffer);
 
         private void CycleBuffer(byte[] buffer)
         {

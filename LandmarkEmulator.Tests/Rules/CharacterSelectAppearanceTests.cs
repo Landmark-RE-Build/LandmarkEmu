@@ -1,13 +1,9 @@
-using LandmarkEmulator.Database.Character.Model;
 using LandmarkEmulator.Shared.Game;
-using System.Collections.Generic;
-using System.Linq;
-using Xunit;
 
 namespace LandmarkEmulator.Tests.Rules
 {
     /// <summary>
-    /// Character select dresses from the last equipped inventory via ItemAppearances (dump + Cosmetics outfits).
+    /// Character select dresses from the last equipped inventory via ItemAppearances (item definitions + Cosmetics outfits).
     /// </summary>
     public class CharacterSelectAppearanceTests
     {

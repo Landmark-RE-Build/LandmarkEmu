@@ -1,0 +1,7 @@
+# Dev command designoffer (usage: designoffer <design guid hex>): per line '> line: replies, A <packets to the admin> B <packets to the other player> | thrown | other log levels | closed', then replies, the dev commands' log lines and the packets (DevCommandGoldenTests).
+> designoffer: replies 1, A 1, B 0
+  reply usage: designoffer <design guid hex>
+  log W Dev command (DevAlpha (golden)): usage: designoffer <design guid hex>
+  A 69005A8608000000000001000000070000006D6573736167652400000075736167653A2064657369676E6F66666572203C64657369676E2067756964206865783E000000000000000000000000
+> designoffer 1A: replies 0, A 0, B 0 | thrown NullReferenceException x1
+  log E Dev command failed (DevAlpha (golden)): designoffer 1A

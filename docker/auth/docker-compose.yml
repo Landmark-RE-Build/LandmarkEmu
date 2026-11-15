@@ -1,7 +1,7 @@
 # LandmarkEmu auth stack: the database server, the auth (login) server and the account website. It holds everything
 # shared by all worlds: accounts, the server list and the characters (one character travels to every world, as on live
 # Landmark). Each world server runs in its own container (docker/world) and keeps its own world database here
-# (lmemu_world_<name>).
+# (lmemu_world_<WORLD_ID>).
 #
 # The project's docker-compose.yml (in the project folder) uses these service definitions: start everything from there
 # with "docker compose up -d". This file can also run the auth stack on its own, with the settings passed in:

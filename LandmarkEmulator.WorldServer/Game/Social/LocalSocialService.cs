@@ -1,9 +1,3 @@
-using LandmarkEmulator.Shared.Configuration;
-using LandmarkEmulator.Shared.Database;
-using LandmarkEmulator.WorldServer.Network;
-using LandmarkEmulator.WorldServer.Network.Message.Model;
-using System.Collections.Generic;
-
 namespace LandmarkEmulator.WorldServer.Game.Social
 {
     /// <summary>
@@ -15,14 +9,14 @@ namespace LandmarkEmulator.WorldServer.Game.Social
     /// </summary>
     public sealed class LocalSocialService : ISocialService, IIgnoreCache, IGuildCache, IFriendOfCache, IPresenceLookup
     {
-        public void PlayerEntered(WorldSession session)
+        public void PlayerEntered(Player session)
         {
             Friends.Enter(session);
             Ignores.Enter(session);
             Guilds.Enter(session);
         }
 
-        public void PlayerLeft(WorldSession session)
+        public void PlayerLeft(Player session)
         {
             ChatRooms.Forget(session);
             PublicChannels.Forget(session);
@@ -31,7 +25,7 @@ namespace LandmarkEmulator.WorldServer.Game.Social
             Guilds.Leave(session);
         }
 
-        public void PlayerChangedZone(WorldSession session)
+        public void PlayerChangedZone(Player session)
         {
         }
 
@@ -42,44 +36,69 @@ namespace LandmarkEmulator.WorldServer.Game.Social
             return true;
         }
 
-        public void AddFriend(WorldSession session, byte[] body) => Friends.HandleAdd(session, body);
-        public void ConfirmFriend(WorldSession session, byte[] body) => Friends.HandleResponse(session, body);
-        public void RemoveFriend(WorldSession session, byte[] body) => Friends.HandleRemove(session, body);
-        public void AdminFriend(WorldSession admin, ushort sub, byte[] body) => Friends.HandleAdminForce(admin, sub, body);
-        public void Ignore(WorldSession session, byte[] body) => Ignores.Handle(session, body);
-        public void Guild(WorldSession session, ushort sub, byte[] body) => Guilds.Handle(session, sub, body);
-        public void ChatRoom(WorldSession session, ushort sub, byte[] body) => ChatRooms.Handle(session, sub, body);
-        public void ChatChannel(WorldSession session, ushort sub, byte[] body) => PublicChannels.Handle(session, sub, body);
-        public void RouteChat(WorldSession sender, ChatLine line) => Chat.Route(sender, line);
-        public void Mail(WorldSession session, MailRequest request) => Game.Mail.Handle(session, request);
+        public void AddFriend(Player player, CommandAddFriendRequest request) => Friends.HandleAdd(player, request.Name, request.Guid);
+        public void ConfirmFriend(Player player, CommandConfirmFriendResponse response) => Friends.HandleResponse(player, response);
+        public void RemoveFriend(Player player, CommandRemoveFriendRequest request)
+            => Friends.HandleRemove(player, FriendRemoveRequest.Of(request.Name.First, request.Name.Last, request.Guid));
+        public void AdminFriend(Player admin, ushort commandSub, CommandForceFriendRequest request)
+            => Friends.HandleAdminForce(admin, commandSub, Friends.AdminRequest(request));
+        public void Ignore(Player player, CommandIgnoreRequest request)
+            => Ignores.Request(player, request.Guid, request.Name.First, request.Name.Last, request.Ignore != 0);
+        public void Guild(Player player, SubMessage message) => Guilds.Handle(player, message);
+        public void CreateGuild(Player player, GuildCreate request) => Guilds.Create(player, request);
+        public void DisbandGuild(Player player, GuildDisbandRequest request) => Guilds.Disband(player, request);
+        public void InviteToGuild(Player player, GuildInvite request) => Guilds.Invite(player, request);
+        public void ReplyToGuildInvite(Player player, GuildInviteReply request) => Guilds.ReplyToInvite(player, request);
+        public void RevokeGuildInvite(Player player, GuildInviteRevoke request) => Guilds.RevokeInvite(player, request);
+        public void ChangeGuildMemberRank(Player player, GuildChangeMemberRankRequest request) => Guilds.ChangeMemberRank(player, request);
+        public void SetGuildMotd(Player player, GuildMotdUpdateRequest request) => Guilds.UpdateMotd(player, request);
+        public void KickFromGuild(Player player, GuildKick request) => Guilds.Kick(player, request);
+        public void QuitGuild(Player player, GuildQuit request) => Guilds.Quit(player, request);
+        public void UpdateGuildRank(Player player, GuildUpdateRankRequest request) => Guilds.EditRank(player, request);
+        public void SetGuildDescription(Player player, GuildDescriptionUpdate request) => Guilds.UpdateDescription(player, request);
+        public void MuteGuildMember(Player player, GuildRequestMutePlayer request) => Guilds.MuteMember(player, request);
+        public void SetGuildAppData(Player player, GuildUpdateAppDataField request) => Guilds.UpdateAppData(player, request);
+        public void GuildUnanswered(Player player, SubMessage message) => Guilds.Unanswered(player, message);
+        public void ChatJoinRoom(Player player, PlayerPublicChatJoinRoomRequest request) => ChatRooms.JoinRoom(player, request);
+        public void ChatLeaveRoom(Player player, PlayerPublicChatLeaveRoomRequest request) => ChatRooms.LeaveRoom(player, request);
+        public void ChatChannel(Player player, CommandChatChannelRequest request) => PublicChannels.Handle(player, request.On, request.Channel);
+        public void RouteChat(Player sender, ChatLine line) => Chat.Route(sender, line);
+        public void MailInbox(Player player, MailInboxListRequest request) => Game.Social.Mail.Inbox(player, request);
+        public void MailCompose(Player player, MailComposeRequest request) => Game.Social.Mail.Compose(player, request);
+        public void MailRead(Player player, MailReadMsgRequest request) => Game.Social.Mail.Read(player, request);
+        public void MailDelete(Player player, MailDeleteMsgRequest request) => Game.Social.Mail.Delete(player, request);
+        public void MailTakeAttachments(Player player, MailConsumeAttachmentRequest request) => Game.Social.Mail.TakeAttachments(player, request);
+        public void MailAttach(Player player, MailAttachItemToComposeRequest request) => Game.Social.Mail.Attach(player, request);
+        public void MailUnanswered(Player player, SubMessage message) => Game.Social.Mail.Unanswered(player, message);
+        public void Mail(Player player, SubMessage message) => Game.Social.Mail.Dispatch(this, player, message);
 
         public void SendSystemMail(ulong recipient, string from, string subject, string body, uint coins,
             IEnumerable<(uint Item, uint Count)> items = null, uint kind = 0)
-            => Game.Mail.SendSystemMail(recipient, from, subject, body, coins, items, kind);
+            => Game.Social.Mail.SendSystemMail(recipient, from, subject, body, coins, items, kind);
 
-        public bool HasMailAttachment(ulong recipient, uint itemDefinition) => Game.Mail.HasAttachment(recipient, itemDefinition);
+        public bool HasMailAttachment(ulong recipient, uint itemDefinition) => Game.Social.Mail.HasAttachment(recipient, itemDefinition);
 
         public HashSet<uint> MailAttachmentKinds(ulong recipient, IReadOnlyCollection<uint> itemDefinitions)
-            => Game.Mail.AttachmentKinds(recipient, itemDefinitions);
+            => Game.Social.Mail.AttachmentKinds(recipient, itemDefinitions);
 
         // Zone caches: answered straight from the service's own state.
 
-        public bool Ignoring(WorldSession listener, WorldSession speaker) => Ignores.Ignoring(listener, speaker);
-        public bool Refuses(WorldSession target, WorldSession inviter) => Ignores.Refuses(target, inviter);
+        public bool Ignoring(Player listener, Player speaker) => Ignores.Ignoring(listener, speaker);
+        public bool Refuses(Player target, Player inviter) => Ignores.Refuses(target, inviter);
 
         public ulong GuildIdOf(ulong character) => Guilds.GuildIdOf(character);
         public ulong GuildIdByName(string name) => Guilds.GuildIdByName(name);
         public string GuildName(ulong guildId) => Guilds.GuildName(guildId);
-        public List<WorldSession> MembersOf(WorldSession session) => Guilds.MembersOf(session);
-        public List<WorldSession> OfficersOf(WorldSession session) => Guilds.OfficersOf(session);
-        public bool IsMuted(WorldSession session, ushort channel) => Guilds.IsMuted(session, channel);
+        public List<Player> MembersOf(Player session) => Guilds.MembersOf(session);
+        public List<Player> OfficersOf(Player session) => Guilds.OfficersOf(session);
+        public bool IsMuted(Player session, ushort channel) => Guilds.IsMuted(session, channel);
 
         public IReadOnlyCollection<ulong> FriendOf(ulong character)
-            => DatabaseManager.Instance.CharacterDatabase.GetFriendOf(character);
+            => Db.Characters.GetFriendOf(character);
 
         public SocialPresence Find(ulong character)
-            => PlayerManager.FindByGuid(character) is WorldSession s
-                ? new SocialPresence(s.PlayerGuid, s.CharacterName, ConfigurationManager<WorldServerConfiguration>.Instance.Config.ZoneServerId, s.ZoneId)
+            => PlayerManager.FindByGuid(character) is Player s
+                ? new SocialPresence(s.PlayerGuid, s.CharacterName, WorldConfig.Current.ZoneServerId, s.ZoneId)
                 : null;
     }
 }

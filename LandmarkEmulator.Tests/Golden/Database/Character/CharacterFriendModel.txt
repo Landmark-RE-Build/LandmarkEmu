@@ -1,0 +1,22 @@
+# EF Core model of CharacterContext entity CharacterFriendModel (table character_friend): IEntityType.ToDebugString(LongDefault) of the design-time model, MySQL provider, MariaDB 11.4. Tests/Database/ModelTests.cs.
+EntityType: CharacterFriendModel
+  Properties: 
+    CharacterId (ulong) Required PK AfterSave:Throw
+      Annotations: 
+        Relational:ColumnName: characterId
+        Relational:ColumnType: bigint(20) unsigned
+    FriendId (ulong) Required PK Index AfterSave:Throw
+      Annotations: 
+        Relational:ColumnName: friendId
+        Relational:ColumnType: bigint(20) unsigned
+  Keys: 
+    CharacterId, FriendId PK
+      Annotations: 
+        Relational:Name: PRIMARY
+  Indexes: 
+    FriendId
+      Annotations: 
+        Relational:Name: friendId
+  Annotations: 
+    Relational:Schema: 
+    Relational:TableName: character_friend

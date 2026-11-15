@@ -1,0 +1,7 @@
+# Dev command tpo (usage: tpo <dx> <dy> <dz>): per line '> line: replies, A <packets to the admin> B <packets to the other player> | thrown | other log levels | closed', then replies, the dev commands' log lines and the packets (DevCommandGoldenTests).
+> tpo: replies 1, A 1, B 0
+  reply usage: tpo <dx> <dy> <dz>
+  log W Dev command (DevAlpha (golden)): usage: tpo <dx> <dy> <dz>
+  A 69005A8608000000000001000000070000006D6573736167651900000075736167653A2074706F203C64783E203C64793E203C647A3E000000000000000000000000
+> tpo 1 0 1: replies 0, A 0, B 0 | thrown ArgumentNullException x1, DirectoryNotFoundException x1 | log W1
+  log E Dev command failed (DevAlpha (golden)): tpo 1 0 1

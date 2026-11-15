@@ -1,6 +1,4 @@
-﻿using System;
-
-namespace LandmarkEmulator.Shared.GameTable
+﻿namespace LandmarkEmulator.Shared.GameTable
 {
     [AttributeUsage(AttributeTargets.Property)]
     public class GameDataAttribute : Attribute

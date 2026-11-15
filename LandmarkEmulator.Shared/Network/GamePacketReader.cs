@@ -1,9 +1,4 @@
-﻿using NLog;
-using System;
-using System.Buffers.Binary;
-using System.Text;
-
-namespace LandmarkEmulator.Shared.Network
+﻿namespace LandmarkEmulator.Shared.Network
 {
     public class GamePacketReader
     {
@@ -21,10 +16,7 @@ namespace LandmarkEmulator.Shared.Network
             ResetBits();
         }
 
-        public void ReverseBytePosition(int count)
-        {
-            currentBytePosition -= count;
-        }
+        public void ReverseBytePosition(int count) => currentBytePosition -= count;
 
         public void ResetBits()
         {
@@ -71,9 +63,7 @@ namespace LandmarkEmulator.Shared.Network
             uint value = first;
 
             for (int i = 0; i < length; i++)
-            {
                 value |= (uint)GetDataBits(8u)[0] << ((i + 1) * 8);
-            }
 
             return value >> 2;
         }

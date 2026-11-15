@@ -1,9 +1,3 @@
-using LandmarkEmulator.WorldServer.Game.Terrain;
-using System;
-using System.Collections.Generic;
-using System.IO;
-using Xunit;
-
 namespace LandmarkEmulator.Tests.Rules
 {
     /// <summary>
@@ -111,6 +105,15 @@ namespace LandmarkEmulator.Tests.Rules
         public void VoxelOwnership_Flush_ClearsDirtyIndex()
         {
             string folder = Path.Combine(Path.GetTempPath(), "lmemu-ownership-dirty-" + Guid.NewGuid().ToString("N"));
+            // Load points the save folders of TerrainEdits, VoxelOwnership and HealQueue at the temp folder and caches a
+            // cell pack per landscape there; all of it is put back afterwards, or a later test's Flush (or the one at the
+            // end of the run) writes its cells there again after the folder was deleted (Phase 5 core step 5: the folders
+            // piled up in the temp folder).
+            (FieldInfo Field, object Value)[] saved = SaveFolders();
+            var packs = (IDictionary)typeof(TerrainEdits).GetField("packs", BindingFlags.NonPublic | BindingFlags.Static)!.GetValue(null)!;
+            Dictionary<object, object> packsBefore;
+            lock (packs)
+                packsBefore = packs.Keys.Cast<object>().ToDictionary(k => k, k => packs[k]);
             uint zone = 9502;
             ulong cell = TerrainStore.CellId(TerrainEdits.Level, 160010, 130, 160010);
             try
@@ -130,8 +133,30 @@ namespace LandmarkEmulator.Tests.Rules
             finally
             {
                 VoxelOwnership.ClearCell(zone, cell);
+                foreach ((FieldInfo field, object value) in saved)
+                    field.SetValue(null, value);
+                lock (packs)
+                {
+                    foreach (object pack in packs.Values.Cast<object>().Where(p => !packsBefore.ContainsValue(p)).ToList())
+                        (pack as IDisposable)?.Dispose();
+                    packs.Clear();
+                    foreach ((object key, object pack) in packsBefore)
+                        packs[key] = pack;
+                }
                 try { Directory.Delete(folder, true); } catch (IOException) { }
             }
+        }
+
+        /// <summary>The static save-folder fields TerrainEdits.Load sets, with their values now.</summary>
+        private static (FieldInfo Field, object Value)[] SaveFolders()
+        {
+            const BindingFlags flags = BindingFlags.NonPublic | BindingFlags.Static;
+            return new[]
+            {
+                typeof(TerrainEdits).GetField("folder", flags),
+                typeof(VoxelOwnership).GetField("folder", flags),
+                typeof(HealQueue).GetField("path", flags),
+            }.Select(f => (f ?? throw new MissingFieldException("a terrain save-folder field was renamed"), f.GetValue(null))).ToArray();
         }
     }
 }

@@ -1,22 +1,3 @@
-using LandmarkEmulator.Database.Character.Model;
-using LandmarkEmulator.Internal;
-using LandmarkEmulator.Internal.Commerce;
-using LandmarkEmulator.Internal.Social;
-using LandmarkEmulator.Shared.Configuration;
-using LandmarkEmulator.Shared.Database;
-using LandmarkEmulator.Shared.Network;
-using LandmarkEmulator.WorldServer.Network;
-using LandmarkEmulator.WorldServer.Network.Message;
-using NLog;
-using System;
-using System.Collections.Concurrent;
-using System.Collections.Generic;
-using System.IO;
-using System.Linq;
-using System.Text.RegularExpressions;
-using System.Threading;
-using System.Threading.Tasks;
-
 namespace LandmarkEmulator.WorldServer.Game.WorldChannel
 {
     /// <summary>
@@ -55,7 +36,7 @@ namespace LandmarkEmulator.WorldServer.Game.WorldChannel
     /// contest names from the caches, Player Studio's list and "Get" by request.
     /// </para>
     /// </summary>
-    public sealed class RemoteCommerceService : ICommerceService, IDisposable
+    public sealed partial class RemoteCommerceService : ICommerceService, IDisposable
     {
         private static readonly ILogger log = LogManager.GetCurrentClassLogger();
 
@@ -71,10 +52,10 @@ namespace LandmarkEmulator.WorldServer.Game.WorldChannel
         private readonly object sync = new();
         private InternalLink link;
         /// <summary>Players by connection id (the id the service addresses them by) and back.</summary>
-        private readonly Dictionary<ulong, WorldSession> connections = new();
-        private readonly Dictionary<WorldSession, ulong> connectionOf = new();
+        private readonly Dictionary<ulong, Player> connections = new();
+        private readonly Dictionary<Player, ulong> connectionOf = new();
         /// <summary>Connection ids (ours): unique per process; with the start time in the high bits not reused by a restart.</summary>
-        private static long nextConnection = DateTimeOffset.UtcNow.ToUnixTimeMilliseconds() << 16;
+        private static long nextConnection = GameClock.UtcNowOffset.ToUnixTimeMilliseconds() << 16;
 
         // ---- the caches the zone reads (spec §6.3) ---------------------------------------------------------------------
         private readonly object cacheSync = new();
@@ -105,7 +86,7 @@ namespace LandmarkEmulator.WorldServer.Game.WorldChannel
         /// </summary>
         private static string RealmName()
         {
-            string connection = ConfigurationManager<WorldServerConfiguration>.Instance.Config?.Database?.Character?.ConnectionString ?? "";
+            string connection = WorldConfig.Current?.Database?.Character?.ConnectionString ?? "";
             Match m = Regex.Match(connection, @"(?:^|;)\s*(?:database|initial catalog)\s*=\s*([^;]+)", RegexOptions.IgnoreCase);
             return m.Success ? m.Groups[1].Value.Trim() : "";
         }
@@ -156,7 +137,7 @@ namespace LandmarkEmulator.WorldServer.Game.WorldChannel
         }
 
         private static uint WorldNameText
-            => ConfigurationManager<WorldServerConfiguration>.Instance.Config?.WorldNameId is uint id and not 0 ? id : Landscapes.WorldNameText;
+            => WorldConfig.Current?.WorldNameId is uint id and not 0 ? id : Landscapes.WorldNameText;
 
         private static string ContestFolder => Path.Combine(AppContext.BaseDirectory, "Contests");
         private static string PortraitFolder => Path.Combine(AppContext.BaseDirectory, "Portraits");
@@ -180,7 +161,7 @@ namespace LandmarkEmulator.WorldServer.Game.WorldChannel
         }
 
         /// <summary>The caller block for a player (a connection id is given at the first request).</summary>
-        private CommerceCaller Caller(WorldSession session)
+        private CommerceCaller Caller(Player session)
         {
             ulong id;
             lock (sync)
@@ -195,7 +176,7 @@ namespace LandmarkEmulator.WorldServer.Game.WorldChannel
             return new CommerceCaller(id, session.PlayerGuid, session.Account?.Id ?? 0, worldId, session.ClientBuild ?? "", session.CharacterName ?? "");
         }
 
-        private bool SendRequest(WorldSession session, ushort family, uint sub, byte[] body)
+        private bool SendRequest(Player session, ushort family, uint sub, byte[] body)
             => Send(new CommerceClientRequest { Family = family, Sub = sub, Caller = Caller(session), Body = body ?? Array.Empty<byte>() });
 
         /// <summary>Runs on the link's reading task: queueing to sessions and the caches are thread-safe.</summary>
@@ -221,7 +202,7 @@ namespace LandmarkEmulator.WorldServer.Game.WorldChannel
         /// <summary>A client packet (opcode bytes + body, the 0.695 client's numbering) for one of this world's players.</summary>
         private void Deliver(ulong connectionId, byte[] packet)
         {
-            WorldSession session;
+            Player session;
             lock (sync)
                 connections.TryGetValue(connectionId, out session);
             if (session == null || session.Disconnected)
@@ -229,7 +210,7 @@ namespace LandmarkEmulator.WorldServer.Game.WorldChannel
                 log.Debug($"Commerce packet for connection {connectionId:X}, which is gone: dropped.");
                 return;
             }
-            (ZoneMessageOpcode? opcode, int length) = WorldSession.GetOpcode(packet);
+            (ZoneMessageOpcode? opcode, int length) = ZoneOpcodeCodec.GetOpcode(packet);
             if (opcode is ZoneMessageOpcode op)
                 session.EnqueueMessage(op, packet[length..]);
             else
@@ -267,7 +248,7 @@ namespace LandmarkEmulator.WorldServer.Game.WorldChannel
                     // The owner's Designs window files the design under Player Studio or back (Commerce.MarketChanged).
                     worldQueue.Enqueue(() =>
                     {
-                        if (PlayerManager.FindByGuid(status.Owner) is WorldSession owner)
+                        if (PlayerManager.FindByGuid(status.Owner) is Player owner)
                             Templates.SendUpdated(owner, status.Template);
                     });
                     break;
@@ -278,7 +259,7 @@ namespace LandmarkEmulator.WorldServer.Game.WorldChannel
                 case CommerceNotice notice:
                     worldQueue.Enqueue(() =>
                     {
-                        if (PlayerManager.FindByGuid(notice.Character) is WorldSession player)
+                        if (PlayerManager.FindByGuid(notice.Character) is Player player)
                             Chat.System(player, notice.Text);
                     });
                     break;
@@ -366,7 +347,7 @@ namespace LandmarkEmulator.WorldServer.Game.WorldChannel
             if (changed.Count > 0)
                 worldQueue.Enqueue(() =>
                 {
-                    foreach (WorldSession player in PlayerManager.Snapshot())
+                    foreach (Player player in PlayerManager.Snapshot())
                         foreach (ulong design in changed)
                             Templates.SendUpdated(player, design);   // only the design's owner has it: others are skipped
                 });
@@ -379,7 +360,7 @@ namespace LandmarkEmulator.WorldServer.Game.WorldChannel
         {
             uint id = (uint)Interlocked.Increment(ref nextRequest);
             lock (sync)
-                pending[id] = new Pending(DateTime.UtcNow + RequestTimeout, done);
+                pending[id] = new Pending(GameClock.UtcNow + RequestTimeout, done);
             if (Send(build(id)))
                 return true;
             lock (sync)
@@ -405,7 +386,7 @@ namespace LandmarkEmulator.WorldServer.Game.WorldChannel
             {
                 if (pending.Count == 0)
                     return;
-                DateTime now = DateTime.UtcNow;
+                DateTime now = GameClock.UtcNow;
                 var ids = pending.Where(p => p.Value.Deadline <= now).Select(p => p.Key).ToList();
                 overdue = ids.Select(id => pending[id]).ToList();
                 foreach (uint id in ids)
@@ -432,56 +413,85 @@ namespace LandmarkEmulator.WorldServer.Game.WorldChannel
 
         // ---- ICommerceService: InGamePurchase ------------------------------------------------------------------------
 
-        public void InGamePurchaseRequest(WorldSession session, ushort sub, byte[] body)
-        {
-            if (sub == Commerce.SubProductCreate)
-            {
-                CreateProduct(session, body);
-                return;
-            }
-            if (sub == Commerce.SubWalletInfoRequest)
-            {
-                // The wallet carries this world's Lumens while the listing fee is charged (Commerce.SendWalletInfo), so the
-                // zone answers it (until 2026-10-17 the service sent its always-empty wallet).
-                Commerce.SendWalletInfo(session);
-                return;
-            }
-            if (sub == Commerce.SubGetProductForReview || sub == Commerce.SubSubmitProductReview)
-            {
-                // The reviewer rule (live: accounts that bought 1000 SC of Marketplace items) needs this world's records of
-                // what the account spent, so the zone answers a player who may not review itself (Commerce.RefuseReview).
-                // The rule may read the account's other characters from the database: off the tick, the answer back on
-                // the world thread (Commerce.MayReview; review 2026-10-18b #3).
-                Commerce.MayReview(session, mayReview =>
-                {
-                    if (!mayReview)
-                        Commerce.RefuseReview(session, sub);
-                    else if (!SendRequest(session, CommerceMessages.CommerceFamily, sub, body))
-                        log.Debug($"Commerce request 0x{sub:X2} from {session.CharacterName} unanswered: the commerce service is unreachable.");
-                });
-                return;
-            }
-            if (SendRequest(session, CommerceMessages.CommerceFamily, sub, body))
-                return;
-            if (sub == ServerStatusRequest)
-            {
-                // ServerStatusResponse 0x0E {bool false} (FUN_1431ab880 → Lua OnReceiveServerStatus(false); spec §7).
-                session.EnqueueMessage(ZoneMessageOpcode.InGamePurchaseBase, new byte[] { 0x0E, 0x00, 0x00 });
-                return;
-            }
-            log.Debug($"Commerce request 0x{sub:X2} from {session.CharacterName} unanswered: the commerce service is unreachable.");
-        }
+        /// <summary>To the service as the client sent it (unanswered there too; nothing while it is unreachable).</summary>
+        public void InGamePurchaseRequest(Player player, SubMessage request)
+            => Forward(player, request.Sub, request.Body.ToArray());
 
-        private const ushort ServerStatusRequest = 0x0D;
+        public void ProductCreate(Player player, InGamePurchaseProductCreateBody request) => CreateProduct(player, request);
+
+        public void ProductRemove(Player player, InGamePurchaseProductRemove request)
+            => Forward(player, Commerce.SubProductRemove, request.Source.ToArray());
+
+        public void ProductUpdate(Player player, InGamePurchaseProductUpdate request)
+            => Forward(player, Commerce.SubProductUpdate, request.Source.ToArray());
+
+        public void FollowCreator(Player player, InGamePurchaseFollowCreator request)
+            => Forward(player, Commerce.SubFollowCreator, request.Source.ToArray());
+
+        public void UnFollowCreator(Player player, InGamePurchaseUnFollowCreator request)
+            => Forward(player, Commerce.SubUnFollowCreator, request.Source.ToArray());
+
+        public void AccountStore(Player player, InGamePurchaseRequestAccountStore request)
+            => Forward(player, Commerce.SubRequestAccountStore, request.Source.ToArray());
+
+        public void ProductForReview(Player player, InGamePurchaseGetProductForReview request)
+            => ReviewRequest(player, Commerce.SubGetProductForReview, request.Source.ToArray());
+
+        public void SubmitProductReview(Player player, InGamePurchaseSubmitProductReview request)
+            => ReviewRequest(player, Commerce.SubSubmitProductReview, request.Source.ToArray());
 
         /// <summary>
-        /// ProductCreate (and 0.695's TemplateProductCreate, mapped onto it by Commerce.FromWire): the zone's checks
+        /// A review request to the service as the client sent it. The reviewer rule (live: accounts that bought 1000 SC of
+        /// Marketplace items) needs this world's records of what the account spent, so the zone answers a player who may
+        /// not review itself (Commerce.RefuseReview). The rule may read the account's other characters from the database:
+        /// off the tick, the answer back on the world thread (Commerce.MayReview; review 2026-10-18b #3).
+        /// </summary>
+        private void ReviewRequest(Player session, ushort sub, byte[] body)
+            => Commerce.MayReview(session, mayReview =>
+            {
+                if (!mayReview)
+                    Commerce.RefuseReview(session, sub);
+                else
+                    Forward(session, sub, body);
+            });
+
+        /// <summary>A client request to the service as it was sent (the body is the client's bytes, never re-written).</summary>
+        private void Forward(Player session, uint sub, byte[] body)
+        {
+            if (!SendRequest(session, CommerceMessages.CommerceFamily, sub, body))
+                log.Debug($"Commerce request 0x{sub:X2} from {session.CharacterName} unanswered: the commerce service is unreachable.");
+        }
+
+        /// <summary>
+        /// The wallet carries this world's Lumens while the listing fee is charged (Commerce.SendWalletInfo), so the zone
+        /// answers it (until 2026-10-17 the service sent its always-empty wallet).
+        /// </summary>
+        public void WalletInfo(Player player) => Commerce.SendWalletInfo(player);
+
+        /// <summary>To the service as the client sent it; while it is unreachable the zone answers false.</summary>
+        public void ServerStatus(Player player, InGamePurchaseServerStatusRequest request)
+        {
+            if (SendRequest(player, CommerceMessages.CommerceFamily, Commerce.SubServerStatusRequest, request.Source.ToArray()))
+                return;
+            // ServerStatusResponse 0x0E {bool false} (FUN_1431ab880 → Lua OnReceiveServerStatus(false); spec §7).
+            player.Send(new InGamePurchaseServerStatusResponse { Up = false });
+        }
+
+        /// <summary>To the service as the client sent it (unanswered while it is unreachable).</summary>
+        public void AccountInfo(Player player, InGamePurchaseAccountInfoRequest request)
+        {
+            if (!SendRequest(player, CommerceMessages.CommerceFamily, Commerce.SubAccountInfoRequest, request.Source.ToArray()))
+                log.Debug($"Commerce request 0x{Commerce.SubAccountInfoRequest:X2} from {player.CharacterName} unanswered: the commerce service is unreachable.");
+        }
+
+        /// <summary>
+        /// ProductCreate (and 0.695's TemplateProductCreate, the same body first): the zone's checks
         /// (<see cref="Commerce.CheckProduct"/>: refusals answered here exactly as in-process), then the product with the
         /// design's snapshot to the service, which checks for a duplicate, stores it and answers 0x30.
         /// </summary>
-        private void CreateProduct(WorldSession session, byte[] body)
+        private void CreateProduct(Player session, InGamePurchaseProductCreateBody create)
         {
-            Commerce.ProductDraft draft = Commerce.CheckProduct(session, body, out uint refusal);
+            Commerce.ProductDraft draft = Commerce.CheckProduct(session, create, out uint refusal);
             if (draft == null)
             {
                 Commerce.SendCreateResponse(session, refusal, "");
@@ -492,7 +502,7 @@ namespace LandmarkEmulator.WorldServer.Game.WorldChannel
             if (!draft.Gallery)
             {
                 TemplateModel design;
-                using (var context = DatabaseManager.Instance.CharacterDatabase.NewContext())
+                using (var context = Db.Characters.NewContext())
                     design = context.Template.FirstOrDefault(t => t.Id == draft.ItemId);
                 if (design != null)
                 {
@@ -516,7 +526,7 @@ namespace LandmarkEmulator.WorldServer.Game.WorldChannel
             PendingCreate waiting = null;
             if (createId != 0)
             {
-                waiting = new PendingCreate(createId, session, caller, fee, draft.ItemType, draft.ItemId) { Deadline = DateTime.UtcNow + CreateTimeout };
+                waiting = new PendingCreate(createId, session, caller, fee, draft.ItemType, draft.ItemId) { Deadline = GameClock.UtcNow + CreateTimeout };
                 lock (sync)
                     pendingCreates[createId] = waiting;
             }
@@ -549,10 +559,10 @@ namespace LandmarkEmulator.WorldServer.Game.WorldChannel
         private const int MaxCreateChecks = 3;
 
         /// <summary>Create ids (ours): unique per process; with the start time in the high bits not reused by a restart.</summary>
-        private static long nextCreate = DateTimeOffset.UtcNow.ToUnixTimeMilliseconds() << 16;
+        private static long nextCreate = GameClock.UtcNowOffset.ToUnixTimeMilliseconds() << 16;
 
         /// <summary>A ProductCreate handed to the service with a listing fee taken for it, waiting for its result.</summary>
-        private sealed record PendingCreate(ulong Id, WorldSession Session, CommerceCaller Caller, uint Fee, uint ItemType, ulong Item)
+        private sealed record PendingCreate(ulong Id, Player Session, CommerceCaller Caller, uint Fee, uint ItemType, ulong Item)
         {
             /// <summary>When the service is asked (again) for this create's result.</summary>
             public DateTime Deadline { get; set; }
@@ -622,7 +632,7 @@ namespace LandmarkEmulator.WorldServer.Game.WorldChannel
             {
                 if (pendingCreates.Count == 0)
                     return;
-                DateTime now = DateTime.UtcNow;
+                DateTime now = GameClock.UtcNow;
                 foreach (PendingCreate p in pendingCreates.Values)
                 {
                     if (linkLost)
@@ -674,7 +684,7 @@ namespace LandmarkEmulator.WorldServer.Game.WorldChannel
                 return new Dictionary<ulong, Commerce.Listing>(listings);
         }
 
-        public void PlayerStudioRegistered(WorldSession session)
+        public void PlayerStudioRegistered(Player session)
         {
             LocalCommerceService.SendPlayerStudioRegistered(session);
             Caller(session);   // the connection id the service will answer this player by
@@ -707,7 +717,7 @@ namespace LandmarkEmulator.WorldServer.Game.WorldChannel
         /// snapshot — and <see cref="CommerceDesignTaken"/> back with the Lumens paid; the service mails the creator their
         /// share (<see cref="CommercePayout"/>).
         /// </summary>
-        public Task<(bool Ok, string Message)> TakeDesign(WorldSession session, ulong productId)
+        public Task<(bool Ok, string Message)> TakeDesign(Player session, ulong productId)
         {
             var done = NewCompletion<(bool, string)>();
             if (productId > uint.MaxValue || Unlocks.Has(session, Unlocks.StudioDesign, (uint)productId))
@@ -723,7 +733,7 @@ namespace LandmarkEmulator.WorldServer.Game.WorldChannel
         }
 
         /// <summary>World thread: the service's answer to a take → the copy (Commerce.TakeDesign's second half).</summary>
-        private (bool, string) Grant(WorldSession session, CommerceCaller caller, ulong productId, CommerceGrantDesignReply reply)
+        private (bool, string) Grant(Player session, CommerceCaller caller, ulong productId, CommerceGrantDesignReply reply)
         {
             if (reply == null)
                 return (false, "Player Studio is not reachable right now. Please try again in a moment.");
@@ -734,7 +744,7 @@ namespace LandmarkEmulator.WorldServer.Game.WorldChannel
             if (Unlocks.Has(session, Unlocks.StudioDesign, (uint)productId))
                 return (false, "You already have this design.");
             TemplateModel source = null;
-            using (var context = DatabaseManager.Instance.CharacterDatabase.NewContext())
+            using (var context = Db.Characters.NewContext())
                 if (reply.SourceRealm == realm)
                     source = context.Template.FirstOrDefault(t => t.Id == reply.SourceTemplate);
             TemplateSnapshot snap = reply.Snapshot;
@@ -744,12 +754,12 @@ namespace LandmarkEmulator.WorldServer.Game.WorldChannel
                 ? new TemplateModel
                 {
                     OwnerGuid = session.PlayerGuid, AuthorName = reply.Maker, Name = source.Name, Tags = source.Tags, SizeX = source.SizeX,
-                    SizeY = source.SizeY, SizeZ = source.SizeZ, Materials = source.Materials, Blocks = source.Blocks, CreatedAt = DateTime.UtcNow
+                    SizeY = source.SizeY, SizeZ = source.SizeZ, Materials = source.Materials, Blocks = source.Blocks, CreatedAt = GameClock.UtcNow
                 }
                 : new TemplateModel
                 {
                     OwnerGuid = session.PlayerGuid, AuthorName = reply.Maker, Name = snap.Name, Tags = snap.Tags, SizeX = snap.SizeX,
-                    SizeY = snap.SizeY, SizeZ = snap.SizeZ, Materials = snap.Materials, Blocks = snap.Blocks, CreatedAt = DateTime.UtcNow
+                    SizeY = snap.SizeY, SizeZ = snap.SizeZ, Materials = snap.Materials, Blocks = snap.Blocks, CreatedAt = GameClock.UtcNow
                 };
             if (!Templates.HasRoom(session, copy))
                 return (false, "Your design storage is full.");
@@ -759,7 +769,7 @@ namespace LandmarkEmulator.WorldServer.Game.WorldChannel
                 return (false, $"That design costs {cost:N0} Lumens; you have {session.Coins:N0}.");
             try
             {
-                using var context = DatabaseManager.Instance.CharacterDatabase.NewContext();
+                using var context = Db.Characters.NewContext();
                 context.Template.Add(copy);
                 context.SaveChanges();
             }
@@ -813,7 +823,7 @@ namespace LandmarkEmulator.WorldServer.Game.WorldChannel
             try
             {
                 claimed = payout.Share == 0 || payout.Creator == 0
-                    || DatabaseManager.Instance.CharacterDatabase.TryClaimUnlock(payout.Creator, Unlocks.StudioPayoutMailed, key);
+                    || Db.Characters.TryClaimUnlock(payout.Creator, Unlocks.StudioPayoutMailed, key);
             }
             catch (Exception e)
             {
@@ -838,7 +848,7 @@ namespace LandmarkEmulator.WorldServer.Game.WorldChannel
                     log.Error(e, $"Player Studio share {payout.Payout} for creator 0x{payout.Creator:X} could not be mailed; offered again later.");
                     Task.Run(() =>
                     {
-                        try { DatabaseManager.Instance.CharacterDatabase.ReleaseUnlock(payout.Creator, Unlocks.StudioPayoutMailed, key); }
+                        try { Db.Characters.ReleaseUnlock(payout.Creator, Unlocks.StudioPayoutMailed, key); }
                         catch (Exception release) { log.Error(release, $"Player Studio share {payout.Payout}: claim not released."); }
                     });
                     return;
@@ -880,7 +890,7 @@ namespace LandmarkEmulator.WorldServer.Game.WorldChannel
                     Dictionary<ulong, string> names;
                     try
                     {
-                        names = DatabaseManager.Instance.CharacterDatabase.GetCharacterNames(batch.Select(d => d.Recipient).Distinct());
+                        names = Db.Characters.GetCharacterNames(batch.Select(d => d.Recipient).Distinct());
                     }
                     catch (Exception e)
                     {
@@ -929,7 +939,7 @@ namespace LandmarkEmulator.WorldServer.Game.WorldChannel
         }
 
         /// <summary>One CommerceFollowRequest and its reply (the list after the change), or null when the service is away.</summary>
-        private Task<CommerceFollowReply> AskFollow(WorldSession session, byte action, ulong creator, string text)
+        private Task<CommerceFollowReply> AskFollow(Player session, byte action, ulong creator, string text)
         {
             var done = NewCompletion<CommerceFollowReply>();
             CommerceCaller caller = Caller(session);
@@ -941,7 +951,7 @@ namespace LandmarkEmulator.WorldServer.Game.WorldChannel
 
         private const string FollowUnreachable = "Following is not reachable right now. Please try again in a moment.";
 
-        public async Task<ShowcaseFollow.FollowList> FollowList(WorldSession session)
+        public async Task<ShowcaseFollow.FollowList> FollowList(Player session)
         {
             CommerceFollowReply reply = await AskFollow(session, CommerceFollowRequest.List, 0, "");
             return reply == null
@@ -950,7 +960,7 @@ namespace LandmarkEmulator.WorldServer.Game.WorldChannel
         }
 
         /// <summary>A creator typed by name is found in this world's character database (the realm's) first, as in-process.</summary>
-        public async Task<(bool Ok, string Message)> Follow(WorldSession session, string creatorName, string tags)
+        public async Task<(bool Ok, string Message)> Follow(Player session, string creatorName, string tags)
         {
             CommerceFollowReply reply;
             if (!string.IsNullOrWhiteSpace(creatorName))
@@ -965,7 +975,7 @@ namespace LandmarkEmulator.WorldServer.Game.WorldChannel
             return reply == null ? (false, FollowUnreachable) : (reply.Ok, reply.Message);
         }
 
-        public async Task<(bool Ok, string Message)> Unfollow(WorldSession session, ulong creator, string tags)
+        public async Task<(bool Ok, string Message)> Unfollow(Player session, ulong creator, string tags)
         {
             CommerceFollowReply reply = creator != 0
                 ? await AskFollow(session, CommerceFollowRequest.RemoveCreator, creator, "")
@@ -974,7 +984,7 @@ namespace LandmarkEmulator.WorldServer.Game.WorldChannel
         }
 
         /// <summary>The service's run for this world's realm (admin request "followdigest"): its summary line.</summary>
-        public async Task<List<string>> RunFollowDigest(WorldSession requester, bool dryRun, double? hours)
+        public async Task<List<string>> RunFollowDigest(Player requester, bool dryRun, double? hours)
         {
             string arguments = (dryRun ? "dry " : "") + (hours is double h ? h.ToString(System.Globalization.CultureInfo.InvariantCulture) : "");
             return new List<string> { await AdminText("followdigest", arguments.Trim()) };
@@ -982,13 +992,13 @@ namespace LandmarkEmulator.WorldServer.Game.WorldChannel
 
         // ---- contests -------------------------------------------------------------------------------------------------
 
-        public void ContestList(WorldSession session)
+        public void ContestList(Player session)
         {
             // Unanswered while the service is away: the client asks again by itself (MODLOG 10-11, spec §7).
             SendRequest(session, CommerceMessages.RatingFamily, CommerceMessages.RequestContestsSub, null);
         }
 
-        public void ContestVote(WorldSession session, string itemId, ulong claimId)
+        public void ContestVote(Player session, string itemId, ulong claimId)
         {
             byte[] body = new InternalWriter().Str(itemId ?? "").U64(claimId).ToArray();
             if (!SendRequest(session, CommerceMessages.RatingFamily, CommerceMessages.AddVoteSub, body))
@@ -996,35 +1006,16 @@ namespace LandmarkEmulator.WorldServer.Game.WorldChannel
         }
 
         /// <summary>
-        /// Claims 0x41 SubmitContestEntry (Contests.Submit's body: u64 site, string contest, u32 n × (u32 + bytes)
-        /// screenshots, u8): the zone's checks — the site exists and is the player's, the entry limiter — then the entry to
-        /// the service, which checks the gallery listing and the contest and answers ContestEntryResults itself.
+        /// Claims 0x41 SubmitContestEntry (<see cref="ClaimsSubmitContestEntry"/>: u64 site, string contest, u32 n × (u32 +
+        /// bytes) screenshots, u8): the zone's checks — the site exists and is the player's, the entry limiter — then the
+        /// entry to the service, which checks the gallery listing and the contest and answers ContestEntryResults itself.
         /// </summary>
-        public void ContestSubmit(WorldSession session, byte[] body)
+        public void ContestSubmit(Player player, ClaimsSubmitContestEntry entry)
+            => ContestSubmit(player, entry.Site, entry.Contest, entry.Screenshots);
+
+        /// <summary>The entry to the service (or the refusal while it is away), from the model's values.</summary>
+        private void ContestSubmit(Player session, ulong claimId, string contestName, List<byte[]> shots)
         {
-            ulong claimId;
-            string contestName;
-            var shots = new List<byte[]>();
-            try
-            {
-                var reader = new GamePacketReader(body);
-                claimId = reader.ReadULong();
-                contestName = reader.ReadString() ?? "";
-                try
-                {
-                    uint n = reader.ReadUInt();
-                    for (int i = 0; i < n && i < 8; i++)
-                        shots.Add(reader.ReadBytes(reader.ReadUInt()));
-                }
-                catch (Exception)
-                {
-                    // Screenshots are optional; a short body just has none.
-                }
-            }
-            catch (Exception)
-            {
-                return;
-            }
             ClaimModel site = Claims.Get(claimId);
             bool allowed = session.ContestLimiter.TryTake();
             bool sent = Send(new CommerceContestEntrySubmit
@@ -1035,13 +1026,7 @@ namespace LandmarkEmulator.WorldServer.Game.WorldChannel
             if (!sent)
             {
                 // [I] ContestEntryResults false (the client's ContestSubmission.Fail), nothing stored: the service is away.
-                var output = new List<byte>();
-                var w = new GamePacketWriter(output);
-                w.Write((byte)0x18);
-                w.Write(false);
-                w.Write(site?.Name ?? "");
-                w.Write(contestName);
-                session.EnqueueMessage(ZoneMessageOpcode.ClaimsBase, output.ToArray());
+                session.Send(new ClaimsSubmitContestEntryResults { Success = false, SiteName = site?.Name ?? "", ContestName = contestName });
                 log.Info($"{session.CharacterName} entered site {claimId} into \"{contestName}\": refused (the commerce service is unreachable).");
             }
         }
@@ -1054,22 +1039,26 @@ namespace LandmarkEmulator.WorldServer.Game.WorldChannel
 
         // ---- portraits ------------------------------------------------------------------------------------------------
 
-        /// <summary>FotomatBase: PortraitDataRequest (sub 2) to the service; GeneratePortraitRequest (sub 1, Zone channel) logged here.</summary>
-        public void PortraitRequest(WorldSession session, byte[] data)
-        {
-            if (data.Length < 2)
-                return;
-            short sub = BitConverter.ToInt16(data, 0);
-            if (sub == Portraits.DataRequestSub && data.Length >= 10)
-                SendRequest(session, CommerceMessages.FotomatFamily, CommerceMessages.PortraitDataRequestSub, data[2..]);
-            else if (sub == Portraits.GenerateSub)
-                log.Debug($"{session.CharacterName} asked for a rendered portrait ({data.Length} bytes of appearance).");
-        }
+        /// <summary>
+        /// FotomatBase PortraitDataRequest (sub 2) to the service: the client's body ({u8 the i16 sub's high byte, u64
+        /// character, str kind}, <see cref="ZoneMessage.Source"/>), which the service reads with the same model
+        /// (PortraitService.Request).
+        /// </summary>
+        public void PortraitRequest(Player player, FotomatPortraitDataRequest request)
+            => SendRequest(player, CommerceMessages.FotomatFamily, CommerceMessages.PortraitDataRequestSub, request.Source.ToArray());
 
-        public void PortraitCrc(WorldSession session, uint crc)
+        /// <summary>FotomatBase GeneratePortraitRequest (sub 1, a Zone-channel message): logged here (no renderer).</summary>
+        public void PortraitRequest(Player player, FotomatGeneratePortraitRequest request)
+            => log.Debug($"{player.CharacterName} asked for a rendered portrait ({request.Appearance.Length + 2} bytes of appearance).");
+
+        /// <summary>
+        /// AddClientPortraitCrc 0x75: the checksum to the service as the model's body ({u32 crc}, what the world read),
+        /// which the service reads with the same model (PortraitService.Announce).
+        /// </summary>
+        public void PortraitCrc(Player player, uint crc)
         {
-            if (!SendRequest(session, CommerceMessages.PortraitCrcFamily, 0, BitConverter.GetBytes(crc)))
-                log.Info($"{session.CharacterName} announced a portrait (CRC {crc:X8}), not kept: the commerce service is unreachable.");
+            if (!SendRequest(player, CommerceMessages.PortraitCrcFamily, 0, ZonePacket.Of(new AddClientPortraitCrc { Crc = crc }).Data))
+                log.Info($"{player.CharacterName} announced a portrait (CRC {crc:X8}), not kept: the commerce service is unreachable.");
         }
 
         public Task<(bool Ok, string Message)> PortraitUpload(ulong character, byte[] portrait, byte[] headshot)
@@ -1087,10 +1076,10 @@ namespace LandmarkEmulator.WorldServer.Game.WorldChannel
 
         public string ShowcaseUrl => Store.BaseUrl;
 
-        public void ShowcaseSignIn(WorldSession session) => Store.SignIn(session);
+        public void ShowcaseSignIn(Player session) => Store.SignIn(session);
 
         /// <summary>The player left the world: the page token ends, and so does the connection id the service knew them by.</summary>
-        public void ShowcaseSignOut(WorldSession session)
+        public void ShowcaseSignOut(Player session)
         {
             Store.Forget(session);
             lock (sync)
@@ -1098,9 +1087,9 @@ namespace LandmarkEmulator.WorldServer.Game.WorldChannel
                     connections.Remove(id);
         }
 
-        public string ShowcaseToken(WorldSession session) => Store.TokenOf(session);
+        public string ShowcaseToken(Player session) => Store.TokenOf(session);
 
-        public void UiEvent(WorldSession session, uint uiEvent) => Store.UiEvent(session, uiEvent);
+        public void UiEvent(Player session, uint uiEvent) => Store.UiEvent(session, uiEvent);
 
         public void StartWebPages() => WebPages.Start();
 
@@ -1109,16 +1098,7 @@ namespace LandmarkEmulator.WorldServer.Game.WorldChannel
         {
             WebPages.Update();
             while (worldQueue.TryDequeue(out Action action))
-            {
-                try
-                {
-                    action();
-                }
-                catch (Exception e)
-                {
-                    log.Error(e, "Commerce work from the service failed.");
-                }
-            }
+                log.Try(action, "Commerce work from the service failed.");
             ExpirePending();
             ExpireCreates();
         }
@@ -1127,7 +1107,7 @@ namespace LandmarkEmulator.WorldServer.Game.WorldChannel
 
         // ---- test tooling ---------------------------------------------------------------------------------------------
 
-        public void OfferReview(WorldSession session)
+        public void OfferReview(Player session)
             => SendRequest(session, CommerceMessages.CommerceFamily, Commerce.SubGetProductForReview, null);
 
         public void PortraitStore(ulong character, string kind, byte[] png)
@@ -1137,13 +1117,10 @@ namespace LandmarkEmulator.WorldServer.Game.WorldChannel
                 log.Info("portraittest: the commerce service is unreachable.");
         }
 
-        public bool PortraitSend(WorldSession session, ulong character, string kind)
-        {
-            byte[] body = new InternalWriter().U64(character).ToArray();
-            var w = new List<byte>(body);
-            new GamePacketWriter(w).Write(kind ?? "");
-            return SendRequest(session, CommerceMessages.FotomatFamily, CommerceMessages.PortraitDataRequestSub, w.ToArray());
-        }
+        /// <summary>The dev command's PortraitDataRequest to the service: the body the client would send (the model's).</summary>
+        public bool PortraitSend(Player session, ulong character, string kind)
+            => SendRequest(session, CommerceMessages.FotomatFamily, CommerceMessages.PortraitDataRequestSub,
+                ZonePacket.Of(new FotomatPortraitDataRequest { Character = character, Kind = kind ?? "" }).Data);
 
         public Task<string> ContestSetPhase(uint id, string phase) => AdminText("contestphase", $"{id} {phase}");
 

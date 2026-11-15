@@ -1,14 +1,3 @@
-using LandmarkEmulator.Tests.Support;
-using LandmarkEmulator.WorldServer;
-using System;
-using System.Collections.Generic;
-using System.Globalization;
-using System.IO;
-using System.Linq;
-using System.Reflection;
-using System.Text.Json;
-using System.Text.RegularExpressions;
-
 namespace LandmarkEmulator.Tests.Config
 {
     /// <summary>
@@ -30,7 +19,7 @@ namespace LandmarkEmulator.Tests.Config
         private static Dictionary<string, JsonElement> json;
 
         /// <summary>Nested objects / lists with their own shape (checked by the services that read them).</summary>
-        public static readonly HashSet<string> Structured = new() { "Network", "Database", "Admins", "StoreLumenPrices" };
+        public static readonly HashSet<string> Structured = new() { "Network", "Database", "Definitions", "Admins", "StoreLumenPrices" };
 
         public static Dictionary<string, CodeSetting> Code => code ??= ReadCode();
         public static Dictionary<string, ComposeLine> Compose => compose ??= ReadCompose(Repo.PathOf("docker", "world", "docker-compose.yml"), "world");

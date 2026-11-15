@@ -1,0 +1,7 @@
+# LandmarkEmulator.WorldServer.Game.Production.Gathering.fallbackPlants: the hard-coded table as recorded (Support/DefinitionsDump.cs explains the format)
+shape: list
+count: 2
+[
+  {"CommonModel":472,"Item":736,"LargeItem":2803,"PerfectItem":2804,"RareModel":474,"UncommonModel":475},
+  {"CommonModel":480,"Item":738,"LargeItem":2811,"PerfectItem":2812,"RareModel":482,"UncommonModel":483}
+]

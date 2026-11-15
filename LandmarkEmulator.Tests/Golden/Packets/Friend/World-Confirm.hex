@@ -1,0 +1,11 @@
+# The world's Command 0x1E sub 0x13 ConfirmFriendRequest (the Friend Invite popup): a named asker, then one without a name (FriendGoldenTests).
+## packet 0: CommandBase (opcode bytes 1E00), 58 bytes
+00000000  1E 00 13 00 01 00 40 7D 00 00 00 00 00 00 00 00
+00000010  00 00 00 00 00 00 00 00 05 00 00 00 52 6F 62 69
+00000020  6E 00 00 00 00 00 00 00 00 00 00 00 00 00 00 00
+00000030  00 00 00 00 00 00 00 00 00 00
+## packet 1: CommandBase (opcode bytes 1E00), 53 bytes
+00000000  1E 00 13 00 02 00 40 7D 00 00 00 00 00 00 00 00
+00000010  00 00 00 00 00 00 00 00 00 00 00 00 00 00 00 00
+00000020  00 00 00 00 00 00 00 00 00 00 00 00 00 00 00 00
+00000030  00 00 00 00 00

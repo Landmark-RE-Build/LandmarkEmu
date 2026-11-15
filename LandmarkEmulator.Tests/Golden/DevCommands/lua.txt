@@ -1,0 +1,13 @@
+# Dev command lua (usage: lua <Table:Function|Table.Function> [a b c]): per line '> line: replies, A <packets to the admin> B <packets to the other player> | thrown | other log levels | closed', then replies, the dev commands' log lines and the packets (DevCommandGoldenTests).
+> lua: replies 1, A 1, B 0
+  reply usage: lua <Table:Function|Table.Function> [a b c]
+  log W Dev command (DevAlpha (golden)): usage: lua <Table:Function|Table.Function> [a b c]
+  A 69005A8608000000000001000000070000006D6573736167653200000075736167653A206C7561203C5461626C653A46756E6374696F6E7C5461626C652E46756E6374696F6E3E205B61206220635D000000000000000000000000
+> lua Ui.DoCommand 1 2 3: replies 1, A 2, B 0 | log D1
+  reply lua: refused for DevBravo: client code runs only on the caller and on admins (setting DEV_CLIENT_CODE_ON_OTHERS is off).
+  log I Dev lua from DevAlpha (golden) for DevAlpha: sent: Ui.DoCommand 1 2 3
+  log I Dev lua from DevAlpha (golden) for DevBravo: refused: Ui.DoCommand 1 2 3
+  log W Dev command (DevAlpha (golden)): lua: refused for DevBravo: client code runs only on the caller and on admins (setting DEV_CLIENT_CODE_ON_OTHERS is off).
+  log I Dev command run for 1 player(s): lua Ui.DoCommand 1 2 3
+  A 69005A8608000000000001000000070000006D657373616765780000006C75613A207265667573656420666F7220446576427261766F3A20636C69656E7420636F64652072756E73206F6E6C79206F6E207468652063616C6C657220616E64206F6E2061646D696E73202873657474696E67204445565F434C49454E545F434F44455F4F4E5F4F5448455253206973206F6666292E000000000000000000000000
+  A 1E0053000C00000055692E446F436F6D6D616E640000803F0000004000004040

@@ -1,0 +1,31 @@
+# EF Core model of CharacterContext entity ShowcaseDigestRunModel (table showcase_digest_run): IEntityType.ToDebugString(LongDefault) of the design-time model, MySQL provider, MariaDB 11.4. Tests/Database/ModelTests.cs.
+EntityType: ShowcaseDigestRunModel
+  Properties: 
+    Id (ulong) Required PK AfterSave:Throw ValueGenerated.OnAdd
+      Annotations: 
+        MySql:ValueGenerationStrategy: IdentityColumn
+        Relational:ColumnName: id
+        Relational:ColumnType: bigint(20) unsigned
+    Mails (uint) Required
+      Annotations: 
+        Relational:ColumnName: mails
+        Relational:ColumnType: int(10) unsigned
+    RanAt (DateTime) Required
+      Annotations: 
+        Relational:ColumnName: ranAt
+        Relational:ColumnType: datetime
+    Slot (string) Required Index
+      Annotations: 
+        Relational:ColumnName: slot
+        Relational:ColumnType: varchar(32)
+  Keys: 
+    Id PK
+      Annotations: 
+        Relational:Name: PRIMARY
+  Indexes: 
+    Slot Unique
+      Annotations: 
+        Relational:Name: slot
+  Annotations: 
+    Relational:Schema: 
+    Relational:TableName: showcase_digest_run

@@ -1,0 +1,2 @@
+# Dev command combatgear (usage: combatgear): per line '> line: replies, A <packets to the admin> B <packets to the other player> | thrown | other log levels | closed', then replies, the dev commands' log lines and the packets (DevCommandGoldenTests).
+> combatgear: skipped (writes CombatGear.txt next to the server program)

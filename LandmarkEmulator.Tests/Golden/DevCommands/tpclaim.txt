@@ -1,0 +1,5 @@
+# Dev command tpclaim (usage: tpclaim): per line '> line: replies, A <packets to the admin> B <packets to the other player> | thrown | other log levels | closed', then replies, the dev commands' log lines and the packets (DevCommandGoldenTests).
+> tpclaim: replies 0, A 0, B 0
+  log I DevAlpha has no build site.
+  log I DevBravo has no build site.
+  log I Dev command run for 2 player(s): tpclaim

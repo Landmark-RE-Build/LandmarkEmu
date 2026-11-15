@@ -1,0 +1,8 @@
+# LandmarkEmulator.WorldServer.Game.Items.Consumables.cooldowns: the hard-coded table as recorded (Support/DefinitionsDump.cs explains the format)
+shape: dictionary, key: UInt32, comparer: default
+count: 3
+{
+  "443": 10,
+  "444": 25,
+  "445": 45
+}

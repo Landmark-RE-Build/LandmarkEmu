@@ -1,7 +1,4 @@
-﻿using LandmarkEmulator.AuthServer.Network.Message.Static;
-using System;
-
-namespace LandmarkEmulator.AuthServer.Network.Message
+﻿namespace LandmarkEmulator.AuthServer.Network.Message
 {
     [AttributeUsage(AttributeTargets.Class)]
     public class TunnelDataAttribute : Attribute

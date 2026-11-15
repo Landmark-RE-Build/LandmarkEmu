@@ -1,14 +1,9 @@
-using LandmarkEmulator.Internal.Commerce;
-using NLog;
-using System;
-using System.Collections.Generic;
-using System.IO;
 using System.Text.RegularExpressions;
 
 namespace LandmarkEmulator.CommerceServer
 {
     /// <summary>
-    /// Portraits and headshots in the commerce service (were Game/Portraits.cs in each world; spec §5.1: live's portraits
+    /// Portraits and headshots in the commerce service (were Game/Characters/Portraits.cs in each world; spec §5.1: live's portraits
     /// came from an external rendering service, Fotomat, shared by every world). The client side is unchanged
     /// (docs/showcase.md, Portraits.cs):
     /// <list type="bullet">
@@ -44,24 +39,18 @@ namespace LandmarkEmulator.CommerceServer
             => string.Equals(kind, "Portrait", StringComparison.OrdinalIgnoreCase) ? "Portrait"
                 : string.Equals(kind, "Headshot", StringComparison.OrdinalIgnoreCase) ? "Headshot" : null;
 
-        /// <summary>PortraitDataRequest (client body after the sub: u64 character, string kind): the stored image, if any.</summary>
+        /// <summary>
+        /// PortraitDataRequest (the client's body after the header, read with the world's model: u8 the i16 sub's high
+        /// byte, u64 character, string kind): the stored image, if any. A body the model cannot read, or one without the
+        /// character, is dropped as before.
+        /// </summary>
         public void Request(WorldLink world, CommerceClientRequest request)
         {
-            ulong character;
-            string kind;
-            try
-            {
-                var r = new Shared.Network.GamePacketReader(request.Body);
-                character = r.ReadULong();
-                kind = r.BytesRemaining >= 4 ? r.ReadString() ?? "" : "";
-            }
-            catch (Exception)
-            {
+            if (!ZoneMessage.TryRead(request.Body, out FotomatPortraitDataRequest message) || message.Truncated || message.SubHigh != 0)
                 return;
-            }
-            if (kind is not ("Headshot" or "Portrait"))
+            if (message.Kind is not ("Headshot" or "Portrait"))
                 return;
-            Send(world, request.Caller, character, kind);
+            Send(world, request.Caller, message.Character, message.Kind);
         }
 
         /// <summary>Sends a stored image (if any) as PlayerImageData.</summary>
@@ -75,12 +64,16 @@ namespace LandmarkEmulator.CommerceServer
             return true;
         }
 
-        /// <summary>AddClientPortraitCrc (0x75 {u32 crc}): the checksum of the portrait about to be uploaded.</summary>
+        /// <summary>
+        /// AddClientPortraitCrc (0x75 {u32 crc}): the checksum of the portrait about to be uploaded, the body read with the
+        /// world's model (the world sends the four bytes it read).
+        /// </summary>
         public void Announce(WorldLink world, CommerceClientRequest request)
         {
-            if (request.Body.Length < 4)
+            if (request.Body.Length < 4
+                || !ZoneMessage.TryRead(request.Body, out AddClientPortraitCrc message))
                 return;
-            uint crc = BitConverter.ToUInt32(request.Body, 0);
+            uint crc = message.Crc;
             announced[(world.Realm, request.Caller.Character)] = crc;
             log.Info($"{request.Caller.Name} (world {request.Caller.World}) announced a portrait (CRC {crc:X8}).");
         }

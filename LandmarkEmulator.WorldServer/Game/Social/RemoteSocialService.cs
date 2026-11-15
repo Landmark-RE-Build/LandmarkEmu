@@ -1,18 +1,3 @@
-using LandmarkEmulator.Database.Character.Model;
-using LandmarkEmulator.Internal;
-using LandmarkEmulator.Internal.Social;
-using LandmarkEmulator.Shared.Database;
-using LandmarkEmulator.Shared.Network;
-using LandmarkEmulator.WorldServer.Network;
-using LandmarkEmulator.WorldServer.Network.Message;
-using LandmarkEmulator.WorldServer.Network.Message.Model;
-using NLog;
-using System;
-using System.Collections.Generic;
-using System.Linq;
-using System.Threading;
-using System.Threading.Tasks;
-
 namespace LandmarkEmulator.WorldServer.Game.Social
 {
     /// <summary>
@@ -29,7 +14,7 @@ namespace LandmarkEmulator.WorldServer.Game.Social
     /// forceadd / remove 0x1E/0x4CF / 0x4D0 after the zone's admin check, answered by AdminFriendResult).</item>
     /// <item>Social → world: TunnelPacketToExternalConnection / ...List (0x16) frames, whose client packets are queued
     /// to the sessions with those connection ids exactly like the world's own (the 0.695 translation is applied per
-    /// session on the way out, <see cref="WorldSession.EnqueueMessage(ZoneMessageOpcode, byte[])"/>); IgnoreListSync
+    /// session on the way out, <see cref="Player.EnqueueMessage(ZoneMessageOpcode, byte[])"/>); IgnoreListSync
     /// (into <see cref="Ignores"/>' per-player table, which every zone-side ignore check reads); SocialStateForZone
     /// (friend-of per online character); PresenceReply.</item>
     /// </list>
@@ -57,7 +42,7 @@ namespace LandmarkEmulator.WorldServer.Game.Social
     /// from this world's character database, so characters made after the import are found.
     /// </para>
     /// </summary>
-    public sealed class RemoteSocialService : ISocialService, IIgnoreCache, IGuildCache, IFriendOfCache, IPresenceLookup, IMatchmakingService, IDisposable
+    public sealed partial class RemoteSocialService : ISocialService, IIgnoreCache, IGuildCache, IFriendOfCache, IPresenceLookup, IMatchmakingService, IDisposable
     {
         private static readonly ILogger log = LogManager.GetCurrentClassLogger();
 
@@ -72,8 +57,8 @@ namespace LandmarkEmulator.WorldServer.Game.Social
         /// <summary>The link to the service while it is up (set once the PresenceSnapshot is queued on it).</summary>
         private InternalLink link;
         /// <summary>Players in the world by connection id (the id the service addresses them by).</summary>
-        private readonly Dictionary<ulong, WorldSession> connections = new();
-        private readonly Dictionary<WorldSession, ulong> connectionOf = new();
+        private readonly Dictionary<ulong, Player> connections = new();
+        private readonly Dictionary<Player, ulong> connectionOf = new();
         /// <summary>SocialStateForZone: who lists each character online here.</summary>
         private readonly Dictionary<ulong, ulong[]> friendOf = new();
         /// <summary>SocialStateForZone: each online character's guild (id, name, flags).</summary>
@@ -96,7 +81,7 @@ namespace LandmarkEmulator.WorldServer.Game.Social
         /// Connection ids (ours; the gateway's connection id once it is its own service): unique per process and, with the
         /// start time in the high bits, not reused by a restarted world while the service still remembers the old ones.
         /// </summary>
-        private static long nextConnection = DateTimeOffset.UtcNow.ToUnixTimeMilliseconds() << 16;
+        private static long nextConnection = GameClock.UtcNowOffset.ToUnixTimeMilliseconds() << 16;
 
         public RemoteSocialService(string address, uint worldId)
         {
@@ -104,12 +89,12 @@ namespace LandmarkEmulator.WorldServer.Game.Social
             this.worldId = worldId;
             dialer = new InternalDialer(address);
             dialer.Connected += OnConnected;
-            mail = new RemoteMail(Send, ConnectionOf, guid => PlayerManager.FindByGuid(guid) as WorldSession);
-            groups = new RemoteGroups(Send, ConnectionOf, () => IsConnected, worldQueue.Enqueue, worldId);
+            mail = new RemoteMail(Send, ConnectionOf, guid => PlayerManager.FindByGuid(guid) as Player);
+            groups = new RemoteGroups(Send, (Func<Player, ulong?>)ConnectionOf, () => IsConnected, worldQueue.Enqueue, worldId);
         }
 
         /// <summary>The connection id the service knows a player by, or null (not entered, or the service unreachable).</summary>
-        private ulong? ConnectionOf(WorldSession session)
+        private ulong? ConnectionOf(Player session)
         {
             lock (sync)
                 return link != null && connectionOf.TryGetValue(session, out ulong id) ? id : null;
@@ -119,16 +104,7 @@ namespace LandmarkEmulator.WorldServer.Game.Social
         public void Update()
         {
             while (worldQueue.TryDequeue(out Action action))
-            {
-                try
-                {
-                    action();
-                }
-                catch (Exception e)
-                {
-                    log.Error(e, "Social work from the service failed.");
-                }
-            }
+                log.Try(action, "Social work from the service failed.");
             mail.Update();
         }
 
@@ -175,7 +151,7 @@ namespace LandmarkEmulator.WorldServer.Game.Social
             Interlocked.Exchange(ref matchmakingResync, 1);
         }
 
-        private CharacterPresence PresenceOf(WorldSession session, ulong connectionId)
+        private CharacterPresence PresenceOf(Player session, ulong connectionId)
             => new(connectionId, session.PlayerGuid, session.Account?.Id ?? 0, session.CharacterName ?? "", worldId, session.ZoneId,
                 session.ClientBuild ?? "", ZoneNameText(session.ZoneId), WorldNameText);
 
@@ -184,7 +160,7 @@ namespace LandmarkEmulator.WorldServer.Game.Social
         /// server-list name (WorldServer.json WorldNameId), else Landscapes' single-world default (560912).
         /// </summary>
         private static uint WorldNameText
-            => Shared.Configuration.ConfigurationManager<WorldServerConfiguration>.Instance.Config?.WorldNameId is uint id and not 0
+            => WorldConfig.Current?.WorldNameId is uint id and not 0
                 ? id : Landscapes.WorldNameText;
 
         /// <summary>A landscape's name text (StaticZoneData), for the guild roster's Location.</summary>
@@ -223,7 +199,7 @@ namespace LandmarkEmulator.WorldServer.Game.Social
         /// <summary>A client packet (zone opcode bytes + body, the 0.695 client's numbering) for one of this world's players.</summary>
         private void Deliver(ulong connectionId, byte[] packet)
         {
-            WorldSession session;
+            Player session;
             lock (sync)
                 connections.TryGetValue(connectionId, out session);
             if (session == null || session.Disconnected)
@@ -231,7 +207,7 @@ namespace LandmarkEmulator.WorldServer.Game.Social
                 log.Debug($"Social packet for connection {connectionId:X}, which is gone: dropped.");
                 return;
             }
-            (ZoneMessageOpcode? opcode, int length) = WorldSession.GetOpcode(packet);
+            (ZoneMessageOpcode? opcode, int length) = ZoneOpcodeCodec.GetOpcode(packet);
             if (opcode is ZoneMessageOpcode op)
                 session.EnqueueMessage(op, packet[length..]);
             else
@@ -283,7 +259,7 @@ namespace LandmarkEmulator.WorldServer.Game.Social
                 case GuildJoined joined:
                     worldQueue.Enqueue(() =>
                     {
-                        if (PlayerManager.FindByGuid(joined.CharacterGuid) is WorldSession member)
+                        if (PlayerManager.FindByGuid(joined.CharacterGuid) is Player member)
                             Achievements.GuildJoined(member);
                     });
                     break;
@@ -308,7 +284,7 @@ namespace LandmarkEmulator.WorldServer.Game.Social
                 case AdminFriendResult result:
                     worldQueue.Enqueue(() =>
                     {
-                        WorldSession admin;
+                        Player admin;
                         lock (sync)
                             connections.TryGetValue(result.AdminConnection, out admin);
                         AdminCommands.ReportFriendResult(admin is { Disconnected: false } ? admin : null, (ushort)result.CommandSub,
@@ -330,7 +306,7 @@ namespace LandmarkEmulator.WorldServer.Game.Social
 
         // ---- ISocialService -------------------------------------------------------------------------------------------
 
-        public void PlayerEntered(WorldSession session)
+        public void PlayerEntered(Player session)
         {
             ulong id = (ulong)Interlocked.Increment(ref nextConnection);
             lock (sync)
@@ -343,7 +319,7 @@ namespace LandmarkEmulator.WorldServer.Game.Social
             }
         }
 
-        public void PlayerLeft(WorldSession session)
+        public void PlayerLeft(Player session)
         {
             lock (sync)
             {
@@ -372,31 +348,30 @@ namespace LandmarkEmulator.WorldServer.Game.Social
                 Change = DirectoryChange.Deleted, CharacterGuid = characterGuid, AccountId = accountId, Name = name ?? ""
             });
 
-        public void PlayerChangedZone(WorldSession session)
+        public void PlayerChangedZone(Player session)
             => Send(new CharacterZoneChanged
             {
                 CharacterGuid = session.PlayerGuid, WorldId = worldId, ZoneId = session.ZoneId,
                 ZoneNameText = ZoneNameText(session.ZoneId), WorldNameText = WorldNameText
             });
 
-        public void AddFriend(WorldSession session, byte[] body)
+        public void AddFriend(Player player, CommandAddFriendRequest request)
         {
             try
             {
-                var reader = new GamePacketReader(body);
-                string name = reader.ReadString()?.Trim() ?? "";
-                ulong guid = reader.BytesRemaining >= 8 ? reader.ReadULong() : 0;
-                AnnounceCharacter(name, guid);
+                AnnounceCharacter(request.Name?.Trim() ?? "", request.Guid);
             }
             catch (Exception)
             {
-                // The service reads the body itself and logs what it can't.
+                // The service decides what happens to the request; the directory update is only a hint.
             }
-            Forward(session, SocialMessages.AddFriendRequest, body);
+            Forward(player, SocialMessages.AddFriendRequest, request.Source.ToArray());
         }
 
-        public void ConfirmFriend(WorldSession session, byte[] body) => Forward(session, SocialMessages.ConfirmFriendResponse, body);
-        public void RemoveFriend(WorldSession session, byte[] body) => Forward(session, SocialMessages.RemoveFriendRequest, body);
+        public void ConfirmFriend(Player player, CommandConfirmFriendResponse response)
+            => Forward(player, SocialMessages.ConfirmFriendResponse, response.Source.ToArray());
+        public void RemoveFriend(Player player, CommandRemoveFriendRequest request)
+            => Forward(player, SocialMessages.RemoveFriendRequest, request.Source.ToArray());
 
         /// <summary>
         /// Admin /friend forceadd | remove: both names go to the directory first (the bridge, <see cref="AnnounceCharacter"/>),
@@ -404,9 +379,11 @@ namespace LandmarkEmulator.WorldServer.Game.Social
         /// World-channel subs to the social service, social-service.md §5.3). The service's AdminFriendResult brings the
         /// outcome back (<see cref="OnServicePacket"/>); unreachable → reported at once, nothing changed.
         /// </summary>
-        public void AdminFriend(WorldSession admin, ushort sub, byte[] body)
+        public void AdminFriend(Player admin, ushort commandSub, CommandForceFriendRequest request)
         {
-            if (AdminFriends.TryRead(body, out AdminFriends.Request command))
+            ushort sub = commandSub;
+            AdminFriends.Request command = Friends.AdminRequest(request);
+            if (command != null)
             {
                 try
                 {
@@ -418,7 +395,7 @@ namespace LandmarkEmulator.WorldServer.Game.Social
                     log.Warn(e, $"Admin friend command: directory update for \"{command.Target}\" / \"{command.Source}\" failed.");
                 }
             }
-            if (!Forward(admin, sub, body))
+            if (!Forward(admin, sub, request.Source.ToArray()))
             {
                 string source = command?.Source is { Length: > 0 } typed ? typed : admin.CharacterName;
                 AdminCommands.ReportFriendResult(admin, sub, AdminFriendOutcome.ServiceUnavailable, command?.Target ?? "", source,
@@ -426,21 +403,12 @@ namespace LandmarkEmulator.WorldServer.Game.Social
             }
         }
 
-        public void Ignore(WorldSession session, byte[] body)
+        public void Ignore(Player player, CommandIgnoreRequest request)
         {
-            try
-            {
-                var r = new GamePacketReader(body);
-                ulong guid = r.ReadULong();
-                r.ReadUInt(); r.ReadUInt(); r.ReadUInt();
-                string name = (r.ReadString() ?? "").Trim();
-                string last = (r.ReadString() ?? "").Trim();
-                AnnounceCharacter(last.Length > 0 ? (name + " " + last).Trim() : name, guid);
-            }
-            catch (Exception)
-            {
-            }
-            Forward(session, SocialMessages.IgnoreRequest, body);
+            string name = (request.Name.First ?? "").Trim();
+            string last = (request.Name.Last ?? "").Trim();
+            AnnounceCharacter(last.Length > 0 ? (name + " " + last).Trim() : name, request.Guid);
+            Forward(player, SocialMessages.IgnoreRequest, request.Source.ToArray());
         }
 
         /// <summary>
@@ -449,7 +417,7 @@ namespace LandmarkEmulator.WorldServer.Game.Social
         /// </summary>
         private void AnnounceCharacter(string name, ulong guid)
         {
-            var database = DatabaseManager.Instance.CharacterDatabase;
+            var database = Db.Characters;
             CharacterModel target = guid != 0 ? database.GetCharacterById(guid).GetAwaiter().GetResult()
                 : name.Length > 0 ? database.FindCharacterByName(name) : null;
             if (target == null)
@@ -464,7 +432,7 @@ namespace LandmarkEmulator.WorldServer.Game.Social
         }
 
         /// <summary>Hands a client request to the service; false (logged) when it could not be sent.</summary>
-        private bool Forward(WorldSession session, uint sub, byte[] body, ushort family = SocialMessages.CommandFamily)
+        private bool Forward(Player session, uint sub, byte[] body, ushort family = SocialMessages.CommandFamily)
         {
             ulong id;
             lock (sync)
@@ -483,36 +451,66 @@ namespace LandmarkEmulator.WorldServer.Game.Social
         /// A routed chat line or room request that could not reach the service (§5.6: tells, guild, room and public lines
         /// fail with a system line; the client has no text of its own for a chat outage, L67).
         /// </summary>
-        private static void ChatUnavailable(WorldSession session)
+        private static void ChatUnavailable(Player session)
             => Chat.System(session, "Chat is unavailable right now; say, shout, emote and party chat still work.");
 
-        /// <summary>A GuildBase request, handed on whole (the service answers the client).</summary>
-        public void Guild(WorldSession session, ushort sub, byte[] body) => _ = Forward(session, sub, body, SocialMessages.GuildFamily);
+        /// <summary>A GuildBase request as a <see cref="SubMessage"/>, handed on whole (the service answers the client).</summary>
+        public void Guild(Player player, SubMessage message)
+            => _ = Forward(player, message.Sub, message.Body.ToArray(), SocialMessages.GuildFamily);
+
+        // The client's GuildBase requests: each handed on whole (ZoneMessage.Source, the bytes the client sent); the
+        // service reads them with the same models and answers the client.
+        public void CreateGuild(Player player, GuildCreate request) => ForwardGuild(player, GuildSub.Create, request);
+        public void DisbandGuild(Player player, GuildDisbandRequest request) => ForwardGuild(player, GuildSub.Disband, request);
+        public void InviteToGuild(Player player, GuildInvite request) => ForwardGuild(player, GuildSub.Invite, request);
+        public void ReplyToGuildInvite(Player player, GuildInviteReply request) => ForwardGuild(player, GuildSub.InviteReply, request);
+        public void RevokeGuildInvite(Player player, GuildInviteRevoke request) => ForwardGuild(player, GuildSub.InviteRevoke, request);
+        public void ChangeGuildMemberRank(Player player, GuildChangeMemberRankRequest request) => ForwardGuild(player, GuildSub.ChangeMemberRank, request);
+        public void SetGuildMotd(Player player, GuildMotdUpdateRequest request) => ForwardGuild(player, GuildSub.MotdUpdate, request);
+        public void KickFromGuild(Player player, GuildKick request) => ForwardGuild(player, GuildSub.Kick, request);
+        public void QuitGuild(Player player, GuildQuit request) => ForwardGuild(player, GuildSub.Quit, request);
+        public void UpdateGuildRank(Player player, GuildUpdateRankRequest request) => ForwardGuild(player, GuildSub.UpdateRank, request);
+        public void SetGuildDescription(Player player, GuildDescriptionUpdate request) => ForwardGuild(player, GuildSub.DescriptionUpdate, request);
+        public void MuteGuildMember(Player player, GuildRequestMutePlayer request) => ForwardGuild(player, GuildSub.RequestMutePlayer, request);
+        public void SetGuildAppData(Player player, GuildUpdateAppDataField request) => ForwardGuild(player, GuildSub.UpdateAppDataField, request);
+
+        /// <summary>Any other GuildBase sub, handed on whole as before (the service logs it).</summary>
+        public void GuildUnanswered(Player player, SubMessage message)
+            => _ = Forward(player, message.Sub, message.Body.ToArray(), SocialMessages.GuildFamily);
+
+        private void ForwardGuild(Player player, uint sub, ZoneMessage request)
+            => _ = Forward(player, sub, request.Source.ToArray(), SocialMessages.GuildFamily);
 
         /// <summary>
-        /// A chat-room request, handed on whole; a join with a room name on the game's blacklist is refused here
+        /// A join, handed on whole (<see cref="ZoneMessage.Source"/>); a room name on the game's blacklist is refused here
         /// (JoinRoomResponse 19 "inappropriate", as before) since the service has no game tables.
         /// </summary>
-        public void ChatRoom(WorldSession session, ushort sub, byte[] body)
+        public void ChatJoinRoom(Player player, PlayerPublicChatJoinRoomRequest request)
         {
-            if (sub == ChatRooms.JoinRequest)
+            Player session = player;
+            try
             {
-                try
+                string name = request.Room.Trim();
+                int space = name.IndexOf(' ');
+                if (ChatRooms.IsBlacklisted(space > 0 ? name[..space] : name))
                 {
-                    string name = new GamePacketReader(body).ReadString().Trim();
-                    int space = name.IndexOf(' ');
-                    if (ChatRooms.IsBlacklisted(space > 0 ? name[..space] : name))
-                    {
-                        ChatRooms.SendResult(session, ChatRooms.JoinResponse, name, ChatRooms.RoomNameInappropriate);
-                        return;
-                    }
-                }
-                catch (Exception)
-                {
-                    // The service reads the body itself and logs what it can't.
+                    ChatRooms.SendJoinResult(session, name, ChatRooms.RoomNameInappropriate);
+                    return;
                 }
             }
-            if (!Forward(session, sub, body, SocialMessages.ChatFamily))
+            catch (Exception)
+            {
+                // The service reads the body itself and logs what it can't.
+            }
+            if (!Forward(session, ChatSub.JoinRoomRequest, request.Source.ToArray(), SocialMessages.ChatFamily))
+                ChatUnavailable(session);
+        }
+
+        /// <summary>A leave, handed on whole (<see cref="ZoneMessage.Source"/>).</summary>
+        public void ChatLeaveRoom(Player player, PlayerPublicChatLeaveRoomRequest request)
+        {
+            Player session = player;
+            if (!Forward(session, ChatSub.LeaveRoomRequest, request.Source.ToArray(), SocialMessages.ChatFamily))
                 ChatUnavailable(session);
         }
 
@@ -520,26 +518,35 @@ namespace LandmarkEmulator.WorldServer.Game.Social
         /// ChatChannelOn / Off (Command 0x22 / 0x23), handed on whole: the service keeps public channel membership for
         /// every world. The client expects no answer, so a failed forward is only logged (by <see cref="Forward"/>).
         /// </summary>
-        public void ChatChannel(WorldSession session, ushort sub, byte[] body) => _ = Forward(session, sub, body);
+        public void ChatChannel(Player player, CommandChatChannelRequest request)
+            => _ = Forward(player, request.On ? SocialMessages.ChatChannelOn : SocialMessages.ChatChannelOff, request.Source.ToArray());
 
         /// <summary>A chat line the zone has checked (body: kind, channel, to, to name, message, trailing fields).</summary>
-        public void RouteChat(WorldSession sender, ChatLine line)
+        public void RouteChat(Player sender, ChatLine line)
         {
-            var output = new List<byte>();
-            var w = new GamePacketWriter(output);
+            var w = new GamePacketWriter();
             w.WriteUShort(line.Kind);
             w.WriteUShort(line.Channel);
             w.Write(line.To);
             w.Write(line.ToName ?? "");
             w.Write(line.Message ?? "");
             w.WriteBytes(line.Rest ?? Array.Empty<byte>());
-            if (!Forward(sender, SocialMessages.ChatLineSub, output.ToArray(), SocialMessages.ChatFamily))
+            if (!Forward(sender, SocialMessages.ChatLineSub, w.ToArray(), SocialMessages.ChatFamily))
                 ChatUnavailable(sender);
         }
 
-        /// <summary>A MailBase request: the zone's part here, the rest handed on (RemoteMail).</summary>
-        public void Mail(WorldSession session, MailRequest request)
-            => mail.Handle(session, request, (s, sub, body) => Forward(s, sub, body, MailMessages.MailFamily));
+        // MailBase requests: the zone's part here (compose checks and escrow, attach), the rest handed on (RemoteMail).
+        public void MailInbox(Player player, MailInboxListRequest request) => mail.HandOn(player, request, ForwardMail);
+        public void MailCompose(Player player, MailComposeRequest request) => mail.Compose(player, request);
+        public void MailRead(Player player, MailReadMsgRequest request) => mail.HandOn(player, request, ForwardMail);
+        public void MailDelete(Player player, MailDeleteMsgRequest request) => mail.HandOn(player, request, ForwardMail);
+        public void MailTakeAttachments(Player player, MailConsumeAttachmentRequest request)
+            => mail.HandOn(player, request, ForwardMail);
+        public void MailAttach(Player player, MailAttachItemToComposeRequest request) => mail.Attach(player, request);
+        public void MailUnanswered(Player player, SubMessage message) => mail.Unanswered(player, message);
+        public void Mail(Player player, SubMessage message) => Game.Social.Mail.Dispatch(this, player, message);
+
+        private void ForwardMail(Player session, uint sub, byte[] body) => Forward(session, sub, body, MailMessages.MailFamily);
 
         public void SendSystemMail(ulong recipient, string from, string subject, string body, uint coins,
             IEnumerable<(uint Item, uint Count)> items = null, uint kind = 0)
@@ -554,8 +561,8 @@ namespace LandmarkEmulator.WorldServer.Game.Social
         // ---- Zone caches ----------------------------------------------------------------------------------------------
 
         /// <summary>From IgnoreListSync (the lists live in <see cref="Ignores"/>, as when local).</summary>
-        public bool Ignoring(WorldSession listener, WorldSession speaker) => Ignores.Ignoring(listener, speaker);
-        public bool Refuses(WorldSession target, WorldSession inviter) => Ignores.Refuses(target, inviter);
+        public bool Ignoring(Player listener, Player speaker) => Ignores.Ignoring(listener, speaker);
+        public bool Refuses(Player target, Player inviter) => Ignores.Refuses(target, inviter);
 
         /// <summary>From SocialStateForZone: known for characters online on this world, 0 for anyone else.</summary>
         public ulong GuildIdOf(ulong character)
@@ -579,22 +586,22 @@ namespace LandmarkEmulator.WorldServer.Game.Social
         }
 
         /// <summary>Guild chat while lines go through this process: the guildmates online on this world.</summary>
-        public List<WorldSession> MembersOf(WorldSession session)
+        public List<Player> MembersOf(Player session)
         {
             ulong guild = GuildIdOf(session.PlayerGuid);
             if (guild == 0)
-                return new List<WorldSession>();
+                return new List<Player>();
             return PlayerManager.Snapshot().Where(p => GuildIdOf(p.PlayerGuid) == guild).ToList();
         }
 
-        public List<WorldSession> OfficersOf(WorldSession session)
+        public List<Player> OfficersOf(Player session)
         {
             if (!HasFlag(session.PlayerGuid, SocialStateForZone.JoinOfficerChat))
-                return new List<WorldSession>();
+                return new List<Player>();
             return MembersOf(session).Where(p => HasFlag(p.PlayerGuid, SocialStateForZone.JoinOfficerChat)).ToList();
         }
 
-        public bool IsMuted(WorldSession session, ushort channel)
+        public bool IsMuted(Player session, ushort channel)
             => HasFlag(session.PlayerGuid, channel == Guilds.ChatChannel ? SocialStateForZone.GuildChatMuted
                 : channel == Guilds.OfficerChatChannel ? SocialStateForZone.OfficerChatMuted : 0);
 
@@ -621,7 +628,7 @@ namespace LandmarkEmulator.WorldServer.Game.Social
         /// </summary>
         public SocialPresence Find(ulong character)
         {
-            if (PlayerManager.FindByGuid(character) is WorldSession s)
+            if (PlayerManager.FindByGuid(character) is Player s)
                 return new SocialPresence(s.PlayerGuid, s.CharacterName, worldId, s.ZoneId);
             var waiting = new TaskCompletionSource<PresenceReply>(TaskCreationOptions.RunContinuationsAsynchronously);
             uint id;

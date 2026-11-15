@@ -1,6 +1,4 @@
-﻿using System;
-
-namespace LandmarkEmulator.WebAPI.Models.Auth
+﻿namespace LandmarkEmulator.WebAPI.Models.Auth
 {
     public class AuthenticateModel
     {

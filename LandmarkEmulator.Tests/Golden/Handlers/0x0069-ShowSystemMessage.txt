@@ -1,0 +1,2 @@
+# Zone handler and message table of the world server, one file per family: key (family, sub, direction) | legacy opcode | handler or message | attribute | declaring member (HandlerTableGoldenTests).
+ShowSystemMessage 0x69 ToClient | - | message ZoneMessage(Direction=ToClient, Family=ShowSystemMessage) | ShowSystemMessage : IReadable, IWritable

@@ -1,0 +1,8 @@
+# LandmarkEmulator.WorldServer.Game.Items.ItemUses.expansions: the hard-coded table as recorded (Support/DefinitionsDump.cs explains the format)
+shape: dictionary, key: UInt32, comparer: default
+count: 3
+{
+  "3711": {"Name":"Inventory","Kind":3,"Start":40,"Step":20,"Max":100,"Container":0},
+  "3710": {"Name":"Vault","Kind":5,"Start":60,"Step":20,"Max":120,"Container":1},
+  "3712": {"Name":"Design","Kind":6,"Start":6000000,"Step":6000000,"Max":48000000,"Container":4294967295}
+}

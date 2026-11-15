@@ -1,7 +1,4 @@
-﻿using LandmarkEmulator.Shared.Network.Message;
-using System;
-
-namespace LandmarkEmulator.Gateway.Network.Message
+﻿namespace LandmarkEmulator.Gateway.Network.Message
 {
     [AttributeUsage(AttributeTargets.Method)]
     public class GatewayMessageHandlerAttribute : Attribute

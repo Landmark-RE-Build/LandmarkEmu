@@ -1,0 +1,9 @@
+# Dev command propdelete (usage: propdelete <guid>): per line '> line: replies, A <packets to the admin> B <packets to the other player> | thrown | other log levels | closed', then replies, the dev commands' log lines and the packets (DevCommandGoldenTests).
+> propdelete: replies 1, A 1, B 0
+  reply usage: propdelete <guid>
+  log W Dev command (DevAlpha (golden)): usage: propdelete <guid>
+  A 69005A8608000000000001000000070000006D6573736167651800000075736167653A2070726F7064656C657465203C677569643E000000000000000000000000
+> propdelete 26: replies 0, A 1, B 1 | log I2
+  log I Dev command run for 2 player(s): propdelete 26
+  A ED00080100307D00000000000A00000000000000000000001A00000000000000
+  B ED00080200307D00000000000A00000000000000000000001A00000000000000

@@ -1,0 +1,9 @@
+# Dev command npc (usage: npc <model> [dx dz] | npc reload | npc goto <id> | npc talk <id> | npc reset | npc flag <id> <key> [value]): per line '> line: replies, A <packets to the admin> B <packets to the other player> | thrown | other log levels | closed', then replies, the dev commands' log lines and the packets (DevCommandGoldenTests).
+> npc: replies 1, A 1, B 0
+  reply usage: npc <model> [dx dz] | npc reload | npc goto <id> | npc talk <id> | npc reset | npc flag <id> <key> [value]
+  log W Dev command (DevAlpha (golden)): usage: npc <model> [dx dz] | npc reload | npc goto <id> | npc talk <id> | npc reset | npc flag <id> <key> [value]
+  A 69005A8608000000000001000000070000006D6573736167657100000075736167653A206E7063203C6D6F64656C3E205B647820647A5D207C206E70632072656C6F6164207C206E706320676F746F203C69643E207C206E70632074616C6B203C69643E207C206E7063207265736574207C206E706320666C6167203C69643E203C6B65793E205B76616C75655D000000000000000000000000
+> npc 1234: replies 0, A 0, B 0 | thrown ArgumentNullException x1
+  log E Dev command failed (DevAlpha (golden)): npc 1234
+> npc 1234 1 2: replies 0, A 0, B 0 | thrown ArgumentNullException x1
+  log E Dev command failed (DevAlpha (golden)): npc 1234 1 2

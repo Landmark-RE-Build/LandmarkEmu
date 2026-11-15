@@ -1,12 +1,3 @@
-using LandmarkEmulator.Shared.Database;
-using LandmarkEmulator.Shared.Game.Events;
-using LandmarkEmulator.WorldServer.Network;
-using LandmarkEmulator.WorldServer.Network.Message;
-using LandmarkEmulator.WorldServer.Network.Message.Model;
-using NLog;
-using System;
-using System.Threading.Tasks;
-
 namespace LandmarkEmulator.WorldServer.Game.WorldChannel
 {
     /// <summary>
@@ -20,27 +11,44 @@ namespace LandmarkEmulator.WorldServer.Game.WorldChannel
 
         // ---- trade broker (in-process; the world-channel container's TradeBroker uses WorldChannelLink instead) ------
 
-        public void TradeRequest(WorldSession session, byte sub, byte[] body) => Trades.Handle(session, sub, body);
+        public void TradeInitiate(Player player, TradeInitiate request) => Trades.Initiate(player, request);
 
-        public void TradePartyLeft(WorldSession session) => Trades.Forget(session);
+        public void TradeInviteReply(Player player, TradeInviteReply request) => Trades.InviteReply(player, request);
 
-        public void TradePartyMoved(WorldSession session, bool intoGame) => Trades.Moved(session, intoGame);
+        public void TradeCancel(Player player, TradeCancel request) => Trades.Cancel(player, request);
+
+        public void TradePartyLeft(Player session) => Trades.Forget(session);
+
+        public void TradePartyMoved(Player session, bool intoGame) => Trades.Moved(session, intoGame);
 
         // ---- encounters ---------------------------------------------------------------------------------------------
 
-        public void EncounterRequest(WorldSession session, ushort sub, byte[] body) => Encounters.Handle(session, sub, body);
+        // The typed requests go to Encounters' typed entries.
+        public void EncounterRequest(Player player, EncounterRequestEntrance request) => Encounters.RequestEntrance(player, request);
 
-        public void DuelChallenge(WorldSession session, string name) => Encounters.Challenge(session, name);
+        public void EncounterRequest(Player player, EncounterRequestExit request) => Encounters.RequestExit(player, request);
 
-        public void DuelAnswer(WorldSession session, ulong inviterGuid, bool accept) => Encounters.Answer(session, inviterGuid, accept);
+        public void EncounterRequest(Player player, EncounterCancelPending request) => Encounters.CancelPending(player, request);
 
-        public void EncounterLeave(WorldSession session, string why) => Encounters.Leave(session, why);
+        public void EncounterRequest(Player player, EncounterInvitationResponse response) => Encounters.InvitationResponse(player, response);
+
+        public void EncounterRequest(Player player, EncounterDuelInvitationResponse response)
+            => Encounters.DuelInvitationResponse(player, response);
+
+        // A sub without a model: to Encounters.Handle, which logs it (or warns about a short header).
+        public void EncounterRequest(Player player, SubMessage message) => Encounters.Handle(player, message);
+
+        public void DuelChallenge(Player session, string name) => Encounters.Challenge(session, name);
+
+        public void DuelAnswer(Player session, ulong inviterGuid, bool accept) => Encounters.Answer(session, inviterGuid, accept);
+
+        public void EncounterLeave(Player session, string why) => Encounters.Leave(session, why);
 
         // ---- claim votes --------------------------------------------------------------------------------------------
 
-        public void ClaimVote(WorldSession session, byte[] body) => Ratings.HandleAddVote(session, body);
+        public void ClaimVote(Player player, RatingAddVote vote) => Ratings.AddVote(player, vote.Category, vote.ItemId);
 
-        public void CanVote(WorldSession session, byte[] body) => Ratings.HandleCanVote(session, body);
+        public void CanVote(Player player, RatingCanVoteRequest request) => Ratings.CanVote(player, request.Strings);
 
         public ulong ClaimVoteTotal(ulong claimId) => Ratings.Total(claimId);
 
@@ -61,7 +69,7 @@ namespace LandmarkEmulator.WorldServer.Game.WorldChannel
         /// run state 0x17) rather than left to the client's timeout.
         /// </para>
         /// </summary>
-        public void CharacterSelectSession(WorldSession session)
+        public void CharacterSelectSession(Player session)
         {
             if (session.Account == null)
             {
@@ -96,7 +104,7 @@ namespace LandmarkEmulator.WorldServer.Game.WorldChannel
         {
             try
             {
-                Task save = DatabaseManager.Instance.AuthDatabase.UpdateAccountSessionKey(account, sessionKey);
+                Task save = Db.Auth.UpdateAccountSessionKey(account, sessionKey);
                 if (await Task.WhenAny(save, Task.Delay(ReloginSaveLimit)) != save)
                     return false;
                 await save;
@@ -110,13 +118,18 @@ namespace LandmarkEmulator.WorldServer.Game.WorldChannel
         }
 
         /// <summary>Not used yet: the locale was ignored before the split, and still is.</summary>
-        public void SetLocale(WorldSession session, byte[] body) { }
+        public void SetLocale(Player player, SetLocale request) { }
 
-        /// <summary>The travel queue's Accept / Cancel (<see cref="TravelQueue"/>, L60).</summary>
-        public bool TeleportQueueRequest(WorldSession session, byte sub, byte[] body) => TravelQueue.Handle(session, sub, body);
+        /// <summary>The travel queue's Accept, for the world and zone the client sent (0 when the body ended before them).</summary>
+        public bool TeleportQueueRequest(Player player, TeleportToQueuedLocation request)
+            => TravelQueue.Handle(player, cancel: false, request.World, request.Zone);
+
+        /// <summary>The travel queue's Cancel, for the world and zone the client sent (0 when the body ended before them).</summary>
+        public bool TeleportQueueRequest(Player player, TeleportCancelQueue request)
+            => TravelQueue.Handle(player, cancel: true, request.World, request.Zone);
 
         /// <summary>A sink: telemetry needs no answer.</summary>
-        public void ClientTelemetry(WorldSession session, ZoneMessageOpcode opcode, byte[] body) => Telemetry.RecordZone(session, opcode, body);
+        public void ClientTelemetry(Player session, ZoneMessageOpcode opcode, byte[] body) => Telemetry.RecordZone(session, opcode, body);
 
         // ---- tick ---------------------------------------------------------------------------------------------------
 

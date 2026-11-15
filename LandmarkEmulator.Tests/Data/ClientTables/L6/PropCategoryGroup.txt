@@ -1,0 +1,12 @@
+#*PARENT_PROP_CATEGORY_ID^*PROP_CATEGORY_ID^
+98^99^
+98^100^
+27^28^
+# a comment line
+
+98^
+x^101^
+ 98 ^102^
+98^x^
+99^103^
+98^99^

@@ -1,0 +1,2 @@
+# Zone handler and message table of the world server, one file per family: key (family, sub, direction) | legacy opcode | handler or message | attribute | declaring member (HandlerTableGoldenTests).
+ActivityManager 0x8F sub 0x1 ToClient | - | message ZoneMessage(Direction=ToClient, Family=ActivityManager, Sub=1) | ActivityManagerProfileActivityList : IReadable, IWritable

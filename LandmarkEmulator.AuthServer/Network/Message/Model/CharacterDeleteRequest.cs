@@ -1,10 +1,7 @@
-﻿using LandmarkEmulator.Shared.Network;
-using LandmarkEmulator.Shared.Network.Message;
-
-namespace LandmarkEmulator.AuthServer.Network.Message.Model
+﻿namespace LandmarkEmulator.AuthServer.Network.Message.Model
 {
     [AuthMessage(AuthMessageOpcode.CharacterDeleteRequest, ProtocolVersion.LOGIN_ALL)]
-    public class CharacterDeleteRequest : IReadable
+    public class CharacterDeleteRequest : IReadable, IWritable
     {
         public ulong CharacterId { get; set; }
 
@@ -12,5 +9,8 @@ namespace LandmarkEmulator.AuthServer.Network.Message.Model
         {
             CharacterId = reader.ReadULong();
         }
+
+        /// <summary>The mirror of <see cref="Read"/> (for the parser and the tests).</summary>
+        public void Write(GamePacketWriter writer) => writer.Write(CharacterId);
     }
 }

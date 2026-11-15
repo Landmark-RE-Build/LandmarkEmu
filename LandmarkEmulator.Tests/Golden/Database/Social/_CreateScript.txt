@@ -1,0 +1,104 @@
+# DDL of SocialContext: Database.GenerateCreateScript(), MySQL provider (Pomelo), MariaDB 11.4. Tests/Database/ModelTests.cs.
+ALTER DATABASE CHARACTER SET utf8mb4;
+
+
+CREATE TABLE `friend` (
+    `character_guid` bigint(20) unsigned NOT NULL,
+    `friend_guid` bigint(20) unsigned NOT NULL,
+    `added_at` datetime NOT NULL DEFAULT current_timestamp(),
+    CONSTRAINT `PRIMARY` PRIMARY KEY (`character_guid`, `friend_guid`)
+) CHARACTER SET=utf8mb4;
+
+
+CREATE TABLE `ignore_entry` (
+    `character_guid` bigint(20) unsigned NOT NULL,
+    `ignored_guid` bigint(20) unsigned NOT NULL,
+    `name` varchar(64) CHARACTER SET utf8mb4 NOT NULL DEFAULT '',
+    CONSTRAINT `PRIMARY` PRIMARY KEY (`character_guid`, `ignored_guid`)
+) CHARACTER SET=utf8mb4;
+
+
+CREATE TABLE `social_character` (
+    `guid` bigint(20) unsigned NOT NULL,
+    `account_id` bigint(20) unsigned NOT NULL DEFAULT 0,
+    `name` varchar(64) CHARACTER SET utf8mb4 COLLATE utf8mb4_unicode_ci NOT NULL DEFAULT '',
+    `original_name` varchar(64) CHARACTER SET utf8mb4 NULL,
+    `deleted_at` datetime NULL,
+    `last_world` bigint(20) unsigned NOT NULL DEFAULT 0,
+    `last_zone` int(10) unsigned NOT NULL DEFAULT 0,
+    `last_zone_name_text` int(10) unsigned NOT NULL DEFAULT 0,
+    `last_world_name_text` int(10) unsigned NOT NULL DEFAULT 0,
+    `last_online` datetime NULL,
+    CONSTRAINT `PRIMARY` PRIMARY KEY (`guid`)
+) CHARACTER SET=utf8mb4;
+
+
+CREATE TABLE `social_guild` (
+    `id` bigint(20) unsigned NOT NULL,
+    `name` varchar(64) CHARACTER SET utf8mb4 COLLATE utf8mb4_unicode_ci NOT NULL,
+    `motd` varchar(512) CHARACTER SET utf8mb4 NOT NULL DEFAULT '',
+    `description` varchar(1024) CHARACTER SET utf8mb4 NOT NULL DEFAULT '',
+    `app_data` varchar(2048) CHARACTER SET utf8mb4 NOT NULL DEFAULT '',
+    `leader_guid` bigint(20) unsigned NOT NULL,
+    `created_at` datetime NOT NULL,
+    `ranks` text CHARACTER SET utf8mb4 NULL,
+    `log` mediumtext CHARACTER SET utf8mb4 NULL,
+    CONSTRAINT `PRIMARY` PRIMARY KEY (`id`)
+) CHARACTER SET=utf8mb4;
+
+
+CREATE TABLE `social_guild_member` (
+    `character_guid` bigint(20) unsigned NOT NULL,
+    `guild_id` bigint(20) unsigned NOT NULL,
+    `rank_id` int(10) unsigned NOT NULL,
+    CONSTRAINT `PRIMARY` PRIMARY KEY (`character_guid`)
+) CHARACTER SET=utf8mb4;
+
+
+CREATE TABLE `social_mail` (
+    `id` bigint(20) unsigned NOT NULL AUTO_INCREMENT,
+    `recipient_guid` bigint(20) unsigned NOT NULL,
+    `sender_guid` bigint(20) unsigned NOT NULL,
+    `sender_name` varchar(64) CHARACTER SET utf8mb4 NOT NULL DEFAULT '',
+    `subject` varchar(128) CHARACTER SET utf8mb4 NOT NULL DEFAULT '',
+    `body` varchar(4096) CHARACTER SET utf8mb4 NOT NULL DEFAULT '',
+    `sent_at` datetime NOT NULL,
+    `is_read` tinyint(1) NOT NULL DEFAULT FALSE,
+    `kind` int(10) unsigned NOT NULL DEFAULT 0,
+    `guild_id` bigint(20) unsigned NOT NULL DEFAULT 0,
+    `token` bigint(20) unsigned NOT NULL DEFAULT 0,
+    CONSTRAINT `PRIMARY` PRIMARY KEY (`id`)
+) CHARACTER SET=utf8mb4;
+
+
+CREATE TABLE `social_mail_attachment` (
+    `mail_id` bigint(20) unsigned NOT NULL,
+    `slot` int(10) unsigned NOT NULL,
+    `type` tinyint(3) unsigned NOT NULL,
+    `item_definition` int(10) unsigned NOT NULL,
+    `count` int(10) unsigned NOT NULL,
+    `taken` tinyint(1) NOT NULL DEFAULT FALSE,
+    `wear` float NOT NULL DEFAULT 0,
+    CONSTRAINT `PRIMARY` PRIMARY KEY (`mail_id`, `slot`),
+    CONSTRAINT `FK__social_mail_attachment_mail_id` FOREIGN KEY (`mail_id`) REFERENCES `social_mail` (`id`) ON DELETE CASCADE
+) CHARACTER SET=utf8mb4;
+
+
+CREATE INDEX `friend_guid` ON `friend` (`friend_guid`);
+
+
+CREATE INDEX `name` ON `social_character` (`name`);
+
+
+CREATE UNIQUE INDEX `name` ON `social_guild` (`name`);
+
+
+CREATE INDEX `guild_id` ON `social_guild_member` (`guild_id`);
+
+
+CREATE INDEX `recipient_guid` ON `social_mail` (`recipient_guid`);
+
+
+CREATE INDEX `token` ON `social_mail` (`token`);
+
+

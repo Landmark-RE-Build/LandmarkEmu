@@ -1,0 +1,22 @@
+# EF Core model of AuthContext entity AdminModel (table admin): IEntityType.ToDebugString(LongDefault) of the design-time model, MySQL provider, MariaDB 11.4. Tests/Database/ModelTests.cs.
+EntityType: AdminModel
+  Properties: 
+    Id (ulong) Required PK AfterSave:Throw ValueGenerated.OnAdd
+      Annotations: 
+        MySql:ValueGenerationStrategy: IdentityColumn
+        Relational:ColumnName: id
+        Relational:ColumnType: bigint(20) unsigned
+    Entry (string) Required Index ValueGenerated.OnAdd
+      Annotations: 
+        Relational:ColumnName: entry
+        Relational:ColumnType: varchar(255)
+        Relational:DefaultValue: 
+  Keys: 
+    Id PK
+  Indexes: 
+    Entry Unique
+      Annotations: 
+        Relational:Name: entry
+  Annotations: 
+    Relational:Schema: 
+    Relational:TableName: admin

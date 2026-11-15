@@ -1,0 +1,5 @@
+# Dev command abilities (usage: abilities [item id ...]): per line '> line: replies, A <packets to the admin> B <packets to the other player> | thrown | other log levels | closed', then replies, the dev commands' log lines and the packets (DevCommandGoldenTests).
+> abilities: replies 0, A 0, B 0
+  log I Dev command run for 2 player(s): abilities
+> abilities 3253: replies 0, A 0, B 0
+  log I Dev command run for 2 player(s): abilities 3253

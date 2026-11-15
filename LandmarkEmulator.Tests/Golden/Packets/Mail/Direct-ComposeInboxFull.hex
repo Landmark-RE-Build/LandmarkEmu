@@ -1,0 +1,5 @@
+# Mail 0xF8 builders called directly (the world): the packets the player was sent (MailGoldenTests).
+## packet 0: MailBase (opcode bytes F800), 34 bytes
+00000000  F8 00 05 00 00 00 0D 00 00 00 00 00 00 00 00 00
+00000010  00 00 00 00 00 00 04 00 00 00 46 75 6C 6C 00 00
+00000020  00 00

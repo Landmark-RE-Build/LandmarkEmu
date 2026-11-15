@@ -1,16 +1,3 @@
-using LandmarkEmulator.Tests.Support;
-using LandmarkEmulator.WorldServer.Game;
-using LandmarkEmulator.WorldServer.Game.Terrain;
-using LandmarkEmulator.WorldServer.Network.Message.Model;
-using System;
-using System.Collections;
-using System.Collections.Generic;
-using System.Diagnostics;
-using System.Linq;
-using System.Numerics;
-using System.Reflection;
-using Xunit;
-
 namespace LandmarkEmulator.Tests.Rules
 {
     /// <summary>
@@ -329,10 +316,12 @@ namespace LandmarkEmulator.Tests.Rules
         [Fact]
         public void Update_RefillsTheSharedGeneration_BeforeThePlayersTicks()
         {
-            string source = Repo.Read("LandmarkEmulator.WorldServer", "Game", "Gathering.cs");
+            // Every Gathering*.cs part, so the check survives Update moving into a partial file.
+            string source = Repo.ReadAll("LandmarkEmulator.WorldServer", "Game/Production", "Gathering*.cs");
             int update = source.IndexOf("public static void Update()", StringComparison.Ordinal);
             int refill = source.IndexOf("RefillRegionGeneration(now);", update, StringComparison.Ordinal);
-            int players = source.IndexOf("foreach (WorldSession session in PlayerManager.Snapshot())", update, StringComparison.Ordinal);
+            // The players' loop (PlayerManager.Snapshot: sessions before the Player sweep, players since step P6).
+            int players = source.IndexOf(" session in PlayerManager.Snapshot", update, StringComparison.Ordinal);
             Assert.True(update >= 0 && refill > update && refill < players, $"Update {update}, refill {refill}, players {players}");
         }
 

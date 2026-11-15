@@ -1,14 +1,7 @@
-using LandmarkEmulator.Shared.Network;
-using LandmarkEmulator.WorldServer.Network.Message.Model;
-using LandmarkEmulator.WorldServer.Network.Message.Model.Shared;
-using System;
-using System.Collections.Generic;
-using Xunit;
-
 namespace LandmarkEmulator.Tests.Rules
 {
     /// <summary>
-    /// Item tooltip requests (Network/Message/Model/TooltipRequest.cs, docs/request-variants.md): 0x0F's body as the
+    /// Item tooltip requests (Protocol/Zone/Messages/Inventory/TooltipRequest.cs, docs/request-variants.md): 0x0F's body as the
     /// client's writer FUN_14350b970 lays it out {u32 owner type, u64 owner, u64 item, u32, string, u32 mode} for each of
     /// its senders (bag, Inspect window, chest, upgrade station), and 0x10's mail attachment item record.
     /// </summary>

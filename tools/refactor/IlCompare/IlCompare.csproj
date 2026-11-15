@@ -1,0 +1,31 @@
+<Project Sdk="Microsoft.NET.Sdk">
+
+  <!--
+    IlCompare: compares the IL of two builds method by method (refactor safety net, step M2 of the rewrite).
+    See tools/refactor/README.md ("## IlCompare") for usage.
+
+    This project is deliberately NOT part of LandmarkEmulator.sln: it is a developer tool that is built and run on its own:
+      dotnet build tools/refactor/IlCompare/IlCompare.csproj -c Release
+      dotnet run (project tools/refactor/IlCompare, -c Release) followed by the arguments
+
+    Dependencies: the comparison itself only uses System.Reflection.Metadata (in the box with .NET 10).
+    Roslyn (Microsoft.CodeAnalysis.CSharp) is referenced only for the self-test option, which compiles small C# samples in memory.
+  -->
+
+  <PropertyGroup>
+    <OutputType>Exe</OutputType>
+    <TargetFramework>net10.0</TargetFramework>
+    <Nullable>enable</Nullable>
+    <ImplicitUsings>enable</ImplicitUsings>
+    <RootNamespace>IlCompare</RootNamespace>
+    <AssemblyName>IlCompare</AssemblyName>
+    <InvariantGlobalization>true</InvariantGlobalization>
+    <TreatWarningsAsErrors>false</TreatWarningsAsErrors>
+  </PropertyGroup>
+
+  <ItemGroup>
+    <!-- Only for the self-test (in-memory compilation of the sample sources). -->
+    <PackageReference Include="Microsoft.CodeAnalysis.CSharp" Version="4.14.0" />
+  </ItemGroup>
+
+</Project>

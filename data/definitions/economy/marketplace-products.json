@@ -1,0 +1,19 @@
+{
+  "$schema": "../../schemas/marketplace-products.schema.json",
+  "kind": "marketplace-products",
+  "schemaVersion": 1,
+  "meta": {"notes":"One entry per product live's Marketplace sold in 2016: item (the item definition id), daybreakCash (its live price; 0 = the Lumen Station's own recipe price), section and group (the store's), source (the evidence, shown on the Showcase page). The order is the store's. Lumens themselves (Lumen Box ... Hoard of Lumens, client texts 574410-574422) are not sold: players earn them; Player Studio designs have their own page; everything else of the old free catalogue keeps its live route. Items: 900001 the Base Build Site Expansion (ServerItemIds.BuildSiteExpansion), 4419 the Fantasy Parlor Pack, 900101-900106 the Shadow Wolf, Stag, Cockatrice, Bunny, Beetle and Jackalope figurines (ServerItemIds), 4514 / 4515 the Superb / Legendary reward chests (Store.SuperbRewardChest / LegendaryRewardChest). The S0 golden Golden/Definitions/Tables/Economy/Store.MarketplaceProducts.txt pins the loaded rows.","provenance":"[W] Base Build Sites cut to 799 DBC (Week End Wrap Up 1 Apr 2016, P4471); the product is the Base Build Site Expansion (P4450), still sold on 14 Jul 2016 (P6083-P6084). [W] Fantasy Parlor Pack sold only for 499 DBC (wiki, July 2016; sold from 30 Jun 2016, P5910). [W] six more pets on the Marketplace (28 Jul 2016, P6144); their price is in no source searched (open lead): 499 DBC, the Fantasy Parlor Pack's, is a placeholder [I]. [W] two higher reward chest tiers at the Lumen Station, also sold on the Marketplace (29 Sep 2016, P6501); their DBC price is not known, so the Lumen Station's own price (recipes 5363 / 5364: 260 / 780 Lumens) [P].","source":"live's 2016 Marketplace (until rewrite step S6 the MarketplaceProducts table of Game/Economy/Store.cs)"},
+  "envelope": {},
+  "entries": [
+    {"item":900001,"daybreakCash":799,"section":"Build Sites","group":"Build Site Expansion","source":"799 Daybreak Cash on live (1 Apr 2016)"},
+    {"item":4419,"daybreakCash":499,"section":"Cosmetics","group":"Crimson Parlor","source":"499 Daybreak Cash on live (2016)"},
+    {"item":900101,"daybreakCash":499,"section":"Cosmetics","group":"Pets","source":"live price not known: placeholder"},
+    {"item":900102,"daybreakCash":499,"section":"Cosmetics","group":"Pets","source":"live price not known: placeholder"},
+    {"item":900103,"daybreakCash":499,"section":"Cosmetics","group":"Pets","source":"live price not known: placeholder"},
+    {"item":900104,"daybreakCash":499,"section":"Cosmetics","group":"Pets","source":"live price not known: placeholder"},
+    {"item":900105,"daybreakCash":499,"section":"Cosmetics","group":"Pets","source":"live price not known: placeholder"},
+    {"item":900106,"daybreakCash":499,"section":"Cosmetics","group":"Pets","source":"live price not known: placeholder"},
+    {"item":4514,"daybreakCash":0,"section":"Decorations","group":"Reward Chests","source":"the Lumen Station's price"},
+    {"item":4515,"daybreakCash":0,"section":"Decorations","group":"Reward Chests","source":"the Lumen Station's price"}
+  ]
+}

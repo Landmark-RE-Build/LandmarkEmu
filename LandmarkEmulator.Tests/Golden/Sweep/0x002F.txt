@@ -1,0 +1,16 @@
+# Sub sweep of family 0x002F  (u16 sub-opcode, width from: enum): per case 'sub body: A <packets to the sender> B <packets to the observer> | unanswered | thrown | log levels | closed', then the packets (SubSweepGoldenTests).
+- base-only: A 0 B 0 | unanswered "raw 0x002F" 0xFFFFFFFFFFFFFFFF x1 | log W1
+0x0001 empty: A 0 B 0 | thrown ArgumentException x1 | log D1 W1
+0x0001 zero1: A 0 B 0 | thrown ArgumentException x1 | log D1 W1
+0x0001 zero2: A 0 B 0 | thrown ArgumentException x1 | log D1 W1
+0x0001 zero4: A 0 B 0 | unanswered "no handler ReferenceDataItemClassDefinitions" 0x00 x1 | log D1 W1
+0x0001 zero7: A 0 B 0 | unanswered "no handler ReferenceDataItemClassDefinitions" 0x00 x1 | log D1 W1
+0x0001 zero64: A 0 B 0 | unanswered "no handler ReferenceDataItemClassDefinitions" 0x00 x1 | log D1 W1
+0x0001 ff64: A 0 B 0 | unanswered "no handler ReferenceDataItemClassDefinitions" 0x00 x1 | log D1 W1
+0x0002 empty: A 0 B 0 | thrown ArgumentException x1 | log D1 W1
+0x0002 zero1: A 0 B 0 | thrown ArgumentException x1 | log D1 W1
+0x0002 zero2: A 0 B 0 | thrown ArgumentException x1 | log D1 W1
+0x0002 zero4: A 0 B 0 | unanswered "no handler ReferenceDataItemCategoryDefinitions" 0x00 x1 | log D1 W1
+0x0002 zero7: A 0 B 0 | unanswered "no handler ReferenceDataItemCategoryDefinitions" 0x00 x1 | log D1 W1
+0x0002 zero64: A 0 B 0 | unanswered "no handler ReferenceDataItemCategoryDefinitions" 0x00 x1 | log D1 W1
+0x0002 ff64: A 0 B 0 | unanswered "no handler ReferenceDataItemCategoryDefinitions" 0x00 x1 | log D1 W1

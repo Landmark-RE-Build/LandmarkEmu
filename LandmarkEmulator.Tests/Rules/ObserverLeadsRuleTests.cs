@@ -1,19 +1,4 @@
-using LandmarkEmulator.Database.Character.Model;
 using LandmarkEmulator.Internal.Commerce;
-using LandmarkEmulator.Tests.Support;
-using LandmarkEmulator.WorldServer.Game;
-using LandmarkEmulator.WorldServer.Game.Social;
-using LandmarkEmulator.WorldServer.Network;
-using LandmarkEmulator.WorldServer.Network.Message;
-using LandmarkEmulator.WorldServer.Network.Message.Model;
-using System;
-using System.Collections;
-using System.Collections.Concurrent;
-using System.Collections.Generic;
-using System.Linq;
-using System.Reflection;
-using System.Text;
-using Xunit;
 
 namespace LandmarkEmulator.Tests.Rules
 {
@@ -30,16 +15,15 @@ namespace LandmarkEmulator.Tests.Rules
         private readonly List<WorldSession> added = new();
         private readonly IGuildCache previousGuilds = SocialServices.GuildCache;
 
-        private static IList Players => (IList)Private.Field(typeof(PlayerManager), "players");
 
         public void Dispose()
         {
             foreach (WorldSession s in added)
             {
-                Players.Remove(s);
-                DeadBodies.Forget(s);
-                WorldEditing.Forget(s);
-                Health.Forget(s);
+                PlayerManager.PlayersForTests.Remove(s.Player);
+                DeadBodies.Forget(s.Player);
+                WorldEditing.Forget(s.Player);
+                Health.Forget(s.Player);
             }
             SetGuildCache(previousGuilds);
             world.Dispose();
@@ -49,12 +33,12 @@ namespace LandmarkEmulator.Tests.Rules
         {
             ulong guid = System.Threading.Interlocked.Increment(ref nextGuid);
             WorldSession s = world.Session(guid, "Lead" + (guid & 0xFFFF));
-            var character = (CharacterModel)typeof(WorldSession).GetField("currentCharacter", BindingFlags.NonPublic | BindingFlags.Instance)!.GetValue(s)!;
+            var character = s.CharacterForTests;
             character.PositionX = x;
             character.ZoneId = Zone;
-            s.LoadingScreenDown = true;
+            s.Player.LoadingScreenDown = true;
             if (online)
-                Players.Add(s);
+                PlayerManager.PlayersForTests.Add(s.Player);
             added.Add(s);
             return s;
         }
@@ -71,9 +55,9 @@ namespace LandmarkEmulator.Tests.Rules
             public ulong GuildIdOf(ulong character) => Members.Contains(character) ? Id : 0;
             public ulong GuildIdByName(string name) => name == Name ? Id : 0;
             public string GuildName(ulong guildId) => guildId == Id ? Name : null;
-            public List<WorldSession> MembersOf(WorldSession session) => new();
-            public List<WorldSession> OfficersOf(WorldSession session) => new();
-            public bool IsMuted(WorldSession session, ushort channel) => false;
+            public List<Player> MembersOf(Player session) => new();
+            public List<Player> OfficersOf(Player session) => new();
+            public bool IsMuted(Player session, ushort channel) => false;
         }
 
         // ---- OL-1 guild tag --------------------------------------------------------------------------------------
@@ -82,12 +66,15 @@ namespace LandmarkEmulator.Tests.Rules
         [Fact]
         public void GuildTagPacket_IsGuidThenString()
         {
-            byte[] body = GuildTags.Body(0x1122334455667788, "Abc");
+            byte[] body = TagBody(0x1122334455667788, "Abc");
             Assert.Equal(8 + 4 + 3, body.Length);
             Assert.Equal(0x1122334455667788ul, BitConverter.ToUInt64(body, 0));
             Assert.Equal(3u, BitConverter.ToUInt32(body, 8));
             Assert.Equal("Abc", Encoding.UTF8.GetString(body, 12, 3));
         }
+
+        /// <summary>The 0xDF body after the opcode, as the model writes it.</summary>
+        private static byte[] TagBody(ulong character, string tag) => Wire.Write(new PlayerUpdateGuildTag { Character = character, Tag = tag });
 
         /// <summary>The full character's third string (+0xf8, FUN_142ec2610) carries the tag; the first two stay empty.</summary>
         [Fact]
@@ -118,21 +105,21 @@ namespace LandmarkEmulator.Tests.Rules
             var guilds = new OneGuild();
             SetGuildCache(guilds);
             WorldSession member = At(0f), near = At(30f), far = At(1500f);
-            guilds.Members.Add(member.PlayerGuid);
-            Assert.Equal("Builders of Note", GuildTags.TagOf(member.PlayerGuid));
-            Assert.Equal("", GuildTags.TagOf(near.PlayerGuid));
+            guilds.Members.Add(member.Player.PlayerGuid);
+            Assert.Equal("Builders of Note", GuildTags.TagOf(member.Player.PlayerGuid));
+            Assert.Equal("", GuildTags.TagOf(near.Player.PlayerGuid));
             foreach (WorldSession s in new[] { member, near, far })
                 FakeWorld.Outgoing(s);
-            GuildTags.Changed(member.PlayerGuid);
+            GuildTags.Changed(member.Player.PlayerGuid);
             foreach (WorldSession s in new[] { member, near, far })
             {
                 var tags = FakeWorld.Outgoing(s).Where(p => p.Opcode == ZoneMessageOpcode.UpdateGuildTag).ToList();
                 Assert.Single(tags);
-                Assert.Equal(GuildTags.Body(member.PlayerGuid, "Builders of Note"), tags[0].Body);
+                Assert.Equal(TagBody(member.Player.PlayerGuid, "Builders of Note"), tags[0].Body);
             }
             guilds.Members.Clear();
-            GuildTags.Changed(member.PlayerGuid);
-            Assert.Equal(GuildTags.Body(member.PlayerGuid, ""),
+            GuildTags.Changed(member.Player.PlayerGuid);
+            Assert.Equal(TagBody(member.Player.PlayerGuid, ""),
                 FakeWorld.Outgoing(near).Single(p => p.Opcode == ZoneMessageOpcode.UpdateGuildTag).Body);
         }
 
@@ -141,7 +128,7 @@ namespace LandmarkEmulator.Tests.Rules
         /// <summary>UpdateCharacterStateDelta bodies queued for a viewer about a subject: (set, clear).</summary>
         private static List<(ulong Set, ulong Clear)> Deltas(WorldSession viewer, WorldSession subject)
             => FakeWorld.Outgoing(viewer)
-                .Where(p => p.Opcode == ZoneMessageOpcode.PlayerUpdateUpdateCharacterStateDeltaWire && BitConverter.ToUInt64(p.Body, 0) == subject.PlayerGuid)
+                .Where(p => p.Opcode == ZoneMessageOpcode.PlayerUpdateUpdateCharacterStateDeltaWire && BitConverter.ToUInt64(p.Body, 0) == subject.Player.PlayerGuid)
                 .Select(p => (BitConverter.ToUInt64(p.Body, 16), BitConverter.ToUInt64(p.Body, 24))).ToList();
 
         /// <summary>
@@ -154,16 +141,16 @@ namespace LandmarkEmulator.Tests.Rules
             WorldSession dead = At(0f), viewer = At(500f), later = At(40f, online: false);
             FakeWorld.Outgoing(dead);
             FakeWorld.Outgoing(viewer);
-            DeadBodies.Died(dead);
+            DeadBodies.Died(dead.Player);
             Assert.True(Deltas(viewer, dead).SequenceEqual(new[] { (DeadBodies.KnockedOutBit, 0ul) }));
             Assert.Empty(Deltas(dead, dead));
-            DeadBodies.Introduce(later, dead);
+            DeadBodies.Introduce(later.Player, dead.Player);
             Assert.True(Deltas(later, dead).SequenceEqual(new[] { (DeadBodies.KnockedOutBit, 0ul) }));
-            Assert.Equal(2, DeadBodies.ToldCount(dead.PlayerGuid));
-            DeadBodies.Revived(dead);
+            Assert.Equal(2, DeadBodies.ToldCount(dead.Player.PlayerGuid));
+            DeadBodies.Revived(dead.Player);
             Assert.True(Deltas(viewer, dead).SequenceEqual(new[] { (0ul, DeadBodies.KnockedOutBit) }));
             Assert.True(Deltas(later, dead).SequenceEqual(new[] { (0ul, DeadBodies.KnockedOutBit) }));
-            DeadBodies.Revived(dead);   // nothing left to undo
+            DeadBodies.Revived(dead.Player);   // nothing left to undo
             Assert.Empty(Deltas(viewer, dead));
         }
 
@@ -174,9 +161,9 @@ namespace LandmarkEmulator.Tests.Rules
             world.Config.DeadBodiesVisible = false;
             WorldSession dead = At(0f), viewer = At(20f);
             FakeWorld.Outgoing(viewer);
-            DeadBodies.Died(dead);
-            DeadBodies.Introduce(viewer, dead);
-            DeadBodies.Revived(dead);
+            DeadBodies.Died(dead.Player);
+            DeadBodies.Introduce(viewer.Player, dead.Player);
+            DeadBodies.Revived(dead.Player);
             Assert.Empty(Deltas(viewer, dead));
         }
 
@@ -187,10 +174,10 @@ namespace LandmarkEmulator.Tests.Rules
         public void FullCharacterStats_LeaveTemporaryBuffsOut()
         {
             WorldSession player = At(0f);
-            Buffs.AddStat(player, "Test Moonlight", 4, 25f, 0f, TimeSpan.FromMinutes(5), announce: false);
-            Assert.Equal(25f, Abilities.CalculatedStats(player).Single(s => s.StatId == 4).Value);
-            Assert.Equal(0f, Abilities.CalculatedStatsForOthers(player).Single(s => s.StatId == 4).Value);
-            Assert.Equal(Abilities.CalculatedStats(player).Count(), Abilities.CalculatedStatsForOthers(player).Count());
+            Buffs.AddStat(player.Player, "Test Moonlight", 4, 25f, 0f, TimeSpan.FromMinutes(5), announce: false);
+            Assert.Equal(25f, Abilities.CalculatedStats(player.Player).Single(s => s.StatId == 4).Value);
+            Assert.Equal(0f, Abilities.CalculatedStatsForOthers(player.Player).Single(s => s.StatId == 4).Value);
+            Assert.Equal(Abilities.CalculatedStats(player.Player).Count(), Abilities.CalculatedStatsForOthers(player.Player).Count());
         }
 
         // ---- OL-4 template previews ------------------------------------------------------------------------------
@@ -223,7 +210,7 @@ namespace LandmarkEmulator.Tests.Rules
 
         private static List<uint> CursorSubs(WorldSession viewer)
         {
-            var raw = (ConcurrentQueue<byte[]>)typeof(WorldSession).GetField("rawPackets", BindingFlags.NonPublic | BindingFlags.Instance)!.GetValue(viewer);
+            var raw = viewer.RawPacketsForTests;
             var subs = new List<uint>();
             while (raw.TryDequeue(out byte[] p))
                 if (p.Length > 6 && p[0] == 0x0C && p[1] == 0x01)
@@ -233,8 +220,7 @@ namespace LandmarkEmulator.Tests.Rules
 
         private static void ResetPacing(WorldSession builder)
         {
-            var editors = (IDictionary)Private.Field(typeof(WorldEditing), "editors");
-            object editor = editors[builder];
+            object editor = Private.Keyed(typeof(WorldEditing), "editors")[builder];
             editor.GetType().GetField("LastSentAt")!.SetValue(editor, DateTime.MinValue);
             editor.GetType().GetField("LastViewCheck")!.SetValue(editor, DateTime.MinValue);
         }
@@ -247,14 +233,13 @@ namespace LandmarkEmulator.Tests.Rules
         public void TemplatePreview_SetupGoesBeforeItsUpdates()
         {
             WorldSession builder = At(0f), viewer = At(50f), newcomer = At(1000f);
-            WorldEditing.Received(builder, Cursor(5, builder.PlayerGuid, 40));
-            WorldEditing.Received(builder, Cursor(6, builder.PlayerGuid, 0));
+            WorldEditing.Received(builder.Player, Cursor(5, builder.Player.PlayerGuid, 40));
+            WorldEditing.Received(builder.Player, Cursor(6, builder.Player.PlayerGuid, 0));
             WorldEditing.Update();
             Assert.True(CursorSubs(viewer).SequenceEqual(new[] { 5u, 6u }));
             Assert.Empty(CursorSubs(newcomer));
 
-            typeof(WorldSession).GetField("lastPosition", BindingFlags.NonPublic | BindingFlags.Instance)!
-                .SetValue(newcomer, (System.Numerics.Vector3?)new System.Numerics.Vector3(60f, 0f, 0f));
+            newcomer.LastPositionForTests = new System.Numerics.Vector3(60f, 0f, 0f);
             ResetPacing(builder);
             WorldEditing.Update();
             Assert.True(CursorSubs(newcomer).SequenceEqual(new[] { 5u, 6u }));
@@ -262,11 +247,10 @@ namespace LandmarkEmulator.Tests.Rules
 
             // A box cursor ends the preview: a later newcomer gets only the box.
             WorldSession third = At(1000f);
-            WorldEditing.Received(builder, Cursor(1, builder.PlayerGuid, 0));
+            WorldEditing.Received(builder.Player, Cursor(1, builder.Player.PlayerGuid, 0));
             ResetPacing(builder);
             WorldEditing.Update();
-            typeof(WorldSession).GetField("lastPosition", BindingFlags.NonPublic | BindingFlags.Instance)!
-                .SetValue(third, (System.Numerics.Vector3?)new System.Numerics.Vector3(70f, 0f, 0f));
+            third.LastPositionForTests = new System.Numerics.Vector3(70f, 0f, 0f);
             ResetPacing(builder);
             WorldEditing.Update();
             Assert.True(CursorSubs(third).SequenceEqual(new[] { 1u }));

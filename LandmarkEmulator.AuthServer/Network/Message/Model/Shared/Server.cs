@@ -1,7 +1,4 @@
-﻿using LandmarkEmulator.Shared.Network;
-using LandmarkEmulator.Shared.Network.Message;
-
-namespace LandmarkEmulator.AuthServer.Network.Message.Model.Shared
+﻿namespace LandmarkEmulator.AuthServer.Network.Message.Model.Shared
 {
     /// <summary>
     /// One world in ServerListReply / ServerUpdate (client Login::ClientGameServerData, reader FUN_143a54570 [0.695; 0.589 FUN_14399c690]).

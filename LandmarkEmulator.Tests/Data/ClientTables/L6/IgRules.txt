@@ -1,0 +1,9 @@
+#*ID^RULE_SET_ID^RULE_TYPE_ID^PLAYER_ADJUSTABLE^
+1^1^1^1^
+2^1^2^1^
+3^2^3^0^
+# a comment line
+
+4^2^
+5^x^1^1^
+6^3^ 2 ^1^

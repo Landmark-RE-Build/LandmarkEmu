@@ -1,0 +1,4 @@
+# What the player is sent for WarpNetwork 0x113, case NetworkEmpty (TravelGoldenTests).
+## packet 0: WarpNetworkWire (opcode bytes 1301), 22 bytes
+00000000  13 01 02 00 00 00 02 00 00 00 DE 26 00 00 00 00
+00000010  00 00 00 00 00 00

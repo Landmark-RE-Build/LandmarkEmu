@@ -3,3 +3,13 @@
 *.ps1 text eol=crlf
 # Shell scripts run inside Linux containers: keep LF line endings on every checkout.
 *.sh text eol=lf
+# Golden files (LandmarkEmulator.Tests/Golden, see LandmarkEmulator.Tests/Support/Golden.cs): record mode writes them
+# with LF; keep LF on every checkout, so re-recording an unchanged golden leaves the file byte-identical.
+LandmarkEmulator.Tests/Golden/** text eol=lf
+# Definition files and their schemas (data/definitions, data/schemas; the parser's `defs` verbs write them with LF, and
+# the tests compare them byte for byte); the captured LZ4 blocks beside them are binary.
+data/definitions/** text eol=lf
+data/schemas/** text eol=lf
+data/definitions/**/*.bin binary
+# The replayed live packet captures the tests read (LandmarkEmulator.Tests/Support/PacketDumps.cs).
+LandmarkEmulator.Tests/Data/PacketDumps/** binary

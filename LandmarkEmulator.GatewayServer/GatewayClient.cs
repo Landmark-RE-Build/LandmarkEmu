@@ -2,11 +2,10 @@
 using LandmarkEmulator.Database.Character.Model;
 using LandmarkEmulator.Gateway.Network;
 using LandmarkEmulator.Gateway.Network.Message;
-using LandmarkEmulator.Internal;
 using LandmarkEmulator.Internal.Login;
+using LandmarkEmulator.Protocol.Zone;
+using LandmarkEmulator.Protocol.Zone.Messages;
 using LandmarkEmulator.Shared.Game.Events;
-using LandmarkEmulator.Shared.Configuration;
-using System;
 using System.Collections.Concurrent;
 
 namespace LandmarkEmulator.GatewayServer
@@ -333,14 +332,21 @@ namespace LandmarkEmulator.GatewayServer
                     base.OnTunnelData(channel, data);
                     return;
                 }
-                string key = reply.SessionKey;
-                var body = new System.Collections.Generic.List<byte> { 0xF7, 0x00, 1 };
-                body.AddRange(BitConverter.GetBytes(key.Length));
-                body.AddRange(System.Text.Encoding.ASCII.GetBytes(key));
-                SendToClient(body.ToArray());
+                SendToClient(RelogAnswer(reply.SessionKey));
                 closeAfter = DateTime.UtcNow.AddSeconds(30);
             }));
         }
+
+        /// <summary>
+        /// CharacterSelectSessionResponse 0xF7 {bool success, string session} with success = true and the relog session
+        /// <paramref name="key"/>, as the whole zone packet the client is sent: the model, with the session in ASCII as the
+        /// gateway always wrote it (<see cref="CharacterSelectSessionResponse.Ascii"/>; the login service's keys are hex
+        /// text). Both of the gateway's answers (<see cref="AnswerReloginHere"/>, and the one after
+        /// <see cref="HoldLimit"/>) send it. The gateway reaches the model through the Gateway project's reference to
+        /// LandmarkEmulator.Protocol (rewrite step W3.8); GatewayServer itself gained no reference.
+        /// </summary>
+        public static byte[] RelogAnswer(string key)
+            => ZoneWire.Encode(CharacterSelectSessionResponse.Ascii(key ?? throw new ArgumentNullException(nameof(key))));
 
         /// <summary>
         /// Whether a packet on <paramref name="channel"/> can go now: never before the zone first had the character (the
@@ -443,13 +449,9 @@ namespace LandmarkEmulator.GatewayServer
                             OnDisconnect();
                             return;
                         }
-                        string key = reply.SessionKey;
                         // CharacterSelectSessionResponse 0xF7 {bool success, string session}: the client takes it in any
                         // run state, disconnects by itself and logs in to the login server with the session (Shutdown.cs).
-                        var body = new System.Collections.Generic.List<byte> { 0xF7, 0x00, 1 };
-                        body.AddRange(BitConverter.GetBytes(key.Length));
-                        body.AddRange(System.Text.Encoding.ASCII.GetBytes(key));
-                        SendToClient(body.ToArray());
+                        SendToClient(RelogAnswer(reply.SessionKey));
                         closeAfter = DateTime.UtcNow.AddSeconds(30);
                     }));
                 }

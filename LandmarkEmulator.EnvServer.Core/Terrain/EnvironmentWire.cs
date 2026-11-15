@@ -1,8 +1,6 @@
 using LandmarkEmulator.Internal.Environment;
-using System.Collections.Generic;
-using System.Linq;
 
-namespace LandmarkEmulator.WorldServer.Game.Terrain
+namespace LandmarkEmulator.EnvServer.Terrain
 {
     /// <summary>
     /// The store's types as Environment Server messages and back (LandmarkEmulator.Internal/Environment): used by the

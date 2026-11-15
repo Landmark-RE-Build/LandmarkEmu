@@ -37,6 +37,6 @@ Run from `dev_commands.txt` or the admin menu's *Any command* (see [Running dev 
 | `respawn` | `respawn [type]` | Console / admins | Answers the death window for the player (10 here, 11 safe point). |
 | `revive` | `revive` | Console / admins | A dead player is alive again with full health where they stand (tests). |
 | `reviveby` | `reviveby <dead player>` | Console / admins | As if the player cast the revive (246) at them (the 0.589 UI can't reach that cast; see Health.ReviveBy). |
-| `safeeject` | `safeeject [clear\|on\|off]` | Console / admins | The launches reported (SafeEject 0x26/0x4C) and not ended yet, in the log; clear = end the targeted players' launches now (bit 26 cleared); on / off = the setting SafeEjectReset until the restart (Game/SafeEject). |
+| `safeeject` | `safeeject [clear\|on\|off]` | Console / admins | The launches reported (SafeEject 0x26/0x4C) and not ended yet, in the log; clear = end the targeted players' launches now (bit 26 cleared); on / off = the setting SafeEjectReset until the restart (Game/World/SafeEject). |
 | `setres` | `setres <resource id> <type> <value>` | Console / admins | Sets one of the player's resource pools on their client (19 2 = Energy, 13 10 = Stamina, 4 1 = Life), as SetCharacterResource does. |
 | `weartint` | `weartint <alias>` | Console / admins | Re-send the player's own worn outfit / armour slots with another tint alias (this client only, nothing saved) — to see which ArtTints alias gives which colour. "weartint" alone re-sends the items' own tints. |

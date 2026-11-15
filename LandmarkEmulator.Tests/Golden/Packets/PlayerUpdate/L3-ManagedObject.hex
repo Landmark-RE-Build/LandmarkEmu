@@ -1,0 +1,4 @@
+# PlayerUpdate 0x26 sub 0x4D ManagedObject releasing a moving platform part (PlayerUpdateFixturesGoldenTests).
+## packet 0: PlayerUpdateManagedObject (opcode bytes 26004D000000), 30 bytes
+00000000  26 00 4D 00 00 00 03 00 9F 7D 00 00 00 00 01 00
+00000010  90 7D 00 00 00 00 00 00 00 00 00 00 00 00

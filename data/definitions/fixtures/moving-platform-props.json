@@ -1,0 +1,13 @@
+{
+  "$schema": "../../schemas/moving-platform-props.schema.json",
+  "kind": "moving-platform-props",
+  "schemaVersion": 1,
+  "meta": {"notes":"The props of the moving-platform placement packs (Game/Fixtures/Props.Platforms.cs): the moving part (dock false) and the docks it travels between (dock true), parts first, then docks, in the order of the two tables they replace. The S0 goldens Golden/Definitions/Tables/Fixtures/Props.platformParts.txt and Props.platformDocks.txt pin the loaded sets.","provenance":"As the two tables in Props.Platforms.cs had them, with their note: the moving part Magical Platform 1193, Glass Platform 1421; the docks 1192, 1422."},
+  "envelope": {},
+  "entries": [
+    {"propId":1193,"dock":false},
+    {"propId":1421,"dock":false},
+    {"propId":1192,"dock":true},
+    {"propId":1422,"dock":true}
+  ]
+}

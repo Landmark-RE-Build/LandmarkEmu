@@ -2,7 +2,7 @@
 
 Build sites can be scripted: props are linked ("When this switch turns off..." → "...Extinguish this torch.") and the
 Links run while the site is in Play Mode. The client has the editor; the server supplies what each prop can do, keeps
-the Links and runs them (`Game/StoryTools.cs`).
+the Links and runs them (`Game/Games/StoryTools.cs`).
 
 ## ObjectScripting packets (base 0x111, wire `11 01`, u8 sub)
 
@@ -34,7 +34,7 @@ has 4 RemoveFailure and 5 BindSingle); a refused edit keeps the old Link (`Story
 ## Definitions
 
 The live server's definitions are not in the client, but every link sentence is: 291 strings, found with their text
-ids by hashing `Global.Text.<id>` for every id (the server's lists are in `Game/StoryTools.cs`). The server uses each sentence's text
+ids by hashing `Global.Text.<id>` for every id (the server's lists are in `Game/Games/StoryTools.cs`). The server uses each sentence's text
 id as the event or action id and assigns them to props:
 
 - by name: candelabra, chandelier, candles, candle, torch, lantern, lamp, brazier, fire, fan, emitter, glow, gramophone,
@@ -65,7 +65,7 @@ Mode saves the state of the site's props); when a Reset Node fires, "The story o
 (577089). Both keys are in the client's CodeStringMappings (Claim.StorySaveSnapshot.Message / Claim.StoryReset.Message);
 when and how live sent them is inferred.
 
-### Story tools hidden in Play Mode (`Game/Props.PlayModeVisibility.cs`)
+### Story tools hidden in Play Mode (`Game/Fixtures/Props.PlayModeVisibility.cs`)
 
 Live hid the story tools while their site played (patch notes 11 May / 30 Jun 2016; wiki "This prop is only visible
 in Edit Mode"). The client has no rule for it: the claim entry's mode (+0x378) is read only by the map label
@@ -96,7 +96,7 @@ u32 n × {u32 selection, u8, u8}, played on creation) carries 848 when the point
 when not. A change of the box plays the selection at once with AbilityPlayAnim (upright points; it also sets the
 heading, aimed along the prop's forward) or re-spawns a tilted point.
 
-## Prop settings window (`Game/PropSettings.cs`)
+## Prop settings window (`Game/Fixtures/PropSettings.cs`)
 
 Lua `Prop.SetupObject` (and SetGlowStrength) sends PropBase 0x1B EditSettingsRequest {u64 prop}. The reply 0x1C
 (reader `FUN_142f098a0`, handled in `FUN_142f1b980`) is: u8 sub, u64 player, u64 prop, bool ok, properties {u32 n;
@@ -183,7 +183,7 @@ guess (research/trace/0695/agent-story.md, agent-storyhide.md): nothing in the c
 creature held — the creature models carry none and no table ties a creature to a `Wield_*` model — so live's
 per-creature weapon was server data that was never shipped; the weapon type comes from each creature's palette icon.
 
-Moving props (`Game/PropAnimations.cs`): doors, gates, portcullises, shutters, levers / switches and fans play the
+Moving props (`Game/Fixtures/PropAnimations.cs`): doors, gates, portcullises, shutters, levers / switches and fans play the
 client's SimpleAnimation sets (SimpleAnimationSets.txt: 1 door +90y, 7 door -90y, 2 trap door, 3 portcullis, 4 secret
 door, 12/13 gate, 14 lever, 15-17 shutters, 18/19 sliding doors, 5/6 fans; index 0 open / on, 1 close / off) through
 UpdatePropInteractionState behaviour type 0 {u64 prop, u32 0, u32 set, state {u32 index, u32 index, u64, ints [set,

@@ -1,7 +1,4 @@
-using LandmarkEmulator.Internal;
-using NLog;
 using System.Collections.Concurrent;
-using System.Text;
 
 namespace LandmarkEmulator.WorldChannel
 {
@@ -34,7 +31,9 @@ namespace LandmarkEmulator.WorldChannel
             switch ((p[0], p[1]))
             {
                 case (0x5B, 0x00):
-                    string locale = DecodeLocale(p);
+                    // The world's model of the packet (its whole body; Phase 4 lane L12, docs/packets/recipe.md H6).
+                    ZoneMessage.TryRead(p[2..], out SetLocale setLocale);
+                    string locale = DecodeLocale(setLocale.Body);
                     Locales[packet.ConnectionId] = locale;
                     log.Debug($"Connection {packet.ConnectionId:X}: locale {locale}.");
                     return true;
@@ -49,11 +48,11 @@ namespace LandmarkEmulator.WorldChannel
             }
         }
 
-        /// <summary>The locale text after the opcode: printable characters only (the client's StringFixed&lt;8&gt;).</summary>
+        /// <summary>The locale text (the body after the opcode): printable characters only (the client's StringFixed&lt;8&gt;).</summary>
         private static string DecodeLocale(byte[] p)
         {
             var text = new StringBuilder();
-            for (int i = 2; i < p.Length && text.Length < 16; i++)
+            for (int i = 0; i < p.Length && text.Length < 16; i++)
                 if (p[i] >= 0x20 && p[i] < 0x7F)
                     text.Append((char)p[i]);
             return text.ToString();

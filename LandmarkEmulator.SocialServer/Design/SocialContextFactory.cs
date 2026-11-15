@@ -1,4 +1,3 @@
-using LandmarkEmulator.Database.Social;
 using Microsoft.EntityFrameworkCore;
 using Microsoft.EntityFrameworkCore.Design;
 

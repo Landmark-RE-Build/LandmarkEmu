@@ -1,16 +1,9 @@
-using LandmarkEmulator.WorldServer.Game;
-using System;
-using System.Buffers.Binary;
-using System.IO;
 using System.IO.Compression;
-using System.Linq;
-using System.Text;
-using Xunit;
 
 namespace LandmarkEmulator.Tests.Rules
 {
     /// <summary>
-    /// The icon export (Game/IconExport.cs): DXT decoding as the client's icons need it, and a PNG that unpacks back to the
+    /// The icon export (Game/Operations/IconExport.cs): DXT decoding as the client's icons need it, and a PNG that unpacks back to the
     /// same pixels. (Checked against the Pillow-based research export on 4,937 real icons: identical pixels.)
     /// </summary>
     public class IconExportTests

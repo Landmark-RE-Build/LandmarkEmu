@@ -1,0 +1,5 @@
+# ProceduralDataMonitorUpdateRequest 0x109 fed twice through the receive path: what the player is sent (ClientStateGoldenTests).
+## packet 0: ProceduralDataMonitorUpdateResponse (opcode bytes 0A01), 34 bytes
+00000000  0A 01 00 00 00 00 01 00 00 00 00 00 00 00 00 00
+00000010  00 00 00 00 00 00 00 00 00 00 00 00 00 00 00 00
+00000020  00 00

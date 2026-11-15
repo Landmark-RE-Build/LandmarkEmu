@@ -1,0 +1,6 @@
+# What a player in the same landscape is sent for that case, PlayEffect (TravelGoldenTests).
+## packet 0: PlayerUpdatePlayCompositeEffectWire (opcode bytes 26000B000000), 54 bytes
+00000000  26 00 0B 00 00 00 01 00 00 00 00 00 00 00 00 00
+00000010  00 00 00 00 00 00 00 01 00 11 7D 00 00 00 00 00
+00000020  00 00 00 00 00 00 00 D2 04 00 00 00 00 00 00 C4
+00000030  09 00 00 01 01 00

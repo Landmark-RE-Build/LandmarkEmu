@@ -1,0 +1,19 @@
+#*ID^MESSAGE^DISTANCE^STOPS_CURRENT_SELECTION^ROOT_MOTION_OVERRIDES_STATUS^
+# a comment line
+100^Enter^0^0^0^
+101^Release^0^0^0^
+102^Attack^0^0^0^
+
+103^Enter^0^0^0^
+104^Release^0^0^0^
+105^Enter^0^0^0^
+106^Attack^0^0^0^
+107
+108^^0^0^0^
+x109^Enter^0^0^0^
+110^Enter
+111^Attack^0^0^0^
+112^Enter^0^0^0^
+113^Release^0^0^0^
+114^Enter^0^0^0^
+102^Enter^0^0^0^

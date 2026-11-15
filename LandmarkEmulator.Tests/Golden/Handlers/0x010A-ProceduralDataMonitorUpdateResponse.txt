@@ -1,0 +1,2 @@
+# Zone handler and message table of the world server, one file per family: key (family, sub, direction) | legacy opcode | handler or message | attribute | declaring member (HandlerTableGoldenTests).
+ProceduralDataMonitorUpdateResponse 0x10A ToClient | - | message ZoneMessage(Direction=ToClient, Family=ProceduralDataMonitorUpdateResponse) | ProceduralDataMonitorUpdateResponse : IReadable, IWritable

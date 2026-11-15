@@ -1,0 +1,64 @@
+# The parser's zone decoding of the Resources/PacketDumps files of one family: per dump the opcode line, then the model's JSON (ParserGoldenTests).
+== 71-AchievementBase
+[Zone] AchievementBase (0x00009200) | 382083 bytes
+(JSON 2800466 characters, SHA-256 6C0B1DE81234093062D99F791730A70FE18D168D2C643A01941081FF1B92849F; the first 60 lines, cut at 160 characters:)
+{
+  "Achievements": [
+    {
+      "Id": 471,
+      "Flags": 0,
+      "NameId": 574337,
+      "DescriptionId": 574338,
+      "TimeStarted": 1487448759,
+      "TimeFinished": 1487448979,
+      "Progress": 1.0,
+      "Reward": {
+        "IncludeItemData": false,
+        "Coins": 0,
+        "Currencies": [],
+        "Experience": 0,
+        "Unknown78": 0,
+        "Unknown20A8": 0,
+        "Unknown20D0": 0,
+        "Unknown20D8": 0,
+        "Unknown20B0": 0,
+        "Unknown20B4": 0,
+        "Unknown20B8": 0,
+        "Unknown20BC": 0,
+        "Unknown20E8": 0,
+        "RecipientId": 5428556836894672529,
+        "IconId": 1755,
+        "NameTextId": 574253,
+        "Entries": [
+          {
+            "Type": 1,
+            "Unknown18": false,
+            "IconId": 1755,
+            "Unknown2C": 0,
+            "NameTextId": 574253,
+            "Count": 1,
+            "ItemDefinitionId": 3706,
+            "Unknown38": 0,
+            "Unknown40": "",
+            "Unknown58": 0,
+            "Unknown5C": false,
+            "Unknown60": 0,
+            "Unknown64": 0,
+            "Unknown68": 0
+          },
+          {
+            "Type": 1,
+            "Unknown18": false,
+            "IconId": 1755,
+            "Unknown2C": 0,
+            "NameTextId": 574252,
+            "Count": 1,
+            "ItemDefinitionId": 3707,
+            "Unknown38": 0,
+            "Unknown40": "",
+            "Unknown58": 0,
+            "Unknown5C": false,
+            "Unknown60": 0,
+            "Unknown64": 0,
+            "Unknown68": 0
+          },

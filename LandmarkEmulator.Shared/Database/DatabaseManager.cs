@@ -1,8 +1,6 @@
 ﻿using LandmarkEmulator.Database.Auth;
 using LandmarkEmulator.Database.Character;
 using LandmarkEmulator.Database.Configuration;
-using NLog;
-using System;
 
 namespace LandmarkEmulator.Shared.Database
 {

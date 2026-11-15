@@ -1,0 +1,14 @@
+{
+  "$schema": "../../schemas/biome-plants.schema.json",
+  "kind": "biome-plants",
+  "schemaVersion": 1,
+  "meta": {"notes":"The harvestable plants (Biome_Generic_Plants_[name]_{Common,Uncommon,Rare}01) and the plant items the sickle gathers (gathers once from all size plants): the plain item from a common plant, (Large) from an uncommon one, (Perfect) from a rare one, the plain item where 0.589 has no larger one. A biome's plants are the entries that list it, in file order; otherBiomes: also in every biome no entry lists. The world grows no plant nodes since 21 Mar 2016 (P4128; Gathering.PlantsHarvestable), so today only the placement sets' plant items read this. The S0 goldens Golden/Definitions/Tables/Production/Gathering.plantKinds.txt and Gathering.fallbackPlants.txt pin the loaded rows.","provenance":"[P] the models and items: the client's Models.txt and item records. [I] which plants grow in which biome.","source":"server rule: the plants per biome (until rewrite step S6 the plantKinds and fallbackPlants tables and the five plant kinds of Gathering.cs)"},
+  "envelope": {},
+  "entries": [
+    {"name":"Amberleaf","commonModel":464,"uncommonModel":471,"rareModel":470,"item":735,"largeItem":735,"perfectItem":735,"biomes":[50],"otherBiomes":false},
+    {"name":"Cotton","commonModel":472,"uncommonModel":475,"rareModel":474,"item":736,"largeItem":2803,"perfectItem":2804,"biomes":[50],"otherBiomes":true},
+    {"name":"Earthblood","commonModel":476,"uncommonModel":479,"rareModel":478,"item":737,"largeItem":737,"perfectItem":737,"biomes":[50],"otherBiomes":false},
+    {"name":"Sunblossom","commonModel":480,"uncommonModel":483,"rareModel":482,"item":738,"largeItem":2811,"perfectItem":2812,"biomes":[47],"otherBiomes":true},
+    {"name":"Vilebloom","commonModel":484,"uncommonModel":487,"rareModel":486,"item":739,"largeItem":2813,"perfectItem":2814,"biomes":[47],"otherBiomes":false}
+  ]
+}

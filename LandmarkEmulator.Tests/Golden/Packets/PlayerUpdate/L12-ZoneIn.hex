@@ -1,0 +1,3 @@
+# PlayerUpdate 0x26 sub 0x1F EffectTagCompositeEffectsEnable (lane L12's slice): the first ClientIsReady (ZoneIn.ClientIsReady), this family's packets in queue order (ZoneInGoldenTests).
+## packet 0: PlayerUpdateEffectTagCompositeEffectsEnable (opcode bytes 26001F000000), 7 bytes
+00000000  26 00 1F 00 00 00 01

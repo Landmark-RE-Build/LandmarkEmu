@@ -102,7 +102,7 @@ State = kept on the observer's copy until changed. Range = who is sent it.
   knocked-out test (entity state word +0xa20 bit 7; FUN_142eb1950 at 0x142eb24de → FUN_142ea9ef0) [P], so only
   UpdateCharacterState(Delta) bit 7 lays a body down (AnimationSelection 156 "Death" would be overwritten the next
   frame; the remote KnockedOut handler is empty). The delta's apply (FUN_142eb6a10) runs the death transition
-  (PlayerDeathVfx, vtable +0x490) and the revive (vtable +0x488). Server: Game/DeadBodies (others only; never the
+  (PlayerDeathVfx, vtable +0x490) and the revive (vtable +0x488). Server: Game/Combat/DeadBodies (others only; never the
   dead player's own client, whose 0.589 test crashed), setting DEAD_BODIES_VISIBLE.
 - **OL-3 Calculated stats in the full character — fixed.** FUN_142e5d990 applies stat 4 to any character (the
   self-light, FUN_142ec5a40 → FUN_142e99950) and stat 5 to +0x740 (which PlayerUpdate ExpectedSpeed 0x11 also sets for

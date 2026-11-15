@@ -1,0 +1,5 @@
+# What the players are sent for PropBase 0xED requests, case SaveOffSite (PropGoldenTests).
+## packet 0: PropBase (opcode bytes ED00), 36 bytes
+00000000  ED 00 04 01 00 80 7D 00 00 00 00 00 06 00 00 00
+00000010  00 00 00 00 00 00 00 00 00 00 00 00 01 00 8F 7D
+00000020  00 00 00 00

@@ -1,0 +1,7 @@
+# What the player is sent for IgnoreRequest (Command 0x1E sub 0x20), case ByName, empty database (IgnoreGoldenTests).
+## packet 0: ShowSystemMessage (opcode bytes 6900), 73 bytes
+00000000  69 00 5A 86 08 00 00 00 00 00 01 00 00 00 07 00
+00000010  00 00 6D 65 73 73 61 67 65 20 00 00 00 54 68 65
+00000020  72 65 20 69 73 20 6E 6F 20 70 6C 61 79 65 72 20
+00000030  6E 61 6D 65 64 20 4E 6F 62 6F 64 79 2E 00 00 00
+00000040  00 00 00 00 00 00 00 00 00

@@ -1,9 +1,4 @@
-using LandmarkEmulator.Internal;
 using LandmarkEmulator.Internal.Login;
-using NLog;
-using System;
-using System.Collections.Generic;
-using System.Text;
 using System.Threading.Tasks;
 
 namespace LandmarkEmulator.WorldChannel
@@ -79,19 +74,15 @@ namespace LandmarkEmulator.WorldChannel
 
         /// <summary>
         /// CharacterSelectSessionResponse 0xF7 {bool ok, string session} to the client on channel 0 (Zone) through the
-        /// gateway; <paramref name="sessionKey"/> null = not ok.
+        /// gateway; <paramref name="sessionKey"/> null = not ok. The model's whole packet (Phase 4 core step 3; built by
+        /// hand before), with the key in ASCII again as it was built by hand (<see cref="CharacterSelectSessionResponse.Ascii"/>,
+        /// rewrite step W3.8: Phase 4 wrote the model's UTF-8, which differs for a key outside ASCII).
         /// </summary>
         public static bool Answer(ulong connectionId, string sessionKey, Func<IInternalMessage, bool> toGateway)
-        {
-            var packet = new List<byte> { 0xF7, 0x00, sessionKey != null ? (byte)1 : (byte)0 };
-            byte[] session = Encoding.ASCII.GetBytes(sessionKey ?? "");
-            packet.AddRange(BitConverter.GetBytes(session.Length));
-            packet.AddRange(session);
-            return toGateway(new TunnelToExternal
+            => toGateway(new TunnelToExternal
             {
                 Destination = new ExternalDestination(connectionId, GatewayChannel.Zone, ExternalDestination.Reliable),
-                Packet = packet.ToArray()
+                Packet = ZoneWire.Encode(CharacterSelectSessionResponse.Ascii(sessionKey))
             });
-        }
     }
 }

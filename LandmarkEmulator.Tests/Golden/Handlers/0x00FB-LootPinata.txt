@@ -1,0 +1,11 @@
+# Zone handler and message table of the world server, one file per family: key (family, sub, direction) | legacy opcode | handler or message | attribute | declaring member (HandlerTableGoldenTests).
+LootPinata 0xFB | - | handler ZoneSubFallback() | LandmarkEmulator.WorldServer.Network.Handlers.LootPinataHandler.Other(WorldSession, SubMessage)
+LootPinata 0xFB | - | message ZoneFamily(Family=LootPinata) | LootPinataHandler
+LootPinata 0xFB sub 0x1 ToClient | - | message ZoneMessage(Direction=ToClient, Family=LootPinata, Sub=1) | LootPinataSpawnLoot : IReadable, IWritable
+LootPinata 0xFB sub 0x2 ToClient | - | message ZoneMessage(Direction=ToClient, Family=LootPinata, Sub=2) | LootPinataRemoveLoot : IReadable, IWritable
+LootPinata 0xFB sub 0x3 ToClient | - | message ZoneMessage(Direction=ToClient, Family=LootPinata, Sub=3) | LootPinataPickupLootResponse : IReadable, IWritable
+LootPinata 0xFB sub 0x4 ToClient | - | message ZoneMessage(Direction=ToClient, Family=LootPinata, Sub=4) | LootPinataNotifyOwnerlessLootClaimed : IReadable, IWritable
+LootPinata 0xFB sub 0x5 ToServer | - | handler ZoneMessageHandler() | LandmarkEmulator.WorldServer.Network.Handlers.LootPinataHandler.PickupLoot(WorldSession, LootPinataPickupLoot)
+LootPinata 0xFB sub 0x5 ToServer | - | message ZoneMessage(Direction=ToServer, Family=LootPinata, Sub=5) | LootPinataPickupLoot : IReadable, IWritable
+LootPinata 0xFB sub 0x7 ToServer | - | handler ZoneMessageHandler() | LandmarkEmulator.WorldServer.Network.Handlers.LootPinataHandler.RequestClaimOwnerlessLoot(WorldSession, LootPinataRequestClaimOwnerlessLoot)
+LootPinata 0xFB sub 0x7 ToServer | - | message ZoneMessage(Direction=ToServer, Family=LootPinata, Sub=7) | LootPinataRequestClaimOwnerlessLoot : IReadable, IWritable

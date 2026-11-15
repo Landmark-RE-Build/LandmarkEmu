@@ -1,0 +1,18 @@
+# BugSubmission 0x55 from the client, case RateLimit: the report files kept, then the packets sent (ReportsGoldenTests).
+files: 1
+file *_Reporter.xml
+<!-- bugs report, <date>
+     character: Reporter (0x7DC00001), landscape 9950, position <1000, 1010, 1000>
+     build site: none
+-->
+<Report Number="0"/>
+
+files: 1
+file *_Reporter.xml
+<!-- bugs report, <date>
+     character: Reporter (0x7DC00001), landscape 9950, position <1000, 1010, 1000>
+     build site: none
+-->
+<Report Number="1"/>
+
+files: 0

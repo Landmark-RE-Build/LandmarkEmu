@@ -1,0 +1,142 @@
+# EF Core model of CharacterContext entity CharacterModel (table character): IEntityType.ToDebugString(LongDefault) of the design-time model, MySQL provider, MariaDB 11.4. Tests/Database/ModelTests.cs.
+EntityType: CharacterModel
+  Properties: 
+    Id (ulong) Required PK AfterSave:Throw ValueGenerated.OnAdd
+      Annotations: 
+        Relational:ColumnName: id
+        Relational:ColumnType: bigint(20) unsigned
+        Relational:DefaultValue: 0
+    AccountId (ulong) Required Index ValueGenerated.OnAdd
+      Annotations: 
+        Relational:ColumnName: accountId
+        Relational:ColumnType: bigint(20) unsigned
+        Relational:DefaultValue: 0
+    Bio (string) Required ValueGenerated.OnAdd
+      Annotations: 
+        Relational:ColumnName: bio
+        Relational:ColumnType: varchar(512)
+        Relational:DefaultValue: 
+    ChatBubbleBackground (uint) Required ValueGenerated.OnAdd
+      Annotations: 
+        Relational:ColumnName: chatBubbleBg
+        Relational:ColumnType: int(10) unsigned
+        Relational:DefaultValue: 13951728
+    ChatBubbleForeground (uint) Required ValueGenerated.OnAdd
+      Annotations: 
+        Relational:ColumnName: chatBubbleFg
+        Relational:ColumnType: int(10) unsigned
+        Relational:DefaultValue: 16777215
+    ChatBubbleSize (uint) Required ValueGenerated.OnAdd
+      Annotations: 
+        Relational:ColumnName: chatBubbleSize
+        Relational:ColumnType: int(10) unsigned
+        Relational:DefaultValue: 1
+    CreateTime (DateTime) Required ValueGenerated.OnAdd
+      Annotations: 
+        Relational:ColumnName: createTime
+        Relational:ColumnType: datetime
+        Relational:DefaultValueSql: current_timestamp()
+    DeleteTime (DateTime?)
+      Annotations: 
+        Relational:ColumnName: deleteTime
+        Relational:ColumnType: datetime
+    Gender (byte) Required ValueGenerated.OnAdd
+      Annotations: 
+        Relational:ColumnName: gender
+        Relational:ColumnType: tinyint(3) unsigned
+        Relational:DefaultValue: 0
+    LastOnline (DateTime?)
+      Annotations: 
+        Relational:ColumnName: lastOnline
+        Relational:ColumnType: datetime
+    LastServerId (ulong) Required ValueGenerated.OnAdd
+      Annotations: 
+        Relational:ColumnName: lastServerId
+        Relational:ColumnType: bigint(20) unsigned
+        Relational:DefaultValue: 0
+    LoginCount (uint) Required ValueGenerated.OnAdd
+      Annotations: 
+        Relational:ColumnName: loginCount
+        Relational:ColumnType: int(10) unsigned
+        Relational:DefaultValue: 0
+    Name (string) ValueGenerated.OnAdd
+      Annotations: 
+        Relational:ColumnName: name
+        Relational:ColumnType: varchar(50)
+        Relational:DefaultValue: 
+    OriginalName (string)
+      Annotations: 
+        Relational:ColumnName: originalName
+        Relational:ColumnType: varchar(50)
+    PlayedMinutes (uint) Required ValueGenerated.OnAdd
+      Annotations: 
+        Relational:ColumnName: playedMinutes
+        Relational:ColumnType: int(10) unsigned
+        Relational:DefaultValue: 0
+    PositionX (float) Required ValueGenerated.OnAdd
+      Annotations: 
+        Relational:ColumnName: positionX
+        Relational:ColumnType: float
+        Relational:DefaultValue: 0
+    PositionY (float) Required ValueGenerated.OnAdd
+      Annotations: 
+        Relational:ColumnName: positionY
+        Relational:ColumnType: float
+        Relational:DefaultValue: 0
+    PositionZ (float) Required ValueGenerated.OnAdd
+      Annotations: 
+        Relational:ColumnName: positionZ
+        Relational:ColumnType: float
+        Relational:DefaultValue: 0
+    ProfileTypeId (uint) Required ValueGenerated.OnAdd
+      Annotations: 
+        Relational:ColumnName: profileTypeId
+        Relational:ColumnType: int(10) unsigned
+        Relational:DefaultValue: 0
+    Race (byte) Required ValueGenerated.OnAdd
+      Annotations: 
+        Relational:ColumnName: race
+        Relational:ColumnType: tinyint(3) unsigned
+        Relational:DefaultValue: 0
+    RotationW (float) Required ValueGenerated.OnAdd
+      Annotations: 
+        Relational:ColumnName: rotationW
+        Relational:ColumnType: float
+        Relational:DefaultValue: 0
+    RotationX (float) Required ValueGenerated.OnAdd
+      Annotations: 
+        Relational:ColumnName: rotationX
+        Relational:ColumnType: float
+        Relational:DefaultValue: 0
+    RotationY (float) Required ValueGenerated.OnAdd
+      Annotations: 
+        Relational:ColumnName: rotationY
+        Relational:ColumnType: float
+        Relational:DefaultValue: 0
+    RotationZ (float) Required ValueGenerated.OnAdd
+      Annotations: 
+        Relational:ColumnName: rotationZ
+        Relational:ColumnType: float
+        Relational:DefaultValue: 0
+    SkinTint (uint) Required ValueGenerated.OnAdd
+      Annotations: 
+        Relational:ColumnName: skinTint
+        Relational:ColumnType: int(10) unsigned
+        Relational:DefaultValue: 0
+    ZoneId (uint) Required ValueGenerated.OnAdd
+      Annotations: 
+        Relational:ColumnName: zoneId
+        Relational:ColumnType: int(10) unsigned
+        Relational:DefaultValue: 406
+  Navigations: 
+    Customisation (ICollection<CharacterCustomisationModel>) Collection ToDependent CharacterCustomisationModel Inverse: Character
+    Items (ICollection<CharacterItemModel>) Collection ToDependent CharacterItemModel Inverse: Character
+  Keys: 
+    Id PK
+  Indexes: 
+    AccountId
+      Annotations: 
+        Relational:Name: accountId
+  Annotations: 
+    Relational:Schema: 
+    Relational:TableName: character

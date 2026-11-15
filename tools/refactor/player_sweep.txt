@@ -1,0 +1,28 @@
+# The tables of the Player sweep (rewrite steps P4/P5, docs/refactor-plan.md "The Player entity"), read by
+# tools/refactor/player_sweep.py and checked against the code by LandmarkEmulator.Tests/Rules/PlayerTwinTests.cs.
+#
+# Format: "[section]" lines, then one row per line, fields separated by whitespace; "#" starts a comment.
+
+[twins]
+# The Player twins that carried their own name, because only the result's type differed (no overload was possible):
+#   class   method   twin   form
+# form "twin":  the twin was a one-line forwarder "// TWIN (P5)" next to the method (step P4). The class's own sweep
+#               gave the method the twin's name and Player types and mirrored the twin line into the method's
+#               "// BRIDGE (P6)" under the old name. Every sweep renamed the calls (Class.method -> Class.twin).
+# form "final": the twin held the code already and the method was its "// BRIDGE (P6)" (classes in Network/, which no
+#               lane swept); a sweep only renamed the calls.
+# Step P6 deleted the bridges and renamed each twin back to the method's name, so this table is empty: the methods
+# have their old names and Player types (PlayerManager.InZone / OnHome / Snapshot / FindByGuid, Buffs.WithToggle,
+# Props.ViewersOf, Creatures.ViewersOfGuid, ZoneSessions.All), and a sweep of code merged in from the 0.695 branch
+# only swaps the types.
+
+[statics]
+# Every public static or const member WorldSession had (step P6 removed these six from the session; a public static
+# member it gets later is listed here too), and what a swept file names instead of WorldSession.<member>:
+#   member   new home ("Player" when the Player has a member of the same name and meaning)
+RemoteFrameOffset         WorldFrame.RemoteOffset
+ZoneDetails               WorldEntry.ZoneDetails
+BioLengthMax              Player.BioLengthMax
+ActionSlotEmpty           Player.ActionSlotEmpty
+ActionSlotItemDefinition  Player.ActionSlotItemDefinition
+ActionSlotItem            Player.ActionSlotItem

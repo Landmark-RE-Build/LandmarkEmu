@@ -1,0 +1,65 @@
+# Sub sweep of family 0x00B5 TargetBase (u16 sub-opcode, width from: model): per case 'sub body: A <packets to the sender> B <packets to the observer> | unanswered | thrown | log levels | closed', then the packets (SubSweepGoldenTests).
+- base-only: A 0 B 0 | log W1
+0x0001 empty: A 0 B 0 | log D2
+0x0001 zero1: A 0 B 0 | log D2
+0x0001 zero2: A 0 B 0 | log D2
+0x0001 zero4: A 0 B 0 | log D2
+0x0001 zero7: A 0 B 0 | log D2
+0x0001 zero64: A 0 B 0 | log D2
+0x0001 ff64: A 0 B 0 | log D2
+0x0002 empty: A 0 B 0 | log D2
+0x0002 zero1: A 0 B 0 | log D2
+0x0002 zero2: A 0 B 0 | log D2
+0x0002 zero4: A 0 B 0 | log D2
+0x0002 zero7: A 0 B 0 | log D2
+0x0002 zero64: A 1 B 0 | log D1
+  A B500060000000000000000000000000001
+0x0002 ff64: A 1 B 0 | log D1
+  A B5000600FFFFFFFFFFFFFFFFFFFFFFFF01
+0x0002 fixture:target-slot8: A 1 B 0 | log D1
+  A B500060043000000000000500800000001
+0x0002 fixture:target-slot9: A 1 B 0 | log D1
+  A B500060043000000000000500900000001
+0x0003 empty: A 0 B 0 | log D2
+0x0003 zero1: A 0 B 0 | log D2
+0x0003 zero2: A 0 B 0 | log D2
+0x0003 zero4: A 1 B 0 | log D1
+  A B50007000000000001
+0x0003 zero7: A 1 B 0 | log D1
+  A B50007000000000001
+0x0003 zero64: A 1 B 0 | log D1
+  A B50007000000000001
+0x0003 ff64: A 1 B 0 | log D1
+  A B5000700FFFFFFFF01
+0x0003 fixture:clear-slot9: A 1 B 0 | log D1
+  A B50007000900000001
+0x0003 fixture:clear-slot3: A 1 B 0 | log D1
+  A B50007000300000001
+0x0004 empty: A 0 B 0 | log D2
+0x0004 zero1: A 0 B 0 | log D2
+0x0004 zero2: A 0 B 0 | log D2
+0x0004 zero4: A 0 B 0 | log D2
+0x0004 zero7: A 0 B 0 | log D2
+0x0004 zero64: A 0 B 0 | log D2
+0x0004 ff64: A 0 B 0 | log D2
+0x0005 empty: A 0 B 0 | log D2
+0x0005 zero1: A 0 B 0 | log D2
+0x0005 zero2: A 0 B 0 | log D2
+0x0005 zero4: A 0 B 0 | log D2
+0x0005 zero7: A 0 B 0 | log D2
+0x0005 zero64: A 0 B 0 | log D2
+0x0005 ff64: A 0 B 0 | log D2
+0x0006 empty: A 0 B 0 | log D2
+0x0006 zero1: A 0 B 0 | log D2
+0x0006 zero2: A 0 B 0 | log D2
+0x0006 zero4: A 0 B 0 | log D2
+0x0006 zero7: A 0 B 0 | log D2
+0x0006 zero64: A 0 B 0 | log D2
+0x0006 ff64: A 0 B 0 | log D2
+0x0007 empty: A 0 B 0 | log D2
+0x0007 zero1: A 0 B 0 | log D2
+0x0007 zero2: A 0 B 0 | log D2
+0x0007 zero4: A 0 B 0 | log D2
+0x0007 zero7: A 0 B 0 | log D2
+0x0007 zero64: A 0 B 0 | log D2
+0x0007 ff64: A 0 B 0 | log D2

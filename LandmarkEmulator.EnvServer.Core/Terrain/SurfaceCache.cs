@@ -1,9 +1,4 @@
-using NLog;
-using System;
-using System.Collections.Generic;
-using System.IO;
-
-namespace LandmarkEmulator.WorldServer.Game.Terrain
+namespace LandmarkEmulator.EnvServer.Terrain
 {
     /// <summary>
     /// The client's surface cache, read for the one thing it guarantees: how low the client's generated ground can lie.

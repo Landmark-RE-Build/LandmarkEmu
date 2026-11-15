@@ -1,0 +1,51 @@
+{
+  "file": "LandmarkEmulator.WorldServer/Game/Economy/Commerce.cs",
+  "class": "Commerce",
+  "parts": {
+    "Requests": [
+      "Search", "HandleZone", "Handle"
+    ],
+    "Wallet": [
+      "SubWalletInfoRequest", "SendWalletInfo", "WalletHoldsLumens", "WalletChanged", "SubCommerceConfiguration",
+      "ListingFeeCharged", "LiveMinimumFee", "LivePercent", "MinimumListingFee", "ListingFeePercent", "ListingFee",
+      "SendConfiguration", "ChargeListingFee", "RefundListingFee"
+    ],
+    "Products": [
+      "ProductDraft", "CheckProduct", "CreateProduct", "RemoveProduct", "UpdateProduct", "Clip"
+    ],
+    "AccountStore": [
+      "SendAccountStore", "SubFollowCreator", "Follow"
+    ],
+    "Market": [
+      "marketDesigns", "LoadMarket", "IsOnMarketplace", "IsOnGallery", "Listing", "Listings", "MarketChanged",
+      "StudioDesign", "ListedDesigns"
+    ],
+    "Sales": [
+      "StudioPrice", "CreatorShare", "MailCreatorShare", "SaleNotice", "TakeDesign"
+    ],
+    "Review": [
+      "OfferReview", "RejectionsNeeded", "StaffReviewOn", "InStaffReview", "ReviewerMinLumens", "RecordSpend",
+      "AccountSpent", "PruneAltSpend", "MayReview", "NotOverruled", "OverruledRejections", "RefuseReview",
+      "ReviewedEnoughToday", "StaffQueue", "SendProductForReview", "SubmitReview", "Decide", "AdminDecide"
+    ],
+    "Network": [
+      "WriteProduct", "TemplateDataXml", "SendCreateResponse", "Send"
+    ]
+  },
+  "headers": {
+    "Requests": "The two InGamePurchase entry points: the subs the zone answers itself (world map search, site screenshots, IsTemplateValid) and the requests of the commerce back end (account info, products, review, account store, follow, server status), plus the map search.",
+    "Wallet": "The client's wallet (WalletInfoResponse: the player's Lumens while the Player Studio listing fee is charged) and the listing fee: whether it is charged, live's minimum and percent in Lumens, the fee for a price, CommerceConfiguration, and taking or refunding the fee.",
+    "Products": "Player Studio products and gallery listings: reading and checking a ProductCreate (shared with the remote commerce service), storing a new product, removing one, and ProductUpdate (texts, price, contest markers).",
+    "AccountStore": "The player's own store data: AccountStore (followed creators and the player's waiting or listed products), and following / unfollowing a creator (FollowCreator / UnFollowCreator, answered with AddFollowing / RemoveFollowing).",
+    "Market": "Which designs are on the marketplace and which build sites on the gallery (a cache loaded once and kept up to date), the gallery listings, and the listed Player Studio designs for the Showcase.",
+    "Sales": "Buying a listed Player Studio design: its Lumen price, the creator's share and its mail, the sale notice, and taking the design (the buyer's own copy).",
+    "Review": "Peer review and the staff queue: live's reviewer rules (spend, reviews per day, overruled rejections), the product offered for review, votes and their outcome, the owner's mails, and admin decisions.",
+    "Network": "Packet writing shared by the parts: a Product record (with its TemplateData XML), the ProductCreate response and the InGamePurchase send helper."
+  },
+  "allowFieldMoves": [
+    "SubWalletInfoRequest", "SubWalletInfoResponse", "WalletHoldsLumens", "SubCommerceConfiguration", "ListingFeeCharged",
+    "LiveMinimumFee", "LivePercent", "MinimumListingFee", "ListingFeePercent", "SubFollowCreator", "SubUnFollowCreator",
+    "SubAddFollowing", "SubRemoveFollowing", "marketDesigns", "galleryClaims", "RejectionsNeeded", "StaffReviewOn",
+    "ReviewerMinLumens"
+  ]
+}

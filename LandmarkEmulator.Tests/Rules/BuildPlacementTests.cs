@@ -1,11 +1,3 @@
-using LandmarkEmulator.WorldServer.Game;
-using LandmarkEmulator.WorldServer.Game.Terrain;
-using System;
-using System.Collections.Generic;
-using System.IO;
-using System.Linq;
-using Xunit;
-
 namespace LandmarkEmulator.Tests.Rules
 {
     /// <summary>
@@ -19,7 +11,7 @@ namespace LandmarkEmulator.Tests.Rules
     /// LocalEnvironmentServer.ApplyEdit runs) and read back from the CellsUpdate the server sends (TerrainEdits.BuildUpdate).
     /// Every changed voxel must come back in the same cell at the same index with the same flags, material and vertex:
     /// the server moves nothing a brush places. (The builder is not even sent their own edit back:
-    /// Building.Handle / ZoneTerrain.Broadcast leave them out.)
+    /// Building.ApplyDiff / ZoneTerrain.Broadcast leave them out.)
     /// </para>
     /// <para>
     /// <b>Server-made placements</b> (paste / design placement, off-grid paste): the server places its copy itself, so the
@@ -104,7 +96,7 @@ namespace LandmarkEmulator.Tests.Rules
         }
 
         /// <summary>
-        /// Runs an edit through the server (Building.Handle's reading, TerrainEdits.Prepare / Commit) and returns the
+        /// Runs an edit through the server (Building.ApplyDiff's reading, TerrainEdits.Prepare / Commit) and returns the
         /// cell the server then sends (layer 1 of its CellsUpdate), decoded as the client decodes it.
         /// </summary>
         private BlockData ThroughServer(ulong cell, ClientEdit edit)

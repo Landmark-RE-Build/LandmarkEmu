@@ -1,0 +1,11 @@
+# lane-exceptions.tsv: files and folders a lane may change although tools/refactor/lanes.tsv gives them to core
+# (pre-Phase-4 fixups; docs/refactor-plan.md "The lanes"), or, for a lane that runs alone, to another lane.
+# tools/refactor/lane_check.py honours a row only for its lane; every other lane is refused the path (reserved), even
+# where lanes.tsv or a folder rule would let it add there. Lanes never edit this file; the orchestrator does: it adds a
+# block for a step that needs files outside its lane before the step starts, and removes the block after the step
+# merges (Track D's and L13's blocks were removed in Phase 5 core step 4). No row is needed while no step borrows.
+#
+#   <lane>\t<file>\t<reason>      the lane may change, move or delete this tracked file (core-owned; for a lane that
+#                                runs alone, lane_check.py LENDS_LANE_FILES, any lane's file)
+#   <lane>\t<folder>/\t<reason>   the lane may add files in this folder (and below); it need not exist yet
+lane	path	reason

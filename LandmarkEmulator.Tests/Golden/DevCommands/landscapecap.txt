@@ -1,0 +1,10 @@
+# Dev command landscapecap (usage: landscapecap [n|full|config|text <id>]): per line '> line: replies, A <packets to the admin> B <packets to the other player> | thrown | other log levels | closed', then replies, the dev commands' log lines and the packets (DevCommandGoldenTests).
+> landscapecap: replies 0, A 0, B 0
+  log I Landscape capacity none; waiting: nobody; places held: none. Ready text 565560.
+  log I Dev command run for 2 player(s): landscapecap
+> landscapecap 5: replies 0, A 0, B 0
+  log I Landscape capacity 5; waiting: nobody; places held: none. Ready text 565560.
+  log I Dev command run for 2 player(s): landscapecap 5
+> landscapecap text 12: replies 0, A 0, B 0
+  log I Landscape capacity none; waiting: nobody; places held: none. Ready text 12.
+  log I Dev command run for 2 player(s): landscapecap text 12

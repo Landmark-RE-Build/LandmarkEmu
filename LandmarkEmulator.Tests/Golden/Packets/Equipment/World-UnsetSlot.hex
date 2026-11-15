@@ -1,0 +1,4 @@
+# EquipmentBase 0xCB sub 3 UnsetCharacterEquipmentSlot as the player is sent it (EquipmentGoldenTests).
+## packet 0: EquipmentBase (opcode bytes CB00), 19 bytes
+00000000  CB 00 03 05 00 00 00 01 05 80 7D 00 00 00 00 02
+00000010  00 00 00

@@ -1,12 +1,3 @@
-using LandmarkEmulator.Tests.Support;
-using LandmarkEmulator.WorldServer.Game;
-using LandmarkEmulator.WorldServer.Network;
-using LandmarkEmulator.WorldServer.Network.Message;
-using System.Collections.Generic;
-using System.Linq;
-using System.Text.RegularExpressions;
-using Xunit;
-
 namespace LandmarkEmulator.Tests.Rules
 {
     /// <summary>
@@ -27,7 +18,7 @@ namespace LandmarkEmulator.Tests.Rules
         {
             using var world = new FakeWorld(c => c.Admins = new List<string> { "character:Boss" });
             WorldSession boss = world.Session(0x100, "Boss"), pleb = world.Session(0x101, "Pleb");
-            List<string> replies = DevCommands.Run(new[] { ("luacode print('hi')", Console) }, new List<WorldSession> { boss, pleb });
+            List<string> replies = DevCommands.Run(new[] { ("luacode print('hi')", Console) }, new List<Player> { boss.Player, pleb.Player });
             Assert.Equal(2, ScriptPackets(boss));     // BindCommandToLua + Ui.ProcessChatCommand
             Assert.Equal(0, ScriptPackets(pleb));
             Assert.Equal(1, replies.Count);
@@ -39,8 +30,8 @@ namespace LandmarkEmulator.Tests.Rules
         {
             using var world = new FakeWorld();
             WorldSession pleb = world.Session(0x101, "Pleb");
-            List<string> replies = DevCommands.Run(new[] { ("@Pleb luas Ui.DoCommand x", new DevCommands.Source("test", pleb)) },
-                new List<WorldSession> { pleb });
+            List<string> replies = DevCommands.Run(new[] { ("@Pleb luas Ui.DoCommand x", new DevCommands.Source("test", pleb.Player)) },
+                new List<Player> { pleb.Player });
             Assert.Equal(1, ScriptPackets(pleb));
             Assert.Empty(replies);
         }
@@ -53,7 +44,7 @@ namespace LandmarkEmulator.Tests.Rules
             foreach (string line in new[] { "luacode Ui.OpenSupportUrl()", "luas BrowseTo http://example.invalid", "lua Ui.LaunchBrowser",
                          "luacode InGameBrowser:showhelppage()" })
             {
-                List<string> replies = DevCommands.Run(new[] { (line, Console) }, new List<WorldSession> { boss });
+                List<string> replies = DevCommands.Run(new[] { (line, Console) }, new List<Player> { boss.Player });
                 Assert.Equal(1, replies.Count, line);
                 Assert.True(replies[0].Contains("desktop web browser"), replies[0]);
             }
@@ -66,7 +57,7 @@ namespace LandmarkEmulator.Tests.Rules
         {
             using var world = new FakeWorld(c => c.DevClientCodeOnOthers = true);
             WorldSession pleb = world.Session(0x101, "Pleb");
-            List<string> replies = DevCommands.Run(new[] { ("luacode Ui.OpenSupportUrl()", Console) }, new List<WorldSession> { pleb });
+            List<string> replies = DevCommands.Run(new[] { ("luacode Ui.OpenSupportUrl()", Console) }, new List<Player> { pleb.Player });
             Assert.Empty(replies);
             Assert.Equal(2, ScriptPackets(pleb));
         }
@@ -76,10 +67,10 @@ namespace LandmarkEmulator.Tests.Rules
         {
             using var world = new FakeWorld();
             WorldSession pleb = world.Session(0x101, "Pleb");
-            Assert.False(ClientLua.DevRunCode(pleb, "Ui.OpenSupportUrl()"));
-            Assert.False(ClientLua.DevRunWithArgs(pleb, "BindCommandToLua", "x", "Ui.LaunchBrowser()"));
+            Assert.False(ClientLua.DevRunCode(pleb.Player, "Ui.OpenSupportUrl()"));
+            Assert.False(ClientLua.DevRunWithArgs(pleb.Player, "BindCommandToLua", "x", "Ui.LaunchBrowser()"));
             Assert.Equal(0, ScriptPackets(pleb));
-            Assert.True(ClientLua.DevRunCode(pleb, "OpenMarketplaceTo('http://127.0.0.1:19001/')"));   // the in-game browser
+            Assert.True(ClientLua.DevRunCode(pleb.Player, "OpenMarketplaceTo('http://127.0.0.1:19001/')"));   // the in-game browser
             Assert.Equal(2, ScriptPackets(pleb));
         }
     }

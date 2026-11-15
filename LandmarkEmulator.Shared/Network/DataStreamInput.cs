@@ -1,11 +1,4 @@
-﻿using LandmarkEmulator.Shared.Network.Cryptography;
-using LandmarkEmulator.Shared.Network.Message.Model;
-using NLog;
-using System;
-using System.Collections.Generic;
-using System.Linq;
-
-namespace LandmarkEmulator.Shared.Network
+﻿namespace LandmarkEmulator.Shared.Network
 {
     public class DataStreamInput : DataStreamBase
     {
@@ -37,14 +30,10 @@ namespace LandmarkEmulator.Shared.Network
         }
 
         public void ProcessDataFragment(DataWhole dataWhole)
-        {
-            ReadyDataForProcessing(dataWhole.Sequence, dataWhole.Data, false);
-        }
+            => ReadyDataForProcessing(dataWhole.Sequence, dataWhole.Data, false);
 
         public void ProcessDataFragment(DataFragment dataFragment)
-        {
-            ReadyDataForProcessing(dataFragment.Sequence, dataFragment.Data, true);
-        }
+            => ReadyDataForProcessing(dataFragment.Sequence, dataFragment.Data, true);
 
         private void ReadyDataForProcessing(ushort sequence, byte[] data, bool isFragment)
         {

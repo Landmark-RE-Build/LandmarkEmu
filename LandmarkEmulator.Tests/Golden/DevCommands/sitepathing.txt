@@ -1,0 +1,8 @@
+# Dev command sitepathing (usage: sitepathing [on|off]): per line '> line: replies, A <packets to the admin> B <packets to the other player> | thrown | other log levels | closed', then replies, the dev commands' log lines and the packets (DevCommandGoldenTests).
+> sitepathing: replies 0, A 0, B 0
+  log I sitepathing: no site grids held (site navigation on).
+  log I Dev command run for 2 player(s): sitepathing
+> sitepathing off: replies 0, A 0, B 0
+  log I sitepathing: site navigation off until the restart.
+  log I sitepathing: no site grids held (site navigation off).
+  log I Dev command run for 2 player(s): sitepathing off

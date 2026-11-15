@@ -1,18 +1,7 @@
-using LandmarkEmulator.Database.Character.Model;
-using LandmarkEmulator.Tests.Support;
-using LandmarkEmulator.WorldServer.Game;
-using LandmarkEmulator.WorldServer.Game.Inventory;
-using LandmarkEmulator.WorldServer.Network;
-using System;
-using System.Collections.Generic;
-using System.Linq;
-using System.Reflection;
-using Xunit;
-
 namespace LandmarkEmulator.Tests.Rules
 {
     /// <summary>
-    /// The Lumen store (Game/Store.cs): live's Daybreak Cash prices in Lumens (×1.3, up to whole 5), member discounts,
+    /// The Lumen store (Game/Economy/Store.cs): live's Daybreak Cash prices in Lumens (×1.3, up to whole 5), member discounts,
     /// whole-or-nothing versus partial purchases, and the trade wait on bought items (StoreTradeWaitHours, live's "fraud
     /// timer").
     /// </summary>
@@ -25,19 +14,18 @@ namespace LandmarkEmulator.Tests.Rules
             c.FreeStore = false;
             c.MembershipPriceLumens = 0;
         });
-        private readonly FieldInfo catalogue = typeof(Store).GetField("catalogue", BindingFlags.NonPublic | BindingFlags.Static)!;
-        private readonly object previousCatalogue;
+        private readonly List<Store.Item> previousCatalogue;
         private static ulong nextGuid = 0x7700;
 
         public StoreRuleTests()
         {
-            previousCatalogue = catalogue.GetValue(null);
-            catalogue.SetValue(null, new List<Store.Item>
+            previousCatalogue = Store.CatalogueForTests;
+            Store.CatalogueForTests = new List<Store.Item>
             {
                 new(Priced, "Lamp", "", 0, "Decorations", "Lamps", 650, "test"),
                 new(Free, "Hat", "", 0, "Outfits", "Hats"),
                 new(Stackable, "Fireworks", "", 0, "Decorations", "Fireworks", 100, "test"),
-            });
+            };
             world.Define(new ItemDefinitionManager.ItemDefinition { Id = Priced, MaxStack = 1 });
             world.Define(new ItemDefinitionManager.ItemDefinition { Id = Free, MaxStack = 1 });
             world.Define(new ItemDefinitionManager.ItemDefinition { Id = Stackable, MaxStack = 10 });
@@ -46,7 +34,7 @@ namespace LandmarkEmulator.Tests.Rules
 
         public void Dispose()
         {
-            catalogue.SetValue(null, previousCatalogue);
+            Store.CatalogueForTests = previousCatalogue;
             world.Dispose();
         }
 
@@ -67,11 +55,11 @@ namespace LandmarkEmulator.Tests.Rules
         public void PricedPurchase_TakesLumens_AndWaitsToBeTradeable()
         {
             WorldSession s = Player(1000);
-            Store.Purchase result = Store.Buy(s, Priced, 1, partial: false);
+            Store.Purchase result = Store.Buy(s.Player, Priced, 1, partial: false);
             Assert.Equal(Store.PurchaseResult.Ok, result.Result);
             Assert.Equal(650L, result.Cost);
-            Assert.Equal(350u, s.Coins);
-            CharacterItemModel lamp = s.Inventory.Items.Single(i => i.ItemDefinitionId == Priced);
+            Assert.Equal(350u, s.Player.Coins);
+            CharacterItemModel lamp = s.Player.Inventory.Items.Single(i => i.ItemDefinitionId == Priced);
             Assert.True(Inventory.IsTradeLocked(lamp), "a bought item waits StoreTradeWaitHours");
             Assert.InRange(lamp.TradeableAfter!.Value, DateTime.UtcNow.AddHours(23.9), DateTime.UtcNow.AddHours(24.1));
         }
@@ -80,9 +68,9 @@ namespace LandmarkEmulator.Tests.Rules
         public void FreeItem_IsTradeableAtOnce()
         {
             WorldSession s = Player(0);
-            Store.Purchase result = Store.Buy(s, Free, 1, partial: false);
+            Store.Purchase result = Store.Buy(s.Player, Free, 1, partial: false);
             Assert.Equal(Store.PurchaseResult.Ok, result.Result);
-            Assert.False(Inventory.IsTradeLocked(s.Inventory.Items.Single(i => i.ItemDefinitionId == Free)));
+            Assert.False(Inventory.IsTradeLocked(s.Player.Inventory.Items.Single(i => i.ItemDefinitionId == Free)));
         }
 
         [Fact]
@@ -90,43 +78,43 @@ namespace LandmarkEmulator.Tests.Rules
         {
             world.Config.StoreTradeWaitHours = 0;
             WorldSession s = Player(1000);
-            Assert.Equal(Store.PurchaseResult.Ok, Store.Buy(s, Priced, 1, partial: false).Result);
-            Assert.False(Inventory.IsTradeLocked(s.Inventory.Items.Single(i => i.ItemDefinitionId == Priced)));
+            Assert.Equal(Store.PurchaseResult.Ok, Store.Buy(s.Player, Priced, 1, partial: false).Result);
+            Assert.False(Inventory.IsTradeLocked(s.Player.Inventory.Items.Single(i => i.ItemDefinitionId == Priced)));
         }
 
         [Fact]
         public void WholeOrNothing_RefusesWhatItCannotPay()
         {
             WorldSession s = Player(1000);
-            Store.Purchase result = Store.Buy(s, Priced, 2, partial: false);
+            Store.Purchase result = Store.Buy(s.Player, Priced, 2, partial: false);
             Assert.Equal(Store.PurchaseResult.CannotAfford, result.Result);
-            Assert.Equal(1000u, s.Coins);
-            Assert.DoesNotContain(Priced, s.Inventory.Items.Select(i => i.ItemDefinitionId));
+            Assert.Equal(1000u, s.Player.Coins);
+            Assert.DoesNotContain(Priced, s.Player.Inventory.Items.Select(i => i.ItemDefinitionId));
         }
 
         [Fact]
         public void Partial_BuysWhatTheLumensPayFor()
         {
             WorldSession s = Player(1000);
-            Store.Purchase result = Store.Buy(s, Priced, 2, partial: true);
+            Store.Purchase result = Store.Buy(s.Player, Priced, 2, partial: true);
             Assert.Equal(Store.PurchaseResult.Ok, result.Result);
             Assert.Equal(1u, result.Count);
-            Assert.Equal(350u, s.Coins);
+            Assert.Equal(350u, s.Player.Coins);
         }
 
         [Fact]
         public void SecondPurchaseAtOnce_IsTooFast()
         {
             WorldSession s = Player(5000);
-            Assert.Equal(Store.PurchaseResult.Ok, Store.Buy(s, Priced, 1, partial: false).Result);
-            Assert.Equal(Store.PurchaseResult.TooFast, Store.Buy(s, Priced, 1, partial: false).Result);
+            Assert.Equal(Store.PurchaseResult.Ok, Store.Buy(s.Player, Priced, 1, partial: false).Result);
+            Assert.Equal(Store.PurchaseResult.TooFast, Store.Buy(s.Player, Priced, 1, partial: false).Result);
         }
 
         [Fact]
         public void NotInTheStore_IsRefused()
         {
             WorldSession s = Player(5000);
-            Assert.Equal(Store.PurchaseResult.NotInStore, Store.Buy(s, 1234567, 1, partial: false).Result);
+            Assert.Equal(Store.PurchaseResult.NotInStore, Store.Buy(s.Player, 1234567, 1, partial: false).Result);
         }
 
         /// <summary>
@@ -139,9 +127,9 @@ namespace LandmarkEmulator.Tests.Rules
             CharacterItemModel plain = FakeWorld.Item(Stackable, 3, slot: 1);
             WorldSession s = world.Session(++nextGuid, "Buyer", FakeWorld.Item(3253, 1, slot: 0), plain,
                 FakeWorld.Item(Inventory.CurrencyItem, 1000, Inventory.CurrencyContainer, 0));
-            Assert.Equal(Store.PurchaseResult.Ok, Store.Buy(s, Stackable, 2, partial: false).Result);
+            Assert.Equal(Store.PurchaseResult.Ok, Store.Buy(s.Player, Stackable, 2, partial: false).Result);
             Assert.Equal(3u, plain.Count);
-            CharacterItemModel bought = s.Inventory.Items.Single(i => i.ItemDefinitionId == Stackable && i != plain);
+            CharacterItemModel bought = s.Player.Inventory.Items.Single(i => i.ItemDefinitionId == Stackable && i != plain);
             Assert.Equal(2u, bought.Count);
             Assert.True(Inventory.IsTradeLocked(bought));
         }
@@ -160,7 +148,7 @@ namespace LandmarkEmulator.Tests.Rules
             world.Config.MemberStoreDiscountPercent = discount;
             var account = new LandmarkEmulator.Database.Auth.Model.AccountModel { MemberType = memberType, MemberUntil = DateTime.UtcNow.AddDays(3) };
             WorldSession member = world.Session(++nextGuid, "Member", account, FakeWorld.Item(3253));
-            Assert.Equal(expected, Membership.PriceFor(member, price));
+            Assert.Equal(expected, Membership.PriceFor(member.Player, price));
         }
 
         [Fact]
@@ -168,7 +156,7 @@ namespace LandmarkEmulator.Tests.Rules
         {
             world.Config.MemberStoreDiscountPercent = 10;
             var account = new LandmarkEmulator.Database.Auth.Model.AccountModel { MemberType = 2, MemberUntil = DateTime.UtcNow.AddDays(-1) };
-            Assert.Equal(650u, Membership.PriceFor(world.Session(++nextGuid, "Lapsed", account, FakeWorld.Item(3253)), 650));
+            Assert.Equal(650u, Membership.PriceFor(world.Session(++nextGuid, "Lapsed", account, FakeWorld.Item(3253)).Player, 650));
         }
 
         [Theory]
@@ -177,7 +165,7 @@ namespace LandmarkEmulator.Tests.Rules
         public void PriceFor_NonMember_PaysFullPrice(uint price, uint discount, uint expected)
         {
             world.Config.MemberStoreDiscountPercent = discount;
-            Assert.Equal(expected, Membership.PriceFor(Player(0), price));
+            Assert.Equal(expected, Membership.PriceFor(Player(0).Player, price));
         }
     }
 }

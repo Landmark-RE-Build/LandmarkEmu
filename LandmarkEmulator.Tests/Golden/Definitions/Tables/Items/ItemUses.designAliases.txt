@@ -1,0 +1,30 @@
+# LandmarkEmulator.WorldServer.Game.Items.ItemUses.designAliases: the hard-coded table as recorded (Support/DefinitionsDump.cs explains the format)
+shape: dictionary, key: String, comparer: default
+count: 25
+{
+  "Starter Home: Modern Abode": "starter_home_modern",
+  "Starter Home: Slate Villa": "starter_home_slate_villa",
+  "Starter Home: Sandstone Dojo": "starter_home_dojo",
+  "Starter Home: Castle Tower": "starter_home_castle",
+  "Starter Home: Brick Warehouse": "starter_home_warehouse",
+  "Old designs - arcs 10 to 19": "starter_arcs_10_to_19",
+  "Old designs - ovals 10 to 20": "starter_ovals_10_to_20",
+  "Old designs - ovals 22 to 30": "starter_ovals_22_to_30",
+  "Old designs - ovals 32 to 40": "starter_ovals_32_to_40",
+  "Old designs - ovals 42 to 50": "starter_ovals_42_to_50",
+  "Old designs - ovals 100": "starter_ovals_100",
+  "Architectural Tools - Angled Lines": "starter_lines_angled",
+  "Architectural Tools - Pillars": "starter_pillars_new",
+  "Architectural Tools - Odd Radius Arches": "arches_-_odd",
+  "Architectural Tools - Even Radius Arches": "arches_-_even",
+  "Architecture Tools - Odd Radius Arcs": "starter_template_-_odd_arcs",
+  "Architecture Tools - Even Radius Arcs": "starter_template_-_even_arcs",
+  "Modular Castle Long Room": "modular_castle_room_(long)",
+  "Modular Castle Tower Hallway": "modular_castle_tall_tower_hallway",
+  "Castle Hallway with Side Doors": "castle_hallway_with_entries",
+  "Castle Wall - Short": "ramparts_wall_(short)",
+  "Castle Tower": "castle_tall_tower",
+  "Castle Tower - Corner": "castle_tall_tower_(corner)",
+  "Castle Room - Corner": "castle_tower_(corner)",
+  "Castle Room - Four Way": "castle_tower_(4_way)"
+}

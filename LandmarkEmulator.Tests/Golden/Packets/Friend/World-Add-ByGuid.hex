@@ -1,0 +1,6 @@
+# What the asker is sent for AddFriendRequest (Command 0x1E sub 0x10), case ByGuid, empty database (FriendGoldenTests).
+## packet 0: FriendBase (opcode bytes 4D00), 52 bytes
+00000000  4D 00 08 0C 00 00 00 00 00 00 00 00 00 00 00 00
+00000010  00 00 00 00 00 00 00 00 00 00 00 00 00 00 00 00
+00000020  00 00 00 00 00 00 00 00 00 00 00 00 00 00 00 00
+00000030  00 00 00 00

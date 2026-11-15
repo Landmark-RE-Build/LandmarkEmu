@@ -1,11 +1,4 @@
-﻿using LandmarkEmulator.Shared.Configuration;
-using Microsoft.Extensions.Configuration;
-using NLog;
-using System;
-using System.Collections.Generic;
-using System.IO;
-
-namespace LandmarkEmulator.WorldServer.Game.Terrain
+﻿namespace LandmarkEmulator.EnvServer.Terrain
 {
     /// <summary>
     /// What building with a voxel material costs. Voxel data names materials by VoxelMaterials.txt ARRAY_INDEX

@@ -1,6 +1,3 @@
-using LandmarkEmulator.AuthServer.Network.Message.Static;
-using LandmarkEmulator.Shared.Network;
-
 namespace LandmarkEmulator.AuthServer.Network.Message.Model.TunnelData
 {
     /// <summary>
