@@ -199,11 +199,14 @@ namespace LandmarkEmulator.WorldServer.Game
                 return putAway.ContainsKey(session);
         }
 
-        /// <summary>Left the world: the items stay in the bag (as for build mode).</summary>
+        /// <summary>Left the world: bring put-away items back so the save keeps them held (same as build-mode logout).</summary>
         public static void Forget(WorldSession session)
         {
+            PutAway record;
             lock (sync)
-                putAway.Remove(session);
+                if (!putAway.Remove(session, out record))
+                    return;
+            BringBack(session, record);
         }
     }
 }

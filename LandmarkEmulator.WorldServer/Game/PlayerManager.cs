@@ -690,6 +690,9 @@ namespace LandmarkEmulator.WorldServer.Game
             WorldEditing.Forget(session);
             HeroicMovement.Forget(session);
             BuildModeHolster.Forget(session);
+            // Esc / hotbar deselect leaves the create weapon in the bag; put it back from bar 0/0 before the save.
+            // (Emotes.Forget already restored any emote holster via EmoteHolster.Forget.)
+            Network.Handlers.InventoryHandler.RestoreMainHandFromHotbar(session);
             // Out of chat rooms, offline to friends and guildmates (the social service's character-left event).
             Social.SocialServices.Service.PlayerLeft(session);
             WorldChannelServices.WorldChannel.EncounterLeave(session, "logout");

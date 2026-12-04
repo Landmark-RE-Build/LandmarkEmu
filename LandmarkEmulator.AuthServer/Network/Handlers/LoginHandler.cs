@@ -1,4 +1,5 @@
-﻿using LandmarkEmulator.AuthServer.Network.Message;
+﻿using LandmarkEmulator.AuthServer.Game;
+using LandmarkEmulator.AuthServer.Network.Message;
 using LandmarkEmulator.AuthServer.Network.Message.Model;
 using LandmarkEmulator.AuthServer.Network.Message.Model.TunnelData;
 using LandmarkEmulator.AuthServer.Network.Message.Static;
@@ -117,11 +118,12 @@ namespace LandmarkEmulator.AuthServer.Network.Handlers
         }
 
         /// <summary>
-        /// Worn Char_ clothing from the character's last saved equipped inventory (same records as the Parlor's
-        /// EquippedAttachmentReply / in-world equipment slots).
+        /// Worn Char_ clothing plus the create-set weapon the character still owns (bag or equipped), so the select
+        /// portrait keeps the create-screen held look after Esc put-away / logout.
         /// </summary>
         private static List<CharacterSelectInfoReply.Character.CharacterPayload.CharacterAttachment> WornAttachments(CharacterModel model)
             => ItemAppearances.BodyFromEquipped(model.Items)
+                .Concat(ItemAppearances.CreateWeaponsOwned(model.Items))
                 .Select(look => new CharacterSelectInfoReply.Character.CharacterPayload.CharacterAttachment
                 {
                     ModelName = look.Model,
@@ -334,6 +336,9 @@ namespace LandmarkEmulator.AuthServer.Network.Handlers
             {
                 if (AuthUtilities.ValidateName(request.Name) != NameValidationResult.Success)
                     return CharacterCreateResult.UnableToCreate;
+                // 0.695 character select only shows one slot; a second live row makes Play/Delete hit the wrong id.
+                if (session.Characters.Any(c => c.DeleteTime == null))
+                    return CharacterCreateResult.UnableToCreate;
 
                 return CharacterCreateResult.Success;
             }
@@ -358,6 +363,7 @@ namespace LandmarkEmulator.AuthServer.Network.Handlers
                 Race = (byte)request.Race,
                 ProfileTypeId = request.ProfileTypeId,
                 SkinTint = request.SkinTint,
+                StartingOutfit = CreateGearSet.Normalize(request.StartingOutfit),
                 LastServerId = GetServerIdForNewCharacter(request.ServerId)
             };
 
@@ -369,8 +375,6 @@ namespace LandmarkEmulator.AuthServer.Network.Handlers
                     Option = customisation.Item2,
                     Tint = customisation.Item3
                 });
-
-            // TODO: Add Outfit
 
             // Save new Character to DB (asynchronously) and inform the client that it's created and ready to use
             session.EnqueueEvent(new TaskEvent(DatabaseManager.Instance.CharacterDatabase.Save(c =>
@@ -395,6 +399,8 @@ namespace LandmarkEmulator.AuthServer.Network.Handlers
             {
                 if (AuthUtilities.ValidateName(request.Name) != NameValidationResult.Success)
                     return CharacterCreateResult.UnableToCreate;
+                if (session.Characters.Any(c => c.DeleteTime == null))
+                    return CharacterCreateResult.UnableToCreate;
 
                 return CharacterCreateResult.Success;
             }
@@ -418,7 +424,8 @@ namespace LandmarkEmulator.AuthServer.Network.Handlers
                 Gender        = (byte)request.Gender,
                 Race          = (byte)Race.Human,
                 ProfileTypeId = request.ProfileTypeId,
-                SkinTint      = request.SkinTint
+                SkinTint      = request.SkinTint,
+                StartingOutfit = CreateGearSet.Western
             };
 
             // Add customisations
@@ -460,7 +467,11 @@ namespace LandmarkEmulator.AuthServer.Network.Handlers
                 return;
             }
 
+            log.Info($"Account {session.Account?.Id}: delete characterId={characterToDelete.Id} ({characterToDelete.Name}).");
             session.TogglePacketProcessing(false);
+
+            string originalName = characterToDelete.Name;
+            DateTime deletedAt = DateTime.UtcNow;
 
             void Save(CharacterContext context)
             {
@@ -471,10 +482,10 @@ namespace LandmarkEmulator.AuthServer.Network.Handlers
 
                 EntityEntry<CharacterModel> entity = context.Attach(model);
 
-                model.DeleteTime = DateTime.UtcNow;
+                model.DeleteTime = deletedAt;
                 entity.Property(e => e.DeleteTime).IsModified = true;
 
-                model.OriginalName = characterToDelete.Name;
+                model.OriginalName = originalName;
                 entity.Property(e => e.OriginalName).IsModified = true;
 
                 model.Name = null;
@@ -484,6 +495,11 @@ namespace LandmarkEmulator.AuthServer.Network.Handlers
             session.EnqueueEvent(new TaskEvent(DatabaseManager.Instance.CharacterDatabase.Save(Save),
                 () =>
             {
+                // Keep session.Characters aligned with the DB so a later create does not see a ghost live row.
+                characterToDelete.DeleteTime = deletedAt;
+                characterToDelete.OriginalName = originalName;
+                characterToDelete.Name = null;
+
                 session.TogglePacketProcessing(true);
 
                 // Send CharacterSelectInfoReply, first, with no characters, otherwise it bugs up.
@@ -506,6 +522,8 @@ namespace LandmarkEmulator.AuthServer.Network.Handlers
                 log.Info($"Character login asks for gateway {request.GatewayId} (locale id {request.LocaleId}); this server has one gateway per world.");
             ZoneServer server = ZoneServerManager.Instance.ZoneServers.SingleOrDefault(x => x.Id == request.ServerId);
             CharacterModel character = session.Characters.SingleOrDefault(x => x.Id == request.CharacterId);
+            log.Info($"Account {session.Account?.Id}: Play characterId={request.CharacterId} "
+                + $"({character?.Name ?? "not in session list"}), serverId={request.ServerId}.");
             if (server == null || character == null)
             {
                 Refuse(session, request, server == null ? CharacterLoginResult.ServerNotFound : CharacterLoginResult.NotAllowed);

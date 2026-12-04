@@ -11,6 +11,10 @@ namespace LandmarkEmulator.Database.Character.Model
         public byte Gender { get; set; }
         public byte Race { get; set; }
         public uint SkinTint { get; set; }
+        /// <summary>
+        /// Character-create gear set (CharCreateGearSet ids 1–3 Western/Fantasy/Sci-fi). 0 = unset / pre-fix / unknown.
+        /// </summary>
+        public uint StartingOutfit { get; set; }
         public uint ProfileTypeId { get; set; }
         public ulong LastServerId { get; set; }
         public DateTime? LastOnline { get; set; }

@@ -70,13 +70,32 @@ namespace LandmarkEmulator.Shared.Game
         }
 
         /// <summary>
-        /// Body clothing from the character's last saved equipped inventory: Char_ models only (tools and weapons are
-        /// not shown on character select). Same attachment fields the Parlor's EquippedAttachmentReply uses.
+        /// Body clothing from the character's last saved equipped inventory: Char_ models only (gathering tools stay
+        /// off the select portrait). Same attachment fields the Parlor's EquippedAttachmentReply uses.
         /// </summary>
         public static IEnumerable<Appearance> BodyFromEquipped(IEnumerable<CharacterItemModel> items)
         {
             foreach (CharacterItemModel item in items.Where(i => i.Container == EquippedContainer).OrderBy(i => i.Slot))
                 if (Get(item.ItemDefinitionId) is { } look && look.Model.StartsWith("Char_", StringComparison.Ordinal))
+                    yield return look;
+        }
+
+        /// <summary>
+        /// CharCreateGearSetMapping weapon ids (Western 3040, Fantasy 3763, Sci-fi 3036). The create screen shows these;
+        /// character select should keep that held look while the character still owns the item (bag or equipped — Esc
+        /// put-away before logout leaves it in the bag with hotbar 0/0 still pointing at it).
+        /// </summary>
+        public static readonly uint[] CreateWeaponDefinitionIds = { 3040, 3763, 3036 };
+
+        /// <summary>
+        /// Create-set weapon Wield_ attachments when the character still owns that item (any container). Gathering tools
+        /// stay excluded via <see cref="BodyFromEquipped"/>; only the three create weapons are added here.
+        /// </summary>
+        public static IEnumerable<Appearance> CreateWeaponsOwned(IEnumerable<CharacterItemModel> items)
+        {
+            HashSet<uint> owned = items.Select(i => i.ItemDefinitionId).ToHashSet();
+            foreach (uint id in CreateWeaponDefinitionIds)
+                if (owned.Contains(id) && Get(id) is { } look && look.Model.Length > 0)
                     yield return look;
         }
     }
