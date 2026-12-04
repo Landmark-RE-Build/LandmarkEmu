@@ -415,6 +415,12 @@ namespace LandmarkEmulator.Database.Character.Migrations
                         .HasDefaultValue(0u)
                         .HasColumnName("skinTint");
 
+                    b.Property<uint>("StartingOutfit")
+                        .ValueGeneratedOnAdd()
+                        .HasColumnType("int(10) unsigned")
+                        .HasDefaultValue(0u)
+                        .HasColumnName("startingOutfit");
+
                     b.Property<uint>("ZoneId")
                         .ValueGeneratedOnAdd()
                         .HasColumnType("int(10) unsigned")

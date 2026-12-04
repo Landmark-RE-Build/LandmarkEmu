@@ -208,6 +208,11 @@ namespace LandmarkEmulator.Database.Character
                     .HasColumnName("skinTint")
                     .HasColumnType("int(10) unsigned")
                     .HasDefaultValue(0);
+
+                entity.Property(e => e.StartingOutfit)
+                    .HasColumnName("startingOutfit")
+                    .HasColumnType("int(10) unsigned")
+                    .HasDefaultValue(0u);
             });
 
             modelBuilder.Entity<CharacterCustomisationModel>(entity =>

@@ -95,7 +95,7 @@ namespace LandmarkEmulator.WorldServer.Game.Inventory
             // that already has items is marked now, so one emptied later never qualifies.
             bool kitGiven = Unlocks.Values(characterId, Unlocks.StarterKitGiven).Count > 0;
             if (items.Count == 0 && !kitGiven)
-                GiveStarterKit();
+                GiveStarterKit(character.StartingOutfit);
             if (!kitGiven)
                 Unlocks.Add(characterId, Unlocks.StarterKitGiven, 1);
             RehomeMisplacedItems();
@@ -235,9 +235,10 @@ namespace LandmarkEmulator.WorldServer.Game.Inventory
         public static bool IsResource(uint definitionId) => ResourceSlots.ContainsKey(definitionId);
 
         /// <summary>
-        /// Gives a new character the starter items (tools and basics in fixed bag/equipment slots).
+        /// Gives a new character the starter items (tools and basics in fixed bag/equipment slots), plus the create
+        /// gear-set weapon/armour when <paramref name="startingOutfit"/> is 1–3.
         /// </summary>
-        private void GiveStarterKit()
+        private void GiveStarterKit(uint startingOutfit)
         {
             foreach ((uint definitionId, uint count, uint container, uint slot) in StarterKit)
                 items.Add(new CharacterItemModel
@@ -250,8 +251,48 @@ namespace LandmarkEmulator.WorldServer.Game.Inventory
                     Slot = slot
                 });
 
+            CharacterItemModel createWeapon = null;
+            foreach ((uint definitionId, uint container, uint slot) in CharCreateGear.EquippedStarterRows(startingOutfit))
+            {
+                var item = new CharacterItemModel
+                {
+                    Id = NewItemGuid(),
+                    CharacterId = characterId,
+                    ItemDefinitionId = definitionId,
+                    Count = 1,
+                    Container = container,
+                    Slot = slot
+                };
+                items.Add(item);
+                if (slot == CharCreateGear.WeaponContainerSlot)
+                    createWeapon = item;
+            }
+
             List<CharacterItemModel> added = items.ToList();
             Save(c => c.CharacterItem.AddRange(added));
+            if (createWeapon != null)
+            {
+                // CharCreateGearSetMapping ADD_TO_HOTBAR: weapon on action bar 0 slot 0 (item instance guid).
+                const uint actionSlotItem = 2;
+                Save(c =>
+                {
+                    var existing = c.CharacterActionSlot.Find(characterId, CharCreateGear.WeaponHotbar, CharCreateGear.WeaponHotbarSlot);
+                    if (existing == null)
+                        c.CharacterActionSlot.Add(new CharacterActionSlotModel
+                        {
+                            CharacterId = characterId,
+                            BarId = CharCreateGear.WeaponHotbar,
+                            SlotId = CharCreateGear.WeaponHotbarSlot,
+                            Type = actionSlotItem,
+                            Value = createWeapon.Id
+                        });
+                    else
+                    {
+                        existing.Type = actionSlotItem;
+                        existing.Value = createWeapon.Id;
+                    }
+                });
+            }
             log.Info($"Gave character {characterId} the starter kit ({added.Count} items).");
         }
 

@@ -280,18 +280,30 @@ namespace LandmarkEmulator.WorldServer.Game
             log.Debug($"{session.CharacterName}: left build mode, holding {item.ItemDefinitionId} again.");
         }
 
+        /// <summary>
+        /// Left the world: put the build-mode holstered item back in the main hand before the save, so character select
+        /// and the next zone-in still show it held (Esc / Tab put-away must not stick across logout).
+        /// </summary>
         public static void Forget(WorldSession session)
         {
             Props.ForgetMenuName(session);
+            ulong guid;
             lock (sync)
             {
-                holstered.Remove(session);
+                holstered.Remove(session, out guid);
                 building.Remove(session);
                 openedByPlacement.Remove(session);
                 openPending.Remove(session);
                 closeDue.Remove(session);
                 placing.Remove(session);
             }
+            if (guid == 0)
+                return;
+            CharacterItemModel item = session.Inventory.Get(guid);
+            if (item == null || item.Container != Inventory.Inventory.BagContainer)
+                return;
+            Network.Handlers.InventoryHandler.Equip(session, guid, MainHand);
+            log.Debug($"{session.CharacterName}: logout, holding {item.ItemDefinitionId} again after build mode.");
         }
     }
 }

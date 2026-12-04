@@ -138,6 +138,31 @@ namespace LandmarkEmulator.WorldServer.Network.Handlers
         /// <summary>Unequips a slot from code (build mode putting the held item away).</summary>
         public static void Unequip(WorldSession session, uint equipSlotId) => HandleUnequip(session, equipSlotId);
 
+        /// <summary>
+        /// EquipmentSlotDefinitions main hand. Esc / hotbar deselect puts the held tool in the bag while bar 0 slot 0
+        /// still names it; on logout re-equip that item so the save and character select keep it held.
+        /// </summary>
+        private const uint MainHandEquipSlot = 2;
+
+        /// <summary>
+        /// If the main hand is empty and action bar 0/0 still points at a bag item that fits there, wield it again.
+        /// Called on leave after holsters restore their own put-aways.
+        /// </summary>
+        public static void RestoreMainHandFromHotbar(WorldSession session)
+        {
+            uint? slot = Game.Inventory.Inventory.EquippedSlotFor(MainHandEquipSlot);
+            if (slot == null || session.Inventory.At(Game.Inventory.Inventory.EquippedContainer, slot.Value) != null)
+                return;
+            (uint type, ulong value) = session.ActionSlot(0, 0);
+            if (type != WorldSession.ActionSlotItem || value == 0)
+                return;
+            CharacterItemModel item = session.Inventory.Get(value);
+            if (item == null || item.Container != Game.Inventory.Inventory.BagContainer)
+                return;
+            Equip(session, value, MainHandEquipSlot);
+            log.Debug($"{session.CharacterName}: logout, holding {item.ItemDefinitionId} again from hotbar 0/0.");
+        }
+
         private static void HandleEquip(WorldSession session, ulong itemGuid, uint equipSlotId)
         {
             CharacterItemModel item = session.Inventory.Get(itemGuid);

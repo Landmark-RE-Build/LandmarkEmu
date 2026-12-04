@@ -44,6 +44,24 @@ namespace LandmarkEmulator.Tests.Rules
         }
 
         [Fact]
+        public void CreateWeaponsOwned_ShowsBagCreateWeaponOnSelect()
+        {
+            ItemAppearances.Register(3040, 2, "Wield_Gun1H_Gunslinger_Gunslinger_A_A5_000.adr", "Gun1H_Gunslinger_01");
+            var items = new List<CharacterItemModel>
+            {
+                new() { ItemDefinitionId = Cosmetics.SweaterGreenTan, Container = ItemAppearances.EquippedContainer, Slot = 1 },
+                new() { ItemDefinitionId = 3040, Container = 0, Slot = 15 }, // Esc put-away: bag, still owned
+                new() { ItemDefinitionId = 3253, Container = 0, Slot = 0 },
+            };
+
+            List<ItemAppearances.Appearance> worn = ItemAppearances.BodyFromEquipped(items)
+                .Concat(ItemAppearances.CreateWeaponsOwned(items)).ToList();
+            Assert.Equal(2, worn.Count);
+            Assert.Contains(worn, a => a.Model.StartsWith("Char_"));
+            Assert.Contains(worn, a => a.EquipSlot == 2 && a.Model.StartsWith("Wield_Gun"));
+        }
+
+        [Fact]
         public void EveryCosmeticsOutfit_RegistersACharModel()
         {
             foreach (var outfit in Cosmetics.Outfits)
