@@ -25,6 +25,8 @@ namespace LandmarkEmulator.Shared.Network
         private int _clientAck;
         private int _clientAckAll;
         private int _sendWindowPause;
+        private int _lastAckDesyncRepair;
+        private int _lastAckRepairUnderflow;
 
         public SoeReliabilityStats(int reportIntervalMs = DefaultReportIntervalMs)
         {
@@ -53,6 +55,10 @@ namespace LandmarkEmulator.Shared.Network
 
         public void RecordSendWindowPause() => Interlocked.Increment(ref _sendWindowPause);
 
+        public void RecordLastAckDesyncRepair() => Interlocked.Increment(ref _lastAckDesyncRepair);
+
+        public void RecordLastAckRepairUnderflow() => Interlocked.Increment(ref _lastAckRepairUnderflow);
+
         /// <summary>
         /// Emit a period summary when the interval elapses. Call from the session tick thread.
         /// </summary>
@@ -77,6 +83,8 @@ namespace LandmarkEmulator.Shared.Network
             int ack = Interlocked.Exchange(ref _clientAck, 0);
             int ackAll = Interlocked.Exchange(ref _clientAckAll, 0);
             int windowPause = Interlocked.Exchange(ref _sendWindowPause, 0);
+            int lastAckDesync = Interlocked.Exchange(ref _lastAckDesyncRepair, 0);
+            int lastAckUnderflow = Interlocked.Exchange(ref _lastAckRepairUnderflow, 0);
 
             Interlocked.Exchange(ref _periodStartUtcTicks, now);
 
@@ -93,6 +101,7 @@ namespace LandmarkEmulator.Shared.Network
                 "outFirstSend={OutFirstSend} outRtoResend={OutRtoResend} outAccelResend={OutAccelResend} outForcedResend={OutForcedResend} " +
                 "inAccepted={InAccepted} inGapHeld={InGapHeld} inDuplicate={InDuplicate} inDropped={InDropped} " +
                 "clientAck={ClientAck} clientAckAll={ClientAckAll} sendWindowPause={SendWindowPause} " +
+                "lastAckDesyncRepair={LastAckDesyncRepair} lastAckRepairUnderflow={LastAckRepairUnderflow} " +
                 "unackedNow={UnackedNow} ackPingMs={AckPingMs} rtoMs={RtoMs} queuedData={QueuedData}",
                 periodMs,
                 session.SoeSessionId,
@@ -108,6 +117,8 @@ namespace LandmarkEmulator.Shared.Network
                 ack,
                 ackAll,
                 windowPause,
+                lastAckDesync,
+                lastAckUnderflow,
                 unacked,
                 ackPing,
                 rtoMs,
