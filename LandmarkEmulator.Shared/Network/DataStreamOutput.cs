@@ -105,10 +105,24 @@ namespace LandmarkEmulator.Shared.Network
         private ushort PendingSequence => LastAck.HasValue ? (ushort)(LastAck.Value + 1) : (ushort)0;
 
         /// <summary>
-        /// Client <c>reliableOutgoingId</c>: next sequence that would be assigned
-        /// (<see cref="NextSequence"/> is last assigned).
+        /// Client <c>reliableOutgoingId</c> as a 16-bit value: next sequence that would be assigned
+        /// (<see cref="NextSequence"/> is last assigned). Wraps 65535 -> 0 like the wire sequence.
         /// </summary>
-        private uint OutgoingId => NextSequence.HasValue ? (uint)NextSequence.Value + 1u : 0u;
+        private ushort OutgoingSequence => NextSequence.HasValue ? unchecked((ushort)(NextSequence.Value + 1)) : (ushort)0;
+
+        /// <summary>True once <see cref="NextSequence"/> has gone past 65535 at least once this session.</summary>
+        private bool _sequenceWrapped;
+
+        /// <summary>Assigns the next reliable sequence, remembering when the 16-bit space wraps.</summary>
+        private ushort AssignNextSequence()
+        {
+            if (NextSequence == ushort.MaxValue)
+                _sequenceWrapped = true;
+
+            ushort next = OutgoingSequence;
+            NextSequence = next;
+            return next;
+        }
 
         /// <summary>
         /// Guards the send cache and cursors. Three threads use them: the tick packs (<see cref="PackData"/>) and runs
@@ -183,11 +197,11 @@ namespace LandmarkEmulator.Shared.Network
 
             if (data.Length <= _fragmentSize)
             {
-                NextSequence = NextSequence.HasValue ? (ushort)(NextSequence.Value + 1) : (ushort)0;
+                ushort sequence = AssignNextSequence();
 
                 var dataPacket = new DataPacket(data, false);
-                DataPackets[(int)NextSequence] = dataPacket;
-                OnData((ushort)NextSequence, dataPacket);
+                DataPackets[sequence] = dataPacket;
+                OnData(sequence, dataPacket);
                 return;
             }
 
@@ -201,12 +215,12 @@ namespace LandmarkEmulator.Shared.Network
             int fragmentSize = (int)_fragmentSize;
             for (var i = 0; i < framed.Length; i += fragmentSize)
             {
-                NextSequence = NextSequence.HasValue ? (ushort)(NextSequence.Value + 1) : (ushort)0;
+                ushort sequence = AssignNextSequence();
 
                 int nextSize = Math.Min(fragmentSize, framed.Length - i);
                 var dataPacket = new DataPacket(framed.AsSpan(i, nextSize).ToArray(), true);
-                DataPackets[(int)NextSequence] = dataPacket;
-                OnData((ushort)NextSequence, dataPacket);
+                DataPackets[sequence] = dataPacket;
+                OnData(sequence, dataPacket);
             }
         }
 
@@ -304,9 +318,11 @@ namespace LandmarkEmulator.Shared.Network
         }
 
         /// <summary>
-        /// Client-faithful unwrap + gate: reconstruct against outgoingId, pull back one
-        /// 64K block if ahead, reject stale (<c>seq &lt; pendingId</c>), accept only
-        /// <c>pendingId &lt;= seq &lt; outgoingId</c>.
+        /// Gate for Ack/AckAll: accept only sequences in the outstanding window
+        /// <c>[pending, outgoing)</c>, measured as a 16-bit distance from the pending cursor so it holds across
+        /// the 65535 -> 0 wrap. (Reconstructing a 32-bit id from <see cref="NextSequence"/> alone lost the high half
+        /// at the wrap: every ack was then rejected as stale or ahead, LastAck froze, and the session stalled
+        /// about 65,536 reliable packets in.)
         /// </summary>
         private bool TryAcceptAckSequence(ushort sequence, out ushort seq)
         {
@@ -321,35 +337,49 @@ namespace LandmarkEmulator.Shared.Network
                 int unackedPacked = (NextSequence.Value - LastAck.Value + 65536) % 65536;
                 if (unackedPacked > 32768)
                 {
-                    log.Warn($"SOE LastAck desync: lastAck={LastAck} next={NextSequence}; realigning LastAck behind send cursor");
                     ushort anchor = HighestSentSequence ?? NextSequence.Value;
                     int back = Math.Min(MaxUnackedReliablePackets, (int)anchor + 1);
-                    LastAck = back > 0 ? (ushort)(anchor - back) : null;
+                    int repaired = (int)anchor - back;
+                    // Before the first 64K wrap, anchor < back (early session, high-water still under the window)
+                    // means "nothing acked yet": (ushort)(anchor - back) would wrap to 65535 and reject every later
+                    // ack. After a wrap the modular result is the correct cursor.
+                    if (repaired < 0 && !_sequenceWrapped)
+                    {
+                        log.Error(
+                            "SOE LastAck repair underflow avoided: lastAck={0} next={1} highestSent={2} anchor={3} back={4} ackSeq={5}; resetting LastAck to null",
+                            LastAck, NextSequence, HighestSentSequence, anchor, back, sequence);
+                        _session?.ReliabilityStats.RecordLastAckRepairUnderflow();
+                        LastAck = null;
+                    }
+                    else
+                    {
+                        ushort realigned = unchecked((ushort)repaired);
+                        log.Warn(
+                            "SOE LastAck desync: lastAck={0} next={1}; realigning LastAck to {2}",
+                            LastAck, NextSequence, realigned);
+                        _session?.ReliabilityStats.RecordLastAckDesyncRepair();
+                        LastAck = realigned;
+                    }
                 }
             }
 
-            uint outgoingId = OutgoingId;
-            uint pendingId = LastAck.HasValue ? (uint)LastAck.Value + 1u : 0u;
+            ushort pending = PendingSequence;
+            ushort outgoing = OutgoingSequence;
 
-            uint full = sequence | (outgoingId & ~0xFFFFu);
-            if (full > outgoingId)
-                full -= 0x10000u;
+            // Sequences assigned and not yet acked-through, and where this ack sits relative to pending (both mod 64K).
+            int outstanding = (outgoing - pending) & 0xFFFF;
+            int offset = (sequence - pending) & 0xFFFF;
 
-            if (full < pendingId)
-                return false;
+            if (offset < outstanding)
+                return true;
 
-            if (full >= outgoingId)
+            // Behind pending (offset in the upper half) is a stale duplicate; ahead of what we assigned is worth a log.
+            if (offset < 0x8000 && _ignoredAheadAckLogBudget > 0)
             {
-                if (_ignoredAheadAckLogBudget > 0)
-                {
-                    _ignoredAheadAckLogBudget--;
-                    log.Warn($"Ignoring Ack/AckAll {sequence} (unwrapped={full}) not in [{pendingId},{outgoingId}) (remaining logs={_ignoredAheadAckLogBudget})");
-                }
-                return false;
+                _ignoredAheadAckLogBudget--;
+                log.Warn($"Ignoring Ack/AckAll {sequence} not in [{pending},{outgoing}) (remaining logs={_ignoredAheadAckLogBudget})");
             }
-
-            seq = (ushort)(full & 0xFFFF);
-            return true;
+            return false;
         }
 
         /// <summary>
