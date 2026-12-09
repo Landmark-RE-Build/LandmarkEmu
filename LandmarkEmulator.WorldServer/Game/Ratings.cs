@@ -9,6 +9,7 @@ using System;
 using System.Collections.Generic;
 using System.Linq;
 
+using LandmarkEmulator.Shared.Logging;
 namespace LandmarkEmulator.WorldServer.Game
 {
     /// <summary>
@@ -50,7 +51,7 @@ namespace LandmarkEmulator.WorldServer.Game
             string itemId = reader.ReadString();
             if (!ulong.TryParse(itemId, out ulong claimId) || claimId > uint.MaxValue)
             {
-                log.Debug($"{session.CharacterName} voted for unknown item '{itemId}' ({category}).");
+                DebugCategories.Debug(log, DebugCat.Misc, () => $"{session.CharacterName} voted for unknown item '{itemId}' ({category}).");
                 return;
             }
             if (category == "Contests")

@@ -2,6 +2,7 @@ using LandmarkEmulator.WorldServer.Network.Message;
 using LandmarkEmulator.WorldServer.Network.Message.Model;
 using NLog;
 
+using LandmarkEmulator.Shared.Logging;
 namespace LandmarkEmulator.WorldServer.Network.Handlers
 {
     /// <summary>
@@ -25,7 +26,7 @@ namespace LandmarkEmulator.WorldServer.Network.Handlers
             else
             {
                 Network.OpcodeStats.Unanswered("Chat 0x13", request.SubOpcode);
-                log.Debug($"Unhandled chat request {request.SubOpcode}.");
+                DebugCategories.Debug(log, DebugCat.Misc, () => $"Unhandled chat request {request.SubOpcode}.");
             }
         }
     }

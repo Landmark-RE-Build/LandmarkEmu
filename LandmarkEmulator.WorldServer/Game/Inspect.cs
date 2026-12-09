@@ -8,6 +8,7 @@ using System;
 using System.Collections.Generic;
 using System.Linq;
 
+using LandmarkEmulator.Shared.Logging;
 namespace LandmarkEmulator.WorldServer.Game
 {
     /// <summary>
@@ -60,7 +61,7 @@ namespace LandmarkEmulator.WorldServer.Game
                 // that is no character).
                 if (character != session.PlayerGuid && PlayerManager.FindByGuid(character) == null)
                     TargetNotOnline.Tell(session, character);
-                log.Debug($"{session.CharacterName} asked to inspect 0x{character:X}, who isn't here.");
+                DebugCategories.Debug(log, DebugCat.Misc, () => $"{session.CharacterName} asked to inspect 0x{character:X}, who isn't here.");
                 return;
             }
             var blob = new List<byte>();

@@ -22,7 +22,8 @@ namespace LandmarkEmulator.WorldServer
     /// configuration source and win over everything above. Environment only: LANDMARK_SEASON, HAT_DROPS (Game/RareDrops);
     /// internal, not owner settings: LANDMARK_NOSTREAM (a test aid, Game/DevCommands.NoStreaming), ZONE_INTERNAL_PORT (set
     /// by docker/gateway/world.override.yml), GATEWAY_INTERNAL_ADDRESS (the older spelling of
-    /// <see cref="GatewayInternalAddress"/>).</para>
+    /// <see cref="GatewayInternalAddress"/>). Auth and Gateway also honour DEBUG_CATEGORIES /
+    /// <see cref="DebugCategories"/> from the process environment for their own Debug lines.</para>
     /// <para>Internal keys (no .env line on purpose; tools/wiki_reference.py INTERNAL_SETTINGS): Network__Host (Docker
     /// listens on every interface in the container; the port is WORLD_PORT), the Database__*__Provider keys (always
     /// MySql), <see cref="StoreLumenPrices"/> (the JSON form of STORE_PRICES).</para>
@@ -115,6 +116,15 @@ namespace LandmarkEmulator.WorldServer
         /// 64-1000; dev "treestream &lt;metres&gt;" changes it until the restart. Docker: TREE_STREAM_RANGE.
         /// </summary>
         public float TreeStreamRange { get; set; } = 400f;
+
+        /// <summary>
+        /// Which Debug log categories are on at start (Shared/Logging/DebugCategories): empty (default) = none;
+        /// <c>all</c> = every category; otherwise comma-separated names (network, clientlog, claims, props, trees,
+        /// terrain, building, inventory, social, combat, story, auth, misc; aliases packets, gathering). Info / Warn /
+        /// Error always print. Applied at world start and when this setting is saved (SettingApply.Now); dev
+        /// <c>debugcat</c> overrides until the next settings apply or restart. Docker: DEBUG_CATEGORIES.
+        /// </summary>
+        public string DebugCategories { get; set; } = "";
 
         /// <summary>
         /// While a player's loading screen is up (after a login or a re-zone, until the client's ClientLoading {0}), the

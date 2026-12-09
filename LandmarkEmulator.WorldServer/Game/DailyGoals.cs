@@ -5,6 +5,7 @@ using System.Collections.Generic;
 using System.Linq;
 using System.Numerics;
 
+using LandmarkEmulator.Shared.Logging;
 namespace LandmarkEmulator.WorldServer.Game
 {
     /// <summary>
@@ -165,7 +166,7 @@ namespace LandmarkEmulator.WorldServer.Game
             }
             Count(session, Tourist);
             Achievements.SiteVisited(session);
-            log.Debug($"{session.CharacterName} visited build site {claim}.");
+            DebugCategories.Debug(log, DebugCat.Misc, () => $"{session.CharacterName} visited build site {claim}.");
         }
     }
 }

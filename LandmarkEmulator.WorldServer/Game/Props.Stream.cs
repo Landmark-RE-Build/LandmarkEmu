@@ -4,6 +4,7 @@ using System.Collections.Generic;
 using System.Linq;
 using System.Numerics;
 
+using LandmarkEmulator.Shared.Logging;
 namespace LandmarkEmulator.WorldServer.Game
 {
     /// <summary>
@@ -372,7 +373,7 @@ namespace LandmarkEmulator.WorldServer.Game
                 }
             }
             SendSpawns(session, spawns);
-            log.Debug($"{session.CharacterName}: {spawns.Count} prop(s) streamed in ({(range <= 0f ? "whole landscape" : $"{regions} region(s) within {range:0} m")}).");
+            DebugCategories.Debug(log, DebugCat.Props, () => $"{session.CharacterName}: {spawns.Count} prop(s) streamed in ({(range <= 0f ? "whole landscape" : $"{regions} region(s) within {range:0} m")}).");
         }
 
         /// <summary>
@@ -553,7 +554,7 @@ namespace LandmarkEmulator.WorldServer.Game
             if (spawns.Count > 0)
                 SendSpawns(session, spawns);
             if (spawns.Count > 0 || removals.Count > 0)
-                log.Debug($"{session.CharacterName}: props streamed {spawns.Count} in, {removals.Count} out.");
+                DebugCategories.Debug(log, DebugCat.Props, () => $"{session.CharacterName}: props streamed {spawns.Count} in, {removals.Count} out.");
         }
 
         /// <summary>Dev "propstream": a player's stream (range, regions held, props streamed) for the log.</summary>

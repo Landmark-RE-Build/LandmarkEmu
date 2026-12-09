@@ -4,6 +4,7 @@ using System;
 using System.Collections.Generic;
 using System.Net;
 
+using LandmarkEmulator.Shared.Logging;
 namespace LandmarkEmulator.Shared.Network
 {
     public abstract class NetworkSession : IUpdate
@@ -87,7 +88,7 @@ namespace LandmarkEmulator.Shared.Network
             Endpoint = ep;
             endPointRef = ep.ToString();
 
-            log.Debug($"Client connected: {ep}");
+            DebugCategories.Debug(log, DebugCat.Network, () => $"Client connected: {ep}");
         }
 
         /// <summary>
@@ -150,7 +151,7 @@ namespace LandmarkEmulator.Shared.Network
 
             Disconnected = true;
 
-            log.Debug($"Client disconnected: {endPointRef}");
+            DebugCategories.Debug(log, DebugCat.Network, () => $"Client disconnected: {endPointRef}");
         }
 
         /// <summary>

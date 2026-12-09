@@ -17,6 +17,7 @@ using System.Text.RegularExpressions;
 using System.Threading;
 using System.Threading.Tasks;
 
+using LandmarkEmulator.Shared.Logging;
 namespace LandmarkEmulator.WorldServer.Game.WorldChannel
 {
     /// <summary>
@@ -226,7 +227,7 @@ namespace LandmarkEmulator.WorldServer.Game.WorldChannel
                 connections.TryGetValue(connectionId, out session);
             if (session == null || session.Disconnected)
             {
-                log.Debug($"Commerce packet for connection {connectionId:X}, which is gone: dropped.");
+                DebugCategories.Debug(log, DebugCat.Misc, () => $"Commerce packet for connection {connectionId:X}, which is gone: dropped.");
                 return;
             }
             (ZoneMessageOpcode? opcode, int length) = WorldSession.GetOpcode(packet);
@@ -325,7 +326,7 @@ namespace LandmarkEmulator.WorldServer.Game.WorldChannel
                     Answer(reply.RequestId, reply);
                     break;
                 default:
-                    log.Debug($"Commerce service sent 0x{packet.Family:X}/0x{packet.Sub:X}: not used by the zone.");
+                    DebugCategories.Debug(log, DebugCat.Misc, () => $"Commerce service sent 0x{packet.Family:X}/0x{packet.Sub:X}: not used by the zone.");
                     break;
             }
         }
@@ -457,7 +458,7 @@ namespace LandmarkEmulator.WorldServer.Game.WorldChannel
                     if (!mayReview)
                         Commerce.RefuseReview(session, sub);
                     else if (!SendRequest(session, CommerceMessages.CommerceFamily, sub, body))
-                        log.Debug($"Commerce request 0x{sub:X2} from {session.CharacterName} unanswered: the commerce service is unreachable.");
+                        DebugCategories.Debug(log, DebugCat.Misc, () => $"Commerce request 0x{sub:X2} from {session.CharacterName} unanswered: the commerce service is unreachable.");
                 });
                 return;
             }
@@ -469,7 +470,7 @@ namespace LandmarkEmulator.WorldServer.Game.WorldChannel
                 session.EnqueueMessage(ZoneMessageOpcode.InGamePurchaseBase, new byte[] { 0x0E, 0x00, 0x00 });
                 return;
             }
-            log.Debug($"Commerce request 0x{sub:X2} from {session.CharacterName} unanswered: the commerce service is unreachable.");
+            DebugCategories.Debug(log, DebugCat.Misc, () => $"Commerce request 0x{sub:X2} from {session.CharacterName} unanswered: the commerce service is unreachable.");
         }
 
         private const ushort ServerStatusRequest = 0x0D;
@@ -580,7 +581,7 @@ namespace LandmarkEmulator.WorldServer.Game.WorldChannel
                 pendingCreates.Remove(result.CreateId, out p);
             if (p == null)
             {
-                log.Debug($"Commerce create result {result.CreateId:X} (status 0x{result.Status:X}): no create waiting (settled already).");
+                DebugCategories.Debug(log, DebugCat.Misc, () => $"Commerce create result {result.CreateId:X} (status 0x{result.Status:X}): no create waiting (settled already).");
                 return;
             }
             if (result.Status == 1)
@@ -1063,7 +1064,7 @@ namespace LandmarkEmulator.WorldServer.Game.WorldChannel
             if (sub == Portraits.DataRequestSub && data.Length >= 10)
                 SendRequest(session, CommerceMessages.FotomatFamily, CommerceMessages.PortraitDataRequestSub, data[2..]);
             else if (sub == Portraits.GenerateSub)
-                log.Debug($"{session.CharacterName} asked for a rendered portrait ({data.Length} bytes of appearance).");
+                DebugCategories.Debug(log, DebugCat.Misc, () => $"{session.CharacterName} asked for a rendered portrait ({data.Length} bytes of appearance).");
         }
 
         public void PortraitCrc(WorldSession session, uint crc)

@@ -4,6 +4,7 @@ using LandmarkEmulator.WorldServer.Network.Message;
 using NLog;
 using System.Collections.Generic;
 
+using LandmarkEmulator.Shared.Logging;
 namespace LandmarkEmulator.WorldServer.Game
 {
     /// <summary>
@@ -28,7 +29,7 @@ namespace LandmarkEmulator.WorldServer.Game
             writer.Write(b);
             writer.Write(c);
             session.EnqueueMessage(ZoneMessageOpcode.CommandBase, output.ToArray());
-            log.Debug($"{session.CharacterName}: client Lua {function}({a}, {b}, {c}).");
+            DebugCategories.Debug(log, DebugCat.Misc, () => $"{session.CharacterName}: client Lua {function}({a}, {b}, {c}).");
         }
 
         /// <summary>
@@ -52,7 +53,7 @@ namespace LandmarkEmulator.WorldServer.Game
             writer.Write(uint.MaxValue);
             writer.Write(false);
             session.EnqueueMessage(ZoneMessageOpcode.FirstTimeEventBase, output.ToArray());
-            log.Debug($"{session.CharacterName}: client Lua {function}({string.Join(", ", args)}).");
+            DebugCategories.Debug(log, DebugCat.Misc, () => $"{session.CharacterName}: client Lua {function}({string.Join(", ", args)}).");
         }
 
         /// <summary>

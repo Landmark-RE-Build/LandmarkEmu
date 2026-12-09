@@ -781,7 +781,7 @@ for group, names in {
              'storyfaction storyweapons storylink storyclick npctext playmode',
     'Server': 'shutdown broadcast kick maxplayers landscapecap friendtpcooldown gc',
     'Debug': 'send testcell livecell blockdmg blockcell digmode rimmode ringscale lua luacode luas sysmsg uievent lastmove '
-             'whoami stream cellcompare observed propslide harvestfail veintest stampdry isair caveair durability portraitcrc '
+             'whoami stream debugcat cellcompare observed propslide harvestfail veintest stampdry isair caveair durability portraitcrc '
              'abilitystats weaponkeywords ambients pinatafor spirefull gamelabels npcmode rezonecave guildpacket mailpacket '
              'itemslot slotitems',
 }.items():

@@ -6,6 +6,7 @@ using System;
 using System.Collections.Generic;
 using System.Linq;
 
+using LandmarkEmulator.Shared.Logging;
 namespace LandmarkEmulator.WorldServer.Game
 {
     /// <summary>
@@ -95,7 +96,7 @@ namespace LandmarkEmulator.WorldServer.Game
                 w.Write(1f);
             }
             session.EnqueueMessage(ZoneMessageOpcode.CommandBase, output.ToArray());
-            log.Debug($"{session.CharacterName}: player positions → {listed.Count} player(s).");
+            DebugCategories.Debug(log, DebugCat.Misc, () => $"{session.CharacterName}: player positions → {listed.Count} player(s).");
         }
     }
 }

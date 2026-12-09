@@ -13,6 +13,7 @@ using System.Collections.Generic;
 using System.Linq;
 using System.Net;
 
+using LandmarkEmulator.Shared.Logging;
 namespace LandmarkEmulator.Gateway.Network
 {
     public class GatewaySession : GameSession
@@ -41,7 +42,7 @@ namespace LandmarkEmulator.Gateway.Network
         {
             base.OnAccept(ep);
 
-            log.Debug($"New session received on {ep}");
+            DebugCategories.Debug(log, DebugCat.Network, () => $"New session received on {ep}");
         }
 
         protected override void OnGamePacket(ushort sequence, byte[] data)
@@ -74,7 +75,7 @@ namespace LandmarkEmulator.Gateway.Network
             // Handle Tunnel Packets slightly separately.
             if (packet.Opcode == GatewayMessageOpcode.TunnelPacketFromExternalConnection)
             {
-                log.Trace($"Received Gateway packet {packet.Opcode}(0x{packet.Opcode:X}) | Channel: {packet.Channel} | {BitConverter.ToString(packet.Data)}");
+                DebugCategories.Trace(log, DebugCat.Network, () => $"Received Gateway packet {packet.Opcode}(0x{packet.Opcode:X}) | Channel: {packet.Channel} | {BitConverter.ToString(packet.Data)}");
                 Profile(false, packet.Data);
                 OnTunnelData(packet.Channel, packet.Data);
                 return;
@@ -94,7 +95,7 @@ namespace LandmarkEmulator.Gateway.Network
                 return;
             }
 
-            log.Trace($"Received packet {packet.Opcode}(0x{packet.Opcode:X}) : {BitConverter.ToString(packet.Data)}");
+            DebugCategories.Trace(log, DebugCat.Network, () => $"Received packet {packet.Opcode}(0x{packet.Opcode:X}) : {BitConverter.ToString(packet.Data)}");
 
             var reader = new GamePacketReader(packet.Data);
             message.Read(reader);
@@ -124,7 +125,7 @@ namespace LandmarkEmulator.Gateway.Network
             writer.Write((byte)((int)packet.Opcode | (int)packet.Channel << 5));
             writer.WriteBytes(packet.Data);
 
-            log.Trace($"Sending packet {packet.Opcode}(0x{packet.Opcode:X}) : {BitConverter.ToString(packet.Data)}");
+            DebugCategories.Trace(log, DebugCat.Network, () => $"Sending packet {packet.Opcode}(0x{packet.Opcode:X}) : {BitConverter.ToString(packet.Data)}");
 
             PackAndSend(data.ToArray());
         }
@@ -190,12 +191,12 @@ namespace LandmarkEmulator.Gateway.Network
             }
             catch (Exception)
             {
-                log.Debug($"Gateway command unreadable: {BitConverter.ToString(command.Packet)}");
+                DebugCategories.Debug(log, DebugCat.Network, () => $"Gateway command unreadable: {BitConverter.ToString(command.Packet)}");
                 return;
             }
             if (!string.Equals(name, "gatewayprofiler", StringComparison.OrdinalIgnoreCase))
             {
-                log.Debug($"Gateway command /{name} is not one of ours: ignored.");
+                DebugCategories.Debug(log, DebugCat.Network, () => $"Gateway command /{name} is not one of ours: ignored.");
                 return;
             }
             string arg = args.FirstOrDefault()?.ToLowerInvariant() ?? "dump";

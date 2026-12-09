@@ -6,6 +6,7 @@ using System.Collections.Generic;
 using System.Linq;
 using System.Numerics;
 
+using LandmarkEmulator.Shared.Logging;
 namespace LandmarkEmulator.WorldServer.Game.Combat
 {
     /// <summary>
@@ -167,7 +168,7 @@ namespace LandmarkEmulator.WorldServer.Game.Combat
                 HitEffects.PlayAt(at, swing.Attack.Effect, AreaViewers(swing.Player, at));
             }
             Later((int)((delay + duration + SweepGraceSeconds) * 1000f), () => CloseSweep(pending, timedOut: true));
-            log.Debug($"{swing.Player.CharacterName} cast {ability} (0x{cast.CastGuid:X}/{cast.CastHash:X}): waiting for the client's sweep.");
+            DebugCategories.Debug(log, DebugCat.Combat, () => $"{swing.Player.CharacterName} cast {ability} (0x{cast.CastGuid:X}/{cast.CastHash:X}): waiting for the client's sweep.");
             return true;
         }
 
@@ -195,7 +196,7 @@ namespace LandmarkEmulator.WorldServer.Game.Combat
             }
             if (s == null)
             {
-                log.Debug($"{p.CharacterName} FindTarget 0x{msg.Target:X} for cast 0x{msg.CastGuid:X}/{msg.CastHash:X} (targeter {msg.TargeterId}): no swing waiting, ignored.");
+                DebugCategories.Debug(log, DebugCat.Combat, () => $"{p.CharacterName} FindTarget 0x{msg.Target:X} for cast 0x{msg.CastGuid:X}/{msg.CastHash:X} (targeter {msg.TargeterId}): no swing waiting, ignored.");
                 return;
             }
             // The server's cone (outside this class's lock: Creatures has its own).
@@ -214,7 +215,7 @@ namespace LandmarkEmulator.WorldServer.Game.Combat
             }
             if (!claim)
             {
-                log.Debug($"{p.CharacterName} FindTarget 0x{msg.Target:X}: outside the server's cone / limit, refused.");
+                DebugCategories.Debug(log, DebugCat.Combat, () => $"{p.CharacterName} FindTarget 0x{msg.Target:X}: outside the server's cone / limit, refused.");
                 return;
             }
             Strike(s.Swing, msg.Target, s.Swing.Damage, s.Swing.Attack.OnHit);
@@ -234,7 +235,7 @@ namespace LandmarkEmulator.WorldServer.Game.Combat
             }
             if (s == null)
             {
-                log.Debug($"{p.CharacterName} ClientTargeterEnd for cast 0x{msg.CastGuid:X}/{msg.CastHash:X} (targeter {msg.TargeterId}): no swing waiting.");
+                DebugCategories.Debug(log, DebugCat.Combat, () => $"{p.CharacterName} ClientTargeterEnd for cast 0x{msg.CastGuid:X}/{msg.CastHash:X} (targeter {msg.TargeterId}): no swing waiting.");
                 return;
             }
             CloseSweep(s, timedOut: false);

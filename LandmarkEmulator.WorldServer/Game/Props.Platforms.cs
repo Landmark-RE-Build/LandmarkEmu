@@ -4,6 +4,7 @@ using System.Collections.Generic;
 using System.Linq;
 using System.Numerics;
 
+using LandmarkEmulator.Shared.Logging;
 namespace LandmarkEmulator.WorldServer.Game
 {
     /// <summary>
@@ -317,7 +318,7 @@ namespace LandmarkEmulator.WorldServer.Game
                 if (all)
                 {
                     if (mp.Segment != pose.Segment)
-                        log.Debug($"Platform pack {mp.Group:X}: leg {pose.Segment} at {pose.At} (speed {pose.Velocity.Length():0.00} m/s, {viewers.Count} viewer(s)).");
+                        DebugCategories.Debug(log, DebugCat.Props, () => $"Platform pack {mp.Group:X}: leg {pose.Segment} at {pose.At} (speed {pose.Velocity.Length():0.00} m/s, {viewers.Count} viewer(s)).");
                     mp.Segment = pose.Segment;
                     mp.LastSend = now;
                 }

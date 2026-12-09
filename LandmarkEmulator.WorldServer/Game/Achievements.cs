@@ -11,6 +11,7 @@ using System.Collections.Generic;
 using System.IO;
 using System.Linq;
 
+using LandmarkEmulator.Shared.Logging;
 namespace LandmarkEmulator.WorldServer.Game
 {
     /// <summary>
@@ -472,7 +473,7 @@ namespace LandmarkEmulator.WorldServer.Game
         {
             if (request.SubOpcode != TrackerUpdateSub || request.Body.Length < 12)
             {
-                log.Debug($"{session.CharacterName}: unhandled achievement sub {request.SubOpcode}: {BitConverter.ToString(request.Body)}");
+                DebugCategories.Debug(log, DebugCat.Misc, () => $"{session.CharacterName}: unhandled achievement sub {request.SubOpcode}: {BitConverter.ToString(request.Body)}");
                 return;
             }
             var reader = new GamePacketReader(request.Body);
@@ -492,7 +493,7 @@ namespace LandmarkEmulator.WorldServer.Game
             if (tracked.Count > MaxTracked)
                 return;
             Unlocks.Replace(session, Unlocks.TrackedAchievement, tracked);
-            log.Debug($"{session.CharacterName} {(removed ? "stops tracking" : "tracks")} {string.Join(", ", changed)}; tracked now {string.Join(", ", tracked)}.");
+            DebugCategories.Debug(log, DebugCat.Misc, () => $"{session.CharacterName} {(removed ? "stops tracking" : "tracks")} {string.Join(", ", changed)}; tracked now {string.Join(", ", tracked)}.");
             // Your Home Is Your Castle: "Open your Journal [J] and right-click on "Props To You" in the Getting Started
             // category to track it" (1322) — the right-click arrives as this TrackerUpdate with 480 in the list.
             if (!removed && changed.Contains(PropsToYou))
@@ -912,7 +913,7 @@ namespace LandmarkEmulator.WorldServer.Game
         /// </summary>
         public static void UiEvent(WorldSession session, uint eventId)
         {
-            log.Debug($"{session.CharacterName} UI event {eventId}.");
+            DebugCategories.Debug(log, DebugCat.Misc, () => $"{session.CharacterName} UI event {eventId}.");
             TutorialUiEvent(session, eventId);   // Blocks tab, Fine Tuning paste options (Achievements.Tutorial.cs)
             if (uiObjectives.TryGetValue(eventId, out uint objective))
                 Progress(session, objective);

@@ -9,6 +9,7 @@ using System.Collections.Concurrent;
 using System.Collections.Generic;
 using System.Net;
 
+using LandmarkEmulator.Shared.Logging;
 namespace LandmarkEmulator.AuthServer.Network
 {
     public class AuthSession : GameSession
@@ -73,7 +74,7 @@ namespace LandmarkEmulator.AuthServer.Network
                 return;
             }
 
-            log.Debug($"Received packet {packet.Opcode}(0x{packet.Opcode:X})");
+            DebugCategories.Debug(log, DebugCat.Network, () => $"Received packet {packet.Opcode}(0x{packet.Opcode:X})");
 
             var reader = new GamePacketReader(packet.Data);
 
@@ -81,7 +82,7 @@ namespace LandmarkEmulator.AuthServer.Network
             if (reader.BytesRemaining > 0)
             {
                 log.Warn($"Failed to read entire contents of Auth packet {packet.Opcode} ({reader.BytesRemaining} bytes remaining): {BitConverter.ToString(reader.GetRemainingData())}");
-                log.Debug($"Full {packet.Opcode} payload: {BitConverter.ToString(packet.Data)}");
+                DebugCategories.Debug(log, DebugCat.Network, () => $"Full {packet.Opcode} payload: {BitConverter.ToString(packet.Data)}");
             }
 
             try
@@ -107,7 +108,7 @@ namespace LandmarkEmulator.AuthServer.Network
             writer.Write((byte)packet.Opcode);
             writer.WriteBytes(packet.Data);
 
-            log.Debug($"Sending packet {packet.Opcode}(0x{packet.Opcode:X})");
+            DebugCategories.Debug(log, DebugCat.Network, () => $"Sending packet {packet.Opcode}(0x{packet.Opcode:X})");
 
             PackAndSend(data.ToArray());
         }

@@ -12,6 +12,7 @@ using System.Text.RegularExpressions;
 using System.Threading;
 using System.Threading.Tasks;
 
+using LandmarkEmulator.Shared.Logging;
 namespace LandmarkEmulator.WorldServer.Game
 {
     /// <summary>
@@ -212,7 +213,7 @@ namespace LandmarkEmulator.WorldServer.Game
             float distance = Vector3.Distance(session.Position, loot.Position);
             if (distance > OwnerlessClaimRange)
             {
-                log.Debug($"{session.CharacterName} claimed ownerless loot {id} from {distance:0.0} m; ignored.");
+                DebugCategories.Debug(log, DebugCat.Misc, () => $"{session.CharacterName} claimed ownerless loot {id} from {distance:0.0} m; ignored.");
                 return;
             }
             // First claim wins: only one caller can swap the ownerless entry for an owned one.

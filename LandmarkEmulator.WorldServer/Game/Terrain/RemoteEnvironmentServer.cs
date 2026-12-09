@@ -9,6 +9,7 @@ using System.Numerics;
 using System.Threading;
 using System.Threading.Tasks;
 
+using LandmarkEmulator.Shared.Logging;
 namespace LandmarkEmulator.WorldServer.Game.Terrain
 {
     /// <summary>
@@ -242,7 +243,7 @@ namespace LandmarkEmulator.WorldServer.Game.Terrain
             }
             if (ServiceStatuses.TryTake(packet))
                 return;
-            log.Debug($"Environment Server message 0x{packet.Family:X}/0x{packet.Sub:X} not expected here.");
+            DebugCategories.Debug(log, DebugCat.Terrain, () => $"Environment Server message 0x{packet.Family:X}/0x{packet.Sub:X} not expected here.");
         }
 
         private void Changed(CellVersionsChanged change)

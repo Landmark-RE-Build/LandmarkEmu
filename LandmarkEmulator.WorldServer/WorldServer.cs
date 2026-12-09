@@ -38,6 +38,14 @@ namespace LandmarkEmulator.WorldServer
             // the admin Settings page (Game/ServerSettings: the overrides file in the world's data folder).
             ConfigurationManager<WorldServerConfiguration>.Instance.Initialise("WorldServer.json", Game.ServerSettings.StartupOverrides);
             Game.ServerSettings.Start();
+            // Opt-in Debug categories from WorldServer.json / DEBUG_CATEGORIES / settings-overrides (Shared.Logging.DebugCategories).
+            {
+                string debugCats = ConfigurationManager<WorldServerConfiguration>.Instance.Config?.DebugCategories;
+                if (!LandmarkEmulator.Shared.Logging.DebugCategories.TryConfigure(debugCats, out string debugCatError))
+                    log.Warn($"DebugCategories setting ignored: {debugCatError}");
+                else if (!string.IsNullOrWhiteSpace(debugCats))
+                    log.Info($"Debug categories: {LandmarkEmulator.Shared.Logging.DebugCategories.FormatEnabled()}.");
+            }
 
             IHostBuilder builder = new HostBuilder()
                 .ConfigureLogging(lb =>

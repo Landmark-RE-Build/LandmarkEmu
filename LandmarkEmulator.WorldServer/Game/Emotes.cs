@@ -9,6 +9,7 @@ using System.Collections.Generic;
 using System.Linq;
 using System.Numerics;
 
+using LandmarkEmulator.Shared.Logging;
 namespace LandmarkEmulator.WorldServer.Game
 {
     /// <summary>
@@ -312,7 +313,7 @@ namespace LandmarkEmulator.WorldServer.Game
             }
             if (walkedOut)
             {
-                log.Debug($"{session.CharacterName} walked out of a stance.");
+                DebugCategories.Debug(log, DebugCat.Misc, () => $"{session.CharacterName} walked out of a stance.");
                 _ = StandWhenStopped(session);
             }
         }
@@ -329,7 +330,7 @@ namespace LandmarkEmulator.WorldServer.Game
                 Vector3 now = session.Position;
                 if (Vector3.Distance(now, last) < 0.05f)
                 {
-                    log.Debug($"{session.CharacterName} stopped: stand.");
+                    DebugCategories.Debug(log, DebugCat.Misc, () => $"{session.CharacterName} stopped: stand.");
                     PlayAnim(session, Stand);
                     return;
                 }

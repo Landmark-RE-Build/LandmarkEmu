@@ -13,6 +13,7 @@ using System.Collections.Concurrent;
 using System.Collections.Generic;
 using System.Linq;
 
+using LandmarkEmulator.Shared.Logging;
 namespace LandmarkEmulator.WorldServer.Game
 {
     /// <summary>
@@ -120,7 +121,7 @@ namespace LandmarkEmulator.WorldServer.Game
                         break;
                     default:
                         Network.OpcodeStats.Unanswered("Mail", request.SubOpcode);
-                        log.Debug($"Unhandled mail request 0x{request.SubOpcode:X2}: {BitConverter.ToString(request.Body)}");
+                        DebugCategories.Debug(log, DebugCat.Social, () => $"Unhandled mail request 0x{request.SubOpcode:X2}: {BitConverter.ToString(request.Body)}");
                         break;
                 }
             }

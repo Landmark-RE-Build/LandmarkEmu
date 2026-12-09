@@ -11,6 +11,7 @@ using System.Collections.Generic;
 using System.Linq;
 using System.Threading;
 
+using LandmarkEmulator.Shared.Logging;
 namespace LandmarkEmulator.WorldServer.Game
 {
     /// <summary>
@@ -1246,7 +1247,7 @@ namespace LandmarkEmulator.WorldServer.Game
                     // equipped or sheathed (Creatures.StoryWeapons; the same two selections as the Story Node's Weapon
                     // Visuals).
                     if (r.Creature != 0 && Creatures.StoryWeapons(r.Creature, action == EquipWeapon))
-                        log.Debug($"Story creature 0x{r.Creature:X} {(action == EquipWeapon ? "equips" : "sheathes")} its weapons.");
+                        DebugCategories.Debug(log, DebugCat.Story, () => $"Story creature 0x{r.Creature:X} {(action == EquipWeapon ? "equips" : "sheathes")} its weapons.");
                     break;
                 case ActivateFocus:
                     r.NodeActive = true;
@@ -1325,7 +1326,7 @@ namespace LandmarkEmulator.WorldServer.Game
                     bool result = PropSettings.IsTriggerCheck(PropSettings.Choice(r.Guid, PropSettings.IfProperty))
                         ? IfHolds(r.Guid, null, ctx)
                         : pick != null && IfHolds(r.Guid, site.Props[pick.TargetId], ctx);
-                    log.Debug($"IF gate 0x{r.Guid:X}: {(result ? "if" : "else")}.");
+                    DebugCategories.Debug(log, DebugCat.Story, () => $"IF gate 0x{r.Guid:X}: {(result ? "if" : "else")}.");
                     Fire(site, r, result ? IfTrue : IfFalse, ctx, depth);
                     break;
                 }
@@ -1339,7 +1340,7 @@ namespace LandmarkEmulator.WorldServer.Game
                     if (links.Count == 0 || depth > MaxChain)
                         break;
                     int pick = Random.Shared.Next(links.Count);
-                    log.Debug($"Random filter 0x{r.Guid:X} chose link {pick + 1} of {links.Count}.");
+                    DebugCategories.Debug(log, DebugCat.Story, () => $"Random filter 0x{r.Guid:X} chose link {pick + 1} of {links.Count}.");
                     Execute(site, site.Props[links[pick].TargetId], links[pick].ActionId, ctx, depth + 1);
                     break;
                 }
@@ -1355,7 +1356,7 @@ namespace LandmarkEmulator.WorldServer.Game
                     if (r.Count == was)
                         break;
                     QueueState(site, r, CounterCurrent, (uint)r.Count);
-                    log.Debug($"Counter 0x{r.Guid:X}: count {r.Count}{(r.Count == r.Max ? " (max)" : "")}.");
+                    DebugCategories.Debug(log, DebugCat.Story, () => $"Counter 0x{r.Guid:X}: count {r.Count}{(r.Count == r.Max ? " (max)" : "")}.");
                     Fire(site, r, r.Count > was ? CountIncreased : CountDecreased, ctx, depth);
                     if (r.Count == r.Max)
                         Fire(site, r, CountReachedMax, ctx, depth);
@@ -1374,7 +1375,7 @@ namespace LandmarkEmulator.WorldServer.Game
                     if (r.Enabled == enable)
                         break;
                     r.Enabled = enable;
-                    log.Debug($"Respawn point 0x{r.Guid:X} {(enable ? "enabled" : "disabled")}.");
+                    DebugCategories.Debug(log, DebugCat.Story, () => $"Respawn point 0x{r.Guid:X} {(enable ? "enabled" : "disabled")}.");
                     Fire(site, r, enable ? RespawnPointActivates : RespawnPointDeactivates, ctx, depth);
                     break;
                 }
@@ -1455,7 +1456,7 @@ namespace LandmarkEmulator.WorldServer.Game
                     // triggering player, else on whoever it is fighting (target not stated, L23: ours).
                     int n = Array.IndexOf(CombatAbilityActions, a) + 1;
                     if (CombatCreatureOf(r.Guid) is ulong linked && !Creatures.StoryUseAbility(linked, n, ctx.TriggerPlayer))
-                        log.Debug($"Combat node 0x{r.Guid:X}: creature 0x{linked:X} can't use ability {n} now.");
+                        DebugCategories.Debug(log, DebugCat.Story, () => $"Combat node 0x{r.Guid:X}: creature 0x{linked:X} can't use ability {n} now.");
                     break;
                 }
                 default:
@@ -1463,7 +1464,7 @@ namespace LandmarkEmulator.WorldServer.Game
                     // The triggering character: "Add points to the triggering Luminary's score", "Attempt to control" (2.34).
                     if (InstancedGames.LinkAction(r.Guid, action, ctx.TriggerPlayer, ctx.TriggerCreature))
                         break;
-                    log.Debug($"Story action {action} on {k.Name} 0x{r.Guid:X} has no effect yet.");
+                    DebugCategories.Debug(log, DebugCat.Story, () => $"Story action {action} on {k.Name} 0x{r.Guid:X} has no effect yet.");
                     break;
             }
         }
@@ -1701,7 +1702,7 @@ namespace LandmarkEmulator.WorldServer.Game
             {
                 if (!questions.TryGetValue(id, out q) || q.Until < DateTime.UtcNow || !q.Answered.Add(session))
                 {
-                    log.Debug($"{session.CharacterName}: answer to unknown / old question {id} ignored.");
+                    DebugCategories.Debug(log, DebugCat.Story, () => $"{session.CharacterName}: answer to unknown / old question {id} ignored.");
                     return;
                 }
                 sites.TryGetValue(q.ClaimId, out site);

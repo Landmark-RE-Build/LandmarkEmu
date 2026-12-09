@@ -113,6 +113,14 @@ namespace LandmarkEmulator.WorldServer.Game
                 Shared.Network.SocketHeartbeat.DefaultTimeoutSeconds = c.ClientTimeoutSeconds;
         }
 
+        private static void ApplyDebugCategories(string value)
+        {
+            if (!Shared.Logging.DebugCategories.TryConfigure(value, out string error))
+                throw new ArgumentException(error ?? "invalid DebugCategories");
+            NLog.LogManager.GetLogger(typeof(ServerSettings).FullName)
+                .Info($"Debug categories: {Shared.Logging.DebugCategories.FormatEnabled()}.");
+        }
+
         /// <summary>
         /// One rule per setting: every WorldServerConfiguration property (nested classes by their top-level name), every
         /// setting the code reads straight from the configuration, and the environment-only ones (a test checks the list
@@ -189,6 +197,11 @@ namespace LandmarkEmulator.WorldServer.Game
                 Note = "Read as players move (Props.StreamRange; the dev command \"propstream\" wins until the restart)." },
             Edit("TreeStreamRange", SettingApply.Now) with { Min = 64, Max = 1000,
                 Note = "Read as players move (Gathering.StreamRange; the dev command \"treestream\" wins until the restart)." },
+            Edit("DebugCategories", SettingApply.Now, "") with {
+                Check = Shared.Logging.DebugCategories.CheckList,
+                FormatHint = "empty, all, or names: network, clientlog, claims, props, trees, terrain, building, inventory, social, combat, story, auth, misc",
+                Applier = ApplyDebugCategories,
+                Note = "Applied at once (Shared.Logging.DebugCategories); debugcat overrides until the next save or restart." },
             Edit("StreamHoldUntilLoaded", SettingApply.Now) with {
                 Note = "Read at each world entry and re-zone (PlayerManager.StreamHoldEnabled); a hold already running finishes as it started." },
             Edit("StreamHoldLimitSeconds", SettingApply.Now) with { Min = 10, Max = 600,

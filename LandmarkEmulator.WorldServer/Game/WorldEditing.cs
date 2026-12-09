@@ -5,6 +5,7 @@ using System.Collections.Generic;
 using System.Linq;
 using System.Numerics;
 
+using LandmarkEmulator.Shared.Logging;
 namespace LandmarkEmulator.WorldServer.Game
 {
     /// <summary>
@@ -72,7 +73,7 @@ namespace LandmarkEmulator.WorldServer.Game
             int key = KeyOffset(raw, session.PlayerGuid);
             if (key < 0 || BitConverter.ToUInt64(raw, key) != session.PlayerGuid)
             {
-                log.Debug($"{session.CharacterName}: world-editing packet dropped (unreadable or not about the sender).");
+                DebugCategories.Debug(log, DebugCat.Misc, () => $"{session.CharacterName}: world-editing packet dropped (unreadable or not about the sender).");
                 return;
             }
             uint sub = BitConverter.ToUInt32(raw, 2);

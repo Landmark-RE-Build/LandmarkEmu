@@ -6,6 +6,7 @@ using System;
 using System.Collections.Generic;
 using System.Linq;
 
+using LandmarkEmulator.Shared.Logging;
 namespace LandmarkEmulator.WorldServer.Network.Handlers
 {
     /// <summary>
@@ -93,7 +94,7 @@ namespace LandmarkEmulator.WorldServer.Network.Handlers
                         // A story creature: its spawner's "clicked" Links.
                     }
                     else
-                        log.Debug($"{session.CharacterName} interacted with 0x{guid:X}, which has no interaction.");
+                        DebugCategories.Debug(log, DebugCat.Misc, () => $"{session.CharacterName} interacted with 0x{guid:X}, which has no interaction.");
                     break;
                 }
                 case CommandRequest.AddFriendRequest:
@@ -120,7 +121,7 @@ namespace LandmarkEmulator.WorldServer.Network.Handlers
                 case CommandRequest.FreeInteractionNpc:
                     // CommandPacketFreeInteractionNpc: the client let go of the entity it was interacting with (window
                     // closed, walked away). No reply; the server keeps no interaction lock.
-                    log.Debug($"{session.CharacterName} ended an interaction ({BitConverter.ToString(request.Body)}).");
+                    DebugCategories.Debug(log, DebugCat.Misc, () => $"{session.CharacterName} ended an interaction ({BitConverter.ToString(request.Body)}).");
                     break;
                 case CommandRequest.ClientCommand:
                     Game.Emotes.HandleCommand(session, request.Body);
@@ -223,11 +224,11 @@ namespace LandmarkEmulator.WorldServer.Network.Handlers
                     // non-admin client whose config string (global 0x1451f5a20, from a client-config field) is non-empty,
                     // which the retail config leaves empty; PlanetSide 2 hex territory, nothing in Landmark. Accepted, no
                     // reply (agent-l140.md B4).
-                    log.Debug($"{session.CharacterName}: HexPermissions {BitConverter.ToString(request.Body)} (ignored).");
+                    DebugCategories.Debug(log, DebugCat.Misc, () => $"{session.CharacterName}: HexPermissions {BitConverter.ToString(request.Body)} (ignored).");
                     break;
                 default:
                     Network.OpcodeStats.Unanswered("Command", request.SubOpcode);
-                    log.Debug($"Unhandled command 0x{request.SubOpcode:X2}: {BitConverter.ToString(request.Body)}");
+                    DebugCategories.Debug(log, DebugCat.Misc, () => $"Unhandled command 0x{request.SubOpcode:X2}: {BitConverter.ToString(request.Body)}");
                     break;
             }
         }
@@ -239,7 +240,7 @@ namespace LandmarkEmulator.WorldServer.Network.Handlers
         [ZoneMessageHandler(ZoneMessageOpcode.FriendBase)]
         public static void HandleFriend(WorldSession session, FriendRequest request)
         {
-            log.Debug($"Friend packet 0x{request.SubOpcode:X2} from {session.CharacterName}: {BitConverter.ToString(request.Body)}");
+            DebugCategories.Debug(log, DebugCat.Misc, () => $"Friend packet 0x{request.SubOpcode:X2} from {session.CharacterName}: {BitConverter.ToString(request.Body)}");
         }
 
         /// <summary>
@@ -261,7 +262,7 @@ namespace LandmarkEmulator.WorldServer.Network.Handlers
         [ZoneMessageHandler(ZoneMessageOpcode.Notifications)]
         public static void HandleNotification(WorldSession session, NotificationRequest request)
         {
-            log.Debug($"Notification 0x{request.SubOpcode:X} from {session.CharacterName}: {BitConverter.ToString(request.Body)}");
+            DebugCategories.Debug(log, DebugCat.Misc, () => $"Notification 0x{request.SubOpcode:X} from {session.CharacterName}: {BitConverter.ToString(request.Body)}");
         }
 
         /// <summary>
@@ -374,7 +375,7 @@ namespace LandmarkEmulator.WorldServer.Network.Handlers
                     break;
                 }
                 default:
-                    log.Debug($"Target request {request.SubOpcode} from {session.CharacterName}: {BitConverter.ToString(request.Body)}");
+                    DebugCategories.Debug(log, DebugCat.Misc, () => $"Target request {request.SubOpcode} from {session.CharacterName}: {BitConverter.ToString(request.Body)}");
                     return;
             }
             session.EnqueueMessage(ZoneMessageOpcode.TargetBase, output.ToArray());
@@ -457,13 +458,13 @@ namespace LandmarkEmulator.WorldServer.Network.Handlers
             var item = session.Inventory.Get(itemGuid);
             if (item == null)
             {
-                log.Debug($"{session.CharacterName} used item 0x{itemGuid:X}, which they don't have.");
+                DebugCategories.Debug(log, DebugCat.Misc, () => $"{session.CharacterName} used item 0x{itemGuid:X}, which they don't have.");
                 return;
             }
             if (item.ItemDefinitionId == Game.Claims.BuildSiteFlagItem)
                 Game.Claims.BeginPlacement(session);
             else
-                log.Debug($"{session.CharacterName} used item {item.ItemDefinitionId}, which has no use yet.");
+                DebugCategories.Debug(log, DebugCat.Misc, () => $"{session.CharacterName} used item {item.ItemDefinitionId}, which has no use yet.");
         }
     }
 }

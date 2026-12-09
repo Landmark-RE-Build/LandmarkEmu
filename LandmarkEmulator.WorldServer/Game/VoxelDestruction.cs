@@ -5,6 +5,7 @@ using System.Collections.Generic;
 using System.Linq;
 using System.Numerics;
 
+using LandmarkEmulator.Shared.Logging;
 namespace LandmarkEmulator.WorldServer.Game
 {
     /// <summary>
@@ -294,7 +295,7 @@ namespace LandmarkEmulator.WorldServer.Game
                     viewer.SendRaw(packet);
                     sent++;
                 }
-            log.Debug($"WorldEditingPlayEffect {effect} at {centre} to {sent} player(s).");
+            DebugCategories.Debug(log, DebugCat.Misc, () => $"WorldEditingPlayEffect {effect} at {centre} to {sent} player(s).");
         }
     }
 }

@@ -8,6 +8,7 @@ using System;
 using System.Collections.Generic;
 using System.Linq;
 
+using LandmarkEmulator.Shared.Logging;
 namespace LandmarkEmulator.WorldServer.Game
 {
     /// <summary>
@@ -128,11 +129,11 @@ namespace LandmarkEmulator.WorldServer.Game
         public static void HandleCast(WorldSession session, AbilityCastAttempt attempt)
         {
             if (!CastKeyMatches(session.CastKeySeed, attempt.Sequence, attempt.CastHash))
-                log.Debug($"{session.CharacterName}: cast {attempt.AbilityId} hash 0x{attempt.CastHash:X8} is not this session's key for "
+                DebugCategories.Debug(log, DebugCat.Combat, () => $"{session.CharacterName}: cast {attempt.AbilityId} hash 0x{attempt.CastHash:X8} is not this session's key for "
                     + $"counter {attempt.Sequence} (0x{CastKey(session.CastKeySeed, attempt.Sequence):X8}); answered as usual.");
             // Any cast shows the client is not stuck in a channel it let go of (MovementEffects.Release).
             MovementEffects.NoteCast(session);
-            log.Debug($"Cast {attempt.AbilityId} by {session.CharacterName} at <{attempt.TargetX:F2}, {attempt.TargetY:F2}, "
+            DebugCategories.Debug(log, DebugCat.Combat, () => $"Cast {attempt.AbilityId} by {session.CharacterName} at <{attempt.TargetX:F2}, {attempt.TargetY:F2}, "
                 + $"{attempt.TargetZ:F2}> ring {attempt.RingPoint?.ToString("F2") ?? "none"} tail {BitConverter.ToString(attempt.Tail ?? Array.Empty<byte>())}");
             if (TravelAbilities.Contains(attempt.AbilityId))
             {
@@ -169,7 +170,7 @@ namespace LandmarkEmulator.WorldServer.Game
                     }
                     if (!WeaponAttacks.PayEnergy(session, attempt.AbilityId))
                     {
-                        log.Debug($"{session.CharacterName} weapon cast {attempt.AbilityId}: not enough energy.");
+                        DebugCategories.Debug(log, DebugCat.Combat, () => $"{session.CharacterName} weapon cast {attempt.AbilityId}: not enough energy.");
                         Refuse(session, attempt);
                         return;
                     }
@@ -264,7 +265,7 @@ namespace LandmarkEmulator.WorldServer.Game
                 }
                 // Still answer: the client waits for every cast it sent ("cast pending") and refuses all further
                 // casts as "on cooldown" until it hears back (e.g. a sickle swing sent just as the tool changed).
-                log.Debug($"{session.CharacterName} cast ability {attempt.AbilityId} without an item that gives it.");
+                DebugCategories.Debug(log, DebugCat.Combat, () => $"{session.CharacterName} cast ability {attempt.AbilityId} without an item that gives it.");
                 Refuse(session, attempt);
                 return;
             }
@@ -300,7 +301,7 @@ namespace LandmarkEmulator.WorldServer.Game
                     || (target != 0 && target != session.PlayerGuid && Creatures.Strike(session, target, damage, CombatRange))
                     || (attempt.AimRay(session.Position) is var (origin, dir) && Creatures.Shoot(session, origin, dir, damage, CombatRange))
                     || Creatures.Swing(session, aim, damage);
-                log.Debug($"{session.CharacterName} gear ability {attempt.AbilityId} ({source.ItemDefinitionId}): {(hit ? "hit" : "missed")}.");
+                DebugCategories.Debug(log, DebugCat.Combat, () => $"{session.CharacterName} gear ability {attempt.AbilityId} ({source.ItemDefinitionId}): {(hit ? "hit" : "missed")}.");
                 Answer(session, attempt);
                 return;
             }
@@ -645,7 +646,7 @@ namespace LandmarkEmulator.WorldServer.Game
                 StartTravelCooldown(session, attempt.AbilityId);
                 return;
             }
-            log.Debug($"{session.CharacterName} travel cast {attempt.AbilityId} has no destination yet.");
+            DebugCategories.Debug(log, DebugCat.Combat, () => $"{session.CharacterName} travel cast {attempt.AbilityId} has no destination yet.");
         }
 
         /// <summary>
@@ -1101,7 +1102,7 @@ namespace LandmarkEmulator.WorldServer.Game
             uint zone = session.ZoneId;
             if (System.Numerics.Vector3.Distance(target, session.Position) > reach)
             {
-                log.Debug($"{session.CharacterName} swung at terrain {target} too far away.");
+                DebugCategories.Debug(log, DebugCat.Combat, () => $"{session.CharacterName} swung at terrain {target} too far away.");
                 return 0;
             }
             var global = Terrain.TerrainEdits.ToGlobal(target);
@@ -1167,7 +1168,7 @@ namespace LandmarkEmulator.WorldServer.Game
             Pathing.Dug(zone, cells);
             if (!collect)
             {
-                log.Debug($"{session.CharacterName} pulverized {voxels} voxels in {cells.Count} cell(s).");
+                DebugCategories.Debug(log, DebugCat.Combat, () => $"{session.CharacterName} pulverized {voxels} voxels in {cells.Count} cell(s).");
                 return voxels;
             }
             // One item per voxel dug, the rate building costs (BuildMaterials.VoxelsPerItem, the client's own count).
@@ -1205,7 +1206,7 @@ namespace LandmarkEmulator.WorldServer.Game
             uint chunks = Math.Clamp(yield / 5, 1, 3);
             for (int i = 0; i < chunks; i++)
                 LootPinatas.SpawnChunk(session, target + new System.Numerics.Vector3(0, 0.5f, 0), item, Math.Max(1, yield / chunks));
-            log.Debug($"{session.CharacterName} dug {voxels} voxels in {cells.Count} cell(s) "
+            DebugCategories.Debug(log, DebugCat.Combat, () => $"{session.CharacterName} dug {voxels} voxels in {cells.Count} cell(s) "
                 + $"({Terrain.TerrainMaterials.BiomeName(Terrain.TerrainMaterials.BiomeAt(target, zone))}) for {yield} × item {expected}"
                 + (oreVoxels > 0 ? $" and ore {string.Join(", ", oreMined.Select(o => $"{o.Value} voxels of {o.Key} (item {env.OreItemFor(o.Key)})"))}." : "."));
             return voxels;

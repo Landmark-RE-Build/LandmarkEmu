@@ -12,6 +12,7 @@ using System.Linq;
 using System.Numerics;
 using System.Threading;
 
+using LandmarkEmulator.Shared.Logging;
 namespace LandmarkEmulator.WorldServer.Game
 {
     /// <summary>
@@ -637,7 +638,7 @@ namespace LandmarkEmulator.WorldServer.Game
             }
             Persist(area);
             ToZone(area.Zone, ZoneMessageOpcode.AreaDefinitionUpdateDefinition, body);
-            log.Debug($"Area 0x{area.Guid:X} follows its prop 0x{propGuid:X}: {Describe(area.Record.Shapes[0])}.");
+            DebugCategories.Debug(log, DebugCat.Misc, () => $"Area 0x{area.Guid:X} follows its prop 0x{propGuid:X}: {Describe(area.Record.Shapes[0])}.");
         }
 
         /// <summary>A Linking Area prop was picked up or deleted: its area goes too (RemoveDefinition to the landscape).</summary>

@@ -13,6 +13,7 @@ using System;
 using System.Collections.Generic;
 using System.Linq;
 
+using LandmarkEmulator.Shared.Logging;
 namespace LandmarkEmulator.WorldServer.Game
 {
     /// <summary>
@@ -126,7 +127,7 @@ namespace LandmarkEmulator.WorldServer.Game
                         watching.Remove(session);
                     break;
                 default:
-                    log.Debug($"Chest packet {sub} from {session.CharacterName}: {BitConverter.ToString(body)}");
+                    DebugCategories.Debug(log, DebugCat.Misc, () => $"Chest packet {sub} from {session.CharacterName}: {BitConverter.ToString(body)}");
                     break;
             }
         }

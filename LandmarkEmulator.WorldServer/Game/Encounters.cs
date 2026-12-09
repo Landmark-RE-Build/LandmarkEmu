@@ -10,6 +10,7 @@ using System.Collections.Generic;
 using System.Linq;
 using System.Numerics;
 
+using LandmarkEmulator.Shared.Logging;
 namespace LandmarkEmulator.WorldServer.Game
 {
     /// <summary>
@@ -232,7 +233,7 @@ namespace LandmarkEmulator.WorldServer.Game
                     break;
                 }
                 default:
-                    log.Debug($"Encounter request 0x{sub:X} from {session.CharacterName}: {BitConverter.ToString(body)}");
+                    DebugCategories.Debug(log, DebugCat.Misc, () => $"Encounter request 0x{sub:X} from {session.CharacterName}: {BitConverter.ToString(body)}");
                     break;
             }
         }

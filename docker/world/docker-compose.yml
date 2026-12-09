@@ -75,6 +75,9 @@ services:
       # Trees and plants are sent to a player within this many metres (by 64 m region, nearest first: 160 m at once, the
       # rest at most 200 a second) and dropped 80 m further out. 400 = the placed-prop range; 160 = before 2026-11-01.
       TreeStreamRange: ${TREE_STREAM_RANGE:-400}
+      # Opt-in Debug log categories at start (empty = none; all; or comma-separated: network, claims, trees, …).
+      # Info/Warn/Error always print. Changeable live via /admin/settings or debugcat.
+      DebugCategories: ${DEBUG_CATEGORIES:-}
       # Creatures, trees, chests, outposts, warp crystals and the props away from the arrival wait for the player's loading
       # screen to drop (at most StreamHoldLimitSeconds): the 0.695 client's 64 allocator slots on 16+ thread CPUs.
       StreamHoldUntilLoaded: ${STREAM_HOLD_UNTIL_LOADED:-true}

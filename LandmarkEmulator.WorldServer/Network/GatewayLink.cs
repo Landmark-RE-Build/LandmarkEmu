@@ -11,6 +11,7 @@ using System.Collections.Generic;
 using System.Linq;
 using System.Threading.Tasks;
 
+using LandmarkEmulator.Shared.Logging;
 namespace LandmarkEmulator.WorldServer.Network
 {
     /// <summary>
@@ -197,7 +198,7 @@ namespace LandmarkEmulator.WorldServer.Network
                             session.LinkClosed();
                             lock (sync)
                                 byConnection.Remove(closed.ConnectionId);
-                            log.Debug($"Connection {closed.ConnectionId:X} closed by the gateway ({closed.Reason}).");
+                            DebugCategories.Debug(log, DebugCat.Misc, () => $"Connection {closed.ConnectionId:X} closed by the gateway ({closed.Reason}).");
                         }
                     });
                     break;

@@ -9,6 +9,7 @@ using System.Linq;
 using System.Numerics;
 using System.Text;
 
+using LandmarkEmulator.Shared.Logging;
 namespace LandmarkEmulator.WorldServer.Game
 {
     /// <summary>
@@ -104,13 +105,13 @@ namespace LandmarkEmulator.WorldServer.Game
                     return;
                 if (ServerOnlyChannels.Contains(channel))
                 {
-                    log.Debug($"{sender.CharacterName} sent chat on server-only channel {channel}: dropped.");
+                    DebugCategories.Debug(log, DebugCat.Social, () => $"{sender.CharacterName} sent chat on server-only channel {channel}: dropped.");
                     return;
                 }
                 // A public line must name a channel the clients can show: only General (0) has a name (FUN_143b67f50).
                 if (channel == Public && PublicChannelOf(rest) != GeneralChannelId)
                 {
-                    log.Debug($"{sender.CharacterName} sent chat on unknown public channel {PublicChannelOf(rest)}: dropped.");
+                    DebugCategories.Debug(log, DebugCat.Social, () => $"{sender.CharacterName} sent chat on unknown public channel {PublicChannelOf(rest)}: dropped.");
                     return;
                 }
                 // Party lines reach the group on every world through the social service while groups live there and
@@ -136,7 +137,7 @@ namespace LandmarkEmulator.WorldServer.Game
             }
             catch (Exception e)
             {
-                log.Debug($"Unreadable chat from {sender.CharacterName}: {e.Message} {BitConverter.ToString(body)}");
+                DebugCategories.Debug(log, DebugCat.Social, () => $"Unreadable chat from {sender.CharacterName}: {e.Message} {BitConverter.ToString(body)}");
             }
         }
 
@@ -166,7 +167,7 @@ namespace LandmarkEmulator.WorldServer.Game
             if (channel == Public && !PublicChannels.IsMember(sender))
             {
                 // Someone who left General talks in it only after joining again [I] (no client text for this case).
-                log.Debug($"{sender.CharacterName} spoke in {GeneralChannelName} after leaving it: dropped.");
+                DebugCategories.Debug(log, DebugCat.Social, () => $"{sender.CharacterName} spoke in {GeneralChannelName} after leaving it: dropped.");
                 return;
             }
             log.Info($"[chat {channel}] {sender.CharacterName}: {line.Message}");

@@ -6,6 +6,7 @@ using System;
 using System.Collections.Generic;
 using System.IO;
 
+using LandmarkEmulator.Shared.Logging;
 namespace LandmarkEmulator.WorldServer.Game
 {
     /// <summary>
@@ -48,7 +49,7 @@ namespace LandmarkEmulator.WorldServer.Game
             if ((size != "large" && size != "small") || index >= MaxImages || jpeg.Length > MaxImageBytes || jpeg.Length < 4
                 || jpeg[0] != 0xFF || jpeg[1] != 0xD8 || Claims.OwnerOf(site) != session.PlayerGuid)
             {
-                log.Debug($"{session.CharacterName}: refused a {size} shot ({jpeg.Length} bytes) for site {site}.");
+                DebugCategories.Debug(log, DebugCat.Misc, () => $"{session.CharacterName}: refused a {size} shot ({jpeg.Length} bytes) for site {site}.");
                 return;
             }
             Directory.CreateDirectory(Folder);
@@ -107,7 +108,7 @@ namespace LandmarkEmulator.WorldServer.Game
             }
             catch (Exception e)
             {
-                log.Debug($"Unreadable ModifyScreenshots from {session.CharacterName}: {e.Message}");
+                DebugCategories.Debug(log, DebugCat.Misc, () => $"Unreadable ModifyScreenshots from {session.CharacterName}: {e.Message}");
             }
             var output = new List<byte>();
             var w = new GamePacketWriter(output);

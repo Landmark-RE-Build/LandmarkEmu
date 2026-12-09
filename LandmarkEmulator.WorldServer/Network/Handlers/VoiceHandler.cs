@@ -3,6 +3,7 @@ using LandmarkEmulator.WorldServer.Network.Message.Model;
 using NLog;
 using System.Runtime.CompilerServices;
 
+using LandmarkEmulator.Shared.Logging;
 namespace LandmarkEmulator.WorldServer.Network.Handlers
 {
     /// <summary>
@@ -55,7 +56,7 @@ namespace LandmarkEmulator.WorldServer.Network.Handlers
                 return;
             }
             Network.OpcodeStats.Unanswered("Voice 0xB9", request.SubOpcode);
-            log.Debug($"{session.CharacterName}: voice packet sub {request.SubOpcode} ({request.Body?.Length ?? 0} bytes), not handled.");
+            DebugCategories.Debug(log, DebugCat.Misc, () => $"{session.CharacterName}: voice packet sub {request.SubOpcode} ({request.Body?.Length ?? 0} bytes), not handled.");
         }
     }
 }

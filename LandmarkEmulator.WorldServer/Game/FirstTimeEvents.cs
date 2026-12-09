@@ -7,6 +7,7 @@ using System;
 using System.Collections.Generic;
 using System.Linq;
 
+using LandmarkEmulator.Shared.Logging;
 namespace LandmarkEmulator.WorldServer.Game
 {
     /// <summary>
@@ -211,7 +212,7 @@ namespace LandmarkEmulator.WorldServer.Game
                 writer.Write(false);
             }
             session.EnqueueMessage(ZoneMessageOpcode.FirstTimeEventBase, output.ToArray());
-            log.Debug($"{session.CharacterName}: first-time event {id} ({page.Page ?? "no page"}).");
+            DebugCategories.Debug(log, DebugCat.Misc, () => $"{session.CharacterName}: first-time event {id} ({page.Page ?? "no page"}).");
         }
 
         /// <summary>FirstTimeEventBase from the client: trigger, clear (debug) and enable (debug) requests.</summary>
@@ -245,7 +246,7 @@ namespace LandmarkEmulator.WorldServer.Game
                         Unlocks.Set(session, Unlocks.FirstTimeEventsOff, 1);
                     break;
                 default:
-                    log.Debug($"First-time event request 0x{request.SubOpcode:X2}: {BitConverter.ToString(request.Body)}");
+                    DebugCategories.Debug(log, DebugCat.Misc, () => $"First-time event request 0x{request.SubOpcode:X2}: {BitConverter.ToString(request.Body)}");
                     break;
             }
         }

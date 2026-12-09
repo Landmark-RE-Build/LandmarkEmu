@@ -7,6 +7,7 @@ using System.Linq;
 using System.Numerics;
 using System.Text;
 
+using LandmarkEmulator.Shared.Logging;
 namespace LandmarkEmulator.WorldServer.Game
 {
     /// <summary>
@@ -585,7 +586,7 @@ namespace LandmarkEmulator.WorldServer.Game
                 return;
             if (storyDepth >= 4)
             {
-                log.Debug($"Story event {eventId} on 0x{prop:X} not raised: game Links nested too deep.");
+                DebugCategories.Debug(log, DebugCat.Misc, () => $"Story event {eventId} on 0x{prop:X} not raised: game Links nested too deep.");
                 return;
             }
             storyDepth++;
@@ -655,7 +656,7 @@ namespace LandmarkEmulator.WorldServer.Game
             Game game = GameOfProp(prop);
             if (game == null || game.State != StateRunning)
             {
-                log.Debug($"Game Link {action} on 0x{prop:X}: no running game on its site.");
+                DebugCategories.Debug(log, DebugCat.Misc, () => $"Game Link {action} on 0x{prop:X}: no running game on its site.");
                 return;
             }
             Player who = player != null ? game.Find(player) : null;
@@ -669,7 +670,7 @@ namespace LandmarkEmulator.WorldServer.Game
                     if (who != null)
                         GrantPlayerPoints(game, who, amount, prop);
                     else
-                        log.Debug($"Score Node 0x{prop:X}: the triggering character isn't playing {Title(game)}.");
+                        DebugCategories.Debug(log, DebugCat.Misc, () => $"Score Node 0x{prop:X}: the triggering character isn't playing {Title(game)}.");
                 }
                 else
                 {
@@ -714,7 +715,7 @@ namespace LandmarkEmulator.WorldServer.Game
                 cp = game.Points.FirstOrDefault(c => c.Guid == prop);
                 if (cp == null || who == null || who.RespawnAt != null || who.Arriving || Health.IsDead(who.Session))
                 {
-                    log.Debug($"Attempt to control 0x{prop:X} failed ({(cp == null ? "not a control point of the round" : creature != 0 ? "a creature has no side" : "no living player")}).");
+                    DebugCategories.Debug(log, DebugCat.Misc, () => $"Attempt to control 0x{prop:X} failed ({(cp == null ? "not a control point of the round" : creature != 0 ? "a creature has no side" : "no living player")}).");
                     return;
                 }
                 side = SideOf(game, who);
@@ -725,7 +726,7 @@ namespace LandmarkEmulator.WorldServer.Game
                     && !Health.IsDead(o.Session) && Vector3.Distance(o.Session.Position, point.Position) <= point.Radius);
                 if (contested)
                 {
-                    log.Debug($"{who.Session.CharacterName}'s attempt to control {cp.Name} failed (contested).");
+                    DebugCategories.Debug(log, DebugCat.Misc, () => $"{who.Session.CharacterName}'s attempt to control {cp.Name} failed (contested).");
                     return;
                 }
                 cp.Owner = side;

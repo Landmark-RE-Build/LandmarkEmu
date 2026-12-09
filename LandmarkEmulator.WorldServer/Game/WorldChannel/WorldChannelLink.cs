@@ -5,6 +5,7 @@ using LandmarkEmulator.WorldServer.Network;
 using NLog;
 using System.Threading;
 
+using LandmarkEmulator.Shared.Logging;
 namespace LandmarkEmulator.WorldServer.Game.WorldChannel
 {
     /// <summary>
@@ -139,7 +140,7 @@ namespace LandmarkEmulator.WorldServer.Game.WorldChannel
                     Trades.BrokerEnd(generation, (int)end.TradeId, end.Code);
                     break;
                 default:
-                    log.Debug($"World-channel message 0x{packet.Family:X}/0x{packet.Sub:X} is not for the zone.");
+                    DebugCategories.Debug(log, DebugCat.Misc, () => $"World-channel message 0x{packet.Family:X}/0x{packet.Sub:X} is not for the zone.");
                     break;
             }
             return true;
@@ -161,7 +162,7 @@ namespace LandmarkEmulator.WorldServer.Game.WorldChannel
         private static void Reply(InternalLink link, ISocialMessage message)
         {
             if (!link.Send(message.ToPacket()))
-                log.Debug($"World-channel link closed; message 0x{message.Family:X}/0x{message.Sub:X} not sent.");
+                DebugCategories.Debug(log, DebugCat.Misc, () => $"World-channel link closed; message 0x{message.Family:X}/0x{message.Sub:X} not sent.");
         }
     }
 }

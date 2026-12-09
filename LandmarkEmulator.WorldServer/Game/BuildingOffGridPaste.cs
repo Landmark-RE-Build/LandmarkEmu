@@ -5,6 +5,7 @@ using System.Collections.Generic;
 using System.Linq;
 using System.Numerics;
 
+using LandmarkEmulator.Shared.Logging;
 namespace LandmarkEmulator.WorldServer.Game
 {
     /// <summary>
@@ -147,7 +148,7 @@ namespace LandmarkEmulator.WorldServer.Game
                     clipboards.TryGetValue(session.PlayerGuid, out clipboard);
             if (clipboard == null)
             {
-                log.Debug($"{session.CharacterName} pasted off-grid with an empty clipboard.");
+                DebugCategories.Debug(log, DebugCat.Building, () => $"{session.CharacterName} pasted off-grid with an empty clipboard.");
                 SendResponse(session, OffGridPasteSub, Failed);
                 return null;
             }
@@ -242,7 +243,7 @@ namespace LandmarkEmulator.WorldServer.Game
                 TemplateInstances.Record(session, zone, request.TemplateGuid, (x0 * v, y0 * v, z0 * v), ((x1 + 1) * v, (y1 + 1) * v, (z1 + 1) * v));
             SendResponse(session, OffGridPasteSub, 0);
             List<ulong> changed = byCell.Keys.Concat(request.Cells.Where(c => Env.Has(c, zone))).Distinct().ToList();
-            log.Debug($"{session.CharacterName} pasted {byCell.Values.Sum(x => x.Count)} voxels off-grid into {byCell.Count} cell(s) at "
+            DebugCategories.Debug(log, DebugCat.Building, () => $"{session.CharacterName} pasted {byCell.Values.Sum(x => x.Count)} voxels off-grid into {byCell.Count} cell(s) at "
                 + $"({request.Position.X:0.##}, {request.Position.Y:0.##}, {request.Position.Z:0.##}), mode {request.PasteMode}.");
             return changed;
         }

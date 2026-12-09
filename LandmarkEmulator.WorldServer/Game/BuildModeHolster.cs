@@ -4,6 +4,7 @@ using NLog;
 using System;
 using System.Collections.Generic;
 
+using LandmarkEmulator.Shared.Logging;
 namespace LandmarkEmulator.WorldServer.Game
 {
     /// <summary>
@@ -266,7 +267,7 @@ namespace LandmarkEmulator.WorldServer.Game
                 lock (sync)
                     holstered[session] = held.Id;
                 Network.Handlers.InventoryHandler.Unequip(session, MainHand);
-                log.Debug($"{session.CharacterName}: build mode, put away {held.ItemDefinitionId}.");
+                DebugCategories.Debug(log, DebugCat.Misc, () => $"{session.CharacterName}: build mode, put away {held.ItemDefinitionId}.");
                 return;
             }
             ulong guid;
@@ -277,7 +278,7 @@ namespace LandmarkEmulator.WorldServer.Game
             if (item == null || item.Container != Inventory.Inventory.BagContainer)
                 return;
             Network.Handlers.InventoryHandler.Equip(session, guid, MainHand);
-            log.Debug($"{session.CharacterName}: left build mode, holding {item.ItemDefinitionId} again.");
+            DebugCategories.Debug(log, DebugCat.Misc, () => $"{session.CharacterName}: left build mode, holding {item.ItemDefinitionId} again.");
         }
 
         /// <summary>
@@ -303,7 +304,7 @@ namespace LandmarkEmulator.WorldServer.Game
             if (item == null || item.Container != Inventory.Inventory.BagContainer)
                 return;
             Network.Handlers.InventoryHandler.Equip(session, guid, MainHand);
-            log.Debug($"{session.CharacterName}: logout, holding {item.ItemDefinitionId} again after build mode.");
+            DebugCategories.Debug(log, DebugCat.Misc, () => $"{session.CharacterName}: logout, holding {item.ItemDefinitionId} again after build mode.");
         }
     }
 }

@@ -8,6 +8,7 @@ using System;
 using System.Collections.Generic;
 using System.Linq;
 
+using LandmarkEmulator.Shared.Logging;
 namespace LandmarkEmulator.WorldServer.Game
 {
     /// <summary>
@@ -164,7 +165,7 @@ namespace LandmarkEmulator.WorldServer.Game
                     HandleJoin(session, body);
                     break;
                 case LeaveSub:
-                    log.Debug($"Group leave from {session.CharacterName}: {BitConverter.ToString(body)}");
+                    DebugCategories.Debug(log, DebugCat.Social, () => $"Group leave from {session.CharacterName}: {BitConverter.ToString(body)}");
                     Leave(session);
                     break;
                 case KickSub:
@@ -182,7 +183,7 @@ namespace LandmarkEmulator.WorldServer.Game
                         Caves.AcceptGroupTrip(session, BitConverter.ToUInt64(body, 4));
                     break;
                 case DisbandSub:
-                    log.Debug($"Group disband from {session.CharacterName}: {BitConverter.ToString(body)}");
+                    DebugCategories.Debug(log, DebugCat.Social, () => $"Group disband from {session.CharacterName}: {BitConverter.ToString(body)}");
                     Disband(session);
                     break;
                 case AutoGroupSub:
@@ -195,7 +196,7 @@ namespace LandmarkEmulator.WorldServer.Game
                     break;
                 default:
                     Network.OpcodeStats.Unanswered("Groups", sub);
-                    log.Debug($"Group packet 0x{sub:X2} from {session.CharacterName}: {BitConverter.ToString(body)}");
+                    DebugCategories.Debug(log, DebugCat.Social, () => $"Group packet 0x{sub:X2} from {session.CharacterName}: {BitConverter.ToString(body)}");
                     break;
             }
         }
@@ -240,7 +241,7 @@ namespace LandmarkEmulator.WorldServer.Game
             }
             catch (Exception)
             {
-                log.Debug($"Unreadable group invite from {session.CharacterName}: {BitConverter.ToString(body)}");
+                DebugCategories.Debug(log, DebugCat.Social, () => $"Unreadable group invite from {session.CharacterName}: {BitConverter.ToString(body)}");
                 return;
             }
 
@@ -287,7 +288,7 @@ namespace LandmarkEmulator.WorldServer.Game
         /// </summary>
         private static void HandleJoin(WorldSession session, byte[] body)
         {
-            log.Debug($"Group join from {session.CharacterName}: {BitConverter.ToString(body)}");
+            DebugCategories.Debug(log, DebugCat.Social, () => $"Group join from {session.CharacterName}: {BitConverter.ToString(body)}");
             uint response = body.Length >= 12 ? BitConverter.ToUInt32(body, 8) : 0;
             Answer(session, response == 1 ? AcceptChoice : 0);
         }
@@ -298,7 +299,7 @@ namespace LandmarkEmulator.WorldServer.Game
         /// <summary>The invitee answered the invite popup: Accept joins, anything else declines.</summary>
         public static void Answer(WorldSession session, uint choice)
         {
-            log.Debug($"{session.CharacterName} answered a popup: {choice}.");
+            DebugCategories.Debug(log, DebugCat.Social, () => $"{session.CharacterName} answered a popup: {choice}.");
             WorldSession inviter;
             lock (sync)
             {
@@ -475,7 +476,7 @@ namespace LandmarkEmulator.WorldServer.Game
         {
             joiner.EnqueueMessage(ZoneMessageOpcode.GroupsBase, GroupPackets.JoinResult(code, inviter?.PlayerGuid ?? 0ul,
                 inviter?.CharacterName ?? "", joiner.PlayerGuid, joiner.CharacterName));
-            log.Debug($"{joiner.CharacterName}: join result {code}.");
+            DebugCategories.Debug(log, DebugCat.Social, () => $"{joiner.CharacterName}: join result {code}.");
         }
 
         /// <summary>
@@ -486,7 +487,7 @@ namespace LandmarkEmulator.WorldServer.Game
         {
             inviter.EnqueueMessage(ZoneMessageOpcode.GroupsBase,
                 GroupPackets.InviteResult(code, inviter.PlayerGuid, inviter.CharacterName, inviteeGuid, inviteeName));
-            log.Debug($"{inviter.CharacterName}: invite result {code} for {inviteeName}.");
+            DebugCategories.Debug(log, DebugCat.Social, () => $"{inviter.CharacterName}: invite result {code} for {inviteeName}.");
         }
 
         /// <summary>
@@ -864,7 +865,7 @@ namespace LandmarkEmulator.WorldServer.Game
                     }
                     catch (Exception)
                     {
-                        log.Debug($"Unreadable party description from {session.CharacterName}: {BitConverter.ToString(body)}");
+                        DebugCategories.Debug(log, DebugCat.Social, () => $"Unreadable party description from {session.CharacterName}: {BitConverter.ToString(body)}");
                     }
                     if (description.Length > 127)
                         description = description[..127];   // the client's StringFixed<128>
@@ -888,7 +889,7 @@ namespace LandmarkEmulator.WorldServer.Game
                     break;
                 }
                 case FindLookingForMoreSub:
-                    log.Debug($"{session.CharacterName}: /party lfmsearch {BitConverter.ToString(body)} (no reply: the client drops it).");
+                    DebugCategories.Debug(log, DebugCat.Social, () => $"{session.CharacterName}: /party lfmsearch {BitConverter.ToString(body)} (no reply: the client drops it).");
                     break;
                 case GetGroupInfoSub:
                 {

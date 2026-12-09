@@ -5,6 +5,7 @@ using NLog;
 using System.Collections.Generic;
 using System.Linq;
 
+using LandmarkEmulator.Shared.Logging;
 namespace LandmarkEmulator.WorldServer.Game
 {
     /// <summary>
@@ -68,7 +69,7 @@ namespace LandmarkEmulator.WorldServer.Game
             byte[] delta = Combat.BlockStance.DeltaBody(player.PlayerGuid, KnockedOutBit, 0, (uint)ServerClock.Milliseconds);
             foreach (WorldSession v in viewers)
                 v.EnqueueMessage(ZoneMessageOpcode.PlayerUpdateUpdateCharacterStateDeltaWire, delta);
-            log.Debug($"{player.CharacterName}'s body down on {viewers.Count} client(s).");
+            DebugCategories.Debug(log, DebugCat.Misc, () => $"{player.CharacterName}'s body down on {viewers.Count} client(s).");
         }
 
         /// <summary>
@@ -104,7 +105,7 @@ namespace LandmarkEmulator.WorldServer.Game
             byte[] clear = Combat.BlockStance.DeltaBody(player.PlayerGuid, 0, KnockedOutBit, (uint)ServerClock.Milliseconds);
             foreach (WorldSession v in clients)
                 v.EnqueueMessage(ZoneMessageOpcode.PlayerUpdateUpdateCharacterStateDeltaWire, clear);
-            log.Debug($"{player.CharacterName}'s body up again on {clients.Count} client(s).");
+            DebugCategories.Debug(log, DebugCat.Misc, () => $"{player.CharacterName}'s body up again on {clients.Count} client(s).");
         }
 
         /// <summary>

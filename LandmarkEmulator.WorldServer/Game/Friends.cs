@@ -9,6 +9,7 @@ using System;
 using System.Collections.Generic;
 using System.Linq;
 
+using LandmarkEmulator.Shared.Logging;
 namespace LandmarkEmulator.WorldServer.Game
 {
     /// <summary>
@@ -211,7 +212,7 @@ namespace LandmarkEmulator.WorldServer.Game
                 log.Warn($"{session.CharacterName}: unreadable ConfirmFriendResponse {BitConverter.ToString(body ?? Array.Empty<byte>())}");
                 return;
             }
-            log.Debug($"{session.CharacterName} ConfirmFriendResponse {BitConverter.ToString(body)}");
+            DebugCategories.Debug(log, DebugCat.Social, () => $"{session.CharacterName} ConfirmFriendResponse {BitConverter.ToString(body)}");
             lock (pending)
                 if (!pending.Remove((askerId, session.PlayerGuid)))
                 {
@@ -336,14 +337,14 @@ namespace LandmarkEmulator.WorldServer.Game
         {
             if (!FriendRemoveRequest.TryRead(body, out FriendRemoveRequest remove))
             {
-                log.Debug($"{session.CharacterName} removed an unknown friend: {BitConverter.ToString(body ?? Array.Empty<byte>())}");
+                DebugCategories.Debug(log, DebugCat.Social, () => $"{session.CharacterName} removed an unknown friend: {BitConverter.ToString(body ?? Array.Empty<byte>())}");
                 return;
             }
             var database = DatabaseManager.Instance.CharacterDatabase;
             CharacterModel friend = remove.Find(database.GetFriends(session.PlayerGuid), f => f.Id, f => f.Name);
             if (friend == null)
             {
-                log.Debug($"{session.CharacterName} removed \"{remove.Name}\" ({remove.Guid:X}), who is not on the friends list.");
+                DebugCategories.Debug(log, DebugCat.Social, () => $"{session.CharacterName} removed \"{remove.Name}\" ({remove.Guid:X}), who is not on the friends list.");
                 return;
             }
 

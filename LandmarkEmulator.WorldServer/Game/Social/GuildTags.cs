@@ -4,6 +4,7 @@ using LandmarkEmulator.WorldServer.Network.Message;
 using NLog;
 using System.Collections.Generic;
 
+using LandmarkEmulator.Shared.Logging;
 namespace LandmarkEmulator.WorldServer.Game.Social
 {
     /// <summary>
@@ -76,7 +77,7 @@ namespace LandmarkEmulator.WorldServer.Game.Social
                 viewers.Add(player);
             foreach (WorldSession viewer in viewers)
                 viewer.EnqueueMessage(ZoneMessageOpcode.UpdateGuildTag, body);
-            log.Debug($"{player.CharacterName}: guild tag \"{tag}\" to {viewers.Count} client(s).");
+            DebugCategories.Debug(log, DebugCat.Social, () => $"{player.CharacterName}: guild tag \"{tag}\" to {viewers.Count} client(s).");
         }
     }
 }

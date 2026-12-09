@@ -32,6 +32,7 @@ namespace LandmarkEmulator.GatewayServer
         {
             Directory.SetCurrentDirectory(Path.GetDirectoryName(Assembly.GetEntryAssembly().Location));
             ConfigurationManager<GatewayServerConfiguration>.Instance.Initialise("GatewayServer.json");
+            LandmarkEmulator.Shared.Logging.DebugCategories.ApplyFromEnvironment(log);
 
             IHostBuilder builder = new HostBuilder()
                 .ConfigureLogging(lb =>

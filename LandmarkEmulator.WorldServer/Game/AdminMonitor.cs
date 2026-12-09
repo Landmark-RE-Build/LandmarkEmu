@@ -14,6 +14,7 @@ using System.Collections.Generic;
 using System.Diagnostics;
 using System.Linq;
 
+using LandmarkEmulator.Shared.Logging;
 namespace LandmarkEmulator.WorldServer.Game
 {
     /// <summary>
@@ -160,7 +161,7 @@ namespace LandmarkEmulator.WorldServer.Game
             lastProcedural[session] = now;
             byte[] body = ProceduralBody(session.ZoneId);
             session.EnqueueMessage(ZoneMessageOpcode.ProceduralDataMonitorUpdateResponse, body);
-            log.Debug($"Page 28 (0x10A, {body.Length} bytes) to {session.CharacterName}.");
+            DebugCategories.Debug(log, DebugCat.Misc, () => $"Page 28 (0x10A, {body.Length} bytes) to {session.CharacterName}.");
         }
 
         /// <summary>Most entities one 0x10A carries (each costs ~80 bytes with its table row).</summary>

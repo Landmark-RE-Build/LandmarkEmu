@@ -5,6 +5,7 @@ using System;
 using System.Collections.Generic;
 using System.Linq;
 
+using LandmarkEmulator.Shared.Logging;
 namespace LandmarkEmulator.WorldServer.Game
 {
     /// <summary>
@@ -110,7 +111,7 @@ namespace LandmarkEmulator.WorldServer.Game
             {
                 if (lastReport.TryGetValue(session, out DateTime last) && now - last < MinInterval)
                 {
-                    log.Debug($"{session.CharacterName}: SafeEject again after {(now - last).TotalMilliseconds:0} ms, ignored.");
+                    DebugCategories.Debug(log, DebugCat.Misc, () => $"{session.CharacterName}: SafeEject again after {(now - last).TotalMilliseconds:0} ms, ignored.");
                     return;
                 }
                 lastReport[session] = now;

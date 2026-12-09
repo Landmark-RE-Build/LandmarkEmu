@@ -13,6 +13,7 @@ using System.Linq;
 using System.Threading;
 using System.Threading.Tasks;
 
+using LandmarkEmulator.Shared.Logging;
 namespace LandmarkEmulator.WorldServer.Game.Social
 {
     /// <summary>
@@ -228,7 +229,7 @@ namespace LandmarkEmulator.WorldServer.Game.Social
                 connections.TryGetValue(connectionId, out session);
             if (session == null || session.Disconnected)
             {
-                log.Debug($"Social packet for connection {connectionId:X}, which is gone: dropped.");
+                DebugCategories.Debug(log, DebugCat.Social, () => $"Social packet for connection {connectionId:X}, which is gone: dropped.");
                 return;
             }
             (ZoneMessageOpcode? opcode, int length) = WorldSession.GetOpcode(packet);
@@ -470,7 +471,7 @@ namespace LandmarkEmulator.WorldServer.Game.Social
             lock (sync)
                 if (!connectionOf.TryGetValue(session, out id))
                 {
-                    log.Debug($"Social request 0x{family:X}/0x{sub:X} from {session.CharacterName}, who has not entered the world: dropped.");
+                    DebugCategories.Debug(log, DebugCat.Social, () => $"Social request 0x{family:X}/0x{sub:X} from {session.CharacterName}, who has not entered the world: dropped.");
                     return false;
                 }
             if (Send(new ClientRequestForward { Family = family, Sub = sub, ConnectionId = id, CharacterGuid = session.PlayerGuid, Body = body }))

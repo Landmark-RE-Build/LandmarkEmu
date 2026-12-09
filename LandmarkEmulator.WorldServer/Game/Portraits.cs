@@ -7,6 +7,7 @@ using System.Collections.Generic;
 using System.IO;
 using System.Linq;
 
+using LandmarkEmulator.Shared.Logging;
 namespace LandmarkEmulator.WorldServer.Game
 {
     /// <summary>
@@ -57,7 +58,7 @@ namespace LandmarkEmulator.WorldServer.Game
                     Send(session, character, kind);
             }
             else if (sub == GenerateSub)
-                log.Debug($"{session.CharacterName} asked for a rendered portrait ({data.Length} bytes of appearance).");
+                DebugCategories.Debug(log, DebugCat.Misc, () => $"{session.CharacterName} asked for a rendered portrait ({data.Length} bytes of appearance).");
         }
 
         /// <summary>AddClientPortraitCrc (0x75 {u32 crc}): the checksum of the portrait about to be uploaded.</summary>

@@ -5,6 +5,7 @@ using System.Net.Sockets;
 using System.Threading;
 using System.Threading.Tasks;
 
+using LandmarkEmulator.Shared.Logging;
 namespace LandmarkEmulator.Shared.Network
 {
     public class Connection
@@ -81,7 +82,7 @@ namespace LandmarkEmulator.Shared.Network
                     catch (SocketException se) when (se.SocketErrorCode == SocketError.ConnectionReset)
                     {
                         // A single client vanishing must not stop the server listening.
-                        log.Debug($"Ignoring connection reset from {remoteEP}.");
+                        DebugCategories.Debug(log, DebugCat.Network, () => $"Ignoring connection reset from {remoteEP}.");
                         continue;
                     }
                     if (bytesReceived > 0)

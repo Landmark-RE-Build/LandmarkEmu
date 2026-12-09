@@ -5,6 +5,7 @@ using LandmarkEmulator.WorldServer.Network.Message;
 using LandmarkEmulator.WorldServer.Network.Message.Model;
 using NLog;
 
+using LandmarkEmulator.Shared.Logging;
 namespace LandmarkEmulator.WorldServer.Network.Handlers
 {
     /// <summary>
@@ -28,7 +29,7 @@ namespace LandmarkEmulator.WorldServer.Network.Handlers
             switch (request.SubOpcode)
             {
                 case InventoryRequest.RequestTransferItem:
-                    log.Debug($"TransferItem from {session.CharacterName}: {BitConverter.ToString(request.Body)}");
+                    DebugCategories.Debug(log, DebugCat.Inventory, () => $"TransferItem from {session.CharacterName}: {BitConverter.ToString(request.Body)}");
                     TransferItemRequest transfer = TransferItemRequest.Read(request.Body);
                     uint result = transfer.Source.OwnerType == Game.Chests.ChestOwnerType || transfer.Destination.OwnerType == Game.Chests.ChestOwnerType
                         ? Game.Chests.Transfer(session, transfer)
@@ -126,7 +127,7 @@ namespace LandmarkEmulator.WorldServer.Network.Handlers
                     break;
                 default:
                     Network.OpcodeStats.Unanswered("Inventory", request.SubOpcode);
-                    log.Debug($"Unhandled inventory request 0x{request.SubOpcode:X2} ({request.Body.Length} bytes).");
+                    DebugCategories.Debug(log, DebugCat.Inventory, () => $"Unhandled inventory request 0x{request.SubOpcode:X2} ({request.Body.Length} bytes).");
                     break;
             }
         }
@@ -160,7 +161,7 @@ namespace LandmarkEmulator.WorldServer.Network.Handlers
             if (item == null || item.Container != Game.Inventory.Inventory.BagContainer)
                 return;
             Equip(session, value, MainHandEquipSlot);
-            log.Debug($"{session.CharacterName}: logout, holding {item.ItemDefinitionId} again from hotbar 0/0.");
+            DebugCategories.Debug(log, DebugCat.Inventory, () => $"{session.CharacterName}: logout, holding {item.ItemDefinitionId} again from hotbar 0/0.");
         }
 
         private static void HandleEquip(WorldSession session, ulong itemGuid, uint equipSlotId)
@@ -176,7 +177,7 @@ namespace LandmarkEmulator.WorldServer.Network.Handlers
             var equipmentBefore = session.VisibleEquipment();
             List<CharacterItemModel> moved = session.Inventory.MoveTo(item, Game.Inventory.Inventory.EquippedContainer, slot.Value);
             if (moved.Count == 0)
-                log.Debug($"Equip of {item.ItemDefinitionId} into equipment slot {equipSlotId} refused.");
+                DebugCategories.Debug(log, DebugCat.Inventory, () => $"Equip of {item.ItemDefinitionId} into equipment slot {equipSlotId} refused.");
             foreach (CharacterItemModel changed in moved)
                 session.SendItem(changed, replace: true);
             session.SendEquipmentChanges(equipmentBefore);
@@ -216,7 +217,7 @@ namespace LandmarkEmulator.WorldServer.Network.Handlers
             // The client's own check (FUN_142f1d360) on the item's definition: a toggle it would never send is refused.
             if (item == null || Game.Inventory.ItemDefinitionManager.Get(item.ItemDefinitionId) is not { AutoResupplyAllowed: true })
             {
-                log.Debug($"{session.CharacterName}: auto-resupply {(on ? "on" : "off")} for item 0x{itemGuid:X} refused (no such item or not allowed).");
+                DebugCategories.Debug(log, DebugCat.Inventory, () => $"{session.CharacterName}: auto-resupply {(on ? "on" : "off")} for item 0x{itemGuid:X} refused (no such item or not allowed).");
                 return;
             }
             if (session.Inventory.SetAutoResupply(item, on))
@@ -239,7 +240,7 @@ namespace LandmarkEmulator.WorldServer.Network.Handlers
             if (propId != 0)
                 Game.BuildModeHolster.OpenForPlacement(session, Game.Props.BeginPlacement(session, propId, item.ItemDefinitionId, item.Id));
             else
-                log.Debug($"{session.CharacterName} activated item {item.ItemDefinitionId}, which has no use yet.");
+                DebugCategories.Debug(log, DebugCat.Inventory, () => $"{session.CharacterName} activated item {item.ItemDefinitionId}, which has no use yet.");
         }
 
         /// <summary>
@@ -268,7 +269,7 @@ namespace LandmarkEmulator.WorldServer.Network.Handlers
                 // by its guid (Mail.AttachmentItemGuid).
                 if (!TooltipRequest.TryReadFull(request.Body, out TooltipRequest attachment))
                 {
-                    log.Debug($"Unreadable mail tooltip request ({Convert.ToHexString(request.Body)}).");
+                    DebugCategories.Debug(log, DebugCat.Inventory, () => $"Unreadable mail tooltip request ({Convert.ToHexString(request.Body)}).");
                     return;
                 }
                 definitionId = attachment.DefinitionId;
@@ -298,7 +299,7 @@ namespace LandmarkEmulator.WorldServer.Network.Handlers
                     kind = theirs.ItemDefinitionId;
                 if (kind is not uint found)
                 {
-                    log.Debug($"Tooltip 0x{request.SubOpcode:X2} for unknown item {guid:X} (owner type {wanted.OwnerType}, owner {wanted.OwnerGuid:X}).");
+                    DebugCategories.Debug(log, DebugCat.Inventory, () => $"Tooltip 0x{request.SubOpcode:X2} for unknown item {guid:X} (owner type {wanted.OwnerType}, owner {wanted.OwnerGuid:X}).");
                     return;
                 }
                 definitionId = found;
@@ -332,7 +333,7 @@ namespace LandmarkEmulator.WorldServer.Network.Handlers
             if ((request.Source.Container == Game.Inventory.Inventory.VaultContainer
                  || request.Destination.Container == Game.Inventory.Inventory.VaultContainer) && !Game.Vaults.CanAccess(session))
             {
-                log.Debug($"{session.CharacterName}: vault transfer refused (no vault open within reach).");
+                DebugCategories.Debug(log, DebugCat.Inventory, () => $"{session.CharacterName}: vault transfer refused (no vault open within reach).");
                 return false;
             }
             // A concrete source slot names the item to move. The guid can be a different item: switching tools sends
@@ -350,7 +351,7 @@ namespace LandmarkEmulator.WorldServer.Network.Handlers
             if ((item.Container == Game.Inventory.Inventory.VaultContainer || wanted?.Container == Game.Inventory.Inventory.VaultContainer)
                 && !Game.Vaults.CanAccess(session))
             {
-                log.Debug($"{session.CharacterName}: transfer of a vault item refused (no vault open within reach).");
+                DebugCategories.Debug(log, DebugCat.Inventory, () => $"{session.CharacterName}: transfer of a vault item refused (no vault open within reach).");
                 return false;
             }
 
@@ -400,7 +401,7 @@ namespace LandmarkEmulator.WorldServer.Network.Handlers
                     ? inventory.ToggleEquip(item)
                     : inventory.MoveTo(item, request.Destination.Container, request.Destination.Slot);
             if (moved.Count == 0)
-                log.Debug($"Transfer of {item.ItemDefinitionId} to {request.Destination.Container}/{request.Destination.Slot} refused.");
+                DebugCategories.Debug(log, DebugCat.Inventory, () => $"Transfer of {item.ItemDefinitionId} to {request.Destination.Container}/{request.Destination.Slot} refused.");
 
             foreach (CharacterItemModel changed in moved)
                 session.SendItem(changed, replace: true);

@@ -14,6 +14,7 @@ using System.Text.Json;
 using System.Text.RegularExpressions;
 using System.Threading.Tasks;
 
+using LandmarkEmulator.Shared.Logging;
 namespace LandmarkEmulator.WorldServer.Game
 {
     /// <summary>
@@ -219,7 +220,7 @@ namespace LandmarkEmulator.WorldServer.Game
                         if (!uploadSlots.Wait(0))
                         {
                             await WriteResponse(stream, new Response(503, "text/plain", Encoding.ASCII.GetBytes("busy")));
-                            log.Debug($"Portrait upload refused: {MaxUploadsAtOnce} already being read.");
+                            DebugCategories.Debug(log, DebugCat.Misc, () => $"Portrait upload refused: {MaxUploadsAtOnce} already being read.");
                             return;
                         }
                         uploading = true;
@@ -262,11 +263,11 @@ namespace LandmarkEmulator.WorldServer.Game
                     Response response = await Route(method, path, query,
                         new RequestInfo(origin, host, length <= 0 || length == bodyBytes.Length, cookie));
                     await WriteResponse(stream, response);
-                    log.Debug($"Web page served: {Redact(requestLine)} -> {response.Status}");
+                    DebugCategories.Debug(log, DebugCat.Misc, () => $"Web page served: {Redact(requestLine)} -> {response.Status}");
                 }
                 catch (Exception e)
                 {
-                    log.Debug($"Web page request failed ({Redact(requestLine)}): {e.Message}");
+                    DebugCategories.Debug(log, DebugCat.Misc, () => $"Web page request failed ({Redact(requestLine)}): {e.Message}");
                 }
                 finally
                 {

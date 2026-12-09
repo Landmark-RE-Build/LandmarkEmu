@@ -9,6 +9,7 @@ using System.Collections.Generic;
 using System.Linq;
 using System.Threading;
 
+using LandmarkEmulator.Shared.Logging;
 namespace LandmarkEmulator.WorldServer.Game
 {
     /// <summary>
@@ -411,7 +412,7 @@ namespace LandmarkEmulator.WorldServer.Game
                     return;
                 if (hold.ArmedAt == null)
                 {
-                    log.Debug($"{session.CharacterName}: loading-screen drop before its re-zone's zone-in (the screen before it): still held.");
+                    DebugCategories.Debug(log, DebugCat.Misc, () => $"{session.CharacterName}: loading-screen drop before its re-zone's zone-in (the screen before it): still held.");
                     return;
                 }
                 sends = Release(session, hold, "loading screen down", DateTime.UtcNow);

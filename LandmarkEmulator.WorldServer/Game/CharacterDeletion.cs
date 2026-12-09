@@ -5,6 +5,7 @@ using System.Collections.Generic;
 using System.Linq;
 using System.Threading.Tasks;
 
+using LandmarkEmulator.Shared.Logging;
 namespace LandmarkEmulator.WorldServer.Game
 {
     /// <summary>
@@ -98,7 +99,7 @@ namespace LandmarkEmulator.WorldServer.Game
             // Its sites become designs and go; its Special Access rows go (P4958, P5412).
             Claims.CharacterDeleted(id, name);
             done.Add(id);
-            log.Debug($"Deleted character {name} ({id:X}) cleaned up.");
+            DebugCategories.Debug(log, DebugCat.Misc, () => $"Deleted character {name} ({id:X}) cleaned up.");
             return true;
         }
     }

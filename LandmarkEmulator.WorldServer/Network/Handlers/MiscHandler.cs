@@ -8,6 +8,7 @@ using System;
 using System.IO;
 using System.Linq;
 
+using LandmarkEmulator.Shared.Logging;
 namespace LandmarkEmulator.WorldServer.Network.Handlers
 {
     /// <summary>
@@ -25,7 +26,7 @@ namespace LandmarkEmulator.WorldServer.Network.Handlers
         [ZoneMessageHandler(ZoneMessageOpcode.ClientLog)]
         public static void HandleClientLog(WorldSession session, ClientLog clientLog)
         {
-            log.Debug(JsonConvert.SerializeObject(clientLog, Formatting.Indented));
+            DebugCategories.Debug(log, DebugCat.ClientLog, () => JsonConvert.SerializeObject(clientLog, Formatting.Indented));
         }
 
         /// <summary>The player asked to be moved to the zone's safe point (see <see cref="Game.Health.EvacuateToSafePoint"/>).</summary>
@@ -36,12 +37,12 @@ namespace LandmarkEmulator.WorldServer.Network.Handlers
         /// <summary>AbilityLanding 0x27/0x1D (see <see cref="AbilityLanding"/>): logged only (L7).</summary>
         [ZoneMessageHandler(ZoneMessageOpcode.AbilityAbilityLanding)]
         public static void HandleAbilityLanding(WorldSession session, AbilityLanding landing)
-            => log.Trace($"{session.CharacterName} ability landing: 0x{landing.First:X} 0x{landing.Second:X}");
+            => DebugCategories.Trace(log, DebugCat.Misc, () => $"{session.CharacterName} ability landing: 0x{landing.First:X} 0x{landing.Second:X}");
 
         /// <summary>The character controller's contact report (see <see cref="AbilityCollisionReport"/>); logged only.</summary>
         [ZoneMessageHandler(ZoneMessageOpcode.AbilityCollisionReport)]
         public static void HandleCollisionReport(WorldSession session, AbilityCollisionReport report)
-            => log.Trace($"{session.CharacterName} collision report: {string.Join(", ", report.Entities.Select(e => $"0x{e:X}"))}");
+            => DebugCategories.Trace(log, DebugCat.Misc, () => $"{session.CharacterName} collision report: {string.Join(", ", report.Entities.Select(e => $"0x{e:X}"))}");
 
         /// <summary>The client's periodic keep-alive {u32 game time}. Receiving it is the point (the session's
         /// timeout clock resets on any packet); no reply, to save bandwidth.</summary>
@@ -53,7 +54,7 @@ namespace LandmarkEmulator.WorldServer.Network.Handlers
         /// <summary>MountBase (0xA1) from the client: DismountRequest at an encounter's start; no mounts in Landmark, no reply.</summary>
         [ZoneMessageHandler(ZoneMessageOpcode.MountBase)]
         public static void HandleMount(WorldSession session, MountRequest request)
-            => log.Debug($"{session.CharacterName}: mount packet sub {request.SubOpcode} ignored (no mounts).");
+            => DebugCategories.Debug(log, DebugCat.Misc, () => $"{session.CharacterName}: mount packet sub {request.SubOpcode} ignored (no mounts).");
 
         [ZoneMessageHandler(ZoneMessageOpcode.KeepAlive)]
         public static void HandleKeepAlive(WorldSession session, KeepAlive keepAlive)
@@ -89,7 +90,7 @@ namespace LandmarkEmulator.WorldServer.Network.Handlers
             if (request.SubOpcode != UiRequest.EventTriggered)
             {
                 Network.OpcodeStats.Unanswered("UI", request.SubOpcode);
-                log.Debug($"Unhandled UI request 0x{request.SubOpcode:X2}: {BitConverter.ToString(request.Body)}");
+                DebugCategories.Debug(log, DebugCat.Misc, () => $"Unhandled UI request 0x{request.SubOpcode:X2}: {BitConverter.ToString(request.Body)}");
             }
             else if (request.Body.Length >= 4)
             {
@@ -187,7 +188,7 @@ namespace LandmarkEmulator.WorldServer.Network.Handlers
         {
             if (!PlayerUpdateLoading.LeftLoading(message.Body))
             {
-                log.Debug($"{session.CharacterName}: loading screen up.");
+                DebugCategories.Debug(log, DebugCat.Misc, () => $"{session.CharacterName}: loading screen up.");
                 return;
             }
             session.LoadingScreenDown = true;
@@ -205,7 +206,7 @@ namespace LandmarkEmulator.WorldServer.Network.Handlers
             if (message.SubOpcode == ClientPcDataRequest.PlayerFilterUpdate)
                 Game.InventoryFilters.Handle(session, message.Body);
             else
-                log.Debug($"{session.CharacterName}: 0xDD sub {message.SubOpcode} ({message.Body.Length} B) not handled.");
+                DebugCategories.Debug(log, DebugCat.Misc, () => $"{session.CharacterName}: 0xDD sub {message.SubOpcode} ({message.Body.Length} B) not handled.");
         }
 
         [ZoneMessageHandler(ZoneMessageOpcode.ClientInitializationDetails)]
@@ -615,7 +616,7 @@ namespace LandmarkEmulator.WorldServer.Network.Handlers
         [ZoneMessageHandler(ZoneMessageOpcode.AbilityFinishChargedCast)]
         public static void HandleFinishChargedCast(WorldSession session, AbilityFinishChargedCast finish)
         {
-            log.Debug($"FinishChargedCast from {session.CharacterName}: {BitConverter.ToString(finish.Body)}");
+            DebugCategories.Debug(log, DebugCat.Misc, () => $"FinishChargedCast from {session.CharacterName}: {BitConverter.ToString(finish.Body)}");
             if (!Game.MovementEffects.Finish(session, finish))
                 Game.Combat.WeaponCombat.FinishCharge(session, finish);
         }
@@ -623,7 +624,7 @@ namespace LandmarkEmulator.WorldServer.Network.Handlers
         [ZoneMessageHandler(ZoneMessageOpcode.AbilityCancelCast)]
         public static void HandleCancelCast(WorldSession session, AbilityCancelCast cancel)
         {
-            log.Debug($"CancelCast from {session.CharacterName}: {BitConverter.ToString(cancel.Body)}");
+            DebugCategories.Debug(log, DebugCat.Misc, () => $"CancelCast from {session.CharacterName}: {BitConverter.ToString(cancel.Body)}");
             // A channel's key let go (sprint, Immediate Delivery, Endless Breeze: MovementEffects.Release; a weapon's held
             // channel or blocking stance: WeaponCombat.ReleaseChannel), else a charge given up (a leap, then a weapon's
             // charged attack). The packet names no cast (one bool, FUN_142e0f5a0).
@@ -743,7 +744,7 @@ namespace LandmarkEmulator.WorldServer.Network.Handlers
             // Saved on the character; it comes back in SendSelfToClient and the Inspect reply. No reply: the client
             // expects none.
             session.SetBio(playerBio.Bio);
-            log.Debug($"{session.CharacterName} set a bio of {playerBio.Bio.Length} characters.");
+            DebugCategories.Debug(log, DebugCat.Misc, () => $"{session.CharacterName} set a bio of {playerBio.Bio.Length} characters.");
         }
 
         /// <summary>

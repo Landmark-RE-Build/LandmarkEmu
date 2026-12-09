@@ -8,6 +8,7 @@ using System.Linq;
 using System.Numerics;
 using System.Runtime.CompilerServices;
 
+using LandmarkEmulator.Shared.Logging;
 namespace LandmarkEmulator.WorldServer.Game
 {
     /// <summary>
@@ -158,7 +159,7 @@ namespace LandmarkEmulator.WorldServer.Game
             if (!viewers.Contains(session))
                 viewers.Add(session);
             HitEffects.PlayAt(session.Position, kind.Composite, viewers);
-            log.Debug($"{session.CharacterName} launched {kind.Name} (composite {kind.Composite}) for {viewers.Count} viewer(s).");
+            DebugCategories.Debug(log, DebugCat.Misc, () => $"{session.CharacterName} launched {kind.Name} (composite {kind.Composite}) for {viewers.Count} viewer(s).");
             return true;
         }
 

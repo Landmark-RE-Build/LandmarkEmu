@@ -10,6 +10,7 @@ using System.Linq;
 using System.Numerics;
 using System.Threading;
 
+using LandmarkEmulator.Shared.Logging;
 namespace LandmarkEmulator.WorldServer.Game
 {
     /// <summary>
@@ -422,7 +423,7 @@ namespace LandmarkEmulator.WorldServer.Game
                         pool.Standing++;
                         respawns.RemoveAt(i);
                         shown.Add(node);
-                        log.Debug($"Respawned {PoolName(pool)} at {Base(node)} on landscape {node.Zone} ({pool.Standing}/{pool.Max}, min {pool.Min}).");
+                        DebugCategories.Debug(log, DebugCat.Trees, () => $"Respawned {PoolName(pool)} at {Base(node)} on landscape {node.Zone} ({pool.Standing}/{pool.Max}, min {pool.Min}).");
                     }
                     else
                         respawns[i] = (pool, now + RetryDelay);

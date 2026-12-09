@@ -7,6 +7,7 @@ using System.Collections.Generic;
 using System.Linq;
 using System.Numerics;
 
+using LandmarkEmulator.Shared.Logging;
 namespace LandmarkEmulator.WorldServer.Game.Combat
 {
     /// <summary>
@@ -152,7 +153,7 @@ namespace LandmarkEmulator.WorldServer.Game.Combat
                     v.EnqueueMessage(ZoneMessageOpcode.PlayerUpdateUpdateCharacterStateDeltaWire, set);
                 v.EnqueueMessage(ZoneMessageOpcode.AbilityEffectStart, effect);
             }
-            log.Debug($"Block stance {guid:X}: {(refresh ? "refreshed" : "started")} for {seconds:0.#} s, {told.Count} viewers.");
+            DebugCategories.Debug(log, DebugCat.Combat, () => $"Block stance {guid:X}: {(refresh ? "refreshed" : "started")} for {seconds:0.#} s, {told.Count} viewers.");
         }
 
         /// <summary>The player's Block state ended (caught a hit, ran out, death): everyone told the start is told the end.</summary>
@@ -176,7 +177,7 @@ namespace LandmarkEmulator.WorldServer.Game.Combat
                 v.EnqueueMessage(ZoneMessageOpcode.PlayerUpdateUpdateCharacterStateDeltaWire, clear);
                 v.EnqueueMessage(ZoneMessageOpcode.AbilityEffectEnd, effectEnd);
             }
-            log.Debug($"Block stance {guid:X} ended, {told.Count} viewers.");
+            DebugCategories.Debug(log, DebugCat.Combat, () => $"Block stance {guid:X} ended, {told.Count} viewers.");
         }
 
         /// <summary>

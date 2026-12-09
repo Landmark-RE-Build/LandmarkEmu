@@ -7,6 +7,7 @@ using System;
 using System.Collections.Generic;
 using System.Linq;
 
+using LandmarkEmulator.Shared.Logging;
 namespace LandmarkEmulator.WorldServer.Game
 {
     /// <summary>
@@ -49,7 +50,7 @@ namespace LandmarkEmulator.WorldServer.Game
             }
             if (request.SubOpcode != PlayerSetSub)
             {
-                log.Debug($"{session.CharacterName}: unhandled customization sub {request.SubOpcode}: {BitConverter.ToString(request.Body)}");
+                DebugCategories.Debug(log, DebugCat.Misc, () => $"{session.CharacterName}: unhandled customization sub {request.SubOpcode}: {BitConverter.ToString(request.Body)}");
                 return;
             }
             var reader = new GamePacketReader(request.Body);

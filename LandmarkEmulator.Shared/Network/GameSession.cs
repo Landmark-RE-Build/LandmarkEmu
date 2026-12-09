@@ -8,6 +8,7 @@ using System.Collections.Generic;
 using System.Linq;
 using System.Threading;
 
+using LandmarkEmulator.Shared.Logging;
 namespace LandmarkEmulator.Shared.Network
 {
     public abstract class GameSession : NetworkSession, ISoeOutputTelemetry
@@ -286,7 +287,7 @@ namespace LandmarkEmulator.Shared.Network
 
             if (!hasAuthed && message is not SessionRequest)
             {
-                log.Debug("Client sent data without session or session requests. Disconnecting.");
+                DebugCategories.Debug(log, DebugCat.Network, () => "Client sent data without session or session requests. Disconnecting.");
                 OnDisconnect();
                 return;
             }
@@ -298,7 +299,7 @@ namespace LandmarkEmulator.Shared.Network
                 return;
             }
 
-            log.Trace($"Received packet {packet.Opcode}(0x{packet.Opcode:X}) : {BitConverter.ToString(packet.Data)}");
+            DebugCategories.Trace(log, DebugCat.Network, () => $"Received packet {packet.Opcode}(0x{packet.Opcode:X}) : {BitConverter.ToString(packet.Data)}");
 
             byte[] payload = packet.Data;
             if (MessageManager.Instance.GetOpcodeData(message, out (ProtocolMessageOpcode, bool) opcodeData)
@@ -413,7 +414,7 @@ namespace LandmarkEmulator.Shared.Network
             if (newData == null || newData.Length == 0)
                 return;
 
-            log.Trace($"Sending packet {packet.Opcode}(0x{packet.Opcode:X}) : {BitConverter.ToString(packet.Data)}");
+            DebugCategories.Trace(log, DebugCat.Network, () => $"Sending packet {packet.Opcode}(0x{packet.Opcode:X}) : {BitConverter.ToString(packet.Data)}");
 
             SendRaw(newData);
 
