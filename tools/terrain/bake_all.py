@@ -8,6 +8,13 @@ import frida, sys, os, time, subprocess
 game_data, dev_file, logs = sys.argv[1], sys.argv[2], sys.argv[3]
 zones = [int(z) for z in sys.argv[4:]]
 N = 4000
+# Zone -> continent id the client generates it as (StaticZoneData CONTINENT_ID; LandscapeContinents.cs): the classic
+# islands are their own continent, the Pioneer lands 464-468 are 440-444 and the event islands 460-462 are 436-438.
+# The hook only samples the terrain object of that continent, so one left over from the landscape just left is never
+# used. Unknown zones get 0 = no check.
+CONTINENT_OF = {460: 436, 461: 437, 462: 438, 464: 440, 465: 441, 466: 442, 467: 443, 468: 444}
+def continent_of(zone):
+    return CONTINENT_OF.get(zone, zone if 391 <= zone <= 421 else 0)
 os.makedirs("heightbake", exist_ok=True)
 log = open("heightbake/bake_all.log", "a", buffering=1)
 state = {"rows": 0}
@@ -51,7 +58,7 @@ for zone in zones:
     hf = open("heightbake/heights.f32", "wb"); hf.truncate(N * N * 4)
     mf = open("heightbake/mats.u16", "wb"); mf.truncate(N * N * 2)
     state["rows"] = 0
-    script.exports_sync.start()
+    script.exports_sync.start(continent_of(zone))
     t1 = time.time()
     while state["rows"] < N and time.time() - t1 < 600:
         time.sleep(1)

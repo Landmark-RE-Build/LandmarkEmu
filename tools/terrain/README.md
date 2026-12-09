@@ -24,6 +24,15 @@ sampler's address by the client's build (0.589 `FUN_143fc3e00`, 0.695 `FUN_14408
 id**, which is the continent id for the islands 391-421 but not for the event islands: zones 460 / 461 / 462 are
 continents 436 / 437 / 438 (`landscape 460` works even while that island is not on the Events world).
 
+**The Pioneer lands (464-468)** are baked the same way: `bake_all.py <GameDataPath> <dev_commands.txt> <Logs dir> 464
+465 466 467 468`. They use the same sampler (continents 440-444, same 4000 x 4000 / 2 m frame; confirmed live on 440,
+`research/trace/0695/pioneer-height-sampler.md`), so no hook change is needed beyond the whole-pointer hit test. The
+runner passes the zone's continent to the hook (`CONTINENT_OF` in `bake_all.py`), which then only samples that
+continent's terrain object. A 2 m `TerrainHeights464-468.bin` replaces the old 16 m estimate (surface cache cell + 5 m,
+a flat 1029.0 m) and makes the land classic for the server (`TerrainHeights.StepOf` = 2). Each file is about 27 MB
+and loads as a 64 MB grid while the land is in use. Afterwards see docs/terrain.md "Landmarks of Landmark" for
+restamping the landmark that was placed on the old estimate.
+
 After baking an event island, check it against the client's shipped surface cache, which also tells whether the
 bitmap names the server sent are the ones live used (`csc.py`; docs/terrain.md, "Surface cache"), with GAME_DIR and
 GAME_DATA_DIR set as in docker/worlds/*.env:

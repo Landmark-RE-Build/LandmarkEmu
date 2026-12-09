@@ -66,6 +66,20 @@ namespace LandmarkEmulator.WorldServer.Game
         };
 
         private const string MarkerFile = "landmarks_of_landmark.txt";
+        /// <summary>
+        /// Written after landmarks are stamped (or restamped) with structural floors raised by footprint rise so the 2016
+        /// air box does not cut a pit into higher ground. Missing or older → one restamp of every placed landmark.
+        /// </summary>
+        private const string SeatingVersionFile = "landmarks_seating.version";
+        /// <summary>Seat on the lowest ground and leave generated ground uncut by template air (merge the base into the slope).</summary>
+        /// <summary>
+        /// Bump when <see cref="PartBase"/> / seating rules change so existing worlds restamp. Trial 2026-12-09: thin-plate
+        /// hollow floors still get ~2 m; thick contest plates (Navigator) get a flat pad and a small raise (flush sat
+        /// ~2 voxels low once the pad was cut).
+        /// </summary>
+        private const string SeatingVersion = "thick-plate-raise-2";
+        /// <summary>Zones that still need a seating restamp this process (filled in <see cref="Load"/> when the version is stale).</summary>
+        private static HashSet<uint> seatingPending;
         /// <summary>Claim ids, owner and prop guids: "LOL" in the top bytes, never a database id or a character.</summary>
         private const ulong IdBase = 0x4C4F_4C00_0000_0000;
         public const ulong OwnerGuid = IdBase;
@@ -75,6 +89,8 @@ namespace LandmarkEmulator.WorldServer.Game
         private const uint Access = 0x003;
         /// <summary>Dry land (local metres; sea level ~1000) and the largest ground step under a build (ours).</summary>
         private const float DryLand = 1005f, MaxStep = 6f;
+        /// <summary>The coarsest height-grid spacing (metres) a landmark is placed on: the 2 m bakes of the client's own ground.</summary>
+        private const float ExactStep = 2.5f;
         /// <summary>Clear ground kept around the build to any other site and to the Spire's platform, decimetres (ours).</summary>
         private const double Gap = 200;
         /// <summary>Streaming: props sent within this distance of the build's middle, removed beyond the second (metres).</summary>
@@ -138,6 +154,14 @@ namespace LandmarkEmulator.WorldServer.Game
                     registered++;
                 }
             }
+            if (SeatingNeedsUpgrade())
+            {
+                seatingPending = placed.Keys.ToHashSet();
+                if (seatingPending.Count == 0)
+                    WriteSeatingVersion();
+                else
+                    log.Info($"Landmarks of Landmark: seating \"{SeatingVersion}\" pending for {seatingPending.Count} landscape(s) (restamp when each Spire is ready).");
+            }
             log.Info($"Landmarks of Landmark: world {World ?? "off"}; {registered} placed earlier.");
         }
 
@@ -160,25 +184,38 @@ namespace LandmarkEmulator.WorldServer.Game
         /// <summary>
         /// Called once a landscape's Spire exists (Spire.Ensure): stamps that landscape's landmark the first time (its spot
         /// found beside the Spire), registers its site and remembers it. Nothing when the world is off, the landscape has
-        /// no entry, or it was placed already.
+        /// no entry, or it was placed already. If seating is stale, an already-placed landmark on this landscape is
+        /// reverted and stamped again (structural floors meet the highest ground) once this Spire is ready.
         /// </summary>
         public static void Prepare(uint zone)
         {
             if (World == null)
                 return;
-            lock (sync)
-            {
-                if (placed.ContainsKey(zone) || !attempted.Add(zone))
-                    return;
-            }
             Entry entry = table.FirstOrDefault(e => e.World == World && e.Zone == zone);
             if (entry == null)
                 return;
+            bool restamp = seatingPending != null && seatingPending.Contains(zone);
+            lock (sync)
+            {
+                if (!restamp && (placed.ContainsKey(zone) || !attempted.Add(zone)))
+                    return;
+                if (restamp)
+                    attempted.Add(zone);
+            }
             try
             {
                 // One at a time: two landscapes' Spires can be built at once from different threads.
                 lock (placeLock)
-                    Place(entry);
+                {
+                    if (restamp)
+                    {
+                        Restamp(zone);
+                        if (IsPlaced(zone))
+                            NoteSeatingRestamped(zone);
+                    }
+                    else
+                        Place(entry);
+                }
             }
             catch (Exception e)
             {
@@ -186,11 +223,140 @@ namespace LandmarkEmulator.WorldServer.Game
             }
         }
 
+        private static bool IsPlaced(uint zone)
+        {
+            lock (sync)
+                return placed.ContainsKey(zone);
+        }
+
+        private static bool SeatingNeedsUpgrade()
+        {
+            if (editsFolder == null)
+                return false;
+            string stamp = Path.Combine(editsFolder, SeatingVersionFile);
+            return !File.Exists(stamp)
+                || !string.Equals(File.ReadAllText(stamp).Trim(), SeatingVersion, StringComparison.Ordinal);
+        }
+
+        private static void NoteSeatingRestamped(uint zone)
+        {
+            if (seatingPending == null)
+                return;
+            seatingPending.Remove(zone);
+            if (seatingPending.Count == 0)
+                WriteSeatingVersion();
+        }
+
+        private static void WriteSeatingVersion()
+        {
+            if (editsFolder == null)
+                return;
+            File.WriteAllText(Path.Combine(editsFolder, SeatingVersionFile), SeatingVersion);
+            seatingPending = null;
+            log.Info($"Landmarks of Landmark: seating \"{SeatingVersion}\" recorded.");
+        }
+
+        /// <summary>
+        /// After the home Spire exists (<see cref="Spire.Load"/>): build every other landscape Spire that still needs a
+        /// seating restamp, so those landmarks are raised without waiting for a first visit.
+        /// </summary>
+        public static void WarmPendingSeating()
+        {
+            if (seatingPending == null || seatingPending.Count == 0)
+                return;
+            foreach (uint zone in seatingPending.ToList())
+                Spire.Prepare(zone);
+        }
+
+        /// <summary>
+        /// Reverts a landscape's stamped landmark voxels, drops its server site and marker lines, and places it again
+        /// (new height from <see cref="PartBase"/>). No-op when none is placed there.
+        /// </summary>
+        private static void Restamp(uint zone)
+        {
+            Placed old;
+            lock (sync)
+            {
+                if (!placed.TryGetValue(zone, out old))
+                    return;
+                placed.Remove(zone);
+                if (old.Claim != null)
+                    byClaim.Remove(old.Claim.Id);
+                attempted.Remove(zone);
+            }
+            ForgetStreamed(zone, old);
+            if (old.Claim != null)
+            {
+                Claims.RemoveServerSite(old.Claim.Id);
+                if (EnvironmentServer.Instance is { Available: true } env)
+                {
+                    List<ulong> changed = env.RevertBox(old.Claim.MinX, old.Claim.MinY, old.Claim.MinZ,
+                        old.Claim.MaxX, old.Claim.MaxY, old.Claim.MaxZ, zone);
+                    env.Flush();
+                    if (changed.Count > 0)
+                        ZoneTerrain.Broadcast(changed, zone);
+                }
+            }
+            DropMarkerLines(zone);
+            Entry entry = old.Entry ?? table.FirstOrDefault(e => e.World == World && e.Zone == zone);
+            if (entry == null)
+                return;
+            Place(entry);
+            log.Info($"Landmarks of Landmark: restamped landscape {zone} ({entry.ByLine}).");
+        }
+
+        private static void ForgetStreamed(uint zone, Placed old)
+        {
+            if (old?.Props == null || old.Props.Count == 0)
+            {
+                lock (sync)
+                    foreach (var key in streamed.Where(kv => kv.Value.Zone == zone).Select(kv => kv.Key).ToList())
+                        streamed.Remove(key);
+                return;
+            }
+            List<WorldSession> holders;
+            lock (sync)
+            {
+                holders = streamed.Where(kv => kv.Value.Zone == zone && kv.Value.Sent).Select(kv => kv.Key).ToList();
+                foreach (WorldSession s in holders)
+                    streamed.Remove(s);
+            }
+            foreach (WorldSession session in holders)
+                foreach (PlayerUpdateAddLightweightProp prop in old.Props)
+                    session.EnqueueMessage(new PlayerUpdateRemovePlayer { Guid = prop.Guid });
+        }
+
+        private static void DropMarkerLines(uint zone)
+        {
+            if (editsFolder == null)
+                return;
+            string marker = Path.Combine(editsFolder, MarkerFile);
+            if (!File.Exists(marker))
+                return;
+            string[] kept = File.ReadAllLines(marker)
+                .Where(l =>
+                {
+                    string[] f = l.Split('\t');
+                    return f.Length < 1 || !uint.TryParse(f[0], out uint z) || z != zone;
+                }).ToArray();
+            File.WriteAllLines(marker, kept);
+        }
+
         private static void Place(Entry entry)
         {
             uint zone = entry.Zone;
             if (!TerrainHeights.Available(zone))
                 return;
+            // The build's base sits on the ground the grid reports and the marker keeps that height for good, so a
+            // coarse grid (the Pioneer lands' 16 m surface-cache estimate, which is up to metres off) would leave the
+            // landmark floating or sunk with no way to correct it later. Wait for the exact 2 m bake instead
+            // (tools/terrain/bake_all.py; the next start places it).
+            if (TerrainHeights.StepOf(zone) is not float step || step > ExactStep)
+            {
+                log.Warn($"Landscape {zone}: its ground heights are only an estimate (grid step {TerrainHeights.StepOf(zone)?.ToString() ?? "?"} m); "
+                    + $"{entry.ByLine} waits for an exact bake (tools/terrain/bake_all.py {zone}).");
+                return;
+            }
             // The Spire it stands beside: its platform box (global dm), or the home Spire's foot without a template.
             (double X, double Y, double Z) spireMin, spireMax;
             if (Spire.PlatformOn(zone, 0) is { } box)
@@ -203,7 +369,7 @@ namespace LandmarkEmulator.WorldServer.Game
             else
                 return;
 
-            var templates = new List<(string Name, VoxelTemplate Template, int Lowest)>();
+            var templates = new List<(string Name, VoxelTemplate Template, int Lowest, int Plate, int Floor)>();
             foreach (string name in entry.Templates)
             {
                 VoxelTemplate t = LoadTemplate(name, true);
@@ -215,8 +381,12 @@ namespace LandmarkEmulator.WorldServer.Game
                     log.Warn($"Landmark template {name} has no solid voxels; left out.");
                     continue;
                 }
-                TrimBelow(t, lowest);
-                templates.Add((name, t, lowest));
+                int plate = LevelingPlate(t, lowest);
+                int floor = StructuralFloor(t, lowest, plate);
+                // A hollow gap above the plate (Watch Towers: plate at 33-42, floor at 63) must not be stamped: its air
+                // would dig a cave under the floor, and the plate alone is not what you stand on. Trim to the floor.
+                TrimBelow(t, floor > lowest + plate ? floor : lowest);
+                templates.Add((name, t, lowest, plate, floor));
             }
             if (templates.Count == 0)
             {
@@ -230,24 +400,40 @@ namespace LandmarkEmulator.WorldServer.Game
             var origin = TerrainStore.ZoneOrigin;
             Vector3 spireFoot = new((float)(((spireMin.X + spireMax.X) / 2 - origin.X) / 10), (float)((spireMin.Y - origin.Y) / 10),
                 (float)(((spireMin.Z + spireMax.Z) / 2 - origin.Z) / 10));
-            if (FindSpot(zone, spireMin, spireMax, spireFoot, width * (float)voxel / 10, depth * (float)voxel / 10) is not { } spot)
+            // Thick-plate hollow builds hug the grass (Navigator): flatter FindSpot, then cut/fill a pad so ground-level
+            // detail is not buried by hills KeepGeneratedGround would otherwise leave standing.
+            bool hugGround = templates.Any(t => t.Floor > t.Lowest + t.Plate && t.Plate > ThinPlateMax);
+            float uneven = hugGround ? ExactStep : MaxStep;
+            if (FindSpot(zone, spireMin, spireMax, spireFoot, width * (float)voxel / 10, depth * (float)voxel / 10, uneven) is not { } spot)
             {
                 log.Warn($"Landscape {zone}: no free level ground beside the Spire for {entry.ByLine}.");
                 return;
             }
             (float cx, float cz, float ground) = spot;
+            // The whole footprint's lowest and highest ground (the spot's 9 samples can miss a bump), 2 m apart.
+            (float low, float high) = GroundSpan(zone, cx, cz, width * (float)voxel / 20, depth * (float)voxel / 20);
+            ground = MathF.Min(ground, low);
 
             var middle = TerrainEdits.ToGlobal(new Vector3(cx, ground, cz));
             long x0 = (long)Math.Round((middle.X - width * voxel / 2) / voxel), z0 = (long)Math.Round((middle.Z - depth * voxel / 2) / voxel);
             long groundVoxel = (long)Math.Floor(middle.Y / voxel);
+            int rise = (int)Math.Ceiling(Math.Max(0f, high - ground) * 10 / voxel);   // voxels the ground climbs over the footprint
+            // Pad and seat share the same plane (thick-plate raise sits on a pad cut to that height, not above a low cut).
+            long seatVoxel = hugGround ? groundVoxel + ThickPlateRaise : groundVoxel;
+            float seatGround = hugGround ? ground + ThickPlateRaise * (float)voxel / 10f : ground;
+            if (hugGround)
+                FlattenPad(zone, x0, z0, width, depth, seatVoxel);
             // Building: the streaming tick must not read the props from the files while they are made here.
             var p = new Placed { Zone = zone, Entry = entry, Spire = spireFoot, Building = true };
             var lines = new List<string>();
             long offset = 0;
-            foreach ((string name, VoxelTemplate t, int lowest) in templates)
+            foreach ((string name, VoxelTemplate t, int lowest, int plate, int floor) in templates)
             {
-                var part = new Part(name, x0 + offset, groundVoxel - lowest, z0, t.Size.X, t.Size.Y, t.Size.Z);
+                var part = new Part(name, x0 + offset, PartBase(groundVoxel, lowest, plate, floor, rise), z0, t.Size.X, t.Size.Y, t.Size.Z);
                 offset += t.Size.X;
+                // Leave generated ground in place so the base merges into the slope; room air above the surface still clears.
+                // On a flattened pad, treat the seating height as ground so rooms clear where hills used to be.
+                KeepGeneratedGround(t, part.X, part.Y, part.Z, zone, hugGround ? seatGround : null);
                 (List<ulong> cells, List<ulong> changed) = EnvironmentServer.Instance.StampTemplateAt(t, part.X, part.Y, part.Z, zone);
                 EnvironmentServer.Instance.Flush();
                 EnvironmentServer.Instance.MarkPermanent(cells, zone);
@@ -271,11 +457,12 @@ namespace LandmarkEmulator.WorldServer.Game
 
         /// <summary>
         /// The nearest spot to the Spire (rings 10 m apart, out to 1 km) where the build's footprint has dry ground no more
-        /// than <see cref="MaxStep"/> uneven (9 samples) and keeps <see cref="Gap"/> from every site and from the Spire's
-        /// platform. Returns its middle (local x / z) and the lowest ground under it.
+        /// than <paramref name="maxUneven"/> metres uneven (9 samples; usually <see cref="MaxStep"/>) and keeps
+        /// <see cref="Gap"/> from every site and from the Spire's platform. Returns its middle (local x / z) and the
+        /// lowest ground under it.
         /// </summary>
         private static (float X, float Z, float Ground)? FindSpot(uint zone, (double X, double Y, double Z) spireMin,
-            (double X, double Y, double Z) spireMax, Vector3 spire, float width, float depth)
+            (double X, double Y, double Z) spireMax, Vector3 spire, float width, float depth, float maxUneven = MaxStep)
         {
             float hw = width / 2, hd = depth / 2;
             var samples = new (float, float)[] { (0, 0), (-hw, -hd), (hw, -hd), (-hw, hd), (hw, hd), (0, -hd), (0, hd), (-hw, 0), (hw, 0) };
@@ -302,7 +489,7 @@ namespace LandmarkEmulator.WorldServer.Game
                         low = MathF.Min(low, h);
                         high = MathF.Max(high, h);
                     }
-                    if (!dry || high - low > MaxStep)
+                    if (!dry || high - low > maxUneven)
                         continue;
                     if (Claims.BoxesIn(zone, (lo.X, double.MinValue, lo.Z), (hi.X, double.MaxValue, hi.Z)).Count > 0)
                         continue;
@@ -329,6 +516,113 @@ namespace LandmarkEmulator.WorldServer.Game
         }
 
         /// <summary>
+        /// Share of the footprint's columns a layer must fill to count as part of the leveling plate (the contest asked
+        /// builders for a 25-voxel base to level on slopes, wiki / forum #7; the Watch Towers' is a 10-voxel plate of
+        /// 173 × 173 of the 175 × 175 box).
+        /// </summary>
+        private const double PlateCover = 0.9;
+
+        /// <summary>
+        /// Share of the footprint that marks the real floor above a hollow gap (Watch Towers layer 63 is ~59 %).
+        /// </summary>
+        private const double FloorCover = 0.4;
+
+        private static Dictionary<int, long> SolidPerLayer(VoxelTemplate t)
+        {
+            var perLayer = new Dictionary<int, long>();
+            foreach (VoxelTemplate.Cell cell in t.Cells)
+                for (int i = 0; i < BlockData.Count; i++)
+                    if ((cell.Changed[i >> 3] & (0x80 >> (i & 7))) != 0 && (cell.Blocks.Flags[i] & 1) != 0
+                        && cell.Blocks.Materials[i] is not 0 and not VoxelTemplate.InteriorAir)
+                    {
+                        int layer = cell.Y * BlockData.Size + i % BlockData.Size;
+                        perLayer[layer] = perLayer.GetValueOrDefault(layer) + 1;
+                    }
+            return perLayer;
+        }
+
+        /// <summary>
+        /// Layers of the leveling plate: the run of layers from the build's lowest solid layer up that fill nearly the whole
+        /// footprint. 0 when the build has none (a floating train, a build on stilts). The plate is meant to sink into the
+        /// ground; standing it with its bottom on the lowest ground left it several metres proud (Watch Towers of the Stars on 464).
+        /// </summary>
+        private static int LevelingPlate(VoxelTemplate t, int lowest)
+        {
+            long columns = (long)t.Size.X * t.Size.Z;
+            var perLayer = SolidPerLayer(t);
+            int plate = 0;
+            while (perLayer.GetValueOrDefault(lowest + plate) >= columns * PlateCover)
+                plate++;
+            return plate;
+        }
+
+        /// <summary>
+        /// The first solid floor above the leveling plate. When the plate and the build are separated by a hollow gap
+        /// (Watch Towers: ~8 m of near-empty layers, then a floor with a flat underside), that floor is what must meet the
+        /// ground — sitting the plate on the grass left the floor floating.
+        /// </summary>
+        private static int StructuralFloor(VoxelTemplate t, int lowest, int plate)
+        {
+            long columns = (long)t.Size.X * t.Size.Z;
+            var perLayer = SolidPerLayer(t);
+            int y = lowest + plate;
+            int top = (int)t.Size.Y;
+            while (y < top && perLayer.GetValueOrDefault(y) < columns * FloorCover)
+                y++;
+            return y < top ? y : lowest;
+        }
+
+        /// <summary>
+        /// Extra voxels under a detached structural floor when the leveling plate is thin (Watch Towers). 5 ≈ 2 m at
+        /// 0.4 m/voxel — merge-low left those a little sunk; a shared raise left thick-plate builds (Navigator) too high.
+        /// </summary>
+        private const int HollowFloorRaise = 5;
+
+        /// <summary>
+        /// Extra voxels under a thick-plate hollow floor (Navigator) after <see cref="FlattenPad"/>. Flush on the cut pad
+        /// sat about 2 voxels low in-world (2026-12-09); 2 ≈ 0.8 m.
+        /// </summary>
+        private const int ThickPlateRaise = 2;
+
+        /// <summary>
+        /// Leveling plates thicker than this (voxels) are the contest ground-hug bases: flat pad + <see cref="ThickPlateRaise"/>
+        /// instead of <see cref="HollowFloorRaise"/>. Watch Towers ≈ 10; Navigator ≈ 24.
+        /// </summary>
+        private const int ThinPlateMax = 12;
+
+        /// <summary>
+        /// The template's y corner (voxels). With <see cref="KeepGeneratedGround"/>, template air no longer digs the pad, so
+        /// a continuous leveling plate sits on the <b>lowest</b> ground and merges into higher ground. A detached structural
+        /// floor above a <b>thin</b> plate sits <see cref="HollowFloorRaise"/> voxels above that low ground; above a thick
+        /// plate it sits <see cref="ThickPlateRaise"/> on a flattened pad. (<paramref name="rise"/> is measured for callers;
+        /// it does not lift a continuous plate — that left an undercroft on the low side.)
+        /// </summary>
+        internal static long PartBase(long groundVoxel, int lowest, int plate, int floor, int rise)
+        {
+            _ = rise;
+            if (floor > lowest + plate)
+            {
+                int raise = plate <= ThinPlateMax ? HollowFloorRaise : ThickPlateRaise;
+                return groundVoxel + raise - floor;
+            }
+            return groundVoxel - plate - lowest;
+        }
+
+        /// <summary>Lowest and highest ground (m) under a footprint around the centre, sampled 2 m apart.</summary>
+        private static (float Low, float High) GroundSpan(uint zone, float cx, float cz, float halfWidth, float halfDepth)
+        {
+            float low = float.PositiveInfinity, high = float.NegativeInfinity;
+            for (float dx = -halfWidth; dx <= halfWidth + 0.01f; dx += 2f)
+                for (float dz = -halfDepth; dz <= halfDepth + 0.01f; dz += 2f)
+                    if (TerrainHeights.HeightAt(cx + Math.Min(dx, halfWidth), cz + Math.Min(dz, halfDepth), zone) is float h)
+                    {
+                        low = MathF.Min(low, h);
+                        high = MathF.Max(high, h);
+                    }
+            return (low, high);
+        }
+
+        /// <summary>
         /// Leaves out every template voxel under the build's lowest solid layer: the 2016 entries write air through their
         /// whole 70 × 100 × 70 m contest box, which under the ground would dig a pit around the base.
         /// </summary>
@@ -342,6 +636,155 @@ namespace LandmarkEmulator.WorldServer.Game
                 for (int i = 0; i < BlockData.Count; i++)
                     if (bottom + i % BlockData.Size < lowest)
                         cell.Changed[i >> 3] &= (byte)~(0x80 >> (i & 7));
+            }
+        }
+
+        /// <summary>
+        /// How many voxels above the seating plane <see cref="FlattenPad"/> clears (≈ MaxStep at 0.4 m/voxel), so a
+        /// restamp also drops a taller leftover hill.
+        /// </summary>
+        private const int PadClearAbove = 16;
+
+        /// <summary>Dirt (VoxelMaterials ARRAY_INDEX 44) for filling dips under a flattened landmark pad.</summary>
+        private const ushort PadFillMaterial = 44;
+
+        /// <summary>
+        /// Cuts hills and fills dips under a ground-hugging landmark to <paramref name="flatTop"/> (the seating plane
+        /// voxel) so features at ground level are not buried by leftover terrain. Writes layer 0; skips cave air.
+        /// </summary>
+        private static void FlattenPad(uint zone, long x0, long z0, long width, long depth, long flatTop)
+        {
+            IEnvironmentServer env = EnvironmentServer.Instance;
+            if (env == null || !env.Available || width <= 0 || depth <= 0)
+                return;
+            double v = TerrainEdits.VoxelSize;
+            var origin = TerrainStore.ZoneOrigin;
+            const int size = BlockData.Size;
+            byte centre = BlockData.CentreOffset;
+            long clearHi = flatTop + PadClearAbove;
+            int columns = (int)(width * depth);
+            var natural = new long[columns];
+            var caves = new Dictionary<int, List<(double Lo, double Hi)>>();
+            var spans = new List<(double Lo, double Hi)>();
+            long minY = long.MaxValue, maxY = clearHi;
+            int dips = 0, rises = 0, noGround = 0;
+            for (long k = 0; k < depth; k++)
+                for (long i = 0; i < width; i++)
+                {
+                    int col = (int)(k * width + i);
+                    float lx = (float)(((x0 + i) * v - origin.X) / 10), lz = (float)(((z0 + k) * v - origin.Z) / 10);
+                    long top;
+                    if (TerrainHeights.HeightAt(lx, lz, zone) is float h)
+                        top = (long)Math.Ceiling((h * 10 + origin.Y) / v) - 1;
+                    else
+                    {
+                        top = flatTop;
+                        noGround++;
+                    }
+                    natural[col] = top;
+                    if (top < flatTop)
+                        dips++;
+                    else if (top > flatTop)
+                        rises++;
+                    minY = Math.Min(minY, Math.Min(top + 1, flatTop + 1));
+                    spans.Clear();
+                    CavePieces.AirSpans((x0 + i) * v, (z0 + k) * v, zone, spans);
+                    if (spans.Count > 0)
+                        caves[col] = spans.ToList();
+                }
+            if (minY == long.MaxValue)
+                return;
+
+            var cells = new List<ulong>();
+            long filled = 0, cut = 0, caveSkipped = 0;
+            static long FloorDiv(long a, int b) => a >= 0 ? a / b : (a - (b - 1)) / b;
+            for (long cz = FloorDiv(z0, size); cz <= FloorDiv(z0 + depth - 1, size); cz++)
+                for (long cx = FloorDiv(x0, size); cx <= FloorDiv(x0 + width - 1, size); cx++)
+                    for (long cy = FloorDiv(minY, size); cy <= FloorDiv(maxY, size); cy++)
+                    {
+                        var values = new List<TerrainEdits.VoxelValue>();
+                        for (int z = 0; z < size; z++)
+                        {
+                            long k = cz * size + z - z0;
+                            if (k < 0 || k >= depth)
+                                continue;
+                            for (int x = 0; x < size; x++)
+                            {
+                                long i = cx * size + x - x0;
+                                if (i < 0 || i >= width)
+                                    continue;
+                                int col = (int)(k * width + i);
+                                long top = natural[col];
+                                caves.TryGetValue(col, out var cave);
+                                long lo = cy * size, hi = cy * size + size - 1;
+                                for (long j = lo; j <= hi; j++)
+                                {
+                                    bool fill = j > top && j <= flatTop;
+                                    bool clear = j > flatTop && j <= clearHi;
+                                    if (!fill && !clear)
+                                        continue;
+                                    if (cave != null && cave.Exists(c => j * v >= c.Lo && j * v <= c.Hi))
+                                    {
+                                        caveSkipped++;
+                                        continue;
+                                    }
+                                    values.Add(new TerrainEdits.VoxelValue(TerrainEdits.VoxelIndex(x, (int)(j - cy * size), z),
+                                        3, fill ? PadFillMaterial : (ushort)0, centre, centre, centre));
+                                    if (fill)
+                                        filled++;
+                                    else
+                                        cut++;
+                                }
+                            }
+                        }
+                        if (values.Count == 0)
+                            continue;
+                        ulong id = TerrainStore.CellId(TerrainEdits.Level, (uint)cx, (uint)cy, (uint)cz);
+                        env.Write(id, values, zone, 0, TerrainEdits.PoiLayer);
+                        cells.Add(id);
+                    }
+            env.Flush();
+            env.MarkPermanent(cells, zone);
+            env.CompactNow(true);
+            ZoneTerrain.Broadcast(cells, zone);
+            log.Info($"Landmark pad on landscape {zone} at voxel ({x0}, {flatTop}, {z0}) {width}×{depth}: "
+                + $"{filled} dirt filled, {cut} cut, {caveSkipped} cave air skipped, {cells.Count} cell(s); "
+                + $"{dips} dip column(s), {rises} rise column(s)"
+                + (noGround > 0 ? $", {noGround} without baked heights" : "") + ".");
+        }
+
+        /// <summary>
+        /// Drops template air that would replace generated ground (voxel centre at or below <see cref="TerrainHeights"/>,
+        /// or below <paramref name="flatGround"/> on a flattened pad): the 2016 contest box otherwise cuts a pit /
+        /// undercroft. Air above the surface still clears rooms. Mutates <paramref name="t"/> for this stamp only.
+        /// </summary>
+        private static void KeepGeneratedGround(VoxelTemplate t, long voxelX, long voxelY, long voxelZ, uint zone,
+            float? flatGround = null)
+        {
+            double voxel = TerrainEdits.VoxelSize;
+            var origin = TerrainStore.ZoneOrigin;
+            const int size = BlockData.Size;
+            foreach (VoxelTemplate.Cell cell in t.Cells)
+            {
+                for (int i = 0; i < BlockData.Count; i++)
+                {
+                    if ((cell.Changed[i >> 3] & (0x80 >> (i & 7))) == 0)
+                        continue;
+                    byte flags = cell.Blocks.Flags[i];
+                    ushort material = cell.Blocks.Materials[i] == VoxelTemplate.InteriorAir ? (ushort)0 : cell.Blocks.Materials[i];
+                    if ((flags & 1) == 0 || material != 0)
+                        continue;
+                    // VoxelIndex: y + 40·(x + 40·z)
+                    int ly = i % size, lx = i / size % size, lz = i / (size * size);
+                    long gx = voxelX + (long)cell.X * size + lx, gy = voxelY + (long)cell.Y * size + ly,
+                        gz = voxelZ + (long)cell.Z * size + lz;
+                    float localX = (float)(((gx + 0.5) * voxel - origin.X) / 10);
+                    float localY = (float)(((gy + 0.5) * voxel - origin.Y) / 10);
+                    float localZ = (float)(((gz + 0.5) * voxel - origin.Z) / 10);
+                    float? ground = flatGround ?? TerrainHeights.HeightAt(localX, localZ, zone);
+                    if (ground is float g && localY <= g)
+                        cell.Changed[i >> 3] &= (byte)~(0x80 >> (i & 7));
+                }
             }
         }
 

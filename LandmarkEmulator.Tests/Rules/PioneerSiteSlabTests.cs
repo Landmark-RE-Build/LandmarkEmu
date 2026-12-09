@@ -20,7 +20,7 @@ namespace LandmarkEmulator.Tests.Rules
     /// <summary>
     /// The full-site slate slab under a new Pioneer site (PioneerSlab "site", the default since 2026-11-01; Pioneer.Slab.cs,
     /// OPEN-LEADS L180 / L260, trace/0695/pioneer-slab-live.md): on every 2016 map view live's slab exactly fills the
-    /// floor of the 210 m site box, one level top standing about 2 m proud, a face down to lower ground, a bank up to
+    /// floor of the 210 m site box, one level top standing about 4 m proud, a face down to lower ground, a bank up to
     /// higher ground, nothing growing on it, the Starting Location on it 3 m in from the north-west corner.
     /// </summary>
     public class PioneerSiteSlabTests : IDisposable
@@ -49,12 +49,15 @@ namespace LandmarkEmulator.Tests.Rules
             if (EnvironmentServer.Instance == null)
                 EnvironmentServer.Connect(new LocalEnvironmentServer((z, min, max) => new()));
             TerrainHeights.TestGround = (x, z, z0) => z0 == zone ? Ground : null;
+            // StampSlab waits while the grid is coarser than 2.5 m (Pioneer 16 m estimate); tests that stamp use a bake.
+            TerrainHeights.TestStep = z0 => z0 == zone ? 2f : null;
         }
 
         public void Dispose()
         {
             Pioneer.UpdateSlabs();   // finished stamps of this test (StampSlab queues their cells for the world tick)
             TerrainHeights.TestGround = null;
+            TerrainHeights.TestStep = null;
             CavePieces.TestAirSpans = null;
             var claims = (List<ClaimModel>)Private.Field(typeof(Claims), "claims");
             lock (Private.Field(typeof(Claims), "sync"))
@@ -178,9 +181,9 @@ namespace LandmarkEmulator.Tests.Rules
             Assert.Equal(site.MaxX, (box.X0 + box.Width - 0.5) * TerrainEdits.VoxelSize, 6);
             Assert.Equal(site.MinZ, (box.Z0 - 0.5) * TerrainEdits.VoxelSize, 6);
             Assert.Equal(site.MaxZ, (box.Z0 + box.Depth - 0.5) * TerrainEdits.VoxelSize, 6);
-            // Its bottom layer is the first air sample above the ground; the top stands 1.8-2.2 m proud.
+            // Its bottom layer is the first air sample above the ground; the top stands about 4 m proud (10 × 0.4 m).
             Assert.Equal(GroundSample(Ground) + 1, box.Bottom);
-            Assert.InRange(box.SurfaceY - Ground, 1.79f, 2.21f);   // 1.8 m when the ground is on a sample, up to 2.2 m
+            Assert.InRange(box.SurfaceY - Ground, 3.79f, 4.21f);   // 3.8 m when the ground is on a sample, up to 4.2 m
 
             var watch = System.Diagnostics.Stopwatch.StartNew();
             (List<ulong> cells, string report) = Pioneer.StampSiteSlab(site, WorkedSlate);
@@ -198,10 +201,17 @@ namespace LandmarkEmulator.Tests.Rules
                     outside++;
                     continue;
                 }
-                // A flat box: every voxel sample + centred vertex, no vertex-only ones; slate from 2 voxels into the ground
-                // up to the top, nothing above it on level ground.
-                if (v.Flags != 3 || v.Material != WorkedSlate || v.O0 != BlockData.CentreOffset || v.O1 != BlockData.CentreOffset
-                    || v.O2 != BlockData.CentreOffset || y < box.Bottom - 2 || y > box.Top)
+                // A flat box: every voxel sample + centred vertex; slate from 2 voxels into the ground up to the top;
+                // air above the top clears a taller earlier podium on restamp.
+                if (v.Flags != 3 || v.O0 != BlockData.CentreOffset || v.O1 != BlockData.CentreOffset || v.O2 != BlockData.CentreOffset
+                    || y < box.Bottom - 2)
+                    other++;
+                else if (y > box.Top)
+                {
+                    if (v.Material != 0)
+                        other++;
+                }
+                else if (v.Material != WorkedSlate)
                     other++;
                 else
                     solidPerColumn[k * box.Width + i]++;
@@ -228,11 +238,11 @@ namespace LandmarkEmulator.Tests.Rules
             {
                 long gx = box.X0 + i, gz = box.Z0 + 50;
                 long ground = GroundSample(Height(LocalX(gx)));
-                // Solid slate without a gap from the ground (2 voxels into it) up to the level top; nothing above the top.
+                // Solid slate without a gap from the ground (2 voxels into it) up to the level top; air above clears leftovers.
                 for (long y = Math.Min(box.Bottom, ground + 1) - 2; y <= box.Top; y++)
                     Assert.True(stored.TryGetValue((gx, y, gz), out var v) && v.Flags == 3 && v.Material == WorkedSlate,
                         $"column {i} (ground sample {ground}): no slate at layer {y}");
-                Assert.False(stored.ContainsKey((gx, box.Top + 1, gz)));
+                Assert.True(stored.TryGetValue((gx, box.Top + 1, gz), out var above) && above.Material == 0);
             }
             // The east edge stands 7 m and more above its ground: a face all the way down, and nothing outside the box.
             long east = box.X0 + box.Width - 1;
@@ -270,11 +280,11 @@ namespace LandmarkEmulator.Tests.Rules
                     cut++;
                 }
             }
-            Assert.True(cut > 100);
+            Assert.True(cut > 20);   // only columns whose ground rises over the ~4 m podium are cut (half:202 site)
             // The ground just outside the east edge is untouched: it stands as a bank above the slab's top.
             long outsideX = box.X0 + box.Width;
             Assert.False(stored.Keys.Any(p => p.X == outsideX));
-            Assert.True(GroundSample(Height(LocalX(outsideX))) > box.Top + 10);
+            Assert.True(GroundSample(Height(LocalX(outsideX))) > box.Top);
         }
 
         [Fact]
@@ -542,24 +552,24 @@ namespace LandmarkEmulator.Tests.Rules
         public void TheStartingLocation_GoesOntoTheSlab_FromUnderIt_AndFromGroundTheCutTookAway_NotFromABuild()
         {
             // An old site's Starting Location stood 10 m in from the -x / +z corner on the generated ground, which there
-            // rises 4 m over the middle (FindSpot lets a corner rise 6 m): the cut takes that ground away down to the slab.
+            // rises 6 m over the middle (FindSpot's MaxStep): the cut takes that ground away down to the slab.
             ClaimModel site = Register(Site(0f, 0f, half: 202));
             var origin = TerrainStore.ZoneOrigin;
             float minX = (float)((site.MinX - origin.X) / 10), maxZ = (float)((site.MaxZ - origin.Z) / 10);
-            TerrainHeights.TestGround = (x, z, z0) => z0 != zone ? null : x < minX + 15f && z > maxZ - 15f ? Ground + 4f : Ground;
+            TerrainHeights.TestGround = (x, z, z0) => z0 != zone ? null : x < minX + 15f && z > maxZ - 15f ? Ground + 6f : Ground;
             Pioneer.SlabBox box = Pioneer.SiteSlabOf(site);
             StampedAs(site, box.Bottom);
             float top = box.SurfaceY;
-            Assert.True(Ground + 4f > top + 1f);
+            Assert.True(Ground + 6f > top);   // corner ground above the ~4 m podium so Lift treats it as cut-away ground
 
-            Props.PlacedProp start = StartingLocation(new Vector3(minX + 10f, Ground + 4f, maxZ - 10f));
+            Props.PlacedProp start = StartingLocation(new Vector3(minX + 10f, Ground + 6f, maxZ - 10f));
             Lift(site);
             Assert.Equal(new Vector3(minX + 10f, top, maxZ - 10f), At(start));   // down onto the slab, x / z kept
 
             // One on the owner's build 3 m over that ground stays.
-            start.Spawn.Position = new Vector4(minX + 10f, Ground + 7f, maxZ - 10f, 1f);
+            start.Spawn.Position = new Vector4(minX + 10f, Ground + 9f, maxZ - 10f, 1f);
             Lift(site);
-            Assert.Equal(Ground + 7f, At(start).Y, 1e-3f);
+            Assert.Equal(Ground + 9f, At(start).Y, 1e-3f);
 
             // One on the old ground under the slab (the level middle) goes up.
             start.Spawn.Position = new Vector4(1f, Ground, 2f, 1f);
@@ -626,6 +636,50 @@ namespace LandmarkEmulator.Tests.Rules
             lock (SlabSync)
                 Assert.DoesNotContain(site.Id, Forced);
             TerrainEdits.ClearCell(cell, zone);
+        }
+
+        [Fact]
+        public void ACoarseHeightGrid_LeavesTheSitePending_AndWritesNoSlate()
+        {
+            // The Pioneer 16 m estimate is metres off the client's hills: stamping on it buries the slab. StampSlab waits
+            // (EnvironmentUnavailableException → RunSlabs retries in a minute) instead of writing layer 0.
+            PioneerLand();
+            ClaimModel site = Register(Site(0f, 0f, half: 202));
+            TerrainHeights.TestStep = z0 => z0 == zone ? 16f : null;
+            lock (SlabSync)
+                Pending.Add(site.Id);
+            var unavailable = Assert.Throws<EnvironmentUnavailableException>(() => Private.Call(typeof(Pioneer), "StampSlab", site.Id));
+            Assert.Contains("exact bake", unavailable.Message);
+            Assert.Equal("pending", Pioneer.SlabState(site.Id));
+            Assert.Empty(Layer0Cells());
+            lock (SlabSync)
+                Assert.Contains(site.Id, Pending);
+        }
+
+        [Fact]
+        public void AMissingHeightGrid_LeavesTheSitePending_AndWritesNoSlate()
+        {
+            PioneerLand();
+            ClaimModel site = Register(Site(0f, 0f, half: 202));
+            TerrainHeights.TestStep = _ => null;
+            lock (SlabSync)
+                Pending.Add(site.Id);
+            Assert.Throws<EnvironmentUnavailableException>(() => Private.Call(typeof(Pioneer), "StampSlab", site.Id));
+            Assert.Equal("pending", Pioneer.SlabState(site.Id));
+            Assert.Empty(Layer0Cells());
+        }
+
+        [Fact]
+        public void AnExactHeightGrid_StampsTheSiteSlab()
+        {
+            PioneerLand();
+            ClaimModel site = Register(Site(0f, 0f, half: 202));
+            Assert.Equal(2f, TerrainHeights.StepOf(zone));
+            lock (SlabSync)
+                Pending.Add(site.Id);
+            Private.Call(typeof(Pioneer), "StampSlab", site.Id);
+            Assert.Equal("done (site)", Pioneer.SlabState(site.Id));
+            Assert.NotEmpty(Layer0Cells());
         }
 
         [Fact]

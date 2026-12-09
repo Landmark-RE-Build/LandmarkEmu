@@ -64,8 +64,9 @@ Marks: [P] proven (seen / read), [I] inferred, [I strong] inferred from several 
 ## What the server builds (PioneerSlab = site)
 
 - One solid slate square covering exactly the site's footprint (the 525 × 525 samples inside the box; its faces on the
-  box's outline), 5 voxels (2 m) thick, one level top: its bottom layer is the first air sample above the generated
-  ground at the site's middle, so the top is 1.8-2.2 m above that ground [I from the 1 Jul screenshot].
+  box's outline), bottom = first air sample above the generated ground at the site's middle. Live thickness was 5 voxels
+  (~2 m proud) [I from the 1 Jul screenshot]; the server now uses 10 voxels (4 m proud) as a taller podium
+  (see `Pioneer.SlabLayers`).
 - Per column (each 0.4 m sample, from the baked heights): solid slate from the slab's bottom down to the generated
   ground (and 2 voxels into it, against the heights' rounding), so the face reaches the ground; air (cut) from the
   slab's top up to 2 voxels above the generated ground where that ground rises above the slab, so hills become

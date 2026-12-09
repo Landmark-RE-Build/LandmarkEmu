@@ -33,6 +33,14 @@ Marks: [P] proven (read / measured), [I] inferred.
 
 ## 2. Why the Pioneer veins stuck out
 
+> **Correction 2026-12-06 (pioneer-height-sampler.md, FridaAnswers1800):** the claim below that the Pioneer terrain "is
+> not built by the heightmap sampler the 2 m bake hooks" is wrong. Zone 464 / continent 440 is built by
+> `ContinentMapHeightmapTerrain` (`FUN_144087ab0`, vtable `0x1449b06b0`): it fired on all 628 calls seen live, so the
+> existing bake hook reaches it and `bake_all.py 464 465 466 467 468` can make the lands classic. Sampled live on 440
+> the plateau is not flat: median 1029.5 m, p5-p99 1027.5-1035.3 m, max 1037.4 m (70 % within ±2 m of 1029 m). The
+> 16 m estimate's 1029.0 m is a fair median but wrong by metres either side. The old hook's low-byte hit test
+> (`readU8`) is a plausible reason the earlier attempt saw holes; it now tests the whole `CBiome*`.
+
 - **The server's Pioneer ground is an estimate [P].** TerrainHeights464-468.bin (16 KB, 501² every 16 m) were made by
   re/tools/csc_heights.py from ContinentSurfaceCache440-444.csc, because the Pioneer terrain is not built by the heightmap
   sampler the 2 m bake hooks (MODLOG 2026-10-17). The cache says only that the plateau's ground lies in the 16 m cell

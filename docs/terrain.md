@@ -619,7 +619,11 @@ The server only uses this for the `testcell` developer command.
   406 at or above it).
 - **Pioneer lands 464-468 (fixed 2026-11-01; trace/0695/pioneer-veins.md):** their grids are only the surface cache's
   estimate (`re/tools/csc_heights.py`: a flat cell, "somewhere in 1024-1040 m", is written as 1029.0 m) while the client
-  draws the plateau at 1027.4-1029.5 m. Veins started on 1029.0 m and filled down from it, so wherever the drawn ground
+  draws the plateau at 1027.4-1029.5 m. (Correction 2026-12-06: the client builds Pioneer ground with the same
+  `ContinentMapHeightmapTerrain` sampler as the islands, so a 2 m bake of 464-468 is possible with
+  `tools/terrain/bake_all.py`; sampled live on 440 the plateau is 1027.5-1035.3 m (p5-p99, median 1029.5 m, max 1037.4 m),
+  not 1027.4-1029.5 m; trace/0695/pioneer-height-sampler.md. Once baked, `StepOf` is 2 and the rules below that apply to a
+  "coarser than 2 m" grid no longer do.) Veins started on 1029.0 m and filled down from it, so wherever the drawn ground
   was lower their top ore stood on the grass as stair-stepped blocks (report 2026-11-01: 24,761 ore voxels in the
   client's air over the session's 19 regions, against a 1027.9 m ground; 0.7-0.8 m proud at the dig measured, 2-3 m
   reported). Now, on a landscape whose grid is coarser than 2 m (`TerrainHeights.StepOf`), ore goes only under the
@@ -633,7 +637,10 @@ The server only uses this for the `testcell` developer command.
   shallow needs a per-column floor for both the start and the clip and a new margin (the own column missed the ground
   by up to 2.79 m on 415). A coarse-ground land whose install lacks the surface cache gets no surface veins, and its
   cave ore falls back to the estimated ground (warned at start-up). Live showed them as flush patches ("Area Found: All landscape surfaces"),
-  which needs the exact ground: an exact bake of the Pioneer ground (lead L265) makes them classic again. Surface iron
+  which needs the exact ground: an exact bake of the Pioneer ground (lead L265) makes them classic again. The Pioneer
+  site's slate slab (`Game/Pioneer.Slab.cs`) waits the same way Landmarks of Landmark do: it will not stamp while
+  `StepOf` is missing or coarser than 2.5 m, so fill/cut are not aimed at the flat estimate (that buried slate under real
+  hills); after a first bake, restamp empty sites with `@Owner pioneerslab again` (docs/gameplay.md). Surface iron
   (ResourceVeins 247) is left out on the Pioneer lands as live (26 Apr 2016: "available on the surface of
   (non-Pioneer) Landscapes"), though their vdt lists it; `PioneerSurfaceIron` / `PIONEER_SURFACE_IRON=true` keeps it.
   Same 19 regions now: 364 surface veins (was 449 with iron), 0 ore voxels above 1022.8 m, the 2,154 cave veins
@@ -667,7 +674,7 @@ against the server's baked heights of 28 landscapes (`tools/terrain/csc.py`).
 - **Not a height:** this rule gives `low` back from the 2 m height bake for 95.5-98 % of texels: floor((the lowest
   baked height over the texel's square, widened by one sample) − (y·16 − 2000) − 1) / 16). Taking the middle of the
   range as the height is off by 1.6 m (median) and up to 40 m. The server does not use it for heights (except the
-  Pioneer lands' grids, which have nothing better: `re/tools/csc_heights.py`).
+  Pioneer lands' grids until they are baked: `re/tools/csc_heights.py`; see "Ore veins" for the 2026-12-06 correction).
 - **A floor** [P, measured 2026-11-01]: the bottom of the lowest cell over the 3 × 3 texels around a spot lies under the
   2 m bake's ground on 31 landscapes (391, 393-408, 410-420, 460-462; 16 M samples each), except 63 samples on 403 /
   418 / 420, at most 0.82 m above it. Less 1.2 m (that miss plus the bake's own error between samples, in whole
@@ -1030,9 +1037,33 @@ The contest-winning builds the developers placed beside every Spire (list of 3 A
   template: `landscape, world, template, corner voxel x y z, size x y z`. Cells are marked permanent (no heal).
 - **Where [I]:** the nearest spot to the Spire (rings 10 m apart) whose footprint has dry ground no more than 6 m uneven
   and keeps 20 m from every site and from the Spire's platform. Height: the build's lowest solid voxel layer on the lowest
-  ground under it; template voxels below that layer are left out (the 2016 air box would dig a pit). Two entries were
+  ground under it; template voxels below that layer are left out (the 2016 air box would dig a pit). A build with a
+  **leveling plate** (the layers from its lowest one up that fill ≥ 90 % of the footprint: the Watch Towers' is 10 voxels, 4 m;
+  `LandmarksOfLandmark.LevelingPlate`) sinks it instead: the plate's top meets the highest ground under the footprint, but
+  never more than the plate is thick (`PartBase`). When the plate and the build are separated by a hollow gap (Watch Towers /
+  The Navigator: nearly empty layers, then a denser floor) that floor is what seats, and the plate/gap are left out of the
+  stamp (`StructuralFloor`); sitting only the plate on the ground left the floor floating (screenshot 2026-12-07). Flush on
+  the lowest ground then looked a little sunk (~2 m) for thin plates; those hollow floors get `HollowFloorRaise`
+  (5 voxels ≈ 2 m) above that low point (Watch Towers). Thick contest plates (Navigator, plate ≫ 12 voxels) hug the
+  grass — a shared +2 m raise sat them too high, and flush left ground-level detail buried in leftover hills — so
+  `FindSpot` tightens to `ExactStep` (≤ 2.5 m uneven), `FlattenPad` cuts rises / fills dips to the seating plane
+  (Dirt 44), and the floor gets `ThickPlateRaise` (2 voxels ≈ 0.8 m; flush on the cut pad sat ~2 voxels low).
+  `KeepGeneratedGround` then uses that flat seating height so rooms clear where hills used to be. Raising all the way
+  to the high ground left an undercroft on the low side; seating flush on the lowest with the 2016 air box cut a pit
+  into higher ground. So other stamps **keep generated ground**
+  (`KeepGeneratedGround`: template air at or below `TerrainHeights` is left out; room air above the surface still clears)
+  and seat the underside on the **lowest** ground so the base merges into the slope. Two entries were
   "combined on 1 claim" (the Overland Express with its two cars; Landmark Boy & Landmark Girl): their templates stand in a
   row along +x.
+- **Needs exact ground:** the base height is written into the marker and never revisited, so a landmark is only placed on
+  a landscape whose height grid is a 2 m bake (`TerrainHeights.StepOf` ≤ 2.5). On the Pioneer lands 464-468 the grid was
+  the surface cache's 16 m estimate (a flat 1029.0 m; the client draws 1027-1037 m) until they are baked with
+  `tools/terrain/bake_all.py` (the same sampler, trace/0695/pioneer-height-sampler.md; baked 2026-12-07, in the release
+  zip from then on); until then the landmark waits and the log says so. A landmark stamped on the estimate by an older
+  build keeps its height (measured on 464-468: bases 0.8-1.7 m off the real ground, and the box's air cuts a step into
+  ground higher than the estimate); worlds stamped on the estimate keep that height until rebuilt, or until their cells
+  are reverted and marker rows removed. Seating-rule upgrades restamp automatically once
+  (`TerrainEdits/landmarks_seating.version`, currently `thick-plate-raise-2`).
 - **The site:** a claim record kept in memory (`Claims.AddServerSite`, re-registered at every start), owner guid
   `0x4C4F4C0000000000` (no character), Default Access Play Around, so nobody can build, mine or place props there. Its
   record has the admin template guid set (record +0x158 → client claim entry +0x138; `ClaimsPacketSetAsAdminClaim` sets

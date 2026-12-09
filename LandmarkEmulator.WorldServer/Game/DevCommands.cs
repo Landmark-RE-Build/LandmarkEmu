@@ -426,7 +426,7 @@ namespace LandmarkEmulator.WorldServer.Game
                         {
                             // pioneerslab [again] [force]: stamps the slate slab under each target's own site on the Pioneer land
                             // they stand on, as a new Pioneer site gets it, in the current PioneerSlab shape (default "site": the
-                            // full 210 m square, 2 m proud, the ground cut or filled to it; the Starting Location goes onto it).
+                            // full 210 m square, about 4 m proud, the ground cut or filled to it; the Starting Location goes onto it).
                             // Name the owner (@Name): without it every online player's site there is stamped. Only a surface
                             // site with nothing built on it: a cavern site never gets a slab, and a site with any building in
                             // its box is skipped, because the slab shows wherever the build has no voxel of its own (its
