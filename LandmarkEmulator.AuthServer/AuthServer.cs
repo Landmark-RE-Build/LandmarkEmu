@@ -29,6 +29,7 @@ namespace LandmarkEmulator.AuthServer
         {
             Directory.SetCurrentDirectory(Path.GetDirectoryName(Assembly.GetEntryAssembly().Location));
             ConfigurationManager<AuthServerConfiguration>.Instance.Initialise("AuthServer.json");
+            LandmarkEmulator.Shared.Logging.DebugCategories.ApplyFromEnvironment(log);
 
             IHostBuilder builder = new HostBuilder()
                 .ConfigureLogging(lb =>

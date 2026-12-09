@@ -1167,8 +1167,9 @@ namespace LandmarkEmulator.WorldServer.Game
                         case "debugcat":
                         {
                             // debugcat [list|on|off|only|all] [cat ...]: which Debug log categories are on (default none;
-                            // Info/Warn/Error always print). Known: network, clientlog, claims, props, trees, terrain,
-                            // building, inventory, social, combat, story, auth, misc (aliases: packets, gathering).
+                            // Info/Warn/Error always print). Startup: setting DebugCategories / DEBUG_CATEGORIES. Known:
+                            // network, clientlog, claims, props, trees, terrain, building, inventory, social, combat,
+                            // story, auth, misc (aliases: packets, gathering).
                             string rest = parts.Length > 1 ? parts[1].Trim() : "";
                             string[] a = string.IsNullOrEmpty(rest)
                                 ? Array.Empty<string>()

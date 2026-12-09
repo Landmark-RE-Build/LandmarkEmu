@@ -137,5 +137,38 @@ namespace LandmarkEmulator.Tests.Rules
             Assert.Equal("debugcat [list|on|off|only|all] [cat ...]", DevCommands.UsageOf("debugcat"));
             Assert.Contains("case \"debugcat\":", Repo.Read("LandmarkEmulator.WorldServer", "Game", "DevCommands.cs"));
         }
+
+        [Theory]
+        [InlineData(null)]
+        [InlineData("")]
+        [InlineData("  ")]
+        public void TryConfigure_Empty_Clears(string text)
+        {
+            DebugCategories.Enable(DebugCat.Network);
+            Assert.True(DebugCategories.TryConfigure(text, out string error));
+            Assert.Null(error);
+            Assert.Empty(DebugCategories.Enabled);
+        }
+
+        [Fact]
+        public void TryConfigure_All_AndList_AndRejectsUnknown()
+        {
+            Assert.True(DebugCategories.TryConfigure("all", out _));
+            Assert.Equal(DebugCategories.All.Count, DebugCategories.Enabled.Count);
+
+            Assert.True(DebugCategories.TryConfigure("claims, trees", out _));
+            Assert.Equal("claims, trees", DebugCategories.FormatEnabled());
+
+            Assert.True(DebugCategories.TryConfigure("packets;gathering", out _));
+            Assert.True(DebugCategories.IsEnabled(DebugCat.Network));
+            Assert.True(DebugCategories.IsEnabled(DebugCat.Trees));
+
+            DebugCategories.Clear();
+            Assert.False(DebugCategories.TryConfigure("claims, nope", out string error));
+            Assert.Contains("nope", error);
+            Assert.Empty(DebugCategories.Enabled);
+            Assert.NotNull(DebugCategories.CheckList("bogus"));
+            Assert.Null(DebugCategories.CheckList("network, misc"));
+        }
     }
 }

@@ -329,6 +329,14 @@ Trees (and plants) are sent to each player only within this many metres (in 64 m
 |---|---|---|---|
 | `TREE_STREAM_RANGE` | world: `TreeStreamRange` | `400` | not known (2016 videos: trees to at least 300-450 m) |
 
+### `DEBUG_CATEGORIES`
+
+Which Debug log categories are on when the world starts (empty = none). Info / Warn / Error always print. Comma-separated names (network, clientlog, claims, props, trees, terrain, building, inventory, social, combat, story, auth, misc; aliases packets, gathering), or all. Also Auth/Gateway when those processes see DEBUG_CATEGORIES. Changeable while running: /admin/settings DebugCategories, or the debugcat DevCommand (overrides until the next settings save or restart).
+
+| `.env` | Service setting | Default | Live |
+|---|---|---|---|
+| `DEBUG_CATEGORIES` | world: `DebugCategories` | (empty) | — |
+
 ### `STREAM_HOLD_UNTIL_LOADED`
 
 While a player's loading screen is up (login or a long trip), creatures, trees, chests, outposts, warp crystals and the placed props away from where they stand wait until the screen drops (at most STREAM_HOLD_LIMIT_SECONDS), then come all at once. Works around the game's own 64-slot memory limit on PCs with 16 or more CPU threads, where loading could crawl at 50 % for a long time ("Avg contour" lines in the game's log). Only the order changes. false = everything at once, as before 2026-10-21.
@@ -513,7 +521,7 @@ true = build sites still on the old Pioneer lands 417-421 (this server's Pioneer
 
 ### `PIONEER_SLAB`, `PIONEER_SLAB_MATERIAL`
 
-The slate slab under each new Pioneer site (live fixed how that slab is placed on new player sites: update notes 30 Jun 2016). site (default): one level 4 m slab over exactly the whole 210 m site, standing about 4 m above the ground at its middle (live was ~2 m); lower ground under it is filled up to it, higher ground cut away down to it, so its edges show a face or a bank; nothing grows on it and the site's Starting Location stands on it 3 m in from the north-west corner. Or the client's own slab templates, flush with the ground: claim3x3 (plus-shaped, the corners left as ground) | claim1x1 (only the site's 70 m middle); or off. Stamped once on sites granted from now on; existing Pioneer sites are left as they are (an admin gives one with nothing built on it the slab with the dev command "@Owner pioneerslab again"; a site with building on it is skipped, as the slab would fill its ground-floor rooms and cut the ground from under it, unless "force" is added). The material is a VoxelMaterials ARRAY_INDEX: 26 = Worked Slate (default); 0 = a template's own index 53.
+The slate slab under each new Pioneer site (live fixed how that slab is placed on new player sites: update notes 30 Jun 2016). site (default, as on live in 2016): one level 2 m slab over exactly the whole 210 m site, standing about 2 m above the ground at its middle; lower ground under it is filled up to it, higher ground cut away down to it, so its edges show a face or a bank; nothing grows on it and the site's Starting Location stands on it 3 m in from the north-west corner. Or the client's own slab templates, flush with the ground: claim3x3 (plus-shaped, the corners left as ground) | claim1x1 (only the site's 70 m middle); or off. Stamped once on sites granted from now on; existing Pioneer sites are left as they are (an admin gives one with nothing built on it the slab with the dev command "@Owner pioneerslab again"; a site with building on it is skipped, as the slab would fill its ground-floor rooms and cut the ground from under it, unless "force" is added). The material is a VoxelMaterials ARRAY_INDEX: 26 = Worked Slate (default); 0 = a template's own index 53.
 
 | `.env` | Service setting | Default | Live |
 |---|---|---|---|
@@ -1127,6 +1135,7 @@ Class `WorldServerConfiguration` (`LandmarkEmulator.WorldServer/WorldServerConfi
 | `LiveCharacterStats` | `bool` | `true` | `LIVE_CHARACTER_STATS` |
 | `PropStreamRange` | `float` | `400` | `PROP_STREAM_RANGE` |
 | `TreeStreamRange` | `float` | `400` | `TREE_STREAM_RANGE` |
+| `DebugCategories` | `string` | (empty) | `DEBUG_CATEGORIES` |
 | `StreamHoldUntilLoaded` | `bool` | `true` | `STREAM_HOLD_UNTIL_LOADED` |
 | `StreamHoldLimitSeconds` | `int` | `90` | `STREAM_HOLD_LIMIT_SECONDS` |
 | `KeepVertexOnlyVoxels` | `bool` | `true` | `KEEP_VERTEX_ONLY_VOXELS` |
@@ -1407,6 +1416,7 @@ Read with `Environment.GetEnvironmentVariable`, not through the settings files.
 | Variable | Read by | In .env.example |
 |---|---|---|
 | `LOGIN_INTERNAL_ADDRESS` | `LandmarkEmulator.GatewayServer/HostedService.cs` | yes |
+| `DEBUG_CATEGORIES` | `LandmarkEmulator.Shared/Logging/DebugCategories.cs` | yes |
 | `DIGSHAPE_DUMP` | `LandmarkEmulator.Tests/Rules/DigShapeTests.cs` | no |
 | `GATEWAY_INTERNAL_ADDRESS` | `LandmarkEmulator.WorldServer/HostedService.cs` | no (internal: the older spelling of GatewayInternalAddress (Docker sets that key in docker/gateway/world.override.yml)) |
 | `ZONE_INTERNAL_PORT` | `LandmarkEmulator.WorldServer/HostedService.cs` | no (internal: set by docker/gateway/world.override.yml (the zone's port for the world channel)) |
