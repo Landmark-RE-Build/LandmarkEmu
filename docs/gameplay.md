@@ -400,9 +400,12 @@ part in it after one reply per design.
   grow in it, and mining and building in it are refused (text 560944). Off: only the platform (and 10 m round it for mining).
 - **Trees under a new site** (trace/0695/claim-trees.md): placing (or moving, or a Pioneer grant of) a site takes the trees
   and plants standing in its box out, as on live (`Gathering.SitePlaced`): felled, under the min / max model a free spot
-  whose kind respawns elsewhere below its minimum; every player who has the region is told. Trees never grow or respawn in
-  a site's box, whoever may build there (before 2026-10-31 the test was Build permission, so open sites grew trees). When a
-  site goes, its spots come back through respawns or the next start.
+  whose kind respawns elsewhere below its minimum; every player who has the region is told. A Pioneer grant often runs
+  before that landscape's first tree census; the census's first population roll used to wipe those free-spot marks and
+  could stand the claim's trees again when the forest first streamed — Install now re-runs `SitePlaced` for each site on
+  the landscape after that roll. Trees never grow or respawn in a site's box, whoever may build there (before 2026-10-31
+  the test was Build permission, so open sites grew trees). When a site goes, its spots come back through respawns or the
+  next start.
 
 - **Placing a site:**
   1. "Place this build site" in Site Management (ClaimsPacketStartClaimPlacement), or right-click an old Build Site
@@ -1061,9 +1064,10 @@ no Landmark source names an amount, so all numbers are ours.
   and a vertical bank on the outline where the ground was higher (the ground above the slab was cut away), nothing
   growing on it, and the Starting Location on it about 3 m in from the north-west corner [P; I for the exact height].
   - **`site`** (setting `PioneerSlab`, the default): one solid square of `PioneerSlabMaterial` (default 26 Worked
-    Slate) over exactly the 525 × 525 voxel samples of the site's footprint (its faces on the box's outline), 5 voxels
-    (2 m) thick and level, its bottom layer the first air sample above the generated ground at the site's middle (so its
-    top is 1.8-2.2 m above that ground) [I]. Per 0.4 m column, from the baked heights: solid slate from the slab down to
+    Slate) over exactly the 525 × 525 voxel samples of the site's footprint (its faces on the box's outline), 10 voxels
+    (4 m) thick and level, its bottom layer the first air sample above the generated ground at the site's middle (so
+    its top is about 4 m above that ground; live was ~1-2 m / 5 voxels). Per 0.4 m column, from the baked heights: solid
+    slate from the slab down to
     the generated ground (and 0.8 m into it, against the height grid's rounding), so a dip shows a face down to the
     ground; air from the slab's top up to 0.8 m over the ground where the ground rises above the slab, so a hill becomes a
     vertical bank on the outline and no ground is left on the slab (the client grows grass by the surface material only:
@@ -1085,7 +1089,11 @@ no Landmark source names an amount, so all numbers are ours.
     stamped, once, in the background, into layer 0 owned by nobody (not in the owner's Design or refunds). It stays while
     the site stands (the heal pass leaves layer 0 inside sites alone: every slab voxel has its centre inside the box) and
     goes with it (delete / lapse revert the box). A cavern site (its box centred under the ground) never gets a slab,
-    whatever asks for one. `TerrainEdits/pioneer_slabs.txt` records pending and stamped sites, each site by its last line
+    whatever asks for one. **Needs exact ground:** fill and cut read `TerrainHeights`, so the stamp waits (site stays
+    pending, retry each minute) while the landscape's grid is missing or coarser than 2.5 m — the Pioneer lands' 16 m
+    surface-cache estimate would bury the slate under hills the estimate never saw (same gate as Landmarks of Landmark).
+    Bake with `tools/terrain/bake_all.py` for 464-468; after that a restart (or the next retry) stamps queued sites.
+    `TerrainEdits/pioneer_slabs.txt` records pending and stamped sites, each site by its last line
     (a restart in between stamps it at the next start); a `removed` line clears a site's entry when it is deleted or
     moved, or when its id is handed out to a new site (ids restart from the highest stored one after a restart, and from
     the start after a wiped claims table), so a new site never inherits an old one's slab. Players still on the loading
@@ -1094,9 +1102,11 @@ no Landmark source names an amount, so all numbers are ours.
   - **Existing Pioneer sites** keep what they have: changing the setting changes nothing that is already there. An admin
     gives one with nothing built on it the current slab with the dev command `@Owner pioneerslab again` while the owner
     stands on that Pioneer land (plain `pioneerslab` only stamps a site that has none; always name the owner: without
-    `@Owner` every online player's site on their land is stamped). A site with any building in its box (layer 1) is
+    `@Owner` every online player's site on their land is stamped). Use `pioneerslab again` after a Pioneer land first
+    gets its 2 m bake if sites were stamped earlier against the estimate (those cuts miss the client's hills). A site
+    with any building in its box (layer 1) is
     skipped: the slab goes into layer 0, and block layers merge per voxel (docs/terrain.md), so wherever the build has no
-    voxel of its own the slab shows through. Its ground-floor rooms and doorways would fill with up to 2 m of slate (in
+    voxel of its own the slab shows through. Its ground-floor rooms and doorways would fill with up to ~4 m of slate (in
     dips up to the slab's top), and ground higher than the slab's top would be cut away from under the build, leaving
     the owner's voxels hanging. `pioneerslab again force` stamps such a site anyway (the owner can save the build as a
     Design first and place it again on the slab). The new slab is stamped over whatever is there (an old claim3x3 slab

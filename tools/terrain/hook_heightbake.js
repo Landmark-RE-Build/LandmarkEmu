@@ -1,6 +1,8 @@
 // Read-only bake: sample the client's own heightmap terrain function (FUN_143fc3e00, ContinentMapHeightmapTerrain
 // vtable +0x58) on a regular grid and stream heights + surface material ids to the runner. Samples are taken inside
 // the sampler's own calls (on the terrain worker threads), a chunk at a time, so it never runs on a foreign thread.
+// The Pioneer lands (continents 440-444) use this same sampler and the same 4000 x 4000 / 2 m frame (live-confirmed
+// 2026-12-06, trace/0695/pioneer-height-sampler.md); bake them with bake_all.py like any island.
 const mod = Process.getModuleByName("Landmark64.exe");
 const rva = a => mod.base.add(ptr(a).sub(ptr("0x140000000")));
 // Sampler addresses: 0.589 FUN_143fc3e00, 0.695 FUN_144087ab0 (same code, trace/0695/functions.tsv). Pick by prologue,
@@ -24,9 +26,16 @@ const N = 4000;             // samples per side, centred on the zone origin
 const ROWS_PER_CHUNK = 2;
 const p5 = Memory.alloc(0x400), p6 = Memory.alloc(16), p7 = Memory.alloc(16), p8 = Memory.alloc(16);
 let row = N, busy = false, started = Date.now();   // idle until start()
+// The continent the grid must come from (start(continent); 0 = no check). The sampler's `this` +0x30 is the
+// continent definition, whose u32 at +0x28 is ContinentId (read live on 440, trace/0695/pioneer-height-sampler.md),
+// so a terrain object left over from the landscape we just left is never sampled.
+let wantContinent = 0;
+function continentOf(t) {
+  try { return t.add(0x30).readPointer().add(0x28).readU32(); } catch (e) { return -1; }
+}
 Interceptor.replace(target, new NativeCallback(function (t, x, z, scale, a5, a6, a7, a8, lod, p10) {
   const h = orig(t, x, z, scale, a5, a6, a7, a8, lod, p10);
-  if (!busy && row < N) {
+  if (!busy && row < N && (wantContinent === 0 || continentOf(t) === wantContinent)) {
     busy = true;
     const rows = Math.min(ROWS_PER_CHUNK, N - row);
     const heights = new Float32Array(rows * N), mats = new Uint16Array(rows * N);
@@ -36,7 +45,9 @@ Interceptor.replace(target, new NativeCallback(function (t, x, z, scale, a5, a6,
         const gx = OX + (c - N / 2) * STEP;
         p6.writeU64(0); p7.writeU32(0);
         const y = orig(t, gx, gz, 40, p5, p6, p7, p8, 2, 1.7976931348623157e308);
-        heights[r * N + c] = p6.readU8() ? (y - OY) / 10 : NaN;
+        // p6 is the 8-byte CBiome* the sampler found (0 = no ground): test the whole pointer. The low byte alone
+        // read a pointer ending in 00 as a miss and left NaN holes (pioneer-height-sampler.md, section 5).
+        heights[r * N + c] = !p6.readU64().equals(0) ? (y - OY) / 10 : NaN;
         mats[r * N + c] = p7.readU32();
       }
     }
@@ -48,6 +59,8 @@ Interceptor.replace(target, new NativeCallback(function (t, x, z, scale, a5, a6,
   }
   return h;
 }, 'double', sig));
-// rpc start(): sample the grid again (after travelling to another continent, whose terrain the hooked object now is).
-rpc.exports = { start() { row = 0; started = Date.now(); return true; } };
+// rpc start([continent]): sample the grid again (after travelling to another continent, whose terrain the hooked object
+// now is). With a continent id only calls on that continent's terrain object are used (classic islands: id = zone;
+// Pioneer lands 464-468: 440-444; event islands 460-462: 436-438).
+rpc.exports = { start(continent) { wantContinent = continent | 0; row = 0; started = Date.now(); return true; } };
 send({ ready: true });

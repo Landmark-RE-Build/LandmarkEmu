@@ -386,12 +386,13 @@ namespace LandmarkEmulator.WorldServer
         /// <summary>
         /// The slate slab under a new Pioneer site (Game/Pioneer.Slab.cs, OPEN-LEADS L180 / L260): live fixed how the
         /// slate slab is placed on new player sites (patch notes 30 Jun 2016, design/forum/patches/ 2016-06-29-57596) [P
-        /// that new player sites had one]. "site" (default, live) = one solid square over exactly the 210 m site footprint,
-        /// 2 m thick and level, its top 1.8-2.2 m above the ground at the site's middle; the ground under it is filled down
-        /// to and the ground above it cut away inside the footprint, so the edges show a face down to lower ground and a
-        /// bank up to higher ground; the Starting Location stands on it 3 m in from the north-west corner. That is what the
-        /// 2016 videos and the wiki's 1 Jul 2016 screenshot show [P shape and placement, I exact height]
-        /// (trace/0695/pioneer-slab-live.md). The older choices stamp the client's own slab templates (CommonData/Voxel/
+        /// that new player sites had one]. "site" (default) = one solid square over exactly the 210 m site footprint,
+        /// 10 voxels (4 m) thick and level, its top about 4 m above the ground at the site's middle (live was ~1-2 m /
+        /// 5 voxels; ours is a taller podium); the ground under it is filled down to and the ground above it cut away
+        /// inside the footprint, so the edges show a face down to lower ground and a bank up to higher ground; the
+        /// Starting Location stands on it 3 m in from the north-west corner. Shape and placement match the 2016 videos /
+        /// wiki [P]; height is ours (trace/0695/pioneer-slab-live.md). The older choices stamp the client's own slab
+        /// templates (CommonData/Voxel/
         /// templates/claim*.otd, which no client code loads [P negative]), centred and flush with the ground: "claim3x3" =
         /// the 210 m plus-shaped 2 m slab (525 × 5 × 524 voxels, its 70 m corners left as ground); "claim1x1" = its 70 m
         /// middle tile only; "off" = none. Only sites granted on a Pioneer land's surface from now on get one (never moved,

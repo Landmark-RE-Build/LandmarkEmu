@@ -2779,6 +2779,25 @@ re/decomp_all_695 exists. Move an entry to **Found** with its answer and source 
   - VeinProvider+0x48 bit 0x80 (about 10 % of ore voxels get material 0 in FUN_143fdb110): who sets it, did live?
 - **Try next:** Frida on the +0x58 height query in a patched test copy (user's go-ahead); 2016 Pioneer videos (Olgrey
   mRL8wKF36u4, Verlin Lj7o-3o93Kg) for ore patches on the plateau; read FUN_1440230d0's height path in the decompile.
+- **Answered 2026-12-06 (branch `feature/pioneer-exact-ground`; pioneer-height-sampler.md, AgentShare FridaAnswers1800):**
+  the Pioneer lands use the island sampler (`FUN_144087ab0`, vtable `0x1449b06b0`, continent 440 live: 628 / 628 calls),
+  so the exact ground is a normal 2 m bake: `tools/terrain/bake_all.py <gameData> <dev_commands> <Logs> 464 465 466 467 468`
+  (hook: whole-pointer hit test, continent guard). The plateau is 1027.5-1035.3 m (p5-p99, median 1029.5 m), not flat.
+  Landmarks of Landmark were found floating on 464 (the estimate); `LandmarksOfLandmark.Place` now waits for a grid of
+  step ≤ 2.5 m. **Baked 2026-12-07** (`bake_all.py` 464-468 into `server-data/gamedata`, 51-59 s each, 100 % valid, y 739.7-1042.8 m;
+  the first attempt failed at packing for lack of numpy, the second packed all five). 464 checks: baked 1029.09 m at
+  the Frida point (0.79, -40.66) (client 1029.11), 1027.90 m at (140.0, -309.8) (client 1027.90), 1027.43 m at
+  (128, 173) (client 1027.42); plateau p5 1027.45 / median 1029.55 / p99 1035.30 / max 1037.90 m, 70.3 % within ±2 m of
+  1029. Landmark footprints (70 x 70 m beside the Spire) against the old 1029.00 m estimate: 464 real 1028.14-1030.24
+  (base 0.9 m high at its lowest point; the air box cuts up to 1.2 m of higher ground), 465 1029.83-1032.36 (base 0.8 m
+  low, cut up to 3.4 m), 466 1027.57-1029.67, 467 1028.05-1030.36, 468 1027.33-1029.86. Decision 2026-12-07: only new
+  deployments get this (existing worlds are rebuilt, so no restamp command and no migration). The local
+  `LandmarkEmu-terrain-heights.zip` was rebuilt with the five baked files (verified entry by entry; the old zip is kept
+  at `D:\Landmark\LandmarkEmu-terrain-heights.zip.old-estimates`). **Still to do:** upload the new zip to the project's
+  `terrain` release (LandmarkLocal downloads that asset; the repo cannot do it); on a fresh `docker compose up` check
+  that the world logs `Stamped landmark … on landscape 464 …` with no "only an estimate" warning, that the five
+  landmarks stand on the grass, and that Pioneer surface ore is flush (`StepOf` 2 turns the coarse-ground rules off);
+  lands 441-444 and non-plain biomes were not sampled live.
 
 ### L264. Coarse LOD copies: what the updateBlockLOD port leaves open, and the cylinder's triangle texture (lod-qef.md, local/lod-qef, 2026-11-01)
 - **Built [P rule, I bit-exact]:** Mesh Shapes went blocky at a distance because the server's coarse copies gave no

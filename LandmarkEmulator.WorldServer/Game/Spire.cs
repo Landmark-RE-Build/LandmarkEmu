@@ -211,6 +211,9 @@ namespace LandmarkEmulator.WorldServer.Game
                 int after = Terrain.EnvironmentServer.Instance.VeinsNear(home.Position, 120f, Home).Count;
                 log.Info($"Spire platform kept free of ore: veins within 120 m of the Spire {before} -> {after}.");
             }
+            // Landmark seating upgrades wait on each landscape's Spire; build those Spires now so Pioneer (and other)
+            // landmarks restamp at start-up instead of only when someone first travels there.
+            LandmarksOfLandmark.WarmPendingSeating();
         }
 
         /// <summary>A landscape's Spire if it is already built (never builds one: safe inside terrain / vein code).</summary>

@@ -49,9 +49,9 @@ namespace LandmarkEmulator.WorldServer.Game
     ///   test the heal pass and RevertBox keep a layer-0 voxel by (TerrainEdits.Regenerate / RevertBox) [P code]: a
     ///   site whose edges are not on half voxels (a placed one) loses a partial +x / +z column rather than having it grow
     ///   back 20 minutes later;
-    /// - <see cref="SlabLayers"/> = 5 voxels (2 m) thick, one level top: its bottom layer is the first air sample above the
-    ///   generated ground at the site's middle (the site's box is centred on that ground, Claims.Grant), so its top is
-    ///   1.8-2.2 m above that ground [I: "stands about 1-2 m proud", wiki 1 Jul 2016];
+    /// - <see cref="SlabLayers"/> = 10 voxels (4 m) thick, one level top: its bottom layer is the first air sample above
+    ///   the generated ground at the site's middle (the site's box is centred on that ground, Claims.Grant), so its top is
+    ///   about 4 m above that ground (live's 2016 slab was ~1-2 m / 5 voxels [I wiki]; ours is a taller podium);
     /// - per 0.4 m column, from the baked heights (<see cref="TerrainHeights.HeightAt"/>, bilinear on the client's own 2 m
     ///   grid; a column is one lookup, cheap enough for all 275,625: a whole 210 m stamp on flat ground, 1.9 million voxels
     ///   in 196 cells, takes under a second in the tests, so per column rather than per 2 m): solid
@@ -126,7 +126,10 @@ namespace LandmarkEmulator.WorldServer.Game
     /// (Claims.Grant / PlaceConfirm: after a wiped claims table nothing was removed). The stamp runs in the background,
     /// one at a time; the changed cells go to the landscape's players from the world tick (<see cref="UpdateSlabs"/>),
     /// with a manifest note to those still loading (ZoneTerrain.NoteLoading). A remote Environment Server that is away
-    /// leaves the site pending for a retry a minute later.
+    /// leaves the site pending for a retry a minute later. The stamp also waits (same retry) while the landscape's ground
+    /// grid is missing or coarser than <see cref="ExactStep"/> (the Pioneer lands' 16 m surface-cache estimate): fill and
+    /// cut must use a 2 m bake of the client's own ground (<c>tools/terrain/bake_all.py</c>), or parts of the slab stay
+    /// buried under hills the estimate never saw — same gate Landmarks of Landmark use.
     /// </para>
     /// </summary>
     public static partial class Pioneer
@@ -134,14 +137,27 @@ namespace LandmarkEmulator.WorldServer.Game
         private const string SlabMarkerFile = "pioneer_slabs.txt";
         /// <summary>The setting value (and marker kind) of the full-site slab.</summary>
         public const string SiteSlab = "site";
-        /// <summary>A "site" slab's thickness in voxels (5 × 0.4 m = 2 m, the client templates' own slab).</summary>
-        public const int SlabLayers = 5;
+        /// <summary>
+        /// A "site" slab's thickness in voxels (10 × 0.4 m = 4 m). Live's 2016 slab matched the client templates at 5
+        /// voxels (~2 m proud); ours is a taller podium.
+        /// </summary>
+        public const int SlabLayers = 10;
+        /// <summary>
+        /// The coarsest height-grid spacing (metres) a slab is stamped on: the 2 m bakes of the client's own ground
+        /// (same threshold as Landmarks of Landmark). Coarser grids (the Pioneer 16 m estimate) leave the site pending.
+        /// </summary>
+        private const float ExactStep = 2.5f;
         /// <summary>
         /// Voxels the fill reaches into the generated ground and the cut above it (<b>ours</b>): the baked heights are a
         /// bilinear 2 m grid of the client's own function, a few cm off between its points; two voxels (0.8 m) keep a
         /// dip's face on the ground and no ground voxel above the slab's top whatever that rounding.
         /// </summary>
         private const int GroundMargin = 2;
+        /// <summary>
+        /// Layers from the slab's bottom that a stamp clears through (air above <see cref="SlabLayers"/>): so restamping a
+        /// shorter podium removes leftover slate from a taller earlier one (e.g. the brief 13-voxel trial).
+        /// </summary>
+        private const int ClearAboveLayers = 16;
         /// <summary>The Starting Location on a "site" slab: metres in from both edges at the north-west corner [P videos].</summary>
         public const float StartingLocationInset = 3f;
         /// <summary>A first login on a "site" slab arrives this high above its middle (live: a drop of about 3 m) [I].</summary>
@@ -395,6 +411,14 @@ namespace LandmarkEmulator.WorldServer.Game
                 FinishSlab(claimId, "skipped", claim.ZoneId, "not a surface site (a cavern site: its middle lies under the ground): no slab");
                 return;
             }
+            // Coarse / missing ground (Pioneer 16 m estimate): fill and cut would miss the client's hills, so the slate
+            // stays buried. Leave pending and retry like an away Environment Server (LandmarksOfLandmark waits the same way).
+            if (TerrainHeights.StepOf(claim.ZoneId) is not float step || step > ExactStep)
+            {
+                throw new EnvironmentUnavailableException(
+                    $"ground heights are only an estimate (grid step {TerrainHeights.StepOf(claim.ZoneId)?.ToString() ?? "?"} m); "
+                    + $"waiting for an exact bake (tools/terrain/bake_all.py {claim.ZoneId})");
+            }
             bool forced;
             lock (slabSync)
                 forced = slabsForced.Contains(claimId);
@@ -565,7 +589,8 @@ namespace LandmarkEmulator.WorldServer.Game
                     else if (ground > s.Top)
                         rises++;
                     long lo = Math.Max(boxBottom, Math.Min(s.Bottom, ground + 1 - GroundMargin));
-                    long hi = Math.Min(boxTop, Math.Max(s.Top, ground + GroundMargin));
+                    // Cut hills to the top, and always clear up through ClearAboveLayers so a shorter restamp drops a taller podium.
+                    long hi = Math.Min(boxTop, Math.Max(Math.Max(s.Top, ground + GroundMargin), s.Bottom + ClearAboveLayers - 1));
                     low[col] = lo;
                     high[col] = hi;
                     minLow = Math.Min(minLow, lo);

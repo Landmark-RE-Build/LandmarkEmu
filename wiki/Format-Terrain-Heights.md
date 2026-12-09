@@ -15,7 +15,10 @@ centred on the zone origin, and pack the result. The released `LandmarkEmu-terra
 landscape; the Docker setup service unpacks it into the game data folder.
 
 Files are named by **zone id** (the continent id for the islands 391-421; the event islands 460 / 461 / 462 are
-continents 436 / 437 / 438).
+continents 436 / 437 / 438, and the Pioneer lands 464-468 are continents 440-444). The Pioneer lands are baked from the
+client the same way as the islands (the plateau is 1027-1037 m, not flat). A zip from before December 2026 holds a
+rough 16 m estimate for 464-468 instead (a flat 1029 m); a landscape whose grid is that coarse gets no Landmark of
+Landmark until it is baked, and its surface ore is buried (`PIONEER_SURFACE_VEINS`).
 
 ## Layout
 

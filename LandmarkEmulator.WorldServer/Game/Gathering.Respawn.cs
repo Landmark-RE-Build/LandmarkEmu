@@ -1,4 +1,5 @@
-﻿using LandmarkEmulator.WorldServer.Game.Terrain;
+﻿using LandmarkEmulator.Database.Character.Model;
+using LandmarkEmulator.WorldServer.Game.Terrain;
 using LandmarkEmulator.WorldServer.Network;
 using Microsoft.Extensions.Configuration;
 using System;
@@ -62,9 +63,11 @@ namespace LandmarkEmulator.WorldServer.Game
     /// </list>
     /// </para>
     /// <para>
-    /// Known limits: a build site placed after the census leaves its candidates in the pool (counted, never used for a
-    /// respawn while covered; a tree already standing under it stays, as before); a site removed after the census adds
-    /// no candidates until the next restart.
+    /// Known limits: a site removed after the census adds no candidates until the next restart. A site placed before the
+    /// landscape's first census (Pioneer grant while the census is still queued) clears trees immediately, then
+    /// <see cref="Install"/> re-applies that clear after the first population roll — the roll used to wipe every free
+    /// spot for the landscape and could stand the claim's trees again (player report 2026-12-09: three axe-able trees on
+    /// a new Pioneer slab).
     /// </para>
     /// </summary>
     public static partial class Gathering
@@ -311,10 +314,11 @@ namespace LandmarkEmulator.WorldServer.Game
         /// </summary>
         private static void Install(Census census, DateTime now)
         {
+            uint zone = census.Zone;
+            bool roll;
             lock (sync)
             {
-                uint zone = census.Zone;
-                bool roll = !rolled.TryGetValue(zone, out string had) || had != census.Generator;
+                roll = !rolled.TryGetValue(zone, out string had) || had != census.Generator;
                 var candidates = new HashSet<ulong>(census.Pools.Values.SelectMany(p => p.Keys));
                 // Saved free spots that are no candidate any more (or all of them, when re-rolling) are dropped.
                 empty.RemoveWhere(k => ZoneOfKey(k) == zone && (roll || !candidates.Contains(k)));
@@ -352,6 +356,11 @@ namespace LandmarkEmulator.WorldServer.Game
                     + $"in {census.Took.TotalSeconds:0.0} s; {(roll ? "first population rolled" : "saved state applied")}: {standing} standing, "
                     + $"{free} free, {census.Pools.Values.Sum(p => p.Pending)} respawn(s) queued.");
             }
+            // First population roll clears every free-spot mark for the landscape (including trees SitePlaced already
+            // felled under a Pioneer grant). Put those claim clears back before anyone streams the forest.
+            if (roll)
+                foreach (ClaimModel claim in Claims.On(zone))
+                    SitePlaced(zone, (claim.MinX, claim.MinY, claim.MinZ), (claim.MaxX, claim.MaxY, claim.MaxZ));
         }
 
         /// <summary>A node was felled or picked (caller holds <see cref="sync"/>): its spot is free; below min, a respawn is queued.</summary>

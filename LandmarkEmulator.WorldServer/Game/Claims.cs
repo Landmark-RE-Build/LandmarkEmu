@@ -2103,6 +2103,25 @@ namespace LandmarkEmulator.WorldServer.Game
         }
 
         /// <summary>
+        /// Drops a server-only site (Landmarks of Landmark) from memory and the landscape's AOI: never saved, so no
+        /// database row. Used when a landmark is restamped at a new height.
+        /// </summary>
+        public static void RemoveServerSite(ulong claimId)
+        {
+            ClaimModel gone;
+            lock (sync)
+            {
+                gone = claims.FirstOrDefault(c => c.Id == claimId);
+                if (gone == null)
+                    return;
+                claims.Remove(gone);
+            }
+            var update = BuildAoiUpdate(false, Array.Empty<ClaimModel>(), new[] { claimId });
+            foreach (WorldSession other in PlayerManager.InZone(gone.ZoneId))
+                other.EnqueueMessage(ZoneMessageOpcode.ClaimsBase, update);
+        }
+
+        /// <summary>
         /// Site records that exist on the client only (<see cref="OutpostSites"/>: the outposts' walk-on banners): added to
         /// and removed from one client's list (AOIUpdate, not a full update), never kept in the server's own list, so they
         /// play no part in the server's permissions, searches or placement rules.
