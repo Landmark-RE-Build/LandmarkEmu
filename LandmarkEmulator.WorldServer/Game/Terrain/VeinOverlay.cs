@@ -7,6 +7,7 @@ using System;
 using System.Collections.Generic;
 using System.Linq;
 
+using LandmarkEmulator.Shared.Logging;
 namespace LandmarkEmulator.WorldServer.Game.Terrain
 {
     /// <summary>
@@ -68,7 +69,7 @@ namespace LandmarkEmulator.WorldServer.Game.Terrain
             w.Write(0u);          // no material filter
             w.Write(overlay);
             session.EnqueueMessage(ZoneMessageOpcode.TerrainCellDetectVeins, output.ToArray());
-            log.Debug($"Vein overlay {overlay} for {session.CharacterName}: {cells.Count} vein segment(s) within {radius} m.");
+            DebugCategories.Debug(log, DebugCat.Terrain, () => $"Vein overlay {overlay} for {session.CharacterName}: {cells.Count} vein segment(s) within {radius} m.");
             return cells.Count;
         }
 

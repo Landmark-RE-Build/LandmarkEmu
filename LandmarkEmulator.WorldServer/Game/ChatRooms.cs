@@ -6,6 +6,7 @@ using System;
 using System.Collections.Generic;
 using System.Linq;
 
+using LandmarkEmulator.Shared.Logging;
 namespace LandmarkEmulator.WorldServer.Game
 {
     /// <summary>
@@ -73,12 +74,12 @@ namespace LandmarkEmulator.WorldServer.Game
                 else
                 {
                     Network.OpcodeStats.Unanswered("ChatRooms", sub);
-                    log.Debug($"Unhandled chat room request {sub} from {session.CharacterName}.");
+                    DebugCategories.Debug(log, DebugCat.Social, () => $"Unhandled chat room request {sub} from {session.CharacterName}.");
                 }
             }
             catch (Exception e)
             {
-                log.Debug($"Unreadable chat room request {sub} from {session.CharacterName}: {e.Message}");
+                DebugCategories.Debug(log, DebugCat.Social, () => $"Unreadable chat room request {sub} from {session.CharacterName}: {e.Message}");
             }
         }
 

@@ -4,6 +4,7 @@ using LandmarkEmulator.WorldServer.Network.Message;
 using LandmarkEmulator.WorldServer.Network.Message.Model;
 using NLog;
 
+using LandmarkEmulator.Shared.Logging;
 namespace LandmarkEmulator.WorldServer.Network.Handlers
 {
     /// <summary>
@@ -44,7 +45,7 @@ namespace LandmarkEmulator.WorldServer.Network.Handlers
                 if (sentCells.TryGetValue(session, out var sent) && sent.TryGetValue(request.CellId, out var last)
                     && last.Version == version && System.Environment.TickCount64 - last.At < ResendAfterMs)
                     return;
-            log.Debug($"{session.CharacterName}: cell request for 0x{request.CellId:X} timed out on the client; answering again.");
+            DebugCategories.Debug(log, DebugCat.Terrain, () => $"{session.CharacterName}: cell request for 0x{request.CellId:X} timed out on the client; answering again.");
             Answer(session, new List<ulong> { request.CellId });
         }
 
@@ -126,7 +127,7 @@ namespace LandmarkEmulator.WorldServer.Network.Handlers
                 }
             }
 
-            log.Debug($"Terrain cell request for {cells.Count} cell(s): {stored.Count} from the store.");
+            DebugCategories.Debug(log, DebugCat.Terrain, () => $"Terrain cell request for {cells.Count} cell(s): {stored.Count} from the store.");
             if (stored.Count > 0)
                 session.EnqueueMessage(ZoneMessageOpcode.TerrainCellCellsUpdate, Env.BuildCapturedCellsUpdate(stored));
             if (reply.CellIds.Count > 0)

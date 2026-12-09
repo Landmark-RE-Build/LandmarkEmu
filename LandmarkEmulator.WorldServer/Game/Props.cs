@@ -13,6 +13,7 @@ using System.Linq;
 using System.Numerics;
 using System.Threading;
 
+using LandmarkEmulator.Shared.Logging;
 namespace LandmarkEmulator.WorldServer.Game
 {
     /// <summary>
@@ -621,7 +622,7 @@ namespace LandmarkEmulator.WorldServer.Game
         {
             if (!propModels.TryGetValue(propId, out uint modelId))
             {
-                log.Debug($"Placement of unknown prop {propId}.");
+                DebugCategories.Debug(log, DebugCat.Props, () => $"Placement of unknown prop {propId}.");
                 return null;
             }
             // One Starting Location per site (TASKS 6.37): placing a second Starting Location picks up the one already
@@ -1257,7 +1258,7 @@ namespace LandmarkEmulator.WorldServer.Game
             var vectors = new Vector4[6];
             for (int i = 0; i < vectors.Length; i++)
                 vectors[i] = new Vector4(reader.ReadSingle(), reader.ReadSingle(), reader.ReadSingle(), reader.ReadSingle());
-            log.Debug($"Prop save from {owner.CharacterName}: guid 0x{guid:X} u32 {u0} u8 {u1} u32 {u2} vectors "
+            DebugCategories.Debug(log, DebugCat.Props, () => $"Prop save from {owner.CharacterName}: guid 0x{guid:X} u32 {u0} u8 {u1} u32 {u2} vectors "
                 + string.Join(" ", vectors.Select(v => v.ToString())));
 
             PlacedProp prop;

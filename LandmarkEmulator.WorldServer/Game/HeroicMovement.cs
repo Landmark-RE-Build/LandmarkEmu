@@ -7,6 +7,7 @@ using System.Collections.Generic;
 using System.Linq;
 using System.Numerics;
 
+using LandmarkEmulator.Shared.Logging;
 namespace LandmarkEmulator.WorldServer.Game
 {
     /// <summary>
@@ -160,11 +161,11 @@ namespace LandmarkEmulator.WorldServer.Game
                     break;
                 case HeroicMovementSub:
                     // A grapple pull arrived; informational (no client reads 0x105 sub 5, so nothing is relayed).
-                    log.Trace($"{session.CharacterName}: grapple pull arrived ({BitConverter.ToString(request.Body)}).");
+                    DebugCategories.Trace(log, DebugCat.Misc, () => $"{session.CharacterName}: grapple pull arrived ({BitConverter.ToString(request.Body)}).");
                     break;
                 default:
                     Network.OpcodeStats.Unanswered("HeroicMovement 0x105", request.SubOpcode);
-                    log.Debug($"{session.CharacterName}: HeroicMovement sub {request.SubOpcode}: {BitConverter.ToString(request.Body)}");
+                    DebugCategories.Debug(log, DebugCat.Misc, () => $"{session.CharacterName}: HeroicMovement sub {request.SubOpcode}: {BitConverter.ToString(request.Body)}");
                     break;
             }
         }
@@ -225,7 +226,7 @@ namespace LandmarkEmulator.WorldServer.Game
         {
             if (body.Length < 5)
             {
-                log.Debug($"{session.CharacterName}: short SwimmingUpdate {BitConverter.ToString(body)}");
+                DebugCategories.Debug(log, DebugCat.Misc, () => $"{session.CharacterName}: short SwimmingUpdate {BitConverter.ToString(body)}");
                 return;
             }
             lock (sync)

@@ -5,6 +5,7 @@ using NLog;
 using System;
 using System.Linq;
 
+using LandmarkEmulator.Shared.Logging;
 namespace LandmarkEmulator.WorldServer.Network.Handlers
 {
     /// <summary>
@@ -118,11 +119,11 @@ namespace LandmarkEmulator.WorldServer.Network.Handlers
                     // admin check; the prop manager's own sender FUN_142fc0320 has no reference) [P]. A developer query
                     // with no live answer found: the ListReply 0xED/0xA (reader FUN_142faa9b0) went out at zone-in (L52)
                     // [I]. Logged only (agent-l140.md B4).
-                    log.Debug($"{session.CharacterName}: /queryprops {BitConverter.ToString(request.Body)} (no reply).");
+                    DebugCategories.Debug(log, DebugCat.Props, () => $"{session.CharacterName}: /queryprops {BitConverter.ToString(request.Body)} (no reply).");
                     break;
                 default:
                     Network.OpcodeStats.Unanswered("Prop 0xED", request.SubOpcode);
-                    log.Debug($"Unhandled prop request 0x{request.SubOpcode:X2}: {BitConverter.ToString(request.Body)}");
+                    DebugCategories.Debug(log, DebugCat.Props, () => $"Unhandled prop request 0x{request.SubOpcode:X2}: {BitConverter.ToString(request.Body)}");
                     break;
             }
         }

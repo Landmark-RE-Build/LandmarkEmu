@@ -9,6 +9,7 @@ using System;
 using System.Collections.Generic;
 using System.Linq;
 
+using LandmarkEmulator.Shared.Logging;
 namespace LandmarkEmulator.WorldServer.Game
 {
     /// <summary>
@@ -110,7 +111,7 @@ namespace LandmarkEmulator.WorldServer.Game
                     // SlotUpdates (FUN_142e74ee0, after a DeleteEntry): the client re-packs its PALETTES (not their
                     // entries) into radial-menu positions, an array of PaletteIdToSlot. Each player has one server
                     // palette, so its position never changes and nothing is stored.
-                    log.Debug($"{session.CharacterName}: palette positions {BitConverter.ToString(request.Body)}");
+                    DebugCategories.Debug(log, DebugCat.Misc, () => $"{session.CharacterName}: palette positions {BitConverter.ToString(request.Body)}");
                     break;
                 default:
                     log.Info($"{session.CharacterName}: palette sub {request.SubOpcode}: {BitConverter.ToString(request.Body)}");

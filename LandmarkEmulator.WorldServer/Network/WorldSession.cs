@@ -21,6 +21,7 @@ using System.Numerics;
 using LandmarkEmulator.Shared.Database;
 using LandmarkEmulator.Shared.Game.Events;
 
+using LandmarkEmulator.Shared.Logging;
 namespace LandmarkEmulator.WorldServer.Network
 {
     /// <summary>
@@ -1151,7 +1152,7 @@ namespace LandmarkEmulator.WorldServer.Network
             };
             if (!valid)
             {
-                log.Debug($"{CharacterName} asked for action slot {bar}/{slot} = {type}:{value:X}, refused.");
+                DebugCategories.Debug(log, DebugCat.Misc, () => $"{CharacterName} asked for action slot {bar}/{slot} = {type}:{value:X}, refused.");
                 return;
             }
             lock (actionSlotsLock)
@@ -1213,11 +1214,11 @@ namespace LandmarkEmulator.WorldServer.Network
             }
             if (free == null)
             {
-                log.Debug($"{CharacterName}: no free action slot for item {item.ItemDefinitionId}.");
+                DebugCategories.Debug(log, DebugCat.Misc, () => $"{CharacterName}: no free action slot for item {item.ItemDefinitionId}.");
                 return false;
             }
             SetActionSlot(free.Value.Bar, free.Value.Slot, ActionSlotItem, item.Id);
-            log.Debug($"{CharacterName}: item {item.ItemDefinitionId} put on action slot {free.Value.Bar}/{free.Value.Slot}.");
+            DebugCategories.Debug(log, DebugCat.Misc, () => $"{CharacterName}: item {item.ItemDefinitionId} put on action slot {free.Value.Bar}/{free.Value.Slot}.");
             return true;
         }
 
@@ -1233,7 +1234,7 @@ namespace LandmarkEmulator.WorldServer.Network
             ulong characterId = currentCharacter.Id;
             DatabaseManager.Instance.CharacterDatabase.Save(c => c.CharacterActionSlot.RemoveRange(c.CharacterActionSlot.Where(s =>
                 s.CharacterId == characterId && (bar == null || (s.BarId == bar && s.SlotId == slot)))));
-            log.Debug($"{CharacterName} reset action slot{(bar == null ? "s" : $" {bar}/{slot}")} to default.");
+            DebugCategories.Debug(log, DebugCat.Misc, () => $"{CharacterName} reset action slot{(bar == null ? "s" : $" {bar}/{slot}")} to default.");
         }
 
         /// <summary>
@@ -1265,7 +1266,7 @@ namespace LandmarkEmulator.WorldServer.Network
                     else
                     {
                         if (mine != null)
-                            log.Debug($"{CharacterName}: saved action slot {bar}/{slot} names item {mine.Value:X}, which is gone; using the default.");
+                            DebugCategories.Debug(log, DebugCat.Misc, () => $"{CharacterName}: saved action slot {bar}/{slot} names item {mine.Value:X}, which is gone; using the default.");
                         (type, value) = (entry?.DefaultType ?? 0, entry?.DefaultValue ?? 0);
                     }
                     hotbar.HotbarButtons.Add(new SendSelfToClient.Hotbar.HotbarButton
@@ -1622,7 +1623,7 @@ namespace LandmarkEmulator.WorldServer.Network
                 return;
             }
 
-            log.Debug($"Received Zone packet {packet.Opcode}(0x{packet.Opcode:X})");
+            DebugCategories.Debug(log, DebugCat.Network, () => $"Received Zone packet {packet.Opcode}(0x{packet.Opcode:X})");
 
             var reader = new GamePacketReader(packet.Data);
             try
@@ -1821,8 +1822,8 @@ namespace LandmarkEmulator.WorldServer.Network
                 movementOut.Mark(CharacterName);
             else
             {
-                log.Debug($"Sending packet {packet.Opcode}(0x{packet.Opcode:X})");
-                log.Trace($"{BitConverter.ToString(packet.Data)}");
+                DebugCategories.Debug(log, DebugCat.Network, () => $"Sending packet {packet.Opcode}(0x{packet.Opcode:X})");
+                DebugCategories.Trace(log, DebugCat.Network, () => $"{BitConverter.ToString(packet.Data)}");
             }
 
             // #region agent log — T-KIRMMIN-WIRE-TIMING (enter-SOE / PackTunnel; not UDP socket)
@@ -1901,7 +1902,7 @@ namespace LandmarkEmulator.WorldServer.Network
                 // L121: log each change of the movement state word (which bits mean jumping / falling).
                 if (PositionUpdate.TryReadState(data, out uint moveState) && moveState != MovementState)
                 {
-                    log.Debug($"{CharacterName}: movement state 0x{MovementState:X} -> 0x{moveState:X} (type {data[0]}, vy {LastVelocity.Y:F1})");
+                    DebugCategories.Debug(log, DebugCat.Network, () => $"{CharacterName}: movement state 0x{MovementState:X} -> 0x{moveState:X} (type {data[0]}, vy {LastVelocity.Y:F1})");
                     // The client's own /sit (and its end by moving / jumping / RequestAnimationSelection): relayed in
                     // this movement to the other clients, which sit / stand the character by it (Game.Emotes).
                     if (((moveState ^ MovementState) & PositionUpdate.SittingState) != 0)

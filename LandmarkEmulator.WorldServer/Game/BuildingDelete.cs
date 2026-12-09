@@ -4,6 +4,7 @@ using System;
 using System.Collections.Generic;
 using System.Linq;
 
+using LandmarkEmulator.Shared.Logging;
 namespace LandmarkEmulator.WorldServer.Game
 {
     /// <summary>
@@ -191,17 +192,17 @@ namespace LandmarkEmulator.WorldServer.Game
                 if (v.After == v.Before)
                 {
                     unchanged++;
-                    log.Debug($"{session.CharacterName}: selection {action} cell {cell:X} client layer 1 {v.Before:X8} unchanged "
+                    DebugCategories.Debug(log, DebugCat.Building, () => $"{session.CharacterName}: selection {action} cell {cell:X} client layer 1 {v.Before:X8} unchanged "
                         + "(the client's erase changed nothing there, or it had not re-stamped the layer yet): no verdict.");
                     continue;
                 }
                 bool holds = TerrainEdits.HoldsClientCopy(cell, zone, v.After);
                 judged++;
                 same += holds ? 1 : 0;
-                log.Debug($"{session.CharacterName}: selection {action} cell {cell:X} client layer 1 "
+                DebugCategories.Debug(log, DebugCat.Building, () => $"{session.CharacterName}: selection {action} cell {cell:X} client layer 1 "
                     + $"{v.Before:X8} → {v.After:X8}: {(holds ? "the server's content" : "not the server's content")}.");
             }
-            log.Debug($"{session.CharacterName}: the client's erase matched the server's in {same} of {judged} cell(s); "
+            DebugCategories.Debug(log, DebugCat.Building, () => $"{session.CharacterName}: the client's erase matched the server's in {same} of {judged} cell(s); "
                 + $"{unchanged} cell(s) with an unchanged client version left out.");
         }
 

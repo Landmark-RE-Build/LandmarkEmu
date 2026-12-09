@@ -6,6 +6,7 @@ using System.Collections.Generic;
 using System.Linq;
 using System.Numerics;
 
+using LandmarkEmulator.Shared.Logging;
 namespace LandmarkEmulator.WorldServer.Game
 {
     /// <summary>
@@ -286,7 +287,7 @@ namespace LandmarkEmulator.WorldServer.Game
                 Terrain.VeinOverlay.Send(session, Terrain.VeinOverlay.Prospecting, ProspectRadius, wanted.Contains);
             }
             string text = result != null ? $"{detector}: {result}." : $"{detector}: nothing nearby.";
-            log.Debug($"{session.CharacterName} {text}");
+            DebugCategories.Debug(log, DebugCat.Combat, () => $"{session.CharacterName} {text}");
             Chat.System(session, text);
         }
 

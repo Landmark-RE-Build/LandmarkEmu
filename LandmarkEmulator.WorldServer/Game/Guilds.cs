@@ -10,6 +10,7 @@ using System;
 using System.Collections.Generic;
 using System.Linq;
 
+using LandmarkEmulator.Shared.Logging;
 namespace LandmarkEmulator.WorldServer.Game
 {
     /// <summary>
@@ -377,10 +378,10 @@ namespace LandmarkEmulator.WorldServer.Game
                         if (GuildInvites.TryRead(body, out GuildInvites.Request invite))
                             Invite(session, invite);
                         else
-                            log.Debug($"Unreadable guild invite from {session.CharacterName}: {BitConverter.ToString(body)}");
+                            DebugCategories.Debug(log, DebugCat.Social, () => $"Unreadable guild invite from {session.CharacterName}: {BitConverter.ToString(body)}");
                         break;
                     case InviteReplySub:
-                        log.Debug($"Guild invite reply from {session.CharacterName}: {BitConverter.ToString(body)}");
+                        DebugCategories.Debug(log, DebugCat.Social, () => $"Guild invite reply from {session.CharacterName}: {BitConverter.ToString(body)}");
                         Reply(session, body);
                         break;
                     case InviteRevokeSub:
@@ -398,7 +399,7 @@ namespace LandmarkEmulator.WorldServer.Game
                         if (GuildKicks.TryRead(body, out GuildKicks.Request kick))
                             Kick(session, kick);
                         else
-                            log.Debug($"Unreadable guild kick from {session.CharacterName}: {BitConverter.ToString(body)}");
+                            DebugCategories.Debug(log, DebugCat.Social, () => $"Unreadable guild kick from {session.CharacterName}: {BitConverter.ToString(body)}");
                         break;
                     case ChangeMemberRankSub:
                         ChangeRank(session, body);
@@ -420,13 +421,13 @@ namespace LandmarkEmulator.WorldServer.Game
                         break;
                     default:
                         Network.OpcodeStats.Unanswered("Guilds 0x83", sub);
-                        log.Debug($"Guild packet 0x{sub:X2} from {session.CharacterName}: {BitConverter.ToString(body)}");
+                        DebugCategories.Debug(log, DebugCat.Social, () => $"Guild packet 0x{sub:X2} from {session.CharacterName}: {BitConverter.ToString(body)}");
                         break;
                 }
             }
             catch (Exception e)
             {
-                log.Debug($"Unreadable guild packet 0x{sub:X2} from {session.CharacterName}: {e.Message} {BitConverter.ToString(body)}");
+                DebugCategories.Debug(log, DebugCat.Social, () => $"Unreadable guild packet 0x{sub:X2} from {session.CharacterName}: {e.Message} {BitConverter.ToString(body)}");
             }
         }
 
@@ -497,7 +498,7 @@ namespace LandmarkEmulator.WorldServer.Game
                 guild = GuildOf(session.PlayerGuid);
                 if (guild == null || !Has(guild, session.PlayerGuid, "CreateGuildInvite"))
                 {
-                    log.Debug($"{session.CharacterName}: guild invite ({request.Describe()}) without a guild or CreateGuildInvite: ignored.");
+                    DebugCategories.Debug(log, DebugCat.Social, () => $"{session.CharacterName}: guild invite ({request.Describe()}) without a guild or CreateGuildInvite: ignored.");
                     return;
                 }
                 if (target == null)
@@ -639,7 +640,7 @@ namespace LandmarkEmulator.WorldServer.Game
             uint skip = r.ReadUInt();
             if (skip != 0)
             {
-                log.Debug($"Guild rank update from {session.CharacterName} with {skip} extra entries: {BitConverter.ToString(body)}");
+                DebugCategories.Debug(log, DebugCat.Social, () => $"Guild rank update from {session.CharacterName} with {skip} extra entries: {BitConverter.ToString(body)}");
                 return;
             }
             r.ReadString();
@@ -984,7 +985,7 @@ namespace LandmarkEmulator.WorldServer.Game
             {
                 guild = GuildOf(session.PlayerGuid);
                 target = guild == null ? 0 : GuildKicks.Resolve(request, guild.Members.Select(m => KeyValuePair.Create(m.Key, m.Value.Name)));
-                log.Debug($"{session.CharacterName}: guild kick of {request.Describe()} → 0x{target:X}.");
+                DebugCategories.Debug(log, DebugCat.Social, () => $"{session.CharacterName}: guild kick of {request.Describe()} → 0x{target:X}.");
                 if (guild == null || target == 0 || target == session.PlayerGuid || !Has(guild, session.PlayerGuid, "KickFromGuild")
                     || !guild.Members.TryGetValue(target, out var member)
                     || Level(guild, member.Rank) <= Level(guild, guild.Members[session.PlayerGuid].Rank))
@@ -1411,7 +1412,7 @@ namespace LandmarkEmulator.WorldServer.Game
                 w.Write("");
                 w.Write(code);
             }));
-            log.Debug($"{session.CharacterName}: guild notification {code} ('{guild}', '{player}').");
+            DebugCategories.Debug(log, DebugCat.Social, () => $"{session.CharacterName}: guild notification {code} ('{guild}', '{player}').");
         }
 
         // ---- News (guild log) -----------------------------------------------------------------------------------------

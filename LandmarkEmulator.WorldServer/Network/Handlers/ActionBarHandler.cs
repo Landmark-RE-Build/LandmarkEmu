@@ -3,6 +3,7 @@ using LandmarkEmulator.WorldServer.Network.Message.Model;
 using NLog;
 using System;
 
+using LandmarkEmulator.Shared.Logging;
 namespace LandmarkEmulator.WorldServer.Network.Handlers
 {
     /// <summary>
@@ -46,7 +47,7 @@ namespace LandmarkEmulator.WorldServer.Network.Handlers
             if (request.SubOpcode != ActionManagerRequest.SetSlot || request.Body.Length < 20)
             {
                 Network.OpcodeStats.Unanswered("ActionBar", request.SubOpcode);
-                log.Debug($"Unhandled action bar request {request.SubOpcode} ({request.Body.Length} bytes).");
+                DebugCategories.Debug(log, DebugCat.Misc, () => $"Unhandled action bar request {request.SubOpcode} ({request.Body.Length} bytes).");
                 return;
             }
             uint bar = BitConverter.ToUInt32(request.Body, 0);

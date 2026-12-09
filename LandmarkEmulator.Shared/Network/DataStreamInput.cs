@@ -5,6 +5,7 @@ using System;
 using System.Collections.Generic;
 using System.Linq;
 
+using LandmarkEmulator.Shared.Logging;
 namespace LandmarkEmulator.Shared.Network
 {
     public class DataStreamInput : DataStreamBase
@@ -72,7 +73,7 @@ namespace LandmarkEmulator.Shared.Network
             if (ahead > MaxInstandingPackets && ahead < 32768)
             {
                 _session?.ReliabilityStats.RecordInboundDroppedOutOfRange();
-                log.Trace($"Dropping inbound seq {sequence}: {ahead} ahead of expected {expected} (maxInstanding={MaxInstandingPackets})");
+                DebugCategories.Trace(log, DebugCat.Network, () => $"Dropping inbound seq {sequence}: {ahead} ahead of expected {expected} (maxInstanding={MaxInstandingPackets})");
                 return;
             }
 

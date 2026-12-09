@@ -5,6 +5,7 @@ using System;
 using System.Collections.Generic;
 using System.Linq;
 
+using LandmarkEmulator.Shared.Logging;
 namespace LandmarkEmulator.WorldServer.Game
 {
     /// <summary>
@@ -209,7 +210,7 @@ namespace LandmarkEmulator.WorldServer.Game
             DateTime now = DateTime.UtcNow;
             if (founderChestUsed.TryGetValue(session.PlayerGuid, out DateTime last) && now - last < FounderChestCooldown)
             {
-                log.Debug($"{session.CharacterName}: Founder's Chest clicked again within {FounderChestCooldown.TotalSeconds:0} s, ignored.");
+                DebugCategories.Debug(log, DebugCat.Misc, () => $"{session.CharacterName}: Founder's Chest clicked again within {FounderChestCooldown.TotalSeconds:0} s, ignored.");
                 return;
             }
             founderChestUsed[session.PlayerGuid] = now;
@@ -290,7 +291,7 @@ namespace LandmarkEmulator.WorldServer.Game
                     continue;
                 if (!definition.NoTrade)
                 {
-                    log.Debug($"Founder's Chest: item {item} is tradeable, not given back.");
+                    DebugCategories.Debug(log, DebugCat.Misc, () => $"Founder's Chest: item {item} is tradeable, not given back.");
                     continue;
                 }
                 bool held = session.Inventory.CountOf(item) > 0

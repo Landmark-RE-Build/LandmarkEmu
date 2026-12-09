@@ -8,6 +8,7 @@ using System.Collections.Generic;
 using System.IO;
 using Microsoft.Extensions.Configuration;
 
+using LandmarkEmulator.Shared.Logging;
 namespace LandmarkEmulator.WorldServer.Game.Inventory
 {
     /// <summary>
@@ -341,7 +342,7 @@ namespace LandmarkEmulator.WorldServer.Game.Inventory
             ItemDefinition definition = Get(id);
             if (definition == null)
             {
-                log.Debug($"Client asked for unknown item definition {id}.");
+                DebugCategories.Debug(log, DebugCat.Inventory, () => $"Client asked for unknown item definition {id}.");
                 return;
             }
             var output = new List<byte>(6 + definition.RawData.Length);

@@ -10,6 +10,7 @@ using System.Linq;
 using System.Threading;
 using System.Threading.Tasks;
 
+using LandmarkEmulator.Shared.Logging;
 namespace LandmarkEmulator.WorldServer.Game.Social
 {
     /// <summary>
@@ -115,7 +116,7 @@ namespace LandmarkEmulator.WorldServer.Game.Social
                         break;
                     default:
                         Network.OpcodeStats.Unanswered("Mail", request.SubOpcode);
-                        log.Debug($"Unhandled mail request 0x{request.SubOpcode:X2}: {BitConverter.ToString(request.Body)}");
+                        DebugCategories.Debug(log, DebugCat.Social, () => $"Unhandled mail request 0x{request.SubOpcode:X2}: {BitConverter.ToString(request.Body)}");
                         break;
                 }
             }
@@ -247,7 +248,7 @@ namespace LandmarkEmulator.WorldServer.Game.Social
                 Mail.Reply(session, Mail.ServiceUnavailable);
                 return;
             }
-            log.Debug($"{session.CharacterName}: compose {message.Token:X} to the social service ({held.Count} item(s), {draft.Coins} coins in escrow).");
+            DebugCategories.Debug(log, DebugCat.Social, () => $"{session.CharacterName}: compose {message.Token:X} to the social service ({held.Count} item(s), {draft.Coins} coins in escrow).");
         }
 
         private static void GiveBack(WorldSession session, IEnumerable<Mail.MailItem> items, uint coins)

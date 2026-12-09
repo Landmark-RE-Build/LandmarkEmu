@@ -7,6 +7,7 @@ using System.Collections.Generic;
 using System.IO;
 using System.Linq;
 
+using LandmarkEmulator.Shared.Logging;
 namespace LandmarkEmulator.WorldServer.Game
 {
     /// <summary>
@@ -78,7 +79,7 @@ namespace LandmarkEmulator.WorldServer.Game
                 if (item != 0 && voxels != 0)
                     voxelsByItem[item] = voxelsByItem.GetValueOrDefault(item) + voxels;
             }
-            log.Debug($"Build materials: {string.Join(", ", delta.Select(d => $"{d.Key}={d.Value} (item {BuildMaterials.ItemFor(d.Key)})"))}");
+            DebugCategories.Debug(log, DebugCat.Building, () => $"Build materials: {string.Join(", ", delta.Select(d => $"{d.Key}={d.Value} (item {BuildMaterials.ItemFor(d.Key)})"))}");
             if (voxelsByItem.Count == 0 || FreeMaterials(session))
                 return true;
             lock (sync)
@@ -97,7 +98,7 @@ namespace LandmarkEmulator.WorldServer.Game
                         string name = Inventory.ItemDefinitionManager.Get(item) is { } definition
                             ? LandmarkEmulator.Shared.GameTable.Text.TextManager.Instance.GetTextForId(definition.NameId) ?? "material"
                             : "material";
-                        log.Debug($"{session.CharacterName} needs {items} × {name} to build (has {session.Inventory.CountOf(item)}).");
+                        DebugCategories.Debug(log, DebugCat.Building, () => $"{session.CharacterName} needs {items} × {name} to build (has {session.Inventory.CountOf(item)}).");
                         return false;
                     }
                     plan.Add((item, items, newCredit));
@@ -110,7 +111,7 @@ namespace LandmarkEmulator.WorldServer.Game
                         session.GiveItem(item, (uint)-items);
                     credit[(session.PlayerGuid, item)] = newCredit;
                     if (items != 0)
-                        log.Debug($"{session.CharacterName} {(items > 0 ? "paid" : "got back")} {Math.Abs(items)} × item {item} (now {session.Inventory.CountOf(item)}).");
+                        DebugCategories.Debug(log, DebugCat.Building, () => $"{session.CharacterName} {(items > 0 ? "paid" : "got back")} {Math.Abs(items)} × item {item} (now {session.Inventory.CountOf(item)}).");
                 }
             }
             return true;
@@ -277,7 +278,7 @@ namespace LandmarkEmulator.WorldServer.Game
             {
                 if (!history.TryGetValue(session.PlayerGuid, out var h) || (redo ? h.Redo : h.Undo).Count == 0)
                 {
-                    log.Debug($"{session.CharacterName}: nothing to {(redo ? "redo" : "undo")}.");
+                    DebugCategories.Debug(log, DebugCat.Building, () => $"{session.CharacterName}: nothing to {(redo ? "redo" : "undo")}.");
                     return;
                 }
                 List<Edit> from = redo ? h.Redo : h.Undo;
@@ -295,7 +296,7 @@ namespace LandmarkEmulator.WorldServer.Game
                 SendUndoStack(session);
                 if (moved)
                     Achievements.UndoRedone(session, redo);   // Modular Thinking (Achievements.Tutorial.cs)
-                log.Debug($"{session.CharacterName} {(redo ? "redid" : "undid")} a move of prop 0x{propMove.Guid:X}: {(moved ? "ok" : "refused")}.");
+                DebugCategories.Debug(log, DebugCat.Building, () => $"{session.CharacterName} {(redo ? "redid" : "undid")} a move of prop 0x{propMove.Guid:X}: {(moved ? "ok" : "refused")}.");
                 return;
             }
             foreach (var cell in edit.Cells)
@@ -359,7 +360,7 @@ namespace LandmarkEmulator.WorldServer.Game
             SendResponse(session, UndoRedoSub, 0);
             SendUndoStack(session);
             Achievements.UndoRedone(session, redo);   // Modular Thinking (Achievements.Tutorial.cs)
-            log.Debug($"{session.CharacterName} {(redo ? "redid" : "undid")} an edit of {edit.Cells.Count} cell(s).");
+            DebugCategories.Debug(log, DebugCat.Building, () => $"{session.CharacterName} {(redo ? "redid" : "undid")} an edit of {edit.Cells.Count} cell(s).");
         }
 
         public const byte ClipboardDataSub = 6;
@@ -411,7 +412,7 @@ namespace LandmarkEmulator.WorldServer.Game
                 ZoneTerrain.Broadcast(record.Cells.Select(c => c.Cell), session, zone);
                 Observe(session, zone, ObservedHeal, record, stamp: true);   // bool unused for Heal (operation 4)
             }
-            log.Debug($"{session.CharacterName} healed {repaired} voxels in {heals.Count} cell(s).");
+            DebugCategories.Debug(log, DebugCat.Building, () => $"{session.CharacterName} healed {repaired} voxels in {heals.Count} cell(s).");
         }
 
         /// <summary>
@@ -484,7 +485,7 @@ namespace LandmarkEmulator.WorldServer.Game
                     var counts = new List<string>();
                     for (int m = 0; m < materials; m++)
                         counts.Add($"{BitConverter.ToUInt16(body, p + 4 + m * 6)}={BitConverter.ToInt32(body, p + 6 + m * 6)}");
-                    log.Debug($"Client materials: {string.Join(", ", counts)}");
+                    DebugCategories.Debug(log, DebugCat.Building, () => $"Client materials: {string.Join(", ", counts)}");
                 }
                 p += 4 + materials * 6;
                 p += 8;
@@ -701,7 +702,7 @@ namespace LandmarkEmulator.WorldServer.Game
             if (sub != ApplyDiffSub)
             {
                 Network.OpcodeStats.Unanswered("VoxelConstruction 0xF4", sub);
-                log.Debug($"Construction packet 0x{sub:X2} from {session.CharacterName}: {BitConverter.ToString(body, 0, Math.Min(body.Length, 64))}");
+                DebugCategories.Debug(log, DebugCat.Building, () => $"Construction packet 0x{sub:X2} from {session.CharacterName}: {BitConverter.ToString(body, 0, Math.Min(body.Length, 64))}");
                 return;
             }
             uint zone = session.ZoneId;   // every landscape keeps its own edits (TerrainEdits)
@@ -748,7 +749,7 @@ namespace LandmarkEmulator.WorldServer.Game
             }
             catch (Exception e)
             {
-                log.Debug($"Unreadable build edit from {session.CharacterName}: {e.Message}");
+                DebugCategories.Debug(log, DebugCat.Building, () => $"Unreadable build edit from {session.CharacterName}: {e.Message}");
                 SendResponse(session, ApplyDiffSub, Failed);
                 // Every cell the client edited stays pending until it hears about it: answer the ones read so far and
                 // give them back their real contents.
@@ -807,7 +808,7 @@ namespace LandmarkEmulator.WorldServer.Game
                 (uint Base, uint New) v = default;
                 bool has = versions != null && versions.TryGetValue(id, out v);
                 if (has)
-                    log.Debug($"{session.CharacterName}: edit cell {id:X} base={v.Base:X} new={v.New:X} "
+                    DebugCategories.Debug(log, DebugCat.Building, () => $"{session.CharacterName}: edit cell {id:X} base={v.Base:X} new={v.New:X} "
                         + $"(server {Env.LayerVersion(id, zone, TerrainEdits.BuildLayer):X})");
                 request.Cells.Add(new EditCell
                 {
@@ -853,7 +854,7 @@ namespace LandmarkEmulator.WorldServer.Game
             record.Cells.AddRange(done.Cells);
             List<ulong> cells = done.Cells.Select(c => c.Cell).ToList();
             if (done.CompareReport != null)
-                log.Debug($"{session.CharacterName}: {done.CompareReport}");
+                DebugCategories.Debug(log, DebugCat.Building, () => $"{session.CharacterName}: {done.CompareReport}");
             // The client waits for this before it sends its next edit (an error code shows its own message).
             SendResponse(session, ApplyDiffSub, 0);
             SendCellResponses(session, edits.Select(e => e.Id));
@@ -881,7 +882,7 @@ namespace LandmarkEmulator.WorldServer.Game
             Observe(session, zone, operation, record, stamp);
             // Nothing else goes back to the builder: their client committed the edit to layer 1 (FUN_143f52b60); the
             // manifest note above is only the version, not a CellsUpdate body.
-            log.Debug($"{session.CharacterName} built: {done.Voxels} voxels in {cells.Count} cell(s) ({watch.ElapsedMilliseconds} ms: "
+            DebugCategories.Debug(log, DebugCat.Building, () => $"{session.CharacterName} built: {done.Voxels} voxels in {cells.Count} cell(s) ({watch.ElapsedMilliseconds} ms: "
                 + $"read {tParse}, checks {tCheck - tParse}, store {tApply - tCheck}{(EnvironmentServer.IsRemote ? " (Environment Server)" : "")}, "
                 + $"rest {watch.ElapsedMilliseconds - tApply}); vertex-only voxels "
                 + $"{System.Threading.Interlocked.Read(ref BlockData.VertexOnlySeen) - vertexOnlyBefore} ({(BlockData.KeepVertexOnly ? "kept" : "dropped")}).");

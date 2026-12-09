@@ -11,6 +11,7 @@ using System;
 using System.Collections.Generic;
 using System.Linq;
 
+using LandmarkEmulator.Shared.Logging;
 namespace LandmarkEmulator.WorldServer.Game
 {
     /// <summary>
@@ -884,7 +885,7 @@ namespace LandmarkEmulator.WorldServer.Game
                     break;
                 default:
                     Network.OpcodeStats.Unanswered("Template 0xF0", sub);
-                    log.Debug($"Template packet 0x{sub:X2} from {session.CharacterName}: {BitConverter.ToString(body, 0, Math.Min(body.Length, 64))}");
+                    DebugCategories.Debug(log, DebugCat.Misc, () => $"Template packet 0x{sub:X2} from {session.CharacterName}: {BitConverter.ToString(body, 0, Math.Min(body.Length, 64))}");
                     break;
             }
         }
@@ -894,7 +895,7 @@ namespace LandmarkEmulator.WorldServer.Game
             TemplateModel design = Find(session.PlayerGuid, guid);
             if (design == null)
             {
-                log.Debug($"{session.CharacterName} asked for the voxels of unknown design {guid}.");
+                DebugCategories.Debug(log, DebugCat.Misc, () => $"{session.CharacterName} asked for the voxels of unknown design {guid}.");
                 return;
             }
             var output = new List<byte>();
@@ -1017,16 +1018,16 @@ namespace LandmarkEmulator.WorldServer.Game
                     || jpeg.Length != length || length < 4 || jpeg[0] != 0xFF || jpeg[1] != 0xD8
                     || Find(session.PlayerGuid, guid) == null)
                 {
-                    log.Debug($"{session.CharacterName}: refused a {size} image ({length} bytes) for design {guid} ({second}, folder '{folder}', index {index}).");
+                    DebugCategories.Debug(log, DebugCat.Misc, () => $"{session.CharacterName}: refused a {size} image ({length} bytes) for design {guid} ({second}, folder '{folder}', index {index}).");
                     return;
                 }
                 System.IO.Directory.CreateDirectory(ImageFolder);
                 System.IO.File.WriteAllBytes(System.IO.Path.Combine(ImageFolder, guid + "_" + index + "_" + size + ".jpg"), jpeg);
-                log.Debug($"{session.CharacterName} uploaded the {size} screenshot {index} of design {guid} ({length} bytes).");
+                DebugCategories.Debug(log, DebugCat.Misc, () => $"{session.CharacterName} uploaded the {size} screenshot {index} of design {guid} ({length} bytes).");
             }
             catch (Exception e)
             {
-                log.Debug($"Unreadable image upload from {session.CharacterName}: {e.Message}");
+                DebugCategories.Debug(log, DebugCat.Misc, () => $"Unreadable image upload from {session.CharacterName}: {e.Message}");
             }
         }
 
@@ -1095,7 +1096,7 @@ namespace LandmarkEmulator.WorldServer.Game
                 writer.Write(design != null && IsDesigner(design) ? 3u : 1u);   // 3: immutable (a game design)
                 writer.Write(design?.Id ?? 0ul);
                 session.EnqueueMessage(ZoneMessageOpcode.TemplateBase, output.ToArray());
-                log.Debug($"{session.CharacterName}: rename refused: {BitConverter.ToString(body)}");
+                DebugCategories.Debug(log, DebugCat.Misc, () => $"{session.CharacterName}: rename refused: {BitConverter.ToString(body)}");
                 return;
             }
             using (var context = DatabaseManager.Instance.CharacterDatabase.NewContext())

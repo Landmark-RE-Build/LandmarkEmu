@@ -8,6 +8,7 @@ using System;
 using System.Collections.Generic;
 using System.Linq;
 
+using LandmarkEmulator.Shared.Logging;
 namespace LandmarkEmulator.WorldServer.Game
 {
     /// <summary>
@@ -104,12 +105,12 @@ namespace LandmarkEmulator.WorldServer.Game
                     case CancelSub: Cancel(session, (int)r.ReadUInt()); break;
                     case OfferItemSub: { int id = (int)r.ReadUInt(); ulong item = r.ReadULong(); Offer(session, id, item, r.ReadUInt()); break; }
                     case CoinCountSub: { int id = (int)r.ReadUInt(); Coins(session, id, r.ReadUInt()); break; }
-                    default: log.Debug($"Trade packet {sub} from {session.CharacterName}: {BitConverter.ToString(body)}"); break;
+                    default: DebugCategories.Debug(log, DebugCat.Misc, () => $"Trade packet {sub} from {session.CharacterName}: {BitConverter.ToString(body)}"); break;
                 }
             }
             catch (Exception e)
             {
-                log.Debug($"Unreadable trade packet {sub} from {session.CharacterName}: {e.Message}");
+                DebugCategories.Debug(log, DebugCat.Misc, () => $"Unreadable trade packet {sub} from {session.CharacterName}: {e.Message}");
             }
         }
 

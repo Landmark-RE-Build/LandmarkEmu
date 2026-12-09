@@ -3,6 +3,7 @@ using LandmarkEmulator.WorldServer.Network.Message.Model;
 using NLog;
 using System;
 
+using LandmarkEmulator.Shared.Logging;
 namespace LandmarkEmulator.WorldServer.Network.Handlers
 {
     /// <summary>
@@ -34,11 +35,11 @@ namespace LandmarkEmulator.WorldServer.Network.Handlers
                 case AutoAttackTargetSub:
                 case SingleAttackTargetSub:
                     ulong target = request.Body.Length >= 8 ? BitConverter.ToUInt64(request.Body, 0) : 0;
-                    log.Debug($"{session.CharacterName}: combat 0x{request.SubOpcode:X} (/{(request.SubOpcode == AutoAttackTargetSub ? "attack" : "hit")}) on 0x{target:X}; no reply.");
+                    DebugCategories.Debug(log, DebugCat.Combat, () => $"{session.CharacterName}: combat 0x{request.SubOpcode:X} (/{(request.SubOpcode == AutoAttackTargetSub ? "attack" : "hit")}) on 0x{target:X}; no reply.");
                     break;
                 default:
                     OpcodeStats.Unanswered("Combat 0x24", request.SubOpcode);
-                    log.Debug($"Unhandled combat request 0x{request.SubOpcode:X2}: {BitConverter.ToString(request.Body)}");
+                    DebugCategories.Debug(log, DebugCat.Combat, () => $"Unhandled combat request 0x{request.SubOpcode:X2}: {BitConverter.ToString(request.Body)}");
                     break;
             }
         }

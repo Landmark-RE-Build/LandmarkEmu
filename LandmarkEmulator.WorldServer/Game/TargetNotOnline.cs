@@ -7,6 +7,7 @@ using NLog;
 using System;
 using System.Collections.Generic;
 
+using LandmarkEmulator.Shared.Logging;
 namespace LandmarkEmulator.WorldServer.Game
 {
     /// <summary>
@@ -63,7 +64,7 @@ namespace LandmarkEmulator.WorldServer.Game
                 name = NameOf(target);
             if (string.IsNullOrWhiteSpace(name))
             {
-                log.Debug($"{session.CharacterName}: target 0x{target:X} is not online and has no name; nothing shown.");
+                DebugCategories.Debug(log, DebugCat.Misc, () => $"{session.CharacterName}: target 0x{target:X} is not online and has no name; nothing shown.");
                 return false;
             }
             if (UsePacket)

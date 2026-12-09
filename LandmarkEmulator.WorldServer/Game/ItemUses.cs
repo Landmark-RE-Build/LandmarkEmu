@@ -9,6 +9,7 @@ using System.IO;
 using System.Linq;
 using System.Text.RegularExpressions;
 
+using LandmarkEmulator.Shared.Logging;
 namespace LandmarkEmulator.WorldServer.Game
 {
     /// <summary>
@@ -403,7 +404,7 @@ namespace LandmarkEmulator.WorldServer.Game
             }
             catch (Exception e)
             {
-                log.Debug($"Item {itemId}: no grantId ({e.Message}).");
+                DebugCategories.Debug(log, DebugCat.Misc, () => $"Item {itemId}: no grantId ({e.Message}).");
                 return 0;
             }
         }

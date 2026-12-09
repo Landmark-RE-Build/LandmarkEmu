@@ -9,6 +9,7 @@ using System.IO;
 using System.Linq;
 using System.Text.Json;
 
+using LandmarkEmulator.Shared.Logging;
 namespace LandmarkEmulator.WorldServer.Game
 {
     /// <summary>
@@ -78,7 +79,7 @@ namespace LandmarkEmulator.WorldServer.Game
             {
                 log.Warn($"Telemetry not written: {exception.Message}");
             }
-            log.Debug($"Telemetry {kind} from {session.CharacterName}: {json.Length} bytes.");
+            DebugCategories.Debug(log, DebugCat.Misc, () => $"Telemetry {kind} from {session.CharacterName}: {json.Length} bytes.");
         }
 
         /// <summary>A zone telemetry packet: names it by opcode (and sub) and records it.</summary>

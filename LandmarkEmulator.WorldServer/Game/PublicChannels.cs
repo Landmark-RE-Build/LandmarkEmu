@@ -4,6 +4,7 @@ using NLog;
 using System;
 using System.Collections.Generic;
 
+using LandmarkEmulator.Shared.Logging;
 namespace LandmarkEmulator.WorldServer.Game
 {
     /// <summary>
@@ -51,12 +52,12 @@ namespace LandmarkEmulator.WorldServer.Game
             }
             catch (Exception e)
             {
-                log.Debug($"Unreadable chat channel request 0x{sub:X} from {session.CharacterName}: {e.Message}");
+                DebugCategories.Debug(log, DebugCat.Social, () => $"Unreadable chat channel request 0x{sub:X} from {session.CharacterName}: {e.Message}");
                 return;
             }
             if (!IsGeneral(name))
             {
-                log.Debug($"{session.CharacterName} asked to turn {(sub == ChannelOnSub ? "on" : "off")} unknown channel '{name}': ignored.");
+                DebugCategories.Debug(log, DebugCat.Social, () => $"{session.CharacterName} asked to turn {(sub == ChannelOnSub ? "on" : "off")} unknown channel '{name}': ignored.");
                 return;
             }
             bool changed;

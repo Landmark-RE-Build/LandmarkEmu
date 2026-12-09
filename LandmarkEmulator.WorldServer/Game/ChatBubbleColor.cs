@@ -5,6 +5,7 @@ using NLog;
 using System;
 using System.Collections.Generic;
 
+using LandmarkEmulator.Shared.Logging;
 namespace LandmarkEmulator.WorldServer.Game
 {
     /// <summary>
@@ -47,7 +48,7 @@ namespace LandmarkEmulator.WorldServer.Game
             }
             catch (Exception e)
             {
-                log.Debug($"Unreadable chat bubble colour from {session.CharacterName}: {e.Message} {BitConverter.ToString(body)}");
+                DebugCategories.Debug(log, DebugCat.Social, () => $"Unreadable chat bubble colour from {session.CharacterName}: {e.Message} {BitConverter.ToString(body)}");
                 return;
             }
             if (session.ChatBubble == (foreground, background, size))

@@ -7,6 +7,7 @@ using System.Collections.Generic;
 using System.Linq;
 using System.Numerics;
 
+using LandmarkEmulator.Shared.Logging;
 namespace LandmarkEmulator.WorldServer.Game.Combat
 {
     /// <summary>
@@ -830,7 +831,7 @@ namespace LandmarkEmulator.WorldServer.Game.Combat
                 Abilities.AnswerCharged(p, old.Attempt, 0);
             if (animation is { } a)
                 Emotes.ShowWeaponAttack(p, a.Enter, 0, 0, facing);
-            log.Debug($"{p.CharacterName} charging {attempt.AbilityId}.");
+            DebugCategories.Debug(log, DebugCat.Combat, () => $"{p.CharacterName} charging {attempt.AbilityId}.");
             return true;
         }
 
@@ -926,7 +927,7 @@ namespace LandmarkEmulator.WorldServer.Game.Combat
             // An older channel still on record (its CancelCast lost): the client replaced it with this cast.
             if (old != null)
                 old.Swing.Stopped = true;
-            log.Debug($"{p.CharacterName} channels {cast.AbilityId}{(block ? " (stance)" : "")}.");
+            DebugCategories.Debug(log, DebugCat.Combat, () => $"{p.CharacterName} channels {cast.AbilityId}{(block ? " (stance)" : "")}.");
         }
 
         /// <summary>

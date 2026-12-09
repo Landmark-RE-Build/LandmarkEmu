@@ -5,6 +5,7 @@ using System;
 using System.Collections.Generic;
 using System.Linq;
 
+using LandmarkEmulator.Shared.Logging;
 namespace LandmarkEmulator.WorldServer.Game
 {
     /// <summary>
@@ -411,7 +412,7 @@ namespace LandmarkEmulator.WorldServer.Game
             float full = maxCharge[attempt.AbilityId];
             // A charge nobody let go of (lost packet): answered after the longest charge plus the client's 4 s auto-release.
             Later(TimeSpan.FromSeconds(full + 5), () => End(p, attempt));
-            log.Debug($"{p.CharacterName} charging leap {attempt.AbilityId}.");
+            DebugCategories.Debug(log, DebugCat.Misc, () => $"{p.CharacterName} charging leap {attempt.AbilityId}.");
             return true;
         }
 
@@ -527,7 +528,7 @@ namespace LandmarkEmulator.WorldServer.Game
                 CastHash = attempt.CastHash,
                 AbilityId = attempt.AbilityId
             });
-            log.Debug($"{p.CharacterName} channels {attempt.AbilityId}.");
+            DebugCategories.Debug(log, DebugCat.Misc, () => $"{p.CharacterName} channels {attempt.AbilityId}.");
             ScheduleTick(p, channel);
         }
 

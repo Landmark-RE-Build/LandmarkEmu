@@ -8,6 +8,7 @@ using System.Collections.Generic;
 using System.Text;
 using System.Threading.Tasks;
 
+using LandmarkEmulator.Shared.Logging;
 namespace LandmarkEmulator.WorldServer.Game
 {
     /// <summary>
@@ -106,7 +107,7 @@ namespace LandmarkEmulator.WorldServer.Game
                 return;
             if (body == null || body.Length < 8)
             {
-                log.Debug($"Short preference packet from {session.CharacterName}: {Convert.ToHexString(body ?? Array.Empty<byte>())}");
+                DebugCategories.Debug(log, DebugCat.Misc, () => $"Short preference packet from {session.CharacterName}: {Convert.ToHexString(body ?? Array.Empty<byte>())}");
                 return;
             }
             uint kind = BitConverter.ToUInt32(body, 0);
@@ -114,7 +115,7 @@ namespace LandmarkEmulator.WorldServer.Game
             if (kind != Kind || length < RootPrefix.Length || length > MaxLength || length != body.Length - 8
                 || !body.AsSpan(8, RootPrefix.Length).SequenceEqual(RootPrefix))
             {
-                log.Debug($"Preference packet from {session.CharacterName} dropped: kind {kind}, length {length}, body {body.Length} B.");
+                DebugCategories.Debug(log, DebugCat.Misc, () => $"Preference packet from {session.CharacterName} dropped: kind {kind}, length {length}, body {body.Length} B.");
                 return;
             }
             byte[] xml = body.AsSpan(8, length).ToArray();

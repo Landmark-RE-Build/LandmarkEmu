@@ -12,6 +12,7 @@ using System.Linq;
 using System.Numerics;
 using System.Threading;
 
+using LandmarkEmulator.Shared.Logging;
 namespace LandmarkEmulator.WorldServer.Game
 {
     /// <summary>
@@ -281,7 +282,7 @@ namespace LandmarkEmulator.WorldServer.Game
             {
                 if (body.Length < 16)
                 {
-                    log.Debug($"{session.CharacterName}: short SetAdventureFlags ({body.Length} bytes).");
+                    DebugCategories.Debug(log, DebugCat.Claims, () => $"{session.CharacterName}: short SetAdventureFlags ({body.Length} bytes).");
                     return;
                 }
                 ulong id = reader.ReadULong();
@@ -420,7 +421,7 @@ namespace LandmarkEmulator.WorldServer.Game
                     if (unknownSubs.TryAdd(sub, true))
                         log.Info($"Unhandled claims request 0x{sub:X2} from {session.CharacterName}: {BitConverter.ToString(body, 0, Math.Min(body.Length, 64))}");
                     else
-                        log.Debug($"Unhandled claims request 0x{sub:X2}: {BitConverter.ToString(body)}");
+                        DebugCategories.Debug(log, DebugCat.Claims, () => $"Unhandled claims request 0x{sub:X2}: {BitConverter.ToString(body)}");
                     break;
             }
         }
@@ -450,7 +451,7 @@ namespace LandmarkEmulator.WorldServer.Game
             // report for a site within EnterMargin of that position is trusted too (agent-e3-platform.md §1).
             if (ClaimAt(session.ZoneId, session.Position) != claim && !Near(session.ZoneId, session.Position, claim, EnterMargin))
             {
-                log.Debug($"{session.CharacterName} reports entering site {claim}, but stands elsewhere: ignored.");
+                DebugCategories.Debug(log, DebugCat.Claims, () => $"{session.CharacterName} reports entering site {claim}, but stands elsewhere: ignored.");
                 return;
             }
             DailyGoals.Moved(session, session.Position);

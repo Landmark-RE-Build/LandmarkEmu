@@ -9,6 +9,7 @@ using System.IO;
 using System.Linq;
 using System.Numerics;
 
+using LandmarkEmulator.Shared.Logging;
 namespace LandmarkEmulator.WorldServer.Game
 {
     /// <summary>
@@ -351,13 +352,13 @@ namespace LandmarkEmulator.WorldServer.Game
                 if (HasLife(tree))
                     HarvestTarget(session, tree);   // the swinger's target slot 9 holds this tree (its bar)
                 SendLifeAfterHit(session, tree);
-                log.Debug(HasLife(tree) ? $"{session.CharacterName} hit tree {tree.Key:X} ({tree.Health}/{tree.InitialHealth} health)."
+                DebugCategories.Debug(log, DebugCat.Trees, () => HasLife(tree) ? $"{session.CharacterName} hit tree {tree.Key:X} ({tree.Health}/{tree.InitialHealth} health)."
                     : $"{session.CharacterName} hit tree {tree.Key:X} ({tree.Hits}/{tree.MaxHits}).");
                 return true;
             }
             AfterUse(session, tool);   // the speed burst "after logging": per felled tree
             Despawn(tree);
-            log.Debug($"{session.CharacterName} felled tree {tree.Key:X} (model {tree.Spawn.ModelId}).");
+            DebugCategories.Debug(log, DebugCat.Trees, () => $"{session.CharacterName} felled tree {tree.Key:X} (model {tree.Spawn.ModelId}).");
             return true;
         }
 
@@ -375,7 +376,7 @@ namespace LandmarkEmulator.WorldServer.Game
             RollDrops(session, rich: true, tool);
             LootPinatas.SpawnChunk(session, target + new Vector3(0f, 0.5f, 0f), plant.Yield);
             Despawn(plant);
-            log.Debug($"{session.CharacterName} gathered plant {plant.Key:X} (item {plant.Yield}).");
+            DebugCategories.Debug(log, DebugCat.Trees, () => $"{session.CharacterName} gathered plant {plant.Key:X} (item {plant.Yield}).");
             return true;
         }
 
@@ -401,7 +402,7 @@ namespace LandmarkEmulator.WorldServer.Game
             lastWrongTool[session] = now;
             // The client's own harvest failure: "It is not possible to harvest that." (Harvest.Fail.Prevent).
             HarvestFail(session, HarvestPrevent);
-            log.Debug($"{session.CharacterName}: {message}");
+            DebugCategories.Debug(log, DebugCat.Trees, () => $"{session.CharacterName}: {message}");
         }
 
         /// <summary>Harvest result reasons (client FUN_142d7aca0): 2/5 tool rating too low, 3 not possible, 4 several,
@@ -466,7 +467,7 @@ namespace LandmarkEmulator.WorldServer.Game
             }
             if (node == null || node.Type != type || !node.Standing || HorizontalDistance(Base(node), session.Position) > Reach)
             {
-                log.Debug($"{session.CharacterName} swung at {targetGuid:X} / {target} with no {type.ToString().ToLowerInvariant()} in reach.");
+                DebugCategories.Debug(log, DebugCat.Trees, () => $"{session.CharacterName} swung at {targetGuid:X} / {target} with no {type.ToString().ToLowerInvariant()} in reach.");
                 return null;
             }
             return node;
@@ -740,7 +741,7 @@ namespace LandmarkEmulator.WorldServer.Game
             {
                 if (i >= 256 - SetIndexBase)
                 {
-                    log.Debug($"Region {rx},{rz} of landscape {zone}: {placed.Count - i} placement(s) over the 128-node limit left out.");
+                    DebugCategories.Debug(log, DebugCat.Trees, () => $"Region {rx},{rz} of landscape {zone}: {placed.Count - i} placement(s) over the 128-node limit left out.");
                     break;
                 }
                 ProceduralPlacement.Placement p = placed[i];

@@ -9,6 +9,7 @@ using System.Collections.Generic;
 using System.Linq;
 using System.Numerics;
 
+using LandmarkEmulator.Shared.Logging;
 namespace LandmarkEmulator.WorldServer.Game
 {
     /// <summary>
@@ -2151,7 +2152,7 @@ namespace LandmarkEmulator.WorldServer.Game
                 LootPinatas.SpawnOwnerless(viewers, c.Position + new Vector3(0f, 0.5f, 0f), ExplodeLoot(c, trigger));
             if (c.Story)
                 StoryTools.CreatureDied(c.Guid, byPlayer ? trigger : null);
-            log.Debug($"A {c.Kind.Name} exploded at {c.Position}.");
+            DebugCategories.Debug(log, DebugCat.Misc, () => $"A {c.Kind.Name} exploded at {c.Position}.");
         }
 
         /// <summary>
@@ -2847,7 +2848,7 @@ namespace LandmarkEmulator.WorldServer.Game
                 float dy = y - c.Position.Y;
                 bool take = Math.Abs(dy) <= MaxHeightCorrection && Math.Abs(dy) > 0.05f
                     && Vector3.Distance(c.Position, session.Position) <= HeightReportRange && ViewersOf(c).Contains(session);
-                log.Debug($"NPC height from {session.CharacterName}: 0x{c.Guid:X} {c.Kind.Name} ours {c.Position.Y:F2}, client {y:F2}"
+                DebugCategories.Debug(log, DebugCat.Misc, () => $"NPC height from {session.CharacterName}: 0x{c.Guid:X} {c.Kind.Name} ours {c.Position.Y:F2}, client {y:F2}"
                     + (take ? " (taken)" : ""));
                 if (!take)
                     continue;

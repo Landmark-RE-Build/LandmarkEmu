@@ -12,6 +12,7 @@ using System.Numerics;
 using System.Threading;
 using System.Threading.Tasks;
 
+using LandmarkEmulator.Shared.Logging;
 namespace LandmarkEmulator.WorldServer.Game
 {
     /// <summary>
@@ -579,7 +580,7 @@ namespace LandmarkEmulator.WorldServer.Game
                         EnvironmentServer.Instance.Flush();
                         EnvironmentServer.Instance.CompactNow(true);
                     }
-                    log.Debug($"Stamped {CavernTemplate} on landscape {zone} (placement {y.Placement}, {y.Turns * 90}°): {VoxelTemplate.LastStampReport}.");
+                    DebugCategories.Debug(log, DebugCat.Misc, () => $"Stamped {CavernTemplate} on landscape {zone} (placement {y.Placement}, {y.Turns * 90}°): {VoxelTemplate.LastStampReport}.");
                 }
                 EnvironmentServer.Instance.Flush();
                 EnvironmentServer.Instance.CompactNow(true);

@@ -1,4 +1,5 @@
 ﻿using System.Globalization;
+using LandmarkEmulator.Shared.Logging;
 using LandmarkEmulator.WorldServer.Game.WorldChannel;
 using LandmarkEmulator.WorldServer.Network;
 using LandmarkEmulator.WorldServer.Network.Message;
@@ -1161,6 +1162,80 @@ namespace LandmarkEmulator.WorldServer.Game
                                 string name = LandmarkEmulator.Shared.GameTable.Text.TextManager.Instance.GetTextForId(uint.Parse(f[2])) ?? "?";
                                 log.Info($"Material ID {f[0]} index {f[1]}: {name}, item {f[40]}");
                             }
+                            break;
+                        }
+                        case "debugcat":
+                        {
+                            // debugcat [list|on|off|only|all] [cat ...]: which Debug log categories are on (default none;
+                            // Info/Warn/Error always print). Known: network, clientlog, claims, props, trees, terrain,
+                            // building, inventory, social, combat, story, auth, misc (aliases: packets, gathering).
+                            string rest = parts.Length > 1 ? parts[1].Trim() : "";
+                            string[] a = string.IsNullOrEmpty(rest)
+                                ? Array.Empty<string>()
+                                : rest.Split(' ', StringSplitOptions.RemoveEmptyEntries | StringSplitOptions.TrimEntries);
+                            string mode = a.Length == 0 ? "list" : a[0].ToLowerInvariant();
+                            string known = string.Join(", ", DebugCategories.All.Select(DebugCategories.NameOf));
+
+                            List<DebugCat> ParseCats(int start, out string bad)
+                            {
+                                var cats = new List<DebugCat>();
+                                bad = null;
+                                for (int i = start; i < a.Length; i++)
+                                {
+                                    if (!DebugCategories.TryParse(a[i], out DebugCat cat))
+                                    {
+                                        bad = a[i];
+                                        return null;
+                                    }
+                                    cats.Add(cat);
+                                }
+                                return cats;
+                            }
+
+                            void Confirm()
+                                => log.Info($"Debug categories: {DebugCategories.FormatEnabled()}.");
+
+                            if (mode == "list")
+                            {
+                                log.Info($"Debug categories: {DebugCategories.FormatEnabled()} (known: {known}).");
+                                break;
+                            }
+                            if (mode == "all")
+                            {
+                                DebugCategories.EnableAll();
+                                Confirm();
+                                break;
+                            }
+                            if (mode == "off" && a.Length == 1)
+                            {
+                                DebugCategories.Clear();
+                                Confirm();
+                                break;
+                            }
+                            if (mode is "on" or "off" or "only")
+                            {
+                                if (a.Length < 2)
+                                {
+                                    Reply(commandSource, replies, $"usage: {UsageOf("debugcat")}");
+                                    break;
+                                }
+                                List<DebugCat> cats = ParseCats(1, out string bad);
+                                if (cats == null)
+                                {
+                                    Reply(commandSource, replies,
+                                        $"usage: {UsageOf("debugcat")} (unknown category '{bad}'; known: {known})");
+                                    break;
+                                }
+                                if (mode == "on")
+                                    DebugCategories.Enable(cats.ToArray());
+                                else if (mode == "off")
+                                    DebugCategories.Disable(cats.ToArray());
+                                else
+                                    DebugCategories.SetOnly(cats.ToArray());
+                                Confirm();
+                                break;
+                            }
+                            Reply(commandSource, replies, $"usage: {UsageOf("debugcat")} (known: {known})");
                             break;
                         }
                         case "cellcompare":

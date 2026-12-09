@@ -8,6 +8,7 @@ using System.Collections.Generic;
 using System.Linq;
 using System.Threading.Tasks;
 
+using LandmarkEmulator.Shared.Logging;
 namespace LandmarkEmulator.WorldServer.Game
 {
     /// <summary>
@@ -173,7 +174,7 @@ namespace LandmarkEmulator.WorldServer.Game
                 return;
             if (!PlayerFilterUpdate.TryParse(body, out PlayerFilterUpdate update))
             {
-                log.Debug($"Unreadable filter update from {session.CharacterName}: {Convert.ToHexString(body ?? Array.Empty<byte>())}");
+                DebugCategories.Debug(log, DebugCat.Misc, () => $"Unreadable filter update from {session.CharacterName}: {Convert.ToHexString(body ?? Array.Empty<byte>())}");
                 return;
             }
             List<CharacterInventoryFilterModel> snapshot;
@@ -187,7 +188,7 @@ namespace LandmarkEmulator.WorldServer.Game
                 }
                 if (outcome == Outcome.Unchanged)
                     return;
-                log.Debug($"{session.CharacterName}: bag filter {update.FilterId} {outcome} ({filters.Count} kept).");
+                DebugCategories.Debug(log, DebugCat.Misc, () => $"{session.CharacterName}: bag filter {update.FilterId} {outcome} ({filters.Count} kept).");
                 snapshot = Copy(filters);
             }
             Save(characterId, snapshot);
@@ -239,7 +240,8 @@ namespace LandmarkEmulator.WorldServer.Game
                 catch (Exception e)
                 {
                     // ReplaceInventoryFilters logs database failures; this also covers a missing database (tests).
-                    log.Debug(e, $"Bag filters of character {characterId:X} not saved.");
+                    if (DebugCategories.IsEnabled(DebugCat.Misc))
+                        log.Debug(e, $"Bag filters of character {characterId:X} not saved.");
                 }
             }
         }

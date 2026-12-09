@@ -6,6 +6,7 @@ using System.Collections.Generic;
 using System.Linq;
 using System.Numerics;
 
+using LandmarkEmulator.Shared.Logging;
 namespace LandmarkEmulator.WorldServer.Game
 {
     /// <summary>
@@ -83,7 +84,7 @@ namespace LandmarkEmulator.WorldServer.Game
             w.Write((uint)spawners);
             w.Write((uint)Props.MaxSpawnersPerSite);
             session.EnqueueMessage(ZoneMessageOpcode.ClaimsBase, output.ToArray());
-            log.Debug($"{session.CharacterName}: site {site} prop limits sent (chests {chests}/{Chests.MaxPerSite}, spawners {spawners}/{Props.MaxSpawnersPerSite}).");
+            DebugCategories.Debug(log, DebugCat.Misc, () => $"{session.CharacterName}: site {site} prop limits sent (chests {chests}/{Chests.MaxPerSite}, spawners {spawners}/{Props.MaxSpawnersPerSite}).");
         }
     }
 }

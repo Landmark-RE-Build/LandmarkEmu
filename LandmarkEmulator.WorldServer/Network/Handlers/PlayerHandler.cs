@@ -2,6 +2,7 @@ using LandmarkEmulator.WorldServer.Game;
 using LandmarkEmulator.WorldServer.Network.Message;
 using LandmarkEmulator.WorldServer.Network.Message.Model;
 
+using LandmarkEmulator.Shared.Logging;
 namespace LandmarkEmulator.WorldServer.Network.Handlers
 {
     /// <summary>
@@ -88,7 +89,7 @@ namespace LandmarkEmulator.WorldServer.Network.Handlers
             WorldSession other = PlayerManager.FindByGuid(request.Guid);
             if (other == null || other == session)
             {
-                log.Debug($"{session.CharacterName}: full data request for 0x{request.Guid:X} not answered.");
+                DebugCategories.Debug(log, DebugCat.Misc, () => $"{session.CharacterName}: full data request for 0x{request.Guid:X} not answered.");
                 return;
             }
 

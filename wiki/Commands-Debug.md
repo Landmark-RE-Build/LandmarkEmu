@@ -30,6 +30,7 @@ Run from `dev_commands.txt` or the admin menu's *Any command* (see [Running dev 
 | `blockdmg` | `blockdmg <level> <x> <y> <z> <firstBlock> <lastBlock> <health%>` | Console / admins | Probe CellBlockDamage on real terrain. |
 | `caveair` | `caveair <gx gy gz> (global dm)` | Console / admins | Is the client's generated world cave air there? |
 | `cellcompare` | `cellcompare on\|off` | Console / admins | Log how the stored cell compares with each edit's cell, and whether a selection Delete / Cut's client layer versions name the server's result (Building.CompareWithClient). |
+| `debugcat` | `debugcat [list\|on\|off\|only\|all] [cat...]` | Console / admins | Which Debug log categories are on (default none; Info/Warn/Error always print). Known: network, clientlog, claims, props, trees, terrain, building, inventory, social, combat, story, auth, misc (aliases: packets, gathering). |
 | `digmode` | `digmode <n>` | Console / admins | How digs shape holes (TerrainEdits.OffsetMode): 8 the client's own surface (default), 5 the old solid shell, 0 no vertices. For side-by-side checks. |
 | `durability` | `durability <item def> <value>` | Console / admins | Sends a carried item's consumed-count field (the client calls it ConsumedCount, not durability). Test only. |
 | `gamelabels` | `gamelabels [off]` | Console / admins | Switches the labels over site-game control points on or off. |

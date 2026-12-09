@@ -5,6 +5,7 @@ using System;
 using System.Collections.Generic;
 using System.Numerics;
 
+using LandmarkEmulator.Shared.Logging;
 namespace LandmarkEmulator.WorldServer.Game
 {
     /// <summary>
@@ -120,7 +121,7 @@ namespace LandmarkEmulator.WorldServer.Game
             }
             if (moved.Count == 0)
                 return false;
-            log.Debug($"{session.CharacterName}: put away {moved.Count} held item(s) for an emote.");
+            DebugCategories.Debug(log, DebugCat.Misc, () => $"{session.CharacterName}: put away {moved.Count} held item(s) for an emote.");
             return true;
         }
 
@@ -189,7 +190,7 @@ namespace LandmarkEmulator.WorldServer.Game
                     continue;
                 Network.Handlers.InventoryHandler.Equip(session, guid, hand);
             }
-            log.Debug($"{session.CharacterName}: emote over, holding {record.Items.Count} item(s) again.");
+            DebugCategories.Debug(log, DebugCat.Misc, () => $"{session.CharacterName}: emote over, holding {record.Items.Count} item(s) again.");
         }
 
         /// <summary>Is anything of the player's put away for an emote? (tests)</summary>

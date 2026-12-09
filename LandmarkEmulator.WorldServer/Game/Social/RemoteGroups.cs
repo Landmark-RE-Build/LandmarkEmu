@@ -5,6 +5,7 @@ using System;
 using System.Collections.Generic;
 using System.Linq;
 
+using LandmarkEmulator.Shared.Logging;
 namespace LandmarkEmulator.WorldServer.Game.Social
 {
     /// <summary>
@@ -93,7 +94,7 @@ namespace LandmarkEmulator.WorldServer.Game.Social
                 else
                     groups[state.CharacterGuid] = new GroupView(state.GroupId, state.Leader, state.Members.ToArray());
             }
-            log.Debug($"Group state for {state.CharacterGuid:X}: group {state.GroupId} ({state.Members.Count} members), flags {state.Flags}.");
+            DebugCategories.Debug(log, DebugCat.Social, () => $"Group state for {state.CharacterGuid:X}: group {state.GroupId} ({state.Members.Count} members), flags {state.Flags}.");
             onWorldThread(() => Groups.ServiceState(state.CharacterGuid, previous, state.GroupId, state.Flags));
         }
 

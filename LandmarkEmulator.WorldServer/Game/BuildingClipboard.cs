@@ -4,6 +4,7 @@ using System;
 using System.Collections.Generic;
 using System.Linq;
 
+using LandmarkEmulator.Shared.Logging;
 namespace LandmarkEmulator.WorldServer.Game
 {
     /// <summary>
@@ -480,7 +481,7 @@ namespace LandmarkEmulator.WorldServer.Game
             output.AddRange(BitConverter.GetBytes(0u));
             output.Add(request.Blocks > 0 ? (byte)1 : (byte)0);
             session.EnqueueMessage(Network.Message.ZoneMessageOpcode.VoxelConstructionBase, output.ToArray());
-            log.Debug($"{session.CharacterName} copied {request.SizeX}×{request.SizeY}×{request.SizeZ} ({props.Count} props, " +
+            DebugCategories.Debug(log, DebugCat.Building, () => $"{session.CharacterName} copied {request.SizeX}×{request.SizeY}×{request.SizeZ} ({props.Count} props, " +
                 $"materials {string.Join(" ", materials.Select(m => $"{m.Key}×{m.Value}"))}).");
         }
 
@@ -506,7 +507,7 @@ namespace LandmarkEmulator.WorldServer.Game
                     clipboards.TryGetValue(session.PlayerGuid, out clipboard);
             if (clipboard == null)
             {
-                log.Debug($"{session.CharacterName} pasted with an empty clipboard.");
+                DebugCategories.Debug(log, DebugCat.Building, () => $"{session.CharacterName} pasted with an empty clipboard.");
                 SendResponse(session, AddTemporaryBlockSub, Failed);
                 return null;
             }
@@ -925,7 +926,7 @@ namespace LandmarkEmulator.WorldServer.Game
                 else if (shortfall == Props.DesignPropShortfall.Unknown)
                     unknown[prop.PropId] = (Props.NameIdOf(prop.PropId), unknown.GetValueOrDefault(prop.PropId).Count + 1);
                 else
-                    log.Debug($"{session.CharacterName}: pasted prop {prop.PropId} not placed at {at} (no model, or no build permission there).");
+                    DebugCategories.Debug(log, DebugCat.Building, () => $"{session.CharacterName}: pasted prop {prop.PropId} not placed at {at} (no model, or no build permission there).");
             }
             if (unknown.Count > 0)
             {
@@ -954,7 +955,7 @@ namespace LandmarkEmulator.WorldServer.Game
                     w.Write(n);
                 session.EnqueueMessage(Network.Message.ZoneMessageOpcode.VoxelConstructionBase, output.ToArray());
             }
-            log.Debug($"{session.CharacterName} pasted {record.PastedProps.Count} of {props.Count} props ({skipped.Values.Sum()} skipped, "
+            DebugCategories.Debug(log, DebugCat.Building, () => $"{session.CharacterName} pasted {record.PastedProps.Count} of {props.Count} props ({skipped.Values.Sum()} skipped, "
                 + $"{unknown.Values.Sum(u => u.Count)} without the recipe).");
         }
 

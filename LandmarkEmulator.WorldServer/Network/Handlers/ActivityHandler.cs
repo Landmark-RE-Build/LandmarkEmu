@@ -3,6 +3,7 @@ using LandmarkEmulator.WorldServer.Network.Message.Model;
 using NLog;
 using System;
 
+using LandmarkEmulator.Shared.Logging;
 namespace LandmarkEmulator.WorldServer.Network.Handlers
 {
     /// <summary>
@@ -29,7 +30,7 @@ namespace LandmarkEmulator.WorldServer.Network.Handlers
                 session.EnqueueMessage(ZoneMessageOpcode.ActivityBase, ActivityList);
                 return;
             }
-            log.Debug($"{session.CharacterName}: activity request {request.Group}/{request.Kind} ({BitConverter.ToString(request.Body)}) not handled.");
+            DebugCategories.Debug(log, DebugCat.Misc, () => $"{session.CharacterName}: activity request {request.Group}/{request.Kind} ({BitConverter.ToString(request.Body)}) not handled.");
         }
     }
 }

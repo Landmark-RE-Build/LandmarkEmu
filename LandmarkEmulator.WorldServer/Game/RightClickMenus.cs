@@ -6,6 +6,7 @@ using System;
 using System.Collections.Generic;
 using System.Linq;
 
+using LandmarkEmulator.Shared.Logging;
 namespace LandmarkEmulator.WorldServer.Game
 {
     /// <summary>
@@ -165,7 +166,7 @@ namespace LandmarkEmulator.WorldServer.Game
         {
             if (sub != 1 || body.Length < 12)
             {
-                log.Debug($"HudManager request 0x{sub:X2}: {BitConverter.ToString(body)}");
+                DebugCategories.Debug(log, DebugCat.Misc, () => $"HudManager request 0x{sub:X2}: {BitConverter.ToString(body)}");
                 return;
             }
             ulong target = BitConverter.ToUInt64(body, 0);
@@ -203,7 +204,7 @@ namespace LandmarkEmulator.WorldServer.Game
                 Props.ShowMenuName(session, target);
             else
                 Props.HideMenuName(session);
-            log.Debug($"{session.CharacterName}: radial menu {menu} (request {type}) for 0x{target:X}: buttons {string.Join(",", buttons.Select(b => b.Id))}.");
+            DebugCategories.Debug(log, DebugCat.Misc, () => $"{session.CharacterName}: radial menu {menu} (request {type}) for 0x{target:X}: buttons {string.Join(",", buttons.Select(b => b.Id))}.");
         }
 
         /// <summary>

@@ -120,6 +120,7 @@ namespace LandmarkEmulator.WorldServer.Game
             ["expiresites"] = "expiresites all | expiresites <site id> [site id ...]",
             ["unclaim"] = "unclaim",
             ["matname"] = "matname <n>",
+            ["debugcat"] = "debugcat [list|on|off|only|all] [cat ...]",
             ["cellcompare"] = "cellcompare [on|off]",
             ["vertexonly"] = "vertexonly [on|off]",
             ["veinsweep"] = "veinsweep",

@@ -11,6 +11,7 @@ using System.IO;
 using System.Linq;
 using System.Numerics;
 
+using LandmarkEmulator.Shared.Logging;
 namespace LandmarkEmulator.WorldServer.Game
 {
     /// <summary>
@@ -351,7 +352,7 @@ namespace LandmarkEmulator.WorldServer.Game
             }
             w.Write(0u);
             session.EnqueueMessage(ZoneMessageOpcode.WarpNetworkWire, output.ToArray());
-            log.Debug($"{session.CharacterName}: warp network {world}/{zone}: {nodes.Count} node(s) in {layers.Count} layer(s).");
+            DebugCategories.Debug(log, DebugCat.Misc, () => $"{session.CharacterName}: warp network {world}/{zone}: {nodes.Count} node(s) in {layers.Count} layer(s).");
         }
 
         /// <summary>

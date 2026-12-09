@@ -12,6 +12,7 @@ using System.Collections.Generic;
 using System.IO;
 using System.Linq;
 
+using LandmarkEmulator.Shared.Logging;
 namespace LandmarkEmulator.WorldServer.Game
 {
     /// <summary>
@@ -115,7 +116,7 @@ namespace LandmarkEmulator.WorldServer.Game
             }
             catch (Exception e)
             {
-                log.Debug($"Unreadable salvage request 0x{sub:X2} from {session.CharacterName}: {e.Message}");
+                DebugCategories.Debug(log, DebugCat.Misc, () => $"Unreadable salvage request 0x{sub:X2} from {session.CharacterName}: {e.Message}");
             }
         }
 

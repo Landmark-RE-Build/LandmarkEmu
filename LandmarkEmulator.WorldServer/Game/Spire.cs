@@ -9,6 +9,7 @@ using System.IO;
 using System.Linq;
 using System.Numerics;
 
+using LandmarkEmulator.Shared.Logging;
 namespace LandmarkEmulator.WorldServer.Game
 {
     /// <summary>
@@ -977,7 +978,7 @@ namespace LandmarkEmulator.WorldServer.Game
             if (prop == null)
                 return false;
             session.EnqueueMessage(new PlayerUpdateLightweightToFullProp { TransientId = prop.TransientId });
-            log.Debug($"Spire prop 0x{guid:X} (transient {prop.TransientId}): full data asked by {session.CharacterName}.");
+            DebugCategories.Debug(log, DebugCat.Misc, () => $"Spire prop 0x{guid:X} (transient {prop.TransientId}): full data asked by {session.CharacterName}.");
             return true;
         }
 

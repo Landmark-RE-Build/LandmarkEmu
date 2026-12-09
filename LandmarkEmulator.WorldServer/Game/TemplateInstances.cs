@@ -10,6 +10,7 @@ using System.Collections.Generic;
 using System.Linq;
 using System.Threading.Tasks;
 
+using LandmarkEmulator.Shared.Logging;
 namespace LandmarkEmulator.WorldServer.Game
 {
     /// <summary>
@@ -203,7 +204,7 @@ namespace LandmarkEmulator.WorldServer.Game
                 row = Loaded().FirstOrDefault(i => GuidOf(i) == instance);
             if (row == null || Claims.Get(row.SiteGuid) == null)
             {
-                log.Debug($"{session.CharacterName} asked about unknown placed design {instance:X16}.");
+                DebugCategories.Debug(log, DebugCat.Misc, () => $"{session.CharacterName} asked about unknown placed design {instance:X16}.");
                 return;
             }
             session.EnqueueMessage(ZoneMessageOpcode.TemplateBase,

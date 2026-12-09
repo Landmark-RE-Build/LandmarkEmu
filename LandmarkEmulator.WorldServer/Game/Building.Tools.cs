@@ -2,6 +2,7 @@
 using System;
 using System.Collections.Concurrent;
 
+using LandmarkEmulator.Shared.Logging;
 namespace LandmarkEmulator.WorldServer.Game
 {
     /// <summary>
@@ -74,13 +75,13 @@ namespace LandmarkEmulator.WorldServer.Game
             if (request.SubOpcode != ToolActivateSub)
             {
                 Network.OpcodeStats.Unanswered("Tool 0x117", request.SubOpcode);
-                log.Debug($"Tool packet 0x{request.SubOpcode:X2} from {session.CharacterName}: {BitConverter.ToString(request.Body)}");
+                DebugCategories.Debug(log, DebugCat.Building, () => $"Tool packet 0x{request.SubOpcode:X2} from {session.CharacterName}: {BitConverter.ToString(request.Body)}");
                 return;
             }
             byte[] body = request.Body;
             if (body.Length < 9)
             {
-                log.Debug($"Short ToolPacketActivate from {session.CharacterName}: {BitConverter.ToString(body)}");
+                DebugCategories.Debug(log, DebugCat.Building, () => $"Short ToolPacketActivate from {session.CharacterName}: {BitConverter.ToString(body)}");
                 return;
             }
             bool byItem = body[0] != 0;
@@ -90,7 +91,7 @@ namespace LandmarkEmulator.WorldServer.Game
             // edit did (ObservedOperation).
             activeTools[session.PlayerGuid] = ((ToolType)tool, byItem ? item : 0);
             Achievements.ToolActivated(session, tool);   // Building Block Basics tool steps (Achievements.Tutorial.cs)
-            log.Debug($"{session.CharacterName} switched build tool to {(ToolType)tool} ({tool}){(byItem ? $" by item {item}" : "")}.");
+            DebugCategories.Debug(log, DebugCat.Building, () => $"{session.CharacterName} switched build tool to {(ToolType)tool} ({tool}){(byItem ? $" by item {item}" : "")}.");
         }
 
         /// <summary>

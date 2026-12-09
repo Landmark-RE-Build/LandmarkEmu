@@ -4,6 +4,7 @@ using LandmarkEmulator.WorldServer.Network.Message.Model;
 using NLog;
 using System;
 
+using LandmarkEmulator.Shared.Logging;
 namespace LandmarkEmulator.WorldServer.Network.Handlers
 {
     /// <summary>
@@ -55,7 +56,7 @@ namespace LandmarkEmulator.WorldServer.Network.Handlers
                     break;
                 default:
                     Network.OpcodeStats.Unanswered("Recipe", request.SubOpcode);
-                    log.Debug($"Unhandled recipe request 0x{request.SubOpcode:X2}: {BitConverter.ToString(request.Body)}");
+                    DebugCategories.Debug(log, DebugCat.Misc, () => $"Unhandled recipe request 0x{request.SubOpcode:X2}: {BitConverter.ToString(request.Body)}");
                     break;
             }
         }

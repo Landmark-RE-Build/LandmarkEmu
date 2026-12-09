@@ -4,6 +4,7 @@ using System;
 using System.Collections.Generic;
 using System.Linq;
 
+using LandmarkEmulator.Shared.Logging;
 namespace LandmarkEmulator.WorldServer.Game
 {
     /// <summary>
@@ -309,7 +310,7 @@ namespace LandmarkEmulator.WorldServer.Game
             }
             if (ended == null)
             {
-                log.Debug($"{session.CharacterName} cancelled unknown effect {effectId}.");
+                DebugCategories.Debug(log, DebugCat.Misc, () => $"{session.CharacterName} cancelled unknown effect {effectId}.");
                 return;
             }
             HideIcon(session, ended);
