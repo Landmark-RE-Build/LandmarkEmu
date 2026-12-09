@@ -98,6 +98,10 @@ namespace LandmarkEmulator.Tests.Rules
 
         /// <summary>ClientSelectionAreaRequest as the client writes it (FUN_14315ae20), with the box in the test cell.</summary>
         private static byte[] Selection(uint action, (uint X, uint Y, uint Z) origin, (uint X, uint Y, uint Z) size, params ulong[] cells)
+            => SelectionWithMode(action, origin, size, Building.PasteSolidsMode, cells);
+
+        private static byte[] SelectionWithMode(uint action, (uint X, uint Y, uint Z) origin, (uint X, uint Y, uint Z) size,
+            uint mode, params ulong[] cells)
             => Wire.Write(w =>
             {
                 w.Write((byte)0xFF);
@@ -120,7 +124,7 @@ namespace LandmarkEmulator.Tests.Rules
                     w.Write(0x2222u);                              // and after
                 }
                 w.Write(0u);                                       // blocks (a Delete sends none)
-                w.Write(1u);                                       // paste mode
+                w.Write(mode);
                 w.Write((byte)0);                                  // remove voxels
                 w.Write("");
                 w.Write((byte)0);
@@ -138,6 +142,121 @@ namespace LandmarkEmulator.Tests.Rules
             foreach (int i in indices)
                 mask[i >> 3] |= (byte)(0x80 >> (i & 7));
             return TerrainEdits.Read(Cell, mask, zone);
+        }
+
+        // A synthetic one-row clipboard with air at x=1, a solid at x=2, and an unset sample at x=3.
+        // The explicit air at x=0 is geometry padding.
+        private static Building.Clipboard SurroundingAirClipboard(int airFlags)
+        {
+            var block = new BlockData();
+            block.Flags[BlockData.Index(0, 1, 1)] = 1;
+            int air = BlockData.Index(1, 1, 1);
+            block.Flags[air] = (byte)airFlags;
+            block.Offsets[air * 3] = 101;
+            block.Offsets[air * 3 + 1] = 102;
+            block.Offsets[air * 3 + 2] = 103;
+            block.SetSolid(BlockData.Index(2, 1, 1), Stone);
+            return new Building.Clipboard(block, 3, 1, 1);
+        }
+
+        private void PasteWithMode(WorldSession session, Building.Clipboard clipboard, uint mode)
+        {
+            var clipboards = (Dictionary<ulong, Building.Clipboard>)Private.Field(typeof(Building), "clipboards");
+            clipboards.Add(session.PlayerGuid, clipboard);
+            try
+            {
+                Building.Handle(session, Building.AddTemporaryBlockSub,
+                    SelectionWithMode(Building.PasteAction, (11, 6, 21), (3, 1, 1), mode, Cell));
+            }
+            finally
+            {
+                clipboards.Remove(session.PlayerGuid);
+            }
+        }
+
+        [Theory]
+        [InlineData(0)]
+        [InlineData(1)]
+        [InlineData(2)]
+        public void SurroundingAir_ClearsKnownSolidAndRoundTripsUndoRedo(int airFlags)
+        {
+            WorldSession session = Builder(0x7100_0000_0000_0040UL + (uint)airFlags, site: true);
+            int padding = BlockData.Index(10, 6, 21), target = BlockData.Index(11, 6, 21);
+            int solid = BlockData.Index(12, 6, 21), empty = BlockData.Index(13, 6, 21);
+            var original = new TerrainEdits.VoxelValue(target, 3, Stone, 111, 129, 145);
+            TerrainEdits.Write(Cell, new List<TerrainEdits.VoxelValue>
+            {
+                new(padding, 1, Stone, 128, 128, 128), original
+            }, zone);
+            touched.Add(Cell);
+            int[] indices = { padding, target, solid, empty };
+            var before = Stored(indices);
+
+            PasteWithMode(session, SurroundingAirClipboard(airFlags), Building.PasteAirMode);
+            Assert.Equal(0u, ResultOf(FakeWorld.Outgoing(session)));
+            var after = Stored(indices);
+            var byIndex = after.ToDictionary(v => v.Index);
+            Assert.Equal((ushort)0, byIndex[target].Material);
+            Assert.Equal(Stone, byIndex[padding].Material);
+            Assert.Equal(Stone, byIndex[solid].Material);
+            Assert.Equal(0, byIndex[empty].Flags);
+            if (airFlags == 0)
+                Assert.Equal(original with { Material = 0 }, byIndex[target]);
+            if (airFlags == 2)
+                Assert.Equal(new TerrainEdits.VoxelValue(target, 3, 0, 101, 102, 103), byIndex[target]);
+
+            Building.Handle(session, Building.UndoRedoSub, BitConverter.GetBytes(0u));
+            Assert.Equal(0u, ResultOf(FakeWorld.Outgoing(session)));
+            Assert.Equal(before.ToArray(), Stored(indices).ToArray());
+            Building.Handle(session, Building.UndoRedoSub, BitConverter.GetBytes(1u));
+            Assert.Equal(0u, ResultOf(FakeWorld.Outgoing(session)));
+            Assert.Equal(after.ToArray(), Stored(indices).ToArray());
+        }
+
+        [Fact]
+        public void OrdinaryPaste_LeavesExplicitAndUnsetAirSolid()
+        {
+            WorldSession session = Builder(0x7100_0000_0000_0043, site: true);
+            int explicitAir = BlockData.Index(11, 6, 21), unset = BlockData.Index(13, 6, 21);
+            TerrainEdits.Write(Cell, new List<TerrainEdits.VoxelValue>
+            {
+                new(explicitAir, 1, Stone, 128, 128, 128),
+                new(unset, 1, Stone, 128, 128, 128)
+            }, zone);
+            touched.Add(Cell);
+
+            PasteWithMode(session, SurroundingAirClipboard(1), Building.PasteSolidsMode);
+            Assert.Equal(0u, ResultOf(FakeWorld.Outgoing(session)));
+            Assert.All(Stored(new[] { explicitAir, unset }), voxel => Assert.Equal(Stone, voxel.Material));
+        }
+
+        [Theory]
+        [InlineData(false)]
+        [InlineData(true)]
+        public void SurroundingAir_RejectsMaterialWritesOutsideTheClaim(bool outsideSolid)
+        {
+            const ulong guid = 0x7100_0000_0000_0044;
+            WorldSession session = Builder(guid, site: true);
+            var claims = (List<ClaimModel>)Private.Field(typeof(Claims), "claims");
+            var claim = claims.Single(c => c.OwnerGuid == guid && c.ZoneId == zone);
+            claim.MinX = TerrainStore.CellOrigin(Cell).Item1 + 12 * TerrainEdits.VoxelSize;
+
+            int outside = BlockData.Index(11, 6, 21), inside = BlockData.Index(12, 6, 21);
+            if (outsideSolid)
+            {
+                TerrainEdits.Write(Cell, new List<TerrainEdits.VoxelValue> { new(outside, 1, Stone, 128, 128, 128) }, zone);
+                touched.Add(Cell);
+            }
+
+            int[] indices = { outside, inside };
+            var before = Stored(indices);
+            PasteWithMode(session, SurroundingAirClipboard(0), Building.PasteAirMode);
+            Assert.Equal(outsideSolid ? Building.InsufficientPermissions : 0u, ResultOf(FakeWorld.Outgoing(session)));
+            var after = Stored(indices);
+            if (outsideSolid)
+                Assert.Equal(before.ToArray(), after.ToArray());
+            else
+                Assert.Equal(Stone, after.Single(v => v.Index == inside).Material);
         }
 
         [Fact]
