@@ -36,7 +36,7 @@ namespace LandmarkEmulator.LaunchPad
         public static Process Start(string folder, string sessionKey, string locale)
             => GameSession.Start(folder, sessionKey, locale);
 
-        /// <summary>Starts the game with optional in-memory patches (allocator / contour expand).</summary>
+        /// <summary>Starts the game with optional in-memory patches (allocator / contour / LOD increase).</summary>
         public static Process Start(
             string folder, string sessionKey, string locale, ClientLaunchOptions? options, out ClientLaunchPatches patches)
             => GameSession.Start(folder, sessionKey, locale, options, out patches);

@@ -111,10 +111,12 @@ public static class LocalPlay
         progress?.Report("Starting Landmark…");
         AllocatorSlotExpand alloc = settings.AllocatorSlotExpand;
         ContourThreadExpand contour = ContourThreadPatch.ClampToAllocator(settings.ContourThreadExpand, alloc);
+        LodIncrease lod = settings.LodIncrease;
         var launch = new ClientLaunchOptions
         {
             AllocatorSlotExpand = alloc,
             ContourThreadExpand = contour,
+            LodIncrease = lod,
         };
         Process started = GameSession.Start(settings.LandmarkFolder, sessionKey, settings.Locale, launch, out ClientLaunchPatches patches);
         progress?.Report($"Landmark started (pid {started.Id}).");
@@ -130,6 +132,13 @@ public static class LocalPlay
             alert = string.IsNullOrEmpty(alert)
                 ? patches.Contour.UserMessage
                 : alert + "\n\n" + patches.Contour.UserMessage;
+        }
+        if (patches.LodIncrease.Status == AllocatorPatchStatus.Failed)
+        {
+            progress?.Report(patches.LodIncrease.UserMessage);
+            alert = string.IsNullOrEmpty(alert)
+                ? patches.LodIncrease.UserMessage
+                : alert + "\n\n" + patches.LodIncrease.UserMessage;
         }
 
         return new LocalPlayResult

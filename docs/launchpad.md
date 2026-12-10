@@ -345,6 +345,7 @@ Settings > Options > **Advanced mode** (off by default). It is kept per game fol
   "D:\\Steam\\steamapps\\common\\Landmark": {
     "Advanced": true,
     "AllocatorSlotExpand": "Off",
+    "LodIncrease": "Off",
     "Choices": { "DirectThreadCount": { "Mode": "Custom", "Value": "4" } }
   }
 }
@@ -366,6 +367,20 @@ Contouring Job workers from 3 to 5 in memory. **Requires Allocator slot expand A
 UI disables this control otherwise, and turning allocator expand Off clears contour expand to Off. Applied only after
 allocator expand **succeeds** on that start; site mismatch shows a separate alert. Sites:
 `research/trace/0695/contour-thread-patch-sites.md`.
+
+**LOD increase** (experimental, Client settings): Off (default) / Mild / Extended / Horizon hog. Raises the client's
+stock clipmap preset-1 radii in memory so finer terrain cells stay farther out. Not a `ClientConfig.ini` key (the
+radii have no ini reader). Independent of allocator / contour expand. On **0.695 and 0.699** only:
+
+| Choice | Radii written | Notes |
+|---|---|---|
+| Off | stock `{6,6,6}` (no rewrite) | Default |
+| Mild | `{8,8,8}` | Light bump |
+| Extended | `{12,8,6}` | Best detail / hitch trade-off in live tests |
+| Horizon hog | `{12,12,12}` | Furthest tested; real 50–100 ms movement hitches |
+
+Site mismatch shows a separate alert and the game still starts unpatched. Horizon hog pairs well with Contour threads
+when allocator expand is already on. LandmarkLocal has the same setting.
 
 **Client settings** lists every value PLAY writes, each with what it does, the game's original (from
 `ClientConfig.ini.orig`, else Steam's file), LaunchPad's value, the file's current value and what the next PLAY writes:

@@ -30,6 +30,23 @@ namespace LandmarkEmulator.PatchPacks
         On = 2,
     }
 
+    /// <summary>
+    /// Experimental in-memory clipmap preset-1 radii raise (LOD increase) for 0.695 / 0.699.
+    /// Not a ClientConfig.ini key — stock radii have no ini reader.
+    /// </summary>
+    [JsonConverter(typeof(JsonStringEnumConverter<LodIncrease>))]
+    public enum LodIncrease
+    {
+        /// <summary>Stock clipmap preset {6,6,6}; no rewrite.</summary>
+        Off = 0,
+        /// <summary>{8,8,8} — light bump.</summary>
+        Mild = 1,
+        /// <summary>{12,8,6} — best detail / hitch trade-off.</summary>
+        Extended = 2,
+        /// <summary>{12,12,12} — furthest tested; real movement hitches.</summary>
+        HorizonHog = 3,
+    }
+
     /// <summary>What LaunchPad does with one value it manages in ClientConfig.ini (Settings > Client settings, advanced mode).</summary>
     [JsonConverter(typeof(JsonStringEnumConverter<ConfigChoice>))]
     public enum ConfigChoice
@@ -70,6 +87,12 @@ namespace LandmarkEmulator.PatchPacks
         /// Only meaningful when <see cref="AllocatorSlotExpand"/> is Auto or On (cleared to Off when allocator is Off).
         /// </summary>
         public ContourThreadExpand ContourThreadExpand { get; set; } = ContourThreadExpand.Off;
+
+        /// <summary>
+        /// Experimental: raise clipmap preset-1 radii (LOD increase) in memory. Default Off.
+        /// Independent of allocator / contour expand.
+        /// </summary>
+        public LodIncrease LodIncrease { get; set; } = LodIncrease.Off;
 
         /// <summary>The choice in force for a key: Recommended unless advanced mode is on and the player chose otherwise.</summary>
         public SettingChoice Effective(string key)

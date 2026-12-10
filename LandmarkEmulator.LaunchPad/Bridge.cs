@@ -247,10 +247,14 @@ namespace LandmarkEmulator.LaunchPad
                     ContourThreadExpand contourMode = config is { Advanced: true }
                         ? ContourThreadPatch.ClampToAllocator(config.ContourThreadExpand, allocMode)
                         : ContourThreadExpand.Off;
+                    LodIncrease lodMode = config is { Advanced: true }
+                        ? config.LodIncrease
+                        : LodIncrease.Off;
                     var launch = new ClientLaunchOptions
                     {
                         AllocatorSlotExpand = allocMode,
                         ContourThreadExpand = contourMode,
+                        LodIncrease = lodMode,
                     };
                     Process started = Game.Start(Game.Folder, sessionKey, settings.Locale, launch, out ClientLaunchPatches patches);
                     started.EnableRaisingEvents = true;
@@ -262,12 +266,14 @@ namespace LandmarkEmulator.LaunchPad
                     // Fail-open: game is running; surface loud alerts when experimental patches could not be applied.
                     bool allocFail = patches.Allocator.Status == AllocatorPatchStatus.Failed;
                     bool contourFail = patches.Contour.Status == AllocatorPatchStatus.Failed;
-                    if (!allocFail && !contourFail)
+                    bool lodFail = patches.LodIncrease.Status == AllocatorPatchStatus.Failed;
+                    if (!allocFail && !contourFail && !lodFail)
                         return null;
                     return new
                     {
                         patchAlert = allocFail ? patches.Allocator.UserMessage : null,
                         contourPatchAlert = contourFail ? patches.Contour.UserMessage : null,
+                        lodIncreaseAlert = lodFail ? patches.LodIncrease.UserMessage : null,
                     };
                 }
                 case "setOption":
@@ -407,6 +413,15 @@ namespace LandmarkEmulator.LaunchPad
                     settings.Save();
                     return ClientConfigState();
                 }
+                case "setLodIncrease":
+                {
+                    ClientConfigOptions options = Advanced();
+                    if (!Enum.TryParse(Str(args, "mode"), true, out LodIncrease mode) || !Enum.IsDefined(mode))
+                        throw new InvalidOperationException("Choose Off, Mild, Extended, or HorizonHog.");
+                    options.LodIncrease = mode;
+                    settings.Save();
+                    return ClientConfigState();
+                }
                 case "setConfigChoice":
                 {
                     ClientConfigOptions options = Advanced();
@@ -481,6 +496,7 @@ namespace LandmarkEmulator.LaunchPad
                 contourThreadExpand = ContourThreadPatch.ClampToAllocator(
                     options?.ContourThreadExpand ?? ContourThreadExpand.Off,
                     options?.AllocatorSlotExpand ?? AllocatorSlotExpand.Off).ToString(),
+                lodIncrease = (options?.LodIncrease ?? LodIncrease.Off).ToString(),
                 settings = ClientConfigFile.Managed.Select(m =>
                 {
                     var (original, source) = ClientConfigFile.Original(Game.Folder, m);

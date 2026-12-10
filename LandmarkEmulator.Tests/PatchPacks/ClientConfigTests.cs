@@ -247,6 +247,17 @@ namespace LandmarkEmulator.Tests.PatchPacks
             Assert.Equal(ContourThreadExpand.Auto, back.ContourThreadExpand);
         }
 
+        [Fact]
+        public void LodIncrease_DefaultsOff_AndRoundTripsAsText()
+        {
+            Assert.Equal(LodIncrease.Off, new ClientConfigOptions().LodIncrease);
+            var options = new ClientConfigOptions { Advanced = true, LodIncrease = LodIncrease.HorizonHog };
+            string json = JsonSerializer.Serialize(options);
+            Assert.Contains("\"HorizonHog\"", json);
+            ClientConfigOptions back = JsonSerializer.Deserialize<ClientConfigOptions>(json);
+            Assert.Equal(LodIncrease.HorizonHog, back.LodIncrease);
+        }
+
         // ---- PLAY writes nothing beyond the listed values
 
         /// <summary>The [Terrain] lines an old workspace script added to players' files (they do nothing).</summary>

@@ -32,6 +32,10 @@ public sealed class LocalSettings
     /// Experimental: raise contour workers 3→5. Default Off. Only when <see cref="AllocatorSlotExpand"/> is Auto/On.
     /// </summary>
     public ContourThreadExpand ContourThreadExpand { get; set; } = ContourThreadExpand.Off;
+    /// <summary>
+    /// Experimental: raise clipmap preset-1 radii (LOD increase). Default Off. Independent of allocator expand.
+    /// </summary>
+    public LodIncrease LodIncrease { get; set; } = LodIncrease.Off;
     public string DbPassword { get; set; } = "";
     public string DbRootPassword { get; set; } = "";
     public int DbPort { get; set; } = Defaults.DbPort;
