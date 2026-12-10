@@ -315,6 +315,7 @@
       setTimeout(closeModals, 1500);
       if (r && r.patchAlert) showError(r.patchAlert, 'Allocator slot expand');
       if (r && r.contourPatchAlert) showError(r.contourPatchAlert, 'Contour threads');
+      if (r && r.lodIncreaseAlert) showError(r.lodIncreaseAlert, 'LOD increase');
     }).catch(function (e) {
       showError(e.message, 'Could not start the game');
     }).then(function () { setBusy(false); });
@@ -498,6 +499,7 @@
     c.settings.forEach(function (s) { list.appendChild(settingCard(s, c)); });
     list.appendChild(allocatorExpandCard(c));
     list.appendChild(contourExpandCard(c));
+    list.appendChild(lodIncreaseCard(c));
   }
 
   function experimentalBadge() {
@@ -567,6 +569,43 @@
     if (!enabled) {
       card.appendChild(el('p', 'Turn on Allocator slot expand (Auto or On) to enable this.', 'muted small'));
     }
+    card.appendChild(box);
+    card.appendChild(err);
+    return card;
+  }
+
+  function lodIncreaseCard(c) {
+    var card = el('div', null, 'card setting');
+    var head = el('h3', 'LOD increase ');
+    head.appendChild(experimentalBadge());
+    card.appendChild(head);
+    card.appendChild(el('p',
+      'Keeps finer terrain cells farther out than stock (clipmap preset). Off by default. Higher steps cost more ' +
+      'when you move — Horizon hog is the hungry one. 0.695 / 0.699 only. Independent of allocator / contour expand. ' +
+      'If the exe does not match the expected code, LaunchPad shows an alert and starts the game unpatched. ' +
+      'Horizon hog pairs well with Contour threads when allocator expand is already on.',
+      'small'));
+    var box = el('div', null, 'choices'), err = el('p', '', 'error small');
+    var current = c.lodIncrease || 'Off';
+    var modes = [
+      { value: 'Off', label: 'Off (default)' },
+      { value: 'Mild', label: 'Mild' },
+      { value: 'Extended', label: 'Extended' },
+      { value: 'HorizonHog', label: 'Horizon hog' }
+    ];
+    function choose(mode) {
+      err.textContent = '';
+      call('setLodIncrease', { mode: mode }).then(renderClientConfig)
+        .catch(function (e) { err.textContent = e.message; });
+    }
+    modes.forEach(function (m) {
+      var label = el('label', null, 'check'), r = document.createElement('input');
+      r.type = 'radio'; r.name = 'cc-lodIncrease'; r.value = m.value; r.checked = current === m.value;
+      label.appendChild(r);
+      label.appendChild(document.createTextNode(m.label));
+      r.addEventListener('change', function () { if (r.checked) choose(m.value); });
+      box.appendChild(label);
+    });
     card.appendChild(box);
     card.appendChild(err);
     return card;

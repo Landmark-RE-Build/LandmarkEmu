@@ -16,13 +16,19 @@ namespace LandmarkEmulator.ClientLaunch
         /// expand actually succeeds this launch (setting must be Auto/On and allocator Auto/On).
         /// </summary>
         public ContourThreadExpand ContourThreadExpand { get; set; } = ContourThreadExpand.Off;
+
+        /// <summary>
+        /// Experimental: raise clipmap preset-1 radii (LOD increase). Default Off. Independent of allocator expand.
+        /// </summary>
+        public LodIncrease LodIncrease { get; set; } = LodIncrease.Off;
     }
 
-    /// <summary>Allocator + optional contour patch outcomes for one game start.</summary>
+    /// <summary>Allocator + optional contour / LOD patch outcomes for one game start.</summary>
     public sealed class ClientLaunchPatches
     {
         public AllocatorPatchResult Allocator { get; init; } = AllocatorPatchResult.Skipped;
         public AllocatorPatchResult Contour { get; init; } = AllocatorPatchResult.Skipped;
+        public AllocatorPatchResult LodIncrease { get; init; } = AllocatorPatchResult.Skipped;
     }
 
     /// <summary>Outcome of the optional allocator-slot patch for one game start.</summary>

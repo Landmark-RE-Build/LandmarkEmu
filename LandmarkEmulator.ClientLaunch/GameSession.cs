@@ -16,9 +16,9 @@ namespace LandmarkEmulator.ClientLaunch
             => Start(folder, sessionKey, locale, null, out ClientLaunchPatches _);
 
         /// <summary>
-        /// Starts the game; when <paramref name="options"/> requests allocator expand, creates the process suspended,
-        /// validates/patches in memory (P4, then optional contour), then resumes. On patch mismatch the process still
-        /// starts and <paramref name="patches"/> carries user-visible alerts.
+        /// Starts the game; when <paramref name="options"/> requests experimental in-memory patches, creates the
+        /// process suspended, validates/patches (allocator, optional contour, optional LOD increase), then resumes.
+        /// On patch mismatch the process still starts and <paramref name="patches"/> carries user-visible alerts.
         /// </summary>
         public static Process Start(
             string folder,
@@ -32,15 +32,17 @@ namespace LandmarkEmulator.ClientLaunch
             AllocatorSlotExpand expand = options?.AllocatorSlotExpand ?? AllocatorSlotExpand.Off;
             ContourThreadExpand contour = ContourThreadPatch.ClampToAllocator(
                 options?.ContourThreadExpand ?? ContourThreadExpand.Off, expand);
-            bool tryPatch = AllocatorSlotPatch.ShouldApply(expand, Environment.ProcessorCount);
+            LodIncrease lod = options?.LodIncrease ?? LodIncrease.Off;
+            bool tryAlloc = AllocatorSlotPatch.ShouldApply(expand, Environment.ProcessorCount);
+            bool tryLod = LodIncreasePatch.ShouldApply(lod);
 
-            if (!tryPatch || !OperatingSystem.IsWindows())
+            if ((!tryAlloc && !tryLod) || !OperatingSystem.IsWindows())
             {
                 patches = new ClientLaunchPatches();
                 return StartViaProcessApi(exe, arguments, folder);
             }
 
-            return StartSuspendedAndMaybePatch(exe, arguments, folder, contour, out patches);
+            return StartSuspendedAndMaybePatch(exe, arguments, folder, tryAlloc, contour, lod, out patches);
         }
 
         internal static string BuildArguments(string sessionKey, string locale)
@@ -73,7 +75,13 @@ namespace LandmarkEmulator.ClientLaunch
 
         [SupportedOSPlatform("windows")]
         static Process StartSuspendedAndMaybePatch(
-            string exe, string arguments, string folder, ContourThreadExpand contour, out ClientLaunchPatches patches)
+            string exe,
+            string arguments,
+            string folder,
+            bool tryAlloc,
+            ContourThreadExpand contour,
+            LodIncrease lod,
+            out ClientLaunchPatches patches)
         {
             patches = new ClientLaunchPatches();
             string commandLine = "\"" + exe + "\" " + arguments;
@@ -112,7 +120,10 @@ namespace LandmarkEmulator.ClientLaunch
 
                 try
                 {
-                    AllocatorPatchResult allocator = AllocatorSlotPatch.TryApply(pi.hProcess);
+                    AllocatorPatchResult allocator = AllocatorPatchResult.Skipped;
+                    if (tryAlloc)
+                        allocator = AllocatorSlotPatch.TryApply(pi.hProcess);
+
                     AllocatorPatchResult contourResult = AllocatorPatchResult.Skipped;
                     if (allocator.Status == AllocatorPatchStatus.Applied
                         && contour is ContourThreadExpand.Auto or ContourThreadExpand.On)
@@ -120,7 +131,16 @@ namespace LandmarkEmulator.ClientLaunch
                         contourResult = ContourThreadPatch.TryApply(pi.hProcess);
                     }
 
-                    patches = new ClientLaunchPatches { Allocator = allocator, Contour = contourResult };
+                    AllocatorPatchResult lodResult = AllocatorPatchResult.Skipped;
+                    if (LodIncreasePatch.ShouldApply(lod))
+                        lodResult = LodIncreasePatch.TryApply(pi.hProcess, lod);
+
+                    patches = new ClientLaunchPatches
+                    {
+                        Allocator = allocator,
+                        Contour = contourResult,
+                        LodIncrease = lodResult,
+                    };
 
                     if (Native.ResumeThread(pi.hThread) == unchecked((uint)-1))
                     {

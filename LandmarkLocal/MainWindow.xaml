@@ -199,7 +199,7 @@
                   <StackPanel x:Name="TabClient" Visibility="Collapsed">
                     <TextBlock Text="Client" FontSize="18" FontWeight="SemiBold" Margin="0,0,0,6"/>
                     <TextBlock TextWrapping="Wrap" Foreground="{StaticResource MutedBrush}" Margin="0,0,0,14"
-                               Text="What PLAY writes into ClientConfig.ini, plus optional in-memory experimental fixes. Login and Showcase addresses are always set for this PC; DirectThreadCount follows your choice below. Allocator / contour patches never change Landmark64.exe on disk."/>
+                               Text="What PLAY writes into ClientConfig.ini, plus optional in-memory experimental fixes. Login and Showcase addresses are always set for this PC; DirectThreadCount follows your choice below. Allocator / contour / LOD patches never change Landmark64.exe on disk."/>
 
                     <Border CornerRadius="6" BorderBrush="{StaticResource LineBrush}" BorderThickness="1"
                             Background="{StaticResource PanelBrush}" Padding="14,12" Margin="0,0,0,12">
@@ -252,7 +252,7 @@
                     </Border>
 
                     <Border CornerRadius="6" BorderBrush="{StaticResource LineBrush}" BorderThickness="1"
-                            Background="{StaticResource PanelBrush}" Padding="14,12">
+                            Background="{StaticResource PanelBrush}" Padding="14,12" Margin="0,0,0,12">
                       <StackPanel>
                         <StackPanel Orientation="Horizontal" Margin="0,0,0,6">
                           <TextBlock Text="Contour threads" FontWeight="SemiBold" VerticalAlignment="Center"/>
@@ -272,6 +272,28 @@
                           <ComboBoxItem Content="Off (default)" Tag="Off"/>
                           <ComboBoxItem Content="Auto (with slot expand)" Tag="Auto"/>
                           <ComboBoxItem Content="On" Tag="On"/>
+                        </ComboBox>
+                      </StackPanel>
+                    </Border>
+
+                    <Border CornerRadius="6" BorderBrush="{StaticResource LineBrush}" BorderThickness="1"
+                            Background="{StaticResource PanelBrush}" Padding="14,12">
+                      <StackPanel>
+                        <StackPanel Orientation="Horizontal" Margin="0,0,0,6">
+                          <TextBlock Text="LOD increase" FontWeight="SemiBold" VerticalAlignment="Center"/>
+                          <Border Background="#33D9685C" CornerRadius="10" Padding="7,1" Margin="8,0,0,0"
+                                  VerticalAlignment="Center">
+                            <TextBlock Text="experimental" Foreground="{StaticResource DangerBrush}" FontSize="11" FontWeight="SemiBold"/>
+                          </Border>
+                        </StackPanel>
+                        <TextBlock TextWrapping="Wrap" FontSize="13" Foreground="{StaticResource MutedBrush}" Margin="0,0,0,10"
+                                   Text="Keeps finer terrain cells farther out than stock (clipmap preset). Off by default. Higher steps cost more when you move — Horizon hog is the hungry one. 0.695 / 0.699 only. Independent of allocator / contour expand. If the exe does not match the expected code, LandmarkLocal shows an alert and starts the game unpatched. Horizon hog pairs well with Contour threads when allocator expand is already on."/>
+                        <ComboBox x:Name="LodIncreaseBox" SelectionChanged="Form_Changed"
+                                  ToolTip="Off (default). Mild {8,8,8}. Extended {12,8,6}. Horizon hog {12,12,12}.">
+                          <ComboBoxItem Content="Off (default)" Tag="Off"/>
+                          <ComboBoxItem Content="Mild" Tag="Mild"/>
+                          <ComboBoxItem Content="Extended" Tag="Extended"/>
+                          <ComboBoxItem Content="Horizon hog" Tag="HorizonHog"/>
                         </ComboBox>
                       </StackPanel>
                     </Border>

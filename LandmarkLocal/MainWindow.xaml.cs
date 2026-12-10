@@ -427,6 +427,7 @@ public partial class MainWindow : Window
             SelectAllocatorExpand(_settings.AllocatorSlotExpand);
             SelectContourExpand(ContourThreadPatch.ClampToAllocator(
                 _settings.ContourThreadExpand, _settings.AllocatorSlotExpand));
+            SelectLodIncrease(_settings.LodIncrease);
             UpdateContourExpandEnabled();
             SelectDirectThreadCount(_settings.ClientConfigForPlay());
         }
@@ -447,6 +448,7 @@ public partial class MainWindow : Window
         _settings.AllocatorSlotExpand = ReadAllocatorExpand();
         _settings.ContourThreadExpand = ContourThreadPatch.ClampToAllocator(
             ReadContourExpand(), _settings.AllocatorSlotExpand);
+        _settings.LodIncrease = ReadLodIncrease();
         if (!string.Equals(prevAccount, _settings.AdminAccountName, StringComparison.OrdinalIgnoreCase))
             _settings.ForgetLogin();
         _settings.EnsureCredentials();
@@ -567,6 +569,20 @@ public partial class MainWindow : Window
         ContourExpandBox.SelectedIndex = 0;
     }
 
+    void SelectLodIncrease(LodIncrease mode)
+    {
+        string tag = mode.ToString();
+        foreach (var item in LodIncreaseBox.Items.OfType<ComboBoxItem>())
+        {
+            if (string.Equals(item.Tag as string, tag, StringComparison.OrdinalIgnoreCase))
+            {
+                LodIncreaseBox.SelectedItem = item;
+                return;
+            }
+        }
+        LodIncreaseBox.SelectedIndex = 0;
+    }
+
     void SelectLocale(string locale)
     {
         string want = locale ?? "";
@@ -606,6 +622,16 @@ public partial class MainWindow : Window
             && Enum.IsDefined(mode))
             return mode;
         return ContourThreadExpand.Off;
+    }
+
+    LodIncrease ReadLodIncrease()
+    {
+        if (LodIncreaseBox.SelectedItem is ComboBoxItem item
+            && item.Tag is string tag
+            && Enum.TryParse(tag, true, out LodIncrease mode)
+            && Enum.IsDefined(mode))
+            return mode;
+        return LodIncrease.Off;
     }
 
     void SetPhase(HostPhase phase, string label)
