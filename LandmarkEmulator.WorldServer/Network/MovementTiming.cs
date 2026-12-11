@@ -1,3 +1,4 @@
+using LandmarkEmulator.Shared.Logging;
 using NLog;
 using System.Collections.Generic;
 using System.Diagnostics;
@@ -43,7 +44,7 @@ namespace LandmarkEmulator.WorldServer.Network
                 }
 
                 gaps.Sort();
-                log.Info($"Movement {name} {owner}: {gaps.Count + 1} updates, gap ms min {gaps[0]} median {gaps[gaps.Count / 2]} " +
+                DebugCategories.Debug(log, DebugCat.Network, () => $"Movement {name} {owner}: {gaps.Count + 1} updates, gap ms min {gaps[0]} median {gaps[gaps.Count / 2]} " +
                     $"p90 {gaps[gaps.Count * 9 / 10]} max {gaps[^1]}");
                 gaps.Clear();
             }

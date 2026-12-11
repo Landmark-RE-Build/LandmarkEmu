@@ -1,4 +1,5 @@
 using LandmarkEmulator.Internal;
+using LandmarkEmulator.Shared.Logging;
 using LandmarkEmulator.Internal.Social;
 using LandmarkEmulator.Internal.WorldChannel;
 using NLog;
@@ -118,7 +119,7 @@ namespace LandmarkEmulator.WorldChannel
             }
             catch (Exception e)
             {
-                log.Debug($"Unreadable trade packet 0x3E/{p[2]} from connection {packet.ConnectionId:X}: {e.Message}");
+                DebugCategories.Debug(log, DebugCat.Misc, () => $"Unreadable trade packet 0x3E/{p[2]} from connection {packet.ConnectionId:X}: {e.Message}");
                 return true;
             }
         }
@@ -220,12 +221,12 @@ namespace LandmarkEmulator.WorldChannel
                 case TradeZoneSessionEnd end:
                     lock (sync)
                         trades.Remove(end.TradeId);
-                    log.Debug($"Trade {end.TradeId} ended by the zone (code {end.Code}).");
+                    DebugCategories.Debug(log, DebugCat.Misc, () => $"Trade {end.TradeId} ended by the zone (code {end.Code}).");
                     return true;
                 case null:
                     return false;
                 default:
-                    log.Debug($"Trade message 0x{packet.Sub:X} from the zone: not for the world channel.");
+                    DebugCategories.Debug(log, DebugCat.Misc, () => $"Trade message 0x{packet.Sub:X} from the zone: not for the world channel.");
                     return true;
             }
         }

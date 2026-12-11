@@ -1,4 +1,5 @@
 using LandmarkEmulator.Internal.Social;
+using LandmarkEmulator.Shared.Logging;
 using NLog;
 using System.Collections.Generic;
 using System.Linq;
@@ -73,7 +74,7 @@ namespace LandmarkEmulator.SocialServer
         {
             games[world] = (published.WorldId, published.Games);
             dirty = true;
-            log.Debug($"Game Finder: world {published.WorldId} has {published.Games.Count} game(s).");
+            DebugCategories.Debug(log, DebugCat.Social, () => $"Game Finder: world {published.WorldId} has {published.Games.Count} game(s).");
         }
 
         /// <summary>A character left its world: its search ends (no reply; the client is gone).</summary>

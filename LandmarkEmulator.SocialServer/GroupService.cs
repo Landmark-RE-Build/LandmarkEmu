@@ -1,5 +1,6 @@
 using LandmarkEmulator.Internal.Social;
 using LandmarkEmulator.Shared.Game;
+using LandmarkEmulator.Shared.Logging;
 using LandmarkEmulator.Shared.Network;
 using NLog;
 using System;
@@ -123,7 +124,7 @@ namespace LandmarkEmulator.SocialServer
                     Disband(player);
                     break;
                 default:
-                    log.Debug($"Group request 0x{request.Sub:X} from {player}: not handled here.");
+                    DebugCategories.Debug(log, DebugCat.Social, () => $"Group request 0x{request.Sub:X} from {player}: not handled here.");
                     break;
             }
         }
@@ -151,7 +152,7 @@ namespace LandmarkEmulator.SocialServer
             }
             catch (Exception)
             {
-                log.Debug($"Unreadable group invite from {inviter}: {BitConverter.ToString(body)}");
+                DebugCategories.Debug(log, DebugCat.Social, () => $"Unreadable group invite from {inviter}: {BitConverter.ToString(body)}");
                 return;
             }
 
@@ -492,13 +493,13 @@ namespace LandmarkEmulator.SocialServer
         private void InviteResult(OnlineCharacter inviter, uint code, ulong inviteeGuid, string inviteeName)
         {
             hub.SendTo(inviter, Packet(GroupPackets.InviteResult(code, inviter.Guid, inviter.Name, inviteeGuid, inviteeName)));
-            log.Debug($"{inviter}: invite result {code} for {inviteeName}.");
+            DebugCategories.Debug(log, DebugCat.Social, () => $"{inviter}: invite result {code} for {inviteeName}.");
         }
 
         private void JoinResult(OnlineCharacter joiner, uint code, ulong inviter)
         {
             hub.SendTo(joiner, Packet(GroupPackets.JoinResult(code, inviter, NameOf(inviter), joiner.Guid, joiner.Name)));
-            log.Debug($"{joiner}: join result {code}.");
+            DebugCategories.Debug(log, DebugCat.Social, () => $"{joiner}: join result {code}.");
         }
 
         private static byte[] Packet(byte[] body) => GroupPackets.WithOpcode(body);

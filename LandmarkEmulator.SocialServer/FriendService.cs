@@ -1,5 +1,6 @@
 using LandmarkEmulator.Database.Social.Model;
 using LandmarkEmulator.Internal.Social;
+using LandmarkEmulator.Shared.Logging;
 using LandmarkEmulator.Shared.Network;
 using NLog;
 using System;
@@ -295,14 +296,14 @@ namespace LandmarkEmulator.SocialServer
             }
             if (!FriendRemoveRequest.TryRead(request.Body, out FriendRemoveRequest remove))
             {
-                log.Debug($"{player} removed an unknown friend: {BitConverter.ToString(request.Body)}");
+                DebugCategories.Debug(log, DebugCat.Social, () => $"{player} removed an unknown friend: {BitConverter.ToString(request.Body)}");
                 return;
             }
             SocialCharacterModel friend = remove.Find(hub.Store.GetCharacters(hub.Store.GetFriends(player.Guid).ToList()),
                 f => f.Guid, f => f.Name);
             if (friend == null)
             {
-                log.Debug($"{player} removed \"{remove.Name}\" ({remove.Guid:X}), who is not on the friends list.");
+                DebugCategories.Debug(log, DebugCat.Social, () => $"{player} removed \"{remove.Name}\" ({remove.Guid:X}), who is not on the friends list.");
                 return;
             }
 

@@ -35,12 +35,13 @@ namespace LandmarkEmulator.CommerceServer
         {
             Directory.SetCurrentDirectory(Path.GetDirectoryName(Assembly.GetEntryAssembly().Location));
             ConfigurationManager<CommerceServerConfiguration>.Instance.Initialise("CommerceServer.json");
+            LandmarkEmulator.Shared.Logging.DebugCategories.ApplyFromEnvironment(log);
 
             IHostBuilder builder = new HostBuilder()
                 .ConfigureLogging(lb =>
                 {
                     lb.ClearProviders()
-                        .SetMinimumLevel(Microsoft.Extensions.Logging.LogLevel.Trace)
+                        .SetMinimumLevel(Microsoft.Extensions.Logging.LogLevel.Information)
                         .AddNLog();
                 })
                 .ConfigureServices(sc =>

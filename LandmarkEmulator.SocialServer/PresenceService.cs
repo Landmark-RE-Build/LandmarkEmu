@@ -1,4 +1,5 @@
 using LandmarkEmulator.Database.Social.Model;
+using LandmarkEmulator.Shared.Logging;
 using LandmarkEmulator.Internal.Social;
 using NLog;
 using System;
@@ -176,7 +177,7 @@ namespace LandmarkEmulator.SocialServer
             OnlineCharacter character = FindConnected(world, left.CharacterGuid, left.ConnectionId);
             if (character == null)
             {
-                log.Debug($"Left for {left.CharacterGuid:X} connection {left.ConnectionId:X} on {world}: not its current connection, ignored.");
+                DebugCategories.Debug(log, DebugCat.Social, () => $"Left for {left.CharacterGuid:X} connection {left.ConnectionId:X} on {world}: not its current connection, ignored.");
                 return;
             }
             BeginLeave(character);

@@ -1,5 +1,6 @@
 using LandmarkEmulator.Database.Social.Model;
 using LandmarkEmulator.Internal.Social;
+using LandmarkEmulator.Shared.Logging;
 using LandmarkEmulator.Shared.Network;
 using NLog;
 using System;
@@ -113,7 +114,7 @@ namespace LandmarkEmulator.SocialServer
             }
             catch (Exception e) when (e is not OutOfMemoryException)
             {
-                log.Debug($"Unreadable chat request 0x{request.Sub:X} from {player}: {e.Message}");
+                DebugCategories.Debug(log, DebugCat.Social, () => $"Unreadable chat request 0x{request.Sub:X} from {player}: {e.Message}");
             }
         }
 
@@ -133,12 +134,12 @@ namespace LandmarkEmulator.SocialServer
             }
             catch (Exception e) when (e is not OutOfMemoryException)
             {
-                log.Debug($"Unreadable chat channel request 0x{request.Sub:X} from {player}: {e.Message}");
+                DebugCategories.Debug(log, DebugCat.Social, () => $"Unreadable chat channel request 0x{request.Sub:X} from {player}: {e.Message}");
                 return;
             }
             if (!string.Equals(name, GeneralName, StringComparison.OrdinalIgnoreCase))
             {
-                log.Debug($"{player} asked to switch unknown chat channel '{name}': ignored.");
+                DebugCategories.Debug(log, DebugCat.Social, () => $"{player} asked to switch unknown chat channel '{name}': ignored.");
                 return;
             }
             bool on = request.Sub == SocialMessages.ChatChannelOn;
@@ -171,7 +172,7 @@ namespace LandmarkEmulator.SocialServer
             {
                 if (PublicChannelOf(rest) != GeneralId || leftGeneral.Contains(sender.Guid))
                 {
-                    log.Debug($"{sender.Name}: line on public channel {PublicChannelOf(rest)} {(leftGeneral.Contains(sender.Guid) ? "after leaving General" : "(unknown)")}: dropped.");
+                    DebugCategories.Debug(log, DebugCat.Social, () => $"{sender.Name}: line on public channel {PublicChannelOf(rest)} {(leftGeneral.Contains(sender.Guid) ? "after leaving General" : "(unknown)")}: dropped.");
                     return;
                 }
                 audience = hub.Presence.Everyone().Where(c => !leftGeneral.Contains(c.Guid)).ToList();

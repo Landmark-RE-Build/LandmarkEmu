@@ -2367,7 +2367,7 @@ namespace LandmarkEmulator.WorldServer.Game
                     break;
                 }
                 default:
-                    log.Info($"{session.CharacterName}: object scripting sub 0x{request.SubOpcode:X}: {BitConverter.ToString(request.Body)}");
+                    DebugCategories.Debug(log, DebugCat.Story, () => $"{session.CharacterName}: object scripting sub 0x{request.SubOpcode:X}: {BitConverter.ToString(request.Body)}");
                     break;
             }
         }

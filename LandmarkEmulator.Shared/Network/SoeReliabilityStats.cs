@@ -1,3 +1,4 @@
+using LandmarkEmulator.Shared.Logging;
 using NLog;
 using System;
 using System.Threading;
@@ -94,35 +95,15 @@ namespace LandmarkEmulator.Shared.Network
             int rtoMs = session.OutputCurrentRtoMs;
             bool queued = session.HasQueuedDataPackets;
 
-            log.Info("SOE compression (all sessions so far): {In} bytes in, {Out} bytes out",
-                Interlocked.Read(ref Cryptography.SoeCompression.BytesIn), Interlocked.Read(ref Cryptography.SoeCompression.BytesOut));
-            log.Info(
-                "SOE reliability ({PeriodMs}ms): soeSession={SoeSessionId} backend={BackendSessionId} " +
-                "outFirstSend={OutFirstSend} outRtoResend={OutRtoResend} outAccelResend={OutAccelResend} outForcedResend={OutForcedResend} " +
-                "inAccepted={InAccepted} inGapHeld={InGapHeld} inDuplicate={InDuplicate} inDropped={InDropped} " +
-                "clientAck={ClientAck} clientAckAll={ClientAckAll} sendWindowPause={SendWindowPause} " +
-                "lastAckDesyncRepair={LastAckDesyncRepair} lastAckRepairUnderflow={LastAckRepairUnderflow} " +
-                "unackedNow={UnackedNow} ackPingMs={AckPingMs} rtoMs={RtoMs} queuedData={QueuedData}",
-                periodMs,
-                session.SoeSessionId,
-                session.BackendSessionId,
-                firstSend,
-                rto,
-                accelerated,
-                forced,
-                inboundOk,
-                inboundGap,
-                inboundDup,
-                inboundDrop,
-                ack,
-                ackAll,
-                windowPause,
-                lastAckDesync,
-                lastAckUnderflow,
-                unacked,
-                ackPing,
-                rtoMs,
-                queued);
+            DebugCategories.Debug(log, DebugCat.Network, () =>
+                $"SOE compression (all sessions so far): {Interlocked.Read(ref Cryptography.SoeCompression.BytesIn)} bytes in, {Interlocked.Read(ref Cryptography.SoeCompression.BytesOut)} bytes out");
+            DebugCategories.Debug(log, DebugCat.Network, () =>
+                $"SOE reliability ({periodMs}ms): soeSession={session.SoeSessionId} backend={session.BackendSessionId} " +
+                $"outFirstSend={firstSend} outRtoResend={rto} outAccelResend={accelerated} outForcedResend={forced} " +
+                $"inAccepted={inboundOk} inGapHeld={inboundGap} inDuplicate={inboundDup} inDropped={inboundDrop} " +
+                $"clientAck={ack} clientAckAll={ackAll} sendWindowPause={windowPause} " +
+                $"lastAckDesyncRepair={lastAckDesync} lastAckRepairUnderflow={lastAckUnderflow} " +
+                $"unackedNow={unacked} ackPingMs={ackPing} rtoMs={rtoMs} queuedData={queued}");
         }
     }
 }

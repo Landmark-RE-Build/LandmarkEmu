@@ -1,3 +1,4 @@
+using LandmarkEmulator.Shared.Logging;
 using LandmarkEmulator.Shared.Network;
 using LandmarkEmulator.WorldServer.Network;
 using LandmarkEmulator.WorldServer.Network.Message;
@@ -586,7 +587,7 @@ namespace LandmarkEmulator.WorldServer.Game
                     reviving.Remove(session);
                     reviver = revival.Reviver;
                 }
-            log.Info($"{session.CharacterName} answered the revive: {(accept ? "accept" : "decline")} ({BitConverter.ToString(body)}).");
+            DebugCategories.Debug(log, DebugCat.Combat, () => $"{session.CharacterName} answered the revive: {(accept ? "accept" : "decline")} ({BitConverter.ToString(body)}).");
             if (reviver == null)
                 return;
             if (!IsDead(session))

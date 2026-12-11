@@ -1,4 +1,5 @@
 using LandmarkEmulator.Internal;
+using LandmarkEmulator.Shared.Logging;
 using LandmarkEmulator.Internal.Social;
 using LandmarkEmulator.Internal.WorldChannel;
 using NLog;
@@ -173,7 +174,7 @@ namespace LandmarkEmulator.WorldChannel
             }
             catch (Exception e)
             {
-                log.Debug($"Unreadable encounter packet 0x2C/0x{sub:X} from connection {packet.ConnectionId:X}: {e.Message}");
+                DebugCategories.Debug(log, DebugCat.Combat, () => $"Unreadable encounter packet 0x2C/0x{sub:X} from connection {packet.ConnectionId:X}: {e.Message}");
                 return false;
             }
         }
@@ -200,7 +201,7 @@ namespace LandmarkEmulator.WorldChannel
                 case null:
                     return false;
                 default:
-                    log.Debug($"Encounter message 0x{packet.Sub:X} from the zone: not for the world channel.");
+                    DebugCategories.Debug(log, DebugCat.Combat, () => $"Encounter message 0x{packet.Sub:X} from the zone: not for the world channel.");
                     return true;
             }
         }
@@ -265,7 +266,7 @@ namespace LandmarkEmulator.WorldChannel
             if (forfeit.EncounterId == 0)
                 return;
             if (!Leave(forfeit.Character, forfeit.Reason))
-                log.Debug($"Forfeit of encounter {forfeit.EncounterId} by character {forfeit.Character}: not in one here.");
+                DebugCategories.Debug(log, DebugCat.Combat, () => $"Forfeit of encounter {forfeit.EncounterId} by character {forfeit.Character}: not in one here.");
         }
 
         // ---- lifecycle (docs/encounters.md "Server": the order the client's handlers require) ----------------------------
@@ -444,7 +445,7 @@ namespace LandmarkEmulator.WorldChannel
         private static void Notice(ulong character, string text)
         {
             if (!Zone(new EncounterNotice { Character = character, Text = text }))
-                log.Debug($"Notice to character {character} not sent (zone unreachable): {text}");
+                DebugCategories.Debug(log, DebugCat.Combat, () => $"Notice to character {character} not sent (zone unreachable): {text}");
         }
 
         private static bool Zone(ISocialMessage message) => toZone?.Invoke(message.ToPacket()) ?? false;

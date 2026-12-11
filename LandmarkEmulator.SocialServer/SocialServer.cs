@@ -32,12 +32,13 @@ namespace LandmarkEmulator.SocialServer
         {
             Directory.SetCurrentDirectory(Path.GetDirectoryName(Assembly.GetEntryAssembly().Location));
             ConfigurationManager<SocialServerConfiguration>.Instance.Initialise("SocialServer.json");
+            LandmarkEmulator.Shared.Logging.DebugCategories.ApplyFromEnvironment(log);
 
             IHostBuilder builder = new HostBuilder()
                 .ConfigureLogging(lb =>
                 {
                     lb.ClearProviders()
-                        .SetMinimumLevel(Microsoft.Extensions.Logging.LogLevel.Trace)
+                        .SetMinimumLevel(Microsoft.Extensions.Logging.LogLevel.Information)
                         .AddNLog();
                 })
                 .ConfigureServices(sc =>

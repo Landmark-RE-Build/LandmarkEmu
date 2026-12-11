@@ -1,4 +1,5 @@
 using LandmarkEmulator.Internal;
+using LandmarkEmulator.Shared.Logging;
 using NLog;
 using System;
 using System.Collections.Generic;
@@ -105,7 +106,7 @@ namespace LandmarkEmulator.WorldChannel
         {
             if (message is not TunnelFromExternal packet)
             {
-                log.Debug($"Gateway sent internal opcode {message.Opcode}: not used by the world channel.");
+                DebugCategories.Debug(log, DebugCat.Network, () => $"Gateway sent internal opcode {message.Opcode}: not used by the world channel.");
                 return;
             }
             FromClient(packet);
@@ -187,7 +188,7 @@ namespace LandmarkEmulator.WorldChannel
                     ConnectionId = request.ConnectionId, CharacterGuid = request.Character, Channel = GatewayChannel.World, Packet = request.Packet
                 });
             else if (!TradeBroker.FromZone(packet) && !EncounterBroker.FromZone(packet) && !RatingBroker.FromZone(packet))
-                log.Debug($"Zone sent service packet 0x{packet.Family:X}/0x{packet.Sub:X}: not used by the world channel.");
+                DebugCategories.Debug(log, DebugCat.Network, () => $"Zone sent service packet 0x{packet.Family:X}/0x{packet.Sub:X}: not used by the world channel.");
         }
 
         public static bool ToGateway(IInternalMessage message)

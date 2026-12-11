@@ -6,6 +6,7 @@ using LandmarkEmulator.Internal;
 using LandmarkEmulator.Internal.Login;
 using LandmarkEmulator.Shared.Game.Events;
 using LandmarkEmulator.Shared.Configuration;
+using LandmarkEmulator.Shared.Logging;
 using System;
 using System.Collections.Concurrent;
 
@@ -390,7 +391,7 @@ namespace LandmarkEmulator.GatewayServer
             {
                 BackEnd target = ZoneBackEnds.Table.ServiceFor(world, (GatewayChannel)c, landscape) ?? z;
                 if (target != routes[c] && everAttached)
-                    log.Debug($"{DisplayName}: channel {c} -> {(target == null ? "nothing" : target == z ? "its zone" : target.ToString())}.");
+                    DebugCategories.Debug(log, DebugCat.Network, () => $"{DisplayName}: channel {c} -> {(target == null ? "nothing" : target == z ? "its zone" : target.ToString())}.");
                 routes[c] = target;
             }
             if (!everAttached)

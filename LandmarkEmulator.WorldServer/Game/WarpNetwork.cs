@@ -312,7 +312,7 @@ namespace LandmarkEmulator.WorldServer.Game
             else if (type == RequestWarp)
                 Warp(session, from, to);
             else
-                log.Info($"{session.CharacterName}: warp network request type {type}: {BitConverter.ToString(body)}");
+                DebugCategories.Debug(log, DebugCat.Misc, () => $"{session.CharacterName}: warp network request type {type}: {BitConverter.ToString(body)}");
         }
 
         private static void SendNetwork(WorldSession session, uint world, uint zone)

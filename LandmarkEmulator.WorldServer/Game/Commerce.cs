@@ -1,6 +1,7 @@
 ﻿using LandmarkEmulator.Database.Character.Model;
 using LandmarkEmulator.Internal.Commerce;
 using LandmarkEmulator.Shared.Database;
+using LandmarkEmulator.Shared.Logging;
 using LandmarkEmulator.Shared.Network;
 using LandmarkEmulator.WorldServer.Network;
 using LandmarkEmulator.WorldServer.Network.Message;
@@ -402,7 +403,7 @@ namespace LandmarkEmulator.WorldServer.Game
                     Send(session, SubServerStatusResponse, w => w.Write(true));
                     return true;
                 default:
-                    log.Info($"Commerce request 0x{sub:X2} from {session.CharacterName}: {BitConverter.ToString(body)}");
+                    DebugCategories.Debug(log, DebugCat.Misc, () => $"Commerce request 0x{sub:X2} from {session.CharacterName}: {BitConverter.ToString(body)}");
                     return false;
             }
         }

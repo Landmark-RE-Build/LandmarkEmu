@@ -34,12 +34,13 @@ namespace LandmarkEmulator.WorldChannel
         {
             Directory.SetCurrentDirectory(Path.GetDirectoryName(Assembly.GetEntryAssembly().Location));
             ConfigurationManager<WorldChannelConfiguration>.Instance.Initialise("WorldChannel.json");
+            LandmarkEmulator.Shared.Logging.DebugCategories.ApplyFromEnvironment(log);
 
             IHostBuilder builder = new HostBuilder()
                 .ConfigureLogging(lb =>
                 {
                     lb.ClearProviders()
-                        .SetMinimumLevel(Microsoft.Extensions.Logging.LogLevel.Trace)
+                        .SetMinimumLevel(Microsoft.Extensions.Logging.LogLevel.Information)
                         .AddNLog();
                 })
                 .ConfigureServices(sc =>

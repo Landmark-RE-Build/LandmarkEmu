@@ -57,12 +57,12 @@ namespace LandmarkEmulator.WorldServer.Network.Handlers
         /// <summary>SetEnabled and EmoteStringById: informational; logged.</summary>
         [ZoneMessageHandler(ZoneMessageOpcode.PlayerUpdateSetEnabledWire)]
         public static void HandleSetEnabled(WorldSession session, PlayerUpdateSetEnabledRequest request)
-            => log.Info($"{session.CharacterName} SetEnabled {System.BitConverter.ToString(request.Body)}");
+            => DebugCategories.Debug(log, DebugCat.Misc, () => $"{session.CharacterName} SetEnabled {System.BitConverter.ToString(request.Body)}");
 
         [ZoneMessageHandler(ZoneMessageOpcode.PlayerUpdateEmoteStringByIdWire)]
         public static void HandleEmoteStringById(WorldSession session, PlayerUpdateEmoteStringById request)
         {
-            log.Info($"{session.CharacterName} EmoteStringById {System.BitConverter.ToString(request.Body)}");
+            DebugCategories.Debug(log, DebugCat.Misc, () => $"{session.CharacterName} EmoteStringById {System.BitConverter.ToString(request.Body)}");
             Game.Emotes.RelayEmoteText(session, request.Body);
         }
 

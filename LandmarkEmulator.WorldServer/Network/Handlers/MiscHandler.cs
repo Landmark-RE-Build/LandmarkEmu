@@ -172,7 +172,7 @@ namespace LandmarkEmulator.WorldServer.Network.Handlers
             else if (message.Body[0] == 0x18)
                 Game.WorldChannel.WorldChannelServices.WorldChannel.CanVote(session, message.Body);
             else
-                log.Info($"Rating request from {session.CharacterName}: {BitConverter.ToString(message.Body)}");
+                DebugCategories.Debug(log, DebugCat.Misc, () => $"Rating request from {session.CharacterName}: {BitConverter.ToString(message.Body)}");
         }
 
         /// <summary>

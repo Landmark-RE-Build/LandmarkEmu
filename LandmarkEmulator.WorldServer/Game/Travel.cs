@@ -1,3 +1,4 @@
+using LandmarkEmulator.Shared.Logging;
 using LandmarkEmulator.Shared.Network;
 using LandmarkEmulator.WorldServer.Game.WorldChannel;
 using LandmarkEmulator.WorldServer.Network;
@@ -91,7 +92,7 @@ namespace LandmarkEmulator.WorldServer.Game
                         break;
                     goto default;
                 default:
-                    log.Info($"Teleport request 0x{request.SubOpcode:X2}: {BitConverter.ToString(request.Body)}");
+                    DebugCategories.Debug(log, DebugCat.Misc, () => $"Teleport request 0x{request.SubOpcode:X2}: {BitConverter.ToString(request.Body)}");
                     break;
             }
         }

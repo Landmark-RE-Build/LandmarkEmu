@@ -1,3 +1,4 @@
+using LandmarkEmulator.Shared.Logging;
 using NLog;
 using System;
 using System.Collections.Generic;
@@ -527,7 +528,7 @@ namespace LandmarkEmulator.WorldServer.Game.Terrain
                 }
             done:
             if (spilled > 0)
-                log.Debug($"Terrain store: {spilled} idle cell(s) spilled to their files.");
+                DebugCategories.Debug(log, DebugCat.Terrain, () => $"Terrain store: {spilled} idle cell(s) spilled to their files.");
         }
 
         /// <summary>
