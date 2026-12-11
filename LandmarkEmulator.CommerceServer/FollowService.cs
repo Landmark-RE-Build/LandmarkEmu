@@ -1,4 +1,5 @@
 using LandmarkEmulator.Internal.Commerce;
+using LandmarkEmulator.Shared.Logging;
 using NLog;
 using System;
 using System.Collections.Generic;
@@ -229,7 +230,7 @@ namespace LandmarkEmulator.CommerceServer
                 target = hub.LinksOfRealm(mail.Realm).FirstOrDefault();
             if (target == null)
             {
-                log.Debug($"Following digest mail {mail.Id} for {mail.Follower} waits: no world of realm {mail.Realm} linked.");
+                DebugCategories.Debug(log, DebugCat.Misc, () => $"Following digest mail {mail.Id} for {mail.Follower} waits: no world of realm {mail.Realm} linked.");
                 return;
             }
             inFlight[mail.Id] = (target, DateTime.UtcNow);

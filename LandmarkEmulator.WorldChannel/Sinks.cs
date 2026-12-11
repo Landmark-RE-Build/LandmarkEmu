@@ -1,4 +1,5 @@
 using LandmarkEmulator.Internal;
+using LandmarkEmulator.Shared.Logging;
 using NLog;
 using System.Collections.Concurrent;
 using System.Text;
@@ -36,13 +37,13 @@ namespace LandmarkEmulator.WorldChannel
                 case (0x5B, 0x00):
                     string locale = DecodeLocale(p);
                     Locales[packet.ConnectionId] = locale;
-                    log.Debug($"Connection {packet.ConnectionId:X}: locale {locale}.");
+                    DebugCategories.Debug(log, DebugCat.Misc, () => $"Connection {packet.ConnectionId:X}: locale {locale}.");
                     return true;
                 case (0x26, 0x00) when p.Length >= 6 && System.BitConverter.ToUInt32(p, 2) == 0x68:
                 case (0x8B, 0x00):
                     return true;
                 case (0xCA, 0x00) when p.Length >= 3 && (p[2] == 6 || p[2] == 8):
-                    log.Debug($"Connection {packet.ConnectionId:X}: leaderboard request 0xCA/{p[2]} (no reply class, L59).");
+                    DebugCategories.Debug(log, DebugCat.Misc, () => $"Connection {packet.ConnectionId:X}: leaderboard request 0xCA/{p[2]} (no reply class, L59).");
                     return true;
                 default:
                     return false;

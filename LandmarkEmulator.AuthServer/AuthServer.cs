@@ -37,7 +37,7 @@ namespace LandmarkEmulator.AuthServer
                     // only applicable to logging done through host
                     // other logging is still done directly though NLog
                     lb.ClearProviders()
-                        .SetMinimumLevel(Microsoft.Extensions.Logging.LogLevel.Trace)
+                        .SetMinimumLevel(Microsoft.Extensions.Logging.LogLevel.Information)
                         .AddNLog();
                 })
                 .ConfigureServices(sc =>

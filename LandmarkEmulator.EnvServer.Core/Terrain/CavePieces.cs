@@ -1,3 +1,4 @@
+using LandmarkEmulator.Shared.Logging;
 using NLog;
 using System;
 using System.Collections.Generic;
@@ -160,7 +161,7 @@ namespace LandmarkEmulator.WorldServer.Game.Terrain
                 }
                 catch (Exception e)
                 {
-                    log.Debug($"No cave pieces for landscape {zone} ({e.Message}).");
+                    DebugCategories.Debug(log, DebugCat.Terrain, () => $"No cave pieces for landscape {zone} ({e.Message}).");
                 }
                 zones[zone] = index;
                 return index;

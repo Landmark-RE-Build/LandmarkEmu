@@ -1,4 +1,5 @@
 using LandmarkEmulator.Internal.Commerce;
+using LandmarkEmulator.Shared.Logging;
 using LandmarkEmulator.Shared.Network;
 using NLog;
 using System;
@@ -96,7 +97,7 @@ namespace LandmarkEmulator.CommerceServer
                     Review(world, caller, request.Body);
                     break;
                 default:
-                    log.Info($"Commerce request 0x{request.Sub:X2} from {caller.Name} (world {caller.World}): {BitConverter.ToString(request.Body)} (unanswered, as in-process).");
+                    DebugCategories.Debug(log, DebugCat.Misc, () => $"Commerce request 0x{request.Sub:X2} from {caller.Name} (world {caller.World}): {BitConverter.ToString(request.Body)} (unanswered, as in-process).");
                     break;
             }
         }

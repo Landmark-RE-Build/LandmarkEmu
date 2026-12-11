@@ -1,5 +1,6 @@
 ﻿using LandmarkEmulator.Database.Character.Model;
 using LandmarkEmulator.Shared.Database;
+using LandmarkEmulator.Shared.Logging;
 using LandmarkEmulator.Shared.Network;
 using LandmarkEmulator.WorldServer.Network;
 using LandmarkEmulator.WorldServer.Network.Message;
@@ -669,7 +670,7 @@ namespace LandmarkEmulator.WorldServer.Game
             int value = reader.ReadInt();
             if (type != PropertyBehaviour)
             {
-                log.Info($"{session.CharacterName}: prop interaction state type {type}: {BitConverter.ToString(request.Body)}");
+                DebugCategories.Debug(log, DebugCat.Props, () => $"{session.CharacterName}: prop interaction state type {type}: {BitConverter.ToString(request.Body)}");
                 return;
             }
             Props.PlacedProp prop = Props.Find(guid);

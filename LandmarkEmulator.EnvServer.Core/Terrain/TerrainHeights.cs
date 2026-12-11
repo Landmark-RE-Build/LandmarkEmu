@@ -1,4 +1,5 @@
 ﻿using LandmarkEmulator.Shared.Configuration;
+using LandmarkEmulator.Shared.Logging;
 using Microsoft.Extensions.Configuration;
 using NLog;
 using System;
@@ -105,7 +106,7 @@ namespace LandmarkEmulator.WorldServer.Game.Terrain
                 catch (Exception e)
                 {
                     missing.Add(zone);
-                    log.Debug($"No terrain heights for {zone} ({e.Message}).");
+                    DebugCategories.Debug(log, DebugCat.Terrain, () => $"No terrain heights for {zone} ({e.Message}).");
                     return null;
                 }
             }
@@ -173,7 +174,7 @@ namespace LandmarkEmulator.WorldServer.Game.Terrain
             }
             catch (Exception e)
             {
-                log.Debug($"No terrain heights header for {zone} ({e.Message}).");
+                DebugCategories.Debug(log, DebugCat.Terrain, () => $"No terrain heights header for {zone} ({e.Message}).");
             }
             lock (sync)
                 steps[zone] = step;

@@ -114,7 +114,7 @@ namespace LandmarkEmulator.WorldServer.Game
                     DebugCategories.Debug(log, DebugCat.Misc, () => $"{session.CharacterName}: palette positions {BitConverter.ToString(request.Body)}");
                     break;
                 default:
-                    log.Info($"{session.CharacterName}: palette sub {request.SubOpcode}: {BitConverter.ToString(request.Body)}");
+                    DebugCategories.Debug(log, DebugCat.Misc, () => $"{session.CharacterName}: palette sub {request.SubOpcode}: {BitConverter.ToString(request.Body)}");
                     break;
             }
         }

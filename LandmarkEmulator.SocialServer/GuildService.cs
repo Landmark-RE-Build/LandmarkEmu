@@ -1,5 +1,6 @@
 using LandmarkEmulator.Database.Social.Model;
 using LandmarkEmulator.Internal.Social;
+using LandmarkEmulator.Shared.Logging;
 using LandmarkEmulator.Shared.Network;
 using NLog;
 using System;
@@ -262,7 +263,7 @@ namespace LandmarkEmulator.SocialServer
                         if (GuildInvites.TryRead(body, out GuildInvites.Request invite))
                             Invite(player, invite);
                         else
-                            log.Debug($"Unreadable guild invite from {player}: {BitConverter.ToString(body)}");
+                            DebugCategories.Debug(log, DebugCat.Social, () => $"Unreadable guild invite from {player}: {BitConverter.ToString(body)}");
                         break;
                     case InviteReplySub:
                         Reply(player, body);
@@ -282,7 +283,7 @@ namespace LandmarkEmulator.SocialServer
                         if (GuildKicks.TryRead(body, out GuildKicks.Request kick))
                             Kick(player, kick);
                         else
-                            log.Debug($"Unreadable guild kick from {player}: {BitConverter.ToString(body)}");
+                            DebugCategories.Debug(log, DebugCat.Social, () => $"Unreadable guild kick from {player}: {BitConverter.ToString(body)}");
                         break;
                     case ChangeMemberRankSub:
                         ChangeRank(player, body);
@@ -303,13 +304,13 @@ namespace LandmarkEmulator.SocialServer
                         Mute(player, body);
                         break;
                     default:
-                        log.Debug($"Guild packet 0x{request.Sub:X2} from {player}: {BitConverter.ToString(body)}");
+                        DebugCategories.Debug(log, DebugCat.Social, () => $"Guild packet 0x{request.Sub:X2} from {player}: {BitConverter.ToString(body)}");
                         break;
                 }
             }
             catch (Exception e) when (e is not OutOfMemoryException)
             {
-                log.Debug($"Unreadable guild packet 0x{request.Sub:X2} from {player}: {e.Message} {BitConverter.ToString(body)}");
+                DebugCategories.Debug(log, DebugCat.Social, () => $"Unreadable guild packet 0x{request.Sub:X2} from {player}: {e.Message} {BitConverter.ToString(body)}");
             }
         }
 
@@ -365,7 +366,7 @@ namespace LandmarkEmulator.SocialServer
             Guild guild = GuildOf(player.Guid);
             if (guild == null || !Has(guild, player.Guid, "CreateGuildInvite"))
             {
-                log.Debug($"{player}: guild invite ({request.Describe()}) without a guild or CreateGuildInvite: ignored.");
+                DebugCategories.Debug(log, DebugCat.Social, () => $"{player}: guild invite ({request.Describe()}) without a guild or CreateGuildInvite: ignored.");
                 return;
             }
             SocialCharacterModel row = GuildInvites.Resolve(request, hub.Store.GetCharacter, hub.Store.FindCharacterByName);
@@ -481,7 +482,7 @@ namespace LandmarkEmulator.SocialServer
             r.ReadUInt();
             if (r.ReadUInt() != 0)
             {
-                log.Debug($"Guild rank update from {player} with extra entries: {BitConverter.ToString(body)}");
+                DebugCategories.Debug(log, DebugCat.Social, () => $"Guild rank update from {player} with extra entries: {BitConverter.ToString(body)}");
                 return;
             }
             r.ReadString();
@@ -709,7 +710,7 @@ namespace LandmarkEmulator.SocialServer
         {
             Guild guild = GuildOf(player.Guid);
             ulong target = guild == null ? 0 : GuildKicks.Resolve(request, guild.Members.Select(m => KeyValuePair.Create(m.Key, m.Value.Name)));
-            log.Debug($"{player}: guild kick of {request.Describe()} → 0x{target:X}.");
+            DebugCategories.Debug(log, DebugCat.Social, () => $"{player}: guild kick of {request.Describe()} → 0x{target:X}.");
             if (guild == null || target == 0 || target == player.Guid || !Has(guild, player.Guid, "KickFromGuild")
                 || !guild.Members.TryGetValue(target, out var member)
                 || Level(guild, member.Rank) <= Level(guild, guild.Members[player.Guid].Rank))
@@ -1202,7 +1203,7 @@ namespace LandmarkEmulator.SocialServer
                 w.Write("");
                 w.Write(code);
             }));
-            log.Debug($"{player}: guild notification {code} ('{guild}', '{playerName}').");
+            DebugCategories.Debug(log, DebugCat.Social, () => $"{player}: guild notification {code} ('{guild}', '{playerName}').");
         }
 
         /// <summary>A GuildBase packet: wire bytes 83 00, u16 sub, body.</summary>

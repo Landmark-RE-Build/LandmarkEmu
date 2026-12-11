@@ -1,4 +1,5 @@
 using LandmarkEmulator.Internal;
+using LandmarkEmulator.Shared.Logging;
 using LandmarkEmulator.Internal.Social;
 using LandmarkEmulator.Internal.WorldChannel;
 using NLog;
@@ -137,14 +138,14 @@ namespace LandmarkEmulator.WorldChannel
             }
             catch (Exception e)
             {
-                log.Debug($"Unreadable AddVote from connection {packet.ConnectionId:X}: {e.Message}");
+                DebugCategories.Debug(log, DebugCat.Misc, () => $"Unreadable AddVote from connection {packet.ConnectionId:X}: {e.Message}");
                 return true;
             }
             if (category != "Claims")
                 return false;
             if (!ulong.TryParse(itemId, out ulong claimId) || claimId > uint.MaxValue)
             {
-                log.Debug($"Character {packet.CharacterGuid} voted for unknown item '{itemId}' ({category}).");
+                DebugCategories.Debug(log, DebugCat.Misc, () => $"Character {packet.CharacterGuid} voted for unknown item '{itemId}' ({category}).");
                 return true;
             }
             Ask(new Pending { Connection = packet.ConnectionId, Character = packet.CharacterGuid, ClaimId = claimId, Key = itemId });
@@ -222,7 +223,7 @@ namespace LandmarkEmulator.WorldChannel
                 case null:
                     return false;
                 default:
-                    log.Debug($"Rating message 0x{packet.Family:X}/0x{packet.Sub:X} from the zone: not for the rating broker.");
+                    DebugCategories.Debug(log, DebugCat.Misc, () => $"Rating message 0x{packet.Family:X}/0x{packet.Sub:X} from the zone: not for the rating broker.");
                     return true;
             }
         }

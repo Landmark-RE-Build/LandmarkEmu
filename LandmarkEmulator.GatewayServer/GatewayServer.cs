@@ -38,7 +38,7 @@ namespace LandmarkEmulator.GatewayServer
                 .ConfigureLogging(lb =>
                 {
                     lb.ClearProviders()
-                        .SetMinimumLevel(Microsoft.Extensions.Logging.LogLevel.Trace)
+                        .SetMinimumLevel(Microsoft.Extensions.Logging.LogLevel.Information)
                         .AddNLog();
                 })
                 .ConfigureServices(sc =>

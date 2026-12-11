@@ -240,8 +240,7 @@ namespace LandmarkEmulator.WorldServer.Game
                 catch (Exception e)
                 {
                     // ReplaceInventoryFilters logs database failures; this also covers a missing database (tests).
-                    if (DebugCategories.IsEnabled(DebugCat.Misc))
-                        log.Debug(e, $"Bag filters of character {characterId:X} not saved.");
+                    DebugCategories.Debug(log, DebugCat.Misc, () => $"Bag filters of character {characterId:X} not saved: {e}");
                 }
             }
         }

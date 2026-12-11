@@ -4,6 +4,8 @@ using LandmarkEmulator.WorldServer.Game;
 using LandmarkEmulator.WorldServer.Network;
 using System;
 using System.Collections.Generic;
+using System.IO;
+using System.Text.RegularExpressions;
 using Xunit;
 
 namespace LandmarkEmulator.Tests.Rules
@@ -169,6 +171,37 @@ namespace LandmarkEmulator.Tests.Rules
             Assert.Empty(DebugCategories.Enabled);
             Assert.NotNull(DebugCategories.CheckList("bogus"));
             Assert.Null(DebugCategories.CheckList("network, misc"));
+        }
+
+        [Fact]
+        public void ServerDebugAndTrace_GoThroughDebugCategories()
+        {
+            var ungated = new Regex(@"(?<!DebugCategories)\.(Debug|Trace)\s*\(");
+            var leftovers = new List<string>();
+            foreach (string file in Directory.EnumerateFiles(Repo.Root, "*.cs", SearchOption.AllDirectories))
+            {
+                string relative = Path.GetRelativePath(Repo.Root, file).Replace('\\', '/');
+                if (relative.StartsWith("LandmarkEmulator.Tests/", StringComparison.OrdinalIgnoreCase)
+                    || relative.StartsWith("LandmarkEmulator.Parser/", StringComparison.OrdinalIgnoreCase)
+                    || relative.Equals("LandmarkEmulator.Shared/Logging/DebugCategories.cs", StringComparison.OrdinalIgnoreCase)
+                    || relative.Contains("/bin/", StringComparison.OrdinalIgnoreCase)
+                    || relative.Contains("/obj/", StringComparison.OrdinalIgnoreCase))
+                    continue;
+                if (!relative.StartsWith("LandmarkEmulator.", StringComparison.OrdinalIgnoreCase))
+                    continue;
+
+                string[] lines = File.ReadAllLines(file);
+                for (int i = 0; i < lines.Length; i++)
+                {
+                    string line = lines[i];
+                    string trimmed = line.TrimStart();
+                    if (trimmed.StartsWith("//", StringComparison.Ordinal) || trimmed.StartsWith("///", StringComparison.Ordinal))
+                        continue;
+                    if (ungated.IsMatch(line))
+                        leftovers.Add($"{relative}:{i + 1}: {trimmed}");
+                }
+            }
+            Assert.True(leftovers.Count == 0, "Ungated Debug/Trace:\n" + string.Join("\n", leftovers));
         }
     }
 }

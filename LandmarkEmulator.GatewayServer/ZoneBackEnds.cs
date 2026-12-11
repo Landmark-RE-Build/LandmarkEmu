@@ -1,4 +1,5 @@
 ﻿using LandmarkEmulator.Internal;
+using LandmarkEmulator.Shared.Logging;
 using NLog;
 using System;
 using System.Collections.Generic;
@@ -150,7 +151,7 @@ namespace LandmarkEmulator.GatewayServer
                         if (client.Zone?.Link == link)
                             client.Attached(attached.ZoneId);
                         else
-                            log.Debug($"ConnectionAttached for {attached.ConnectionId:X} from {link.Remote}, not its zone: ignored.");
+                            DebugCategories.Debug(log, DebugCat.Network, () => $"ConnectionAttached for {attached.ConnectionId:X} from {link.Remote}, not its zone: ignored.");
                     }
                     break;
                 case ZoneChanged changed:
@@ -254,7 +255,7 @@ namespace LandmarkEmulator.GatewayServer
             GatewayClient client = Find(handOver.ConnectionId);
             if (client == null || client.Zone?.Link != link)
             {
-                log.Debug($"HandOver for {handOver.ConnectionId:X} from {link.Remote}, not its zone: ignored.");
+                DebugCategories.Debug(log, DebugCat.Network, () => $"HandOver for {handOver.ConnectionId:X} from {link.Remote}, not its zone: ignored.");
                 return;
             }
             uint target = handOver.TargetWorldId != 0 ? handOver.TargetWorldId : client.WorldId;

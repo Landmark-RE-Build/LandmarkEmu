@@ -1443,7 +1443,7 @@ namespace LandmarkEmulator.WorldServer.Network
             message.Recipes.HiddenRecipeIds.AddRange(HiddenRecipes.OrderBy(r => r));
             var recipeBytes = new List<byte>();
             message.Recipes.Write(new GamePacketWriter(recipeBytes));
-            log.Info($"SendSelf recipes: {message.Recipes.KnownRecipeIds.Count} known, {message.Recipes.HiddenRecipeIds.Count} hidden, {message.Recipes.RecipeList.Count} records, {recipeBytes.Count} bytes.");
+            DebugCategories.Debug(log, DebugCat.Inventory, () => $"SendSelf recipes: {message.Recipes.KnownRecipeIds.Count} known, {message.Recipes.HiddenRecipeIds.Count} hidden, {message.Recipes.RecipeList.Count} records, {recipeBytes.Count} bytes.");
 
             if (send)
                 EnqueueMessage(message);
@@ -1831,7 +1831,7 @@ namespace LandmarkEmulator.WorldServer.Network
             if (packet.Opcode == ZoneMessageOpcode.SendSelfToClient && _wireT0Ms == null)
             {
                 _wireT0Ms = nowMs;
-                log.Info($"WIRE-TIMING SendSelfToClient t=0 utcMs={nowMs}");
+                DebugCategories.Debug(log, DebugCat.Network, () => $"WIRE-TIMING SendSelfToClient t=0 utcMs={nowMs}");
             }
             else if (_wireT0Ms != null
                 && (packet.Opcode == ZoneMessageOpcode.ZoneDoneSendingInitialData
@@ -1843,7 +1843,7 @@ namespace LandmarkEmulator.WorldServer.Network
                 long sinceZoneDone = _wireZoneDoneMs.HasValue ? nowMs - _wireZoneDoneMs.Value : -1;
                 if (packet.Opcode == ZoneMessageOpcode.ZoneDoneSendingInitialData)
                     _wireZoneDoneMs = nowMs;
-                log.Info($"WIRE-TIMING {packet.Opcode}(0x{packet.Opcode:X}) enterSoeMs={sinceT0} sinceReadyMs={sinceReady} sinceZoneDoneMs={sinceZoneDone} utcMs={nowMs} liveReadyToZoneDone=1263 liveZoneDoneToA00=7286");
+                DebugCategories.Debug(log, DebugCat.Network, () => $"WIRE-TIMING {packet.Opcode}(0x{packet.Opcode:X}) enterSoeMs={sinceT0} sinceReadyMs={sinceReady} sinceZoneDoneMs={sinceZoneDone} utcMs={nowMs} liveReadyToZoneDone=1263 liveZoneDoneToA00=7286");
             }
             // #endregion
 
@@ -1856,7 +1856,7 @@ namespace LandmarkEmulator.WorldServer.Network
             long nowMs = DateTimeOffset.UtcNow.ToUnixTimeMilliseconds();
             _wireClientIsReadyMs = nowMs;
             long sinceT0 = _wireT0Ms.HasValue ? nowMs - _wireT0Ms.Value : -1;
-            log.Info($"WIRE-TIMING ClientIsReady(C→S) sinceSendSelfMs={sinceT0} utcMs={nowMs}");
+            DebugCategories.Debug(log, DebugCat.Network, () => $"WIRE-TIMING ClientIsReady(C→S) sinceSendSelfMs={sinceT0} utcMs={nowMs}");
         }
 
         /// <summary>

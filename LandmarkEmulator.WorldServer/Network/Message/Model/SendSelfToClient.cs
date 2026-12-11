@@ -1,4 +1,5 @@
 ﻿using LandmarkEmulator.Shared.Game;
+using LandmarkEmulator.Shared.Logging;
 using LandmarkEmulator.Shared.Game.Entity.Static;
 using LandmarkEmulator.Shared.Network;
 using LandmarkEmulator.Shared.Network.Message;
@@ -564,7 +565,7 @@ namespace LandmarkEmulator.WorldServer.Network.Message.Model
 
             public void Write(GamePacketWriter writer)
             {
-                log.Info($"Writing {Containers.Count} containers");
+                DebugCategories.Debug(log, DebugCat.Inventory, () => $"Writing {Containers.Count} containers");
                 foreach (var item in Containers)
                 {
                     writer.Write(item.Item1);

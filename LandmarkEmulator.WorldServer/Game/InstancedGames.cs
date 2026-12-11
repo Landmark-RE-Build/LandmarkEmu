@@ -1,4 +1,5 @@
-﻿using LandmarkEmulator.Shared.Network;
+﻿using LandmarkEmulator.Shared.Logging;
+using LandmarkEmulator.Shared.Network;
 using LandmarkEmulator.WorldServer.Game.WorldChannel;
 using LandmarkEmulator.WorldServer.Network;
 using LandmarkEmulator.WorldServer.Network.Message;
@@ -928,7 +929,7 @@ namespace LandmarkEmulator.WorldServer.Game
                 return;
             if (request.SubOpcode != SubRequest)
             {
-                log.Info($"{session.CharacterName}: instanced game sub {request.SubOpcode}: {BitConverter.ToString(request.Body)}");
+                DebugCategories.Debug(log, DebugCat.Misc, () => $"{session.CharacterName}: instanced game sub {request.SubOpcode}: {BitConverter.ToString(request.Body)}");
                 return;
             }
             // InstancedGameRequest (FUN_143427cf0): i16 type, i16 result, i16 ×3, u64 game, u32, string.

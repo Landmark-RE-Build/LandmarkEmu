@@ -1,4 +1,5 @@
 ﻿using LandmarkEmulator.Shared.Database;
+using LandmarkEmulator.Shared.Logging;
 using LandmarkEmulator.Shared.Network;
 using LandmarkEmulator.WorldServer.Network;
 using LandmarkEmulator.WorldServer.Network.Message;
@@ -376,7 +377,7 @@ namespace LandmarkEmulator.WorldServer.Game.Terrain
             }
             foreach ((ulong cell, uint version, byte[] raw, List<ulong> owners) in data)
                 session.EnqueueMessage(ZoneMessageOpcode.VoxelConstructionBase, BuildOwnershipData(cell, version, raw, owners, names));
-            ownershipLog.Debug($"{session.CharacterName}: voxel ownership of {cells.Count} cell(s): {upToDate.Count} up to date, " +
+            DebugCategories.Debug(ownershipLog, DebugCat.Terrain, () => $"{session.CharacterName}: voxel ownership of {cells.Count} cell(s): {upToDate.Count} up to date, " +
                 $"{data.Count} sent ({data.Count(d => d.Raw != null)} with builders).");
         }
 

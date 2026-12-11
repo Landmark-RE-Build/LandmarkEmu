@@ -1,4 +1,5 @@
 using LandmarkEmulator.Internal;
+using LandmarkEmulator.Shared.Logging;
 using LandmarkEmulator.Internal.Environment;
 using LandmarkEmulator.WorldServer.Game.Terrain;
 using NLog;
@@ -379,7 +380,7 @@ namespace LandmarkEmulator.EnvServer
                 sent[zone] = fresh;
                 if (publish && entries.Count > 0)
                 {
-                    log.Debug($"Reconcile: {entries.Count} index change(s) on landscape {zone} not reported before.");
+                    DebugCategories.Debug(log, DebugCat.Terrain, () => $"Reconcile: {entries.Count} index change(s) on landscape {zone} not reported before.");
                     Push(zone, entries, EnvChangeReason.Reconcile, null);
                 }
             }

@@ -1,4 +1,5 @@
-﻿using NLog;
+﻿using LandmarkEmulator.Shared.Logging;
+using NLog;
 using System;
 using System.Collections.Generic;
 using System.IO;
@@ -409,7 +410,7 @@ namespace LandmarkEmulator.WorldServer.Game.Terrain
                             made++;
                 }
             if (made > 0)
-                log.Debug($"Veins: region {region} of landscape {z.Id}: {made} vein(s), {changed.Count} cell(s).");
+                DebugCategories.Debug(log, DebugCat.Terrain, () => $"Veins: region {region} of landscape {z.Id}: {made} vein(s), {changed.Count} cell(s).");
             return changed;
         }
 
@@ -673,7 +674,7 @@ namespace LandmarkEmulator.WorldServer.Game.Terrain
                             Remove(z, vein, list);
                             if (z.RegionRandom.TryGetValue(vein.Region, out var random))
                                 Spawn(z, vein.Info, vein.Region, vein.Cave, random, list);
-                            log.Debug($"Veins: a disturbed {vein.Info.Definition.Name} vein moved.");
+                            DebugCategories.Debug(log, DebugCat.Terrain, () => $"Veins: a disturbed {vein.Info.Definition.Name} vein moved.");
                         }
             }
             return announce.Where(a => a.Value.Count > 0).Select(a => (a.Key, a.Value.Distinct().ToList())).ToList();

@@ -1,4 +1,5 @@
 using LandmarkEmulator.Internal.Commerce;
+using LandmarkEmulator.Shared.Logging;
 using MySqlConnector;
 using NLog;
 using System;
@@ -168,7 +169,7 @@ namespace LandmarkEmulator.CommerceServer
                 catch (MySqlException e)
                 {
                     // A user without CREATE on the server can still use a schema made by an administrator.
-                    log.Debug($"CREATE DATABASE {schema}: {e.Message} (using it if it exists).");
+                    DebugCategories.Debug(log, DebugCat.Misc, () => $"CREATE DATABASE {schema}: {e.Message} (using it if it exists).");
                 }
                 var store = new CommerceStore(connectionString);
                 using MySqlConnection connection = store.Connect();
