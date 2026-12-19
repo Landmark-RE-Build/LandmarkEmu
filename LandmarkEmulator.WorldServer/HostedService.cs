@@ -160,10 +160,14 @@ namespace LandmarkEmulator.WorldServer
             void Run(string name, Action update)
             {
                 long started = System.Diagnostics.Stopwatch.GetTimestamp();
+                Game.Watchdog.Step = name;
                 try
                 {
                     update();
-                    Game.AdminMonitor.RecordSystem(name, System.Diagnostics.Stopwatch.GetTimestamp() - started);
+                    long took = System.Diagnostics.Stopwatch.GetTimestamp() - started;
+                    Game.AdminMonitor.RecordSystem(name, took);
+                    if (took * 1000.0 / System.Diagnostics.Stopwatch.Frequency >= 2000)
+                        log.Warn($"Slow tick step \"{name}\": {took * 1000.0 / System.Diagnostics.Stopwatch.Frequency:F0} ms.");
                 }
                 catch (Exception e)
                 {

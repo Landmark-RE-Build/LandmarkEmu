@@ -80,7 +80,7 @@ So grass ending ~64 m out, before the trees, is the unmodified client on every s
 ## 4. Built (branch local/horizon, worktree re/wt-horizon)
 
 - `Game/Gathering.Stream.cs` (the stream moved out of Gathering.cs): `StreamRange` = setting `TreeStreamRange`
-  (default 400, clamped 64-1000; dev `treestream <m>` overrides until the restart); drop at range + 80 m (as placed
+  (default 400, clamped 64-3000; dev `treestream <m>` overrides until the restart); drop at range + 80 m (as placed
   props: 400 → 480). Regions within 160 m (`ImmediateRange`) go at once, as the whole set did; beyond, nearest first,
   at most 32 regions per tick (`FarRegionsPerTick`) and only while the tick has sent fewer than 200 nodes
   (`StreamBudget`, the 160 m nodes included). The step itself is `StreamRegions` (testable without baked heights).

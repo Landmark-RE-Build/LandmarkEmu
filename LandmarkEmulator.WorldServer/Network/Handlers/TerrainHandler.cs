@@ -99,12 +99,19 @@ namespace LandmarkEmulator.WorldServer.Network.Handlers
                 List<ulong> plain = send.Where(s => !s.Always).Select(s => s.Cell).ToList(),
                     empty = send.Where(s => s.Always).Select(s => s.Cell).ToList();
                 var bodies = new Dictionary<ulong, byte[]>();
+                long fetchStarted = System.Diagnostics.Stopwatch.GetTimestamp();
                 IReadOnlyList<byte[]> fetched = Env.BuildCellsUpdates(plain, zone);
                 for (int i = 0; i < plain.Count; i++)
                     bodies[plain[i]] = fetched[i];
                 fetched = Env.BuildCellsUpdates(empty, zone, always: true);
                 for (int i = 0; i < empty.Count; i++)
                     bodies[empty[i]] = fetched[i];
+                // Runs on the tick: a request for hundreds of edited cells (a fast flight over a generated area) can hold the
+                // world for tens of seconds (2026-12-18, 37 s and 46 s), so say how many and how long.
+                double fetchMs = (System.Diagnostics.Stopwatch.GetTimestamp() - fetchStarted) * 1000.0 / System.Diagnostics.Stopwatch.Frequency;
+                if (fetchMs >= 500)
+                    log.Warn($"Slow terrain cell fetch for {session.CharacterName}: {cells.Count} cell(s) asked, {plain.Count + empty.Count} bodies built, "
+                        + $"{bodies.Values.Sum(b => (long)(b?.Length ?? 0)) / 1024} KB, {fetchMs:F0} ms ({fetchMs / System.Math.Max(1, plain.Count + empty.Count):F1} ms a cell).");
                 foreach ((ulong cellId, bool always) in send)
                 {
                     byte[] body = bodies.GetValueOrDefault(cellId);

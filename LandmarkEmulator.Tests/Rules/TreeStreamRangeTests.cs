@@ -175,8 +175,10 @@ namespace LandmarkEmulator.Tests.Rules
             Assert.Equal(160f, Gathering.StreamRange);
             world.Config.TreeStreamRange = 10f;
             Assert.Equal(64f, Gathering.StreamRange);
+            world.Config.TreeStreamRange = 2500f;
+            Assert.Equal(2500f, Gathering.StreamRange);
             world.Config.TreeStreamRange = 5000f;
-            Assert.Equal(1000f, Gathering.StreamRange);
+            Assert.Equal(3000f, Gathering.StreamRange);
             world.Config.TreeStreamRange = float.NaN;
             Assert.Equal(400f, Gathering.StreamRange);
             Gathering.StreamRange = 250f;   // dev "treestream 250" wins until the restart

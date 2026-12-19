@@ -21,6 +21,8 @@ namespace LandmarkEmulator.WorldServer.Game
         private static string file;
         private static int limitSeconds;
         private static Thread thread;
+        /// <summary>The tick system running now (set by the tick loop); named in the stall log lines.</summary>
+        public static volatile string Step;
 
         public static void Start(string healthFile, int watchdogSeconds)
         {
@@ -62,9 +64,11 @@ namespace LandmarkEmulator.WorldServer.Game
                 if (last == 0 || Shutdown.InProgress || System.Diagnostics.Debugger.IsAttached)
                     continue;
                 double stalled = (DateTime.UtcNow - new DateTime(last, DateTimeKind.Utc)).TotalSeconds;
+                if (stalled >= 20 && stalled < limitSeconds)
+                    log.Warn($"Watchdog: no server tick for {stalled:F0} s; the tick is inside \"{Step}\".");
                 if (stalled < limitSeconds)
                     continue;
-                log.Fatal($"Watchdog: no server tick for {stalled:F0} s; ending the process so the world restarts.");
+                log.Fatal($"Watchdog: no server tick for {stalled:F0} s (inside \"{Step}\"); ending the process so the world restarts.");
                 LogManager.Flush(TimeSpan.FromSeconds(5));
                 Environment.Exit(3);
             }
