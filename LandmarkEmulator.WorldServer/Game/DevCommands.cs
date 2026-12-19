@@ -596,7 +596,7 @@ namespace LandmarkEmulator.WorldServer.Game
                         case "treestream":
                         {
                             // treestream [<metres>]: with a value, the tree / plant stream range (setting TreeStreamRange,
-                            // 64-1000) until the restart, applied on each player's next stream tick; then (or alone) each
+                            // 64-3000) until the restart, applied on each player's next stream tick; then (or alone) each
                             // targeted player's tree stream in the log (Gathering.Stream.cs).
                             string arg = parts.Length > 1 ? parts[1].Trim() : "";
                             if (arg.Length > 0)

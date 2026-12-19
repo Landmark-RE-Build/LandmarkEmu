@@ -1647,6 +1647,7 @@ namespace LandmarkEmulator.WorldServer.Network
                 return;
             }
 
+            long handlerStarted = System.Diagnostics.Stopwatch.GetTimestamp();
             try
             {
                 handlerInfo.Invoke(this, message);
@@ -1659,6 +1660,13 @@ namespace LandmarkEmulator.WorldServer.Network
             catch (Exception exception)
             {
                 log.Error(exception);
+            }
+            finally
+            {
+                // A handler runs on the world tick: one that takes seconds holds every player up (and the watchdog counts it).
+                double ms = (System.Diagnostics.Stopwatch.GetTimestamp() - handlerStarted) * 1000.0 / System.Diagnostics.Stopwatch.Frequency;
+                if (ms >= 1000)
+                    log.Warn($"Slow Zone handler: {message.GetType().Name} (opcode {packet.Opcode}) from {CharacterName} took {ms:F0} ms on the tick.");
             }
         }
 

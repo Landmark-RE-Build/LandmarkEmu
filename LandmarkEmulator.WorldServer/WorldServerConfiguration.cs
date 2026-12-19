@@ -113,7 +113,7 @@ namespace LandmarkEmulator.WorldServer
         /// further out (Game/Gathering.Stream.cs). 400 (default) = the placed-prop range; the client itself draws trees out
         /// to their models' own cull distances (440-2,500 m for ours), so this range is the tree line players see. Live's
         /// own range is not known (2016 videos show trees to at least 300-450 m). 160 = the range before 2026-11-01.
-        /// 64-1000; dev "treestream &lt;metres&gt;" changes it until the restart. Docker: TREE_STREAM_RANGE.
+        /// 64-3000; dev "treestream &lt;metres&gt;" changes it until the restart. Docker: TREE_STREAM_RANGE.
         /// </summary>
         public float TreeStreamRange { get; set; } = 400f;
 

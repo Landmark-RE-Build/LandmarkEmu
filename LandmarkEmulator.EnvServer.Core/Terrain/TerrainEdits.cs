@@ -2396,12 +2396,32 @@ namespace LandmarkEmulator.WorldServer.Game.Terrain
             // VoxelTemplateLookup after the layer's block data (FUN_144049ef0 → FUN_14406dca0). Built before the store
             // lock: it reads the ownership grids, which have their own.
             byte[] instances = TemplateInstanceLookup.BlobFor(zone, cellId, (cell, placer) => VoxelOwnership.OwnedIn(zone, cell, placer));
+            // Layers whose cell is held compact: only the saved bytes are taken under the lock; decoding, serializing and
+            // compressing them happens after it, in a scratch cell, so a request for hundreds of cells (a fast flight)
+            // neither expands each stored cell (384 KB, two large-object arrays; the idle tidy-up then deflates them again
+            // under the same lock) nor holds the lock for the whole build. 2026-12-18: 250-620 cells a request at 0.8-5 ms
+            // a cell on the tick.
+            byte[][] compact = null;
             lock (sync)
             {
                 for (uint layer = 0; layer < LayerCount; layer++)
                 {
                     Of(zone).TryGetValue(Key(cellId, layer), out Overlay overlay);
                     bool ore = layer == DigLayer && OreVeins.Known(cellId, zone);
+                    uint version = VersionOf(cellId, zone, layer);
+                    if (!ore && overlay != null && !overlay.Expanded && !(layer == BuildLayer && instances != null))
+                    {
+                        any = true;
+                        byte[] saved = overlay.SavedBytes();
+                        if (saved == null)
+                            layers.Add((layer, version, EmptyBlob.Value));   // nothing held or unreadable: an empty cell, as Blocks gave
+                        else
+                        {
+                            (compact ??= new byte[LayerCount][])[layer] = saved;
+                            layers.Add((layer, version, null));
+                        }
+                        continue;
+                    }
                     BlockData blocks = overlay?.Blocks;
                     if (ore)
                     {
@@ -2420,12 +2440,28 @@ namespace LandmarkEmulator.WorldServer.Game.Terrain
                         any = true;
                     byte[] blob = layer == BuildLayer && blocks != null && instances != null
                         ? TerrainStore.Pack(blocks.Serialize().Concat(instances).ToArray())
-                        : (blocks ?? Empty).ToLayerBlob();
-                    layers.Add((layer, VersionOf(cellId, zone, layer), blob));
+                        : blocks != null ? blocks.ToLayerBlob() : EmptyBlob.Value;
+                    layers.Add((layer, version, blob));
                 }
+            }
+            if (compact != null)
+            {
+                BlockData scratch = scratchCell ??= new BlockData();
+                for (int layer = 0; layer < compact.Length; layer++)
+                    if (compact[layer] != null)
+                    {
+                        scratch.Load(compact[layer]);   // overwrites every array
+                        layers[layer] = (layers[layer].Layer, layers[layer].Version, scratch.ToLayerBlob());
+                    }
             }
             return any || always ? TerrainStore.BuildBlocksUpdate(cellId, layers) : null;
         }
+
+        /// <summary>The cell <see cref="BuildUpdate"/> decodes compact layers into (one per thread: the world tick and the Environment Server's worker).</summary>
+        [ThreadStatic] private static BlockData scratchCell;
+
+        /// <summary>The layer blob of an empty cell, built once (the same bytes every time; <see cref="TerrainLod"/> keeps one too).</summary>
+        private static readonly Lazy<byte[]> EmptyBlob = new(() => new BlockData().ToLayerBlob());
 
         private static readonly BlockData Empty = new();
 

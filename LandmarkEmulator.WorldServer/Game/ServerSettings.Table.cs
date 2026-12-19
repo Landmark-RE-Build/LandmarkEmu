@@ -195,7 +195,7 @@ namespace LandmarkEmulator.WorldServer.Game
             Edit("LiveCharacterStats", SettingApply.NextLogin, "true") with { Note = "Sent when a player enters the world (CharacterStats.Enabled)." },
             Edit("PropStreamRange", SettingApply.Now) with { Min = 0, Max = 100000,
                 Note = "Read as players move (Props.StreamRange; the dev command \"propstream\" wins until the restart)." },
-            Edit("TreeStreamRange", SettingApply.Now) with { Min = 64, Max = 1000,
+            Edit("TreeStreamRange", SettingApply.Now) with { Min = 64, Max = 3000,
                 Note = "Read as players move (Gathering.StreamRange; the dev command \"treestream\" wins until the restart)." },
             Edit("DebugCategories", SettingApply.Now, "") with {
                 Check = Shared.Logging.DebugCategories.CheckList,

@@ -323,7 +323,7 @@ Placed props are sent to each player only within this many metres (in 64 m squar
 
 ### `TREE_STREAM_RANGE`
 
-Trees (and plants) are sent to each player only within this many metres (in 64 m squares, nearest first: those within 160 m at once, the rest at most 200 trees a second) and taken away again 80 m further out. The game draws a tree as far as its model allows (440-2,500 m for the trees here), so this is where the forest ends on screen. 400 = the same line as the placed props; each tree costs about 300 bytes, so 400 m sends about 4-5 times the trees of the old 160 m (about 80-240 KB per loading screen instead of 17-53 KB, spread over a few seconds). 160 = the range before 2026-11-01; 64-1000. Live's own range is not known (2016 videos show trees to at least 300-450 m).
+Trees (and plants) are sent to each player only within this many metres (in 64 m squares, nearest first: those within 160 m at once, the rest at most 200 trees a second) and taken away again 80 m further out. The game draws a tree as far as its model allows (440-2,500 m for the trees here), so this is where the forest ends on screen. 400 = the same line as the placed props; each tree costs about 300 bytes, so 400 m sends about 4-5 times the trees of the old 160 m (about 80-240 KB per loading screen instead of 17-53 KB, spread over a few seconds). 160 = the range before 2026-11-01; 64-3000. Live's own range is not known (2016 videos show trees to at least 300-450 m).
 
 | `.env` | Service setting | Default | Live |
 |---|---|---|---|

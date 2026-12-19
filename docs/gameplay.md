@@ -208,7 +208,7 @@ What each part of `LandmarkEmulator.WorldServer` does, which packets it uses (la
   - They are server entities, generated per 64 m region from a seed. The forest type depends on the biome; slopes,
     the sea and build sites are skipped.
   - **Stream range** (`Game/Gathering.Stream.cs`; setting `TreeStreamRange`, Docker `TREE_STREAM_RANGE`, default
-    400 m, 64-1000). A player is sent the regions whose nearest edge is within the range, nearest first: those within
+    400 m, 64-3000). A player is sent the regions whose nearest edge is within the range, nearest first: those within
     160 m at once (the whole set before 2026-11-01), the rest at most 32 regions a second, and only while that second
     has sent fewer than 200 trees; regions more than 80 m beyond the range are removed (RemovePlayer, 16 B a tree).
     Regions are generated on the world thread the first time anyone needs them (0.02 ms each with the tree lists,
@@ -1355,7 +1355,7 @@ Write lines to the world's `dev_commands.txt` (next to the server executable; in
 | `setwear <item> <points>`, `durabilityof <item>` | Wear the player's items of that kind (saved, shown) / log their wear and condition: tests that wear survives trade, mail and chests. |
 | `autoresupply <item> [on\|off]` | Set the auto-resupply switch of the player's first stack of that kind (as Inventory 0x2D sub 0x0D, without the client's definition check that no live item passes) and log every stack's switch; the client sees it in the item record at the next login. |
 | `propstream [<metres>\|off]` | Placed-prop stream range until the restart (`off` / 0 = whole landscape; setting `PropStreamRange`), and each targeted player's stream (squares held, props streamed) in the log. |
-| `treestream [<metres>]` | Tree / plant stream range until the restart (64-1000; setting `TreeStreamRange`), and each targeted player's tree stream (regions held, standing nodes, regions in range still to come) in the log. |
+| `treestream [<metres>]` | Tree / plant stream range until the restart (64-3000; setting `TreeStreamRange`), and each targeted player's tree stream (regions held, standing nodes, regions in range still to come) in the log. |
 | `spirefull on\|off` | Push each Spire prop's full data with the prop, unasked (off by default: the client asks, as for every prop; it does nothing for collision). |
 | `gamelabels on\|off` | Site games' control-point labels and capture bars (PropState / PropInteraction) on or off, for isolating client problems. |
 

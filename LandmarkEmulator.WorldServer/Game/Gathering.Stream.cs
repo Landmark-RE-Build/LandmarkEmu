@@ -83,8 +83,8 @@ namespace LandmarkEmulator.WorldServer.Game
         /// <summary>Default of the setting TreeStreamRange (metres; see the class comment).</summary>
         public const float DefaultStreamRange = 400f;
 
-        /// <summary>Lowest and highest TreeStreamRange taken (one region; 1,000 m ≈ 1.2 MB per login on 406).</summary>
-        public const float MinStreamRange = 64f, MaxStreamRange = 1000f;
+        /// <summary>Lowest and highest TreeStreamRange taken (one region; 1,000 m ≈ 1.2 MB per login on 406, the cost grows with the area: 3,000 m is about 9 times that).</summary>
+        public const float MinStreamRange = 64f, MaxStreamRange = 3000f;
 
         /// <summary>Regions are dropped only this far beyond the send range (hysteresis: 400 → 480 m), as placed props.</summary>
         public const float StreamDropMargin = 80f;

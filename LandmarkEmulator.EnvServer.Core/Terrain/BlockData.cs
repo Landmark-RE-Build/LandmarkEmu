@@ -44,13 +44,16 @@ namespace LandmarkEmulator.WorldServer.Game.Terrain
         /// </summary>
         public byte[] Serialize()
         {
-            var mask = new byte[Count / 8];
-            var flags = new List<byte>();
-            var palette = new List<ushort>();
-            var paletteIndex = new Dictionary<ushort, int>();
-            var indices = new List<byte>();
-            var allMaterials = new List<ushort>();
-            var offsets = new List<byte>();
+            // The same bytes as the first version of this method (List<> and a Dictionary per voxel, a BinaryWriter): every
+            // answer to a cell request goes through here, and on real generated cells (about 60,000 of the 64,000 voxels
+            // occupied) it was 0.83 ms of the 0.92 ms a cell cost on the world tick (2026-12-18). Scratch buffers are kept per
+            // thread, so a call allocates only its result.
+            SerializeScratch w = scratch ??= new SerializeScratch();
+            int[] paletteOf = w.PaletteOf;   // material → 1-based palette index (0 = not in the palette yet)
+            byte[] mask = w.Mask, flags = w.Flags, indices = w.Indices, offsets = w.Offsets;
+            ushort[] allMaterials = w.AllMaterials, palette = w.Palette;
+            Array.Clear(mask);
+            int flagCount = 0, paletteCount = 0, indexCount = 0, materialCount = 0, offsetCount = 0;
             for (int i = 0; i < Count; i++)
             {
                 byte flag = Flags[i];
@@ -64,16 +67,17 @@ namespace LandmarkEmulator.WorldServer.Game.Terrain
                         flag |= 0x40;
                     else
                     {
-                        allMaterials.Add(material);
-                        if (!paletteIndex.TryGetValue(material, out int index))
+                        allMaterials[materialCount++] = material;
+                        int index = paletteOf[material];
+                        if (index == 0)
                         {
-                            palette.Add(material);
-                            paletteIndex[material] = index = palette.Count;
+                            palette[paletteCount++] = material;
+                            paletteOf[material] = index = paletteCount;
                         }
                         if (index == 1)
                             flag |= 0x80;
                         else
-                            indices.Add((byte)index);
+                            indices[indexCount++] = (byte)index;
                     }
                 }
                 if ((flag & 2) != 0)
@@ -83,41 +87,56 @@ namespace LandmarkEmulator.WorldServer.Game.Terrain
                         flag |= 0x20;
                     else
                     {
-                        offsets.Add(a);
-                        offsets.Add(b);
-                        offsets.Add(c);
+                        offsets[offsetCount++] = a;
+                        offsets[offsetCount++] = b;
+                        offsets[offsetCount++] = c;
                     }
                 }
-                flags.Add(flag);
+                flags[flagCount++] = flag;
             }
+            for (int i = 0; i < paletteCount; i++)
+                paletteOf[palette[i]] = 0;   // the lookup is shared by the next call
 
-            using var stream = new MemoryStream();
-            using var writer = new BinaryWriter(stream);
-            writer.Write(2u);
-            writer.Write(mask);
-            writer.Write(flags.Count);
-            writer.Write(flags.ToArray());
-            bool usePalette = palette.Count < 0x100;
-            writer.Write(usePalette);
+            bool usePalette = paletteCount < 0x100;
+            int size = 4 + mask.Length + 4 + flagCount + 1
+                + (usePalette ? 4 + 2 * paletteCount + 4 + indexCount : 4 + 2 * materialCount)
+                + 4 + offsetCount;
+            var result = new byte[size];
+            Span<byte> o = result;
+            int at = 0;
+            System.Buffers.Binary.BinaryPrimitives.WriteUInt32LittleEndian(o[at..], 2u); at += 4;
+            mask.CopyTo(o[at..]); at += mask.Length;
+            System.Buffers.Binary.BinaryPrimitives.WriteInt32LittleEndian(o[at..], flagCount); at += 4;
+            flags.AsSpan(0, flagCount).CopyTo(o[at..]); at += flagCount;
+            o[at++] = usePalette ? (byte)1 : (byte)0;
             if (usePalette)
             {
-                writer.Write(palette.Count);
-                foreach (ushort material in palette)
-                    writer.Write(material);
-                writer.Write(indices.Count);
-                writer.Write(indices.ToArray());
+                System.Buffers.Binary.BinaryPrimitives.WriteInt32LittleEndian(o[at..], paletteCount); at += 4;
+                for (int i = 0; i < paletteCount; i++, at += 2)
+                    System.Buffers.Binary.BinaryPrimitives.WriteUInt16LittleEndian(o[at..], palette[i]);
+                System.Buffers.Binary.BinaryPrimitives.WriteInt32LittleEndian(o[at..], indexCount); at += 4;
+                indices.AsSpan(0, indexCount).CopyTo(o[at..]); at += indexCount;
             }
             else
             {
-                writer.Write(allMaterials.Count);
-                foreach (ushort material in allMaterials)
-                    writer.Write(material);
+                System.Buffers.Binary.BinaryPrimitives.WriteInt32LittleEndian(o[at..], materialCount); at += 4;
+                for (int i = 0; i < materialCount; i++, at += 2)
+                    System.Buffers.Binary.BinaryPrimitives.WriteUInt16LittleEndian(o[at..], allMaterials[i]);
             }
-            writer.Write(offsets.Count);
-            writer.Write(offsets.ToArray());
-            writer.Flush();
-            return stream.ToArray();
+            System.Buffers.Binary.BinaryPrimitives.WriteInt32LittleEndian(o[at..], offsetCount); at += 4;
+            offsets.AsSpan(0, offsetCount).CopyTo(o[at..]);
+            return result;
         }
+
+        /// <summary>One thread's buffers for <see cref="Serialize"/> (the world tick and the Environment Server's worker each have one).</summary>
+        private sealed class SerializeScratch
+        {
+            public readonly int[] PaletteOf = new int[65536];
+            public readonly byte[] Mask = new byte[Count / 8], Flags = new byte[Count], Indices = new byte[Count], Offsets = new byte[Count * 3];
+            public readonly ushort[] AllMaterials = new ushort[Count], Palette = new ushort[65536];
+        }
+
+        [ThreadStatic] private static SerializeScratch scratch;
 
         /// <summary>
         /// Reads SerializeBlockData format 2 (the inverse of <see cref="Serialize"/>) starting at <paramref name="offset"/>.
