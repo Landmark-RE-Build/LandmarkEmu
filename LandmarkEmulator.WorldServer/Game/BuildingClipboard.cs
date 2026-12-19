@@ -102,8 +102,8 @@ namespace LandmarkEmulator.WorldServer.Game
             /// Paste mode (request +0x148, constructor default 1; the paste writer FUN_1430b96a0 copies the paste cursor's
             /// +0x2c8: 2 Paste Air, 3 Paste Interior Air, 1 when Remove voxels is set) and the Remove voxels ("Paste as
             /// Delete") flag (+0x14c, cursor +0x2c4). The paste applies the mode to interior empty space (0xFFFC: air in modes
-            /// 2 and 3, else not written; <see cref="PastedMaterial"/>); surrounding air is not applied; Remove voxels erases the
-            /// copy's shape (<see cref="AsErase"/>).
+            /// 2 and 3, else not written; <see cref="PastedMaterial"/>). On-grid mode 2 clipboard paste also applies
+            /// surrounding air inside the selection. Remove voxels erases the copy's shape (<see cref="AsErase"/>).
             /// </summary>
             public uint PasteMode;
             public bool AsDelete;
@@ -533,7 +533,13 @@ namespace LandmarkEmulator.WorldServer.Game
             long baseY = (long)cellY * BlockData.Size + request.Y + shift[1] + adjY;
             long baseZ = (long)cellZ * BlockData.Size + request.Z + shift[2] + adjZ;
 
-            Dictionary<ulong, List<TerrainEdits.VoxelValue>> byCell = TurnedVoxels(clipboard, m, baseX, baseY, baseZ, request.PasteMode);
+            uint zone = session.ZoneId;
+            Func<ulong, byte[], List<TerrainEdits.VoxelValue>> readDestination =
+                request.PasteMode == PasteAirMode && !request.AsDelete && request.TemplateGuid == 0
+                    ? (cell, mask) => Env.Read(cell, mask, zone)
+                    : null;
+            Dictionary<ulong, List<TerrainEdits.VoxelValue>> byCell = TurnedVoxels(clipboard, m, baseX, baseY, baseZ,
+                request.PasteMode, readDestination);
             if (request.AsDelete)
                 byCell = AsErase(byCell);
             if ((byCell.Count == 0 && (clipboard.Props.Count == 0 || request.AsDelete)) || byCell.Count > (request.TemplateGuid != 0 ? MaxCellsPerDesign : MaxCellsPerEdit))
@@ -542,7 +548,6 @@ namespace LandmarkEmulator.WorldServer.Game
                 return null;
             }
 
-            uint zone = session.ZoneId;
             MergeVertexOnly(byCell, zone, session.PlayerGuid);
             // The box of a placed Player Studio copy (world units), recorded once it is placed (TemplateInstances).
             (double X, double Y, double Z)? studioMin = null, studioMax = null;
@@ -680,11 +685,12 @@ namespace LandmarkEmulator.WorldServer.Game
         /// <para>
         /// Which material each clipboard voxel writes is <see cref="PastedMaterial"/> (the client's paste rule): interior
         /// empty space (0xFFFC) is never written as a material — air in the Paste Air / Paste Interior Air modes, nothing
-        /// otherwise. Air written that way takes the vertex of its cube like a solid voxel does.
+        /// otherwise. On-grid mode 2 clipboard paste also writes surrounding air within the visible selection.
+        /// Air takes the vertex of its cube like a solid voxel does.
         /// </para>
         /// </summary>
         internal static Dictionary<ulong, List<TerrainEdits.VoxelValue>> TurnedVoxels(Clipboard clipboard, int[] m, long baseX, long baseY, long baseZ,
-            uint pasteMode = PasteSolidsMode)
+            uint pasteMode = PasteSolidsMode, Func<ulong, byte[], List<TerrainEdits.VoxelValue>> readDestination = null)
         {
             int[] size = { (int)clipboard.SizeX, (int)clipboard.SizeY, (int)clipboard.SizeZ };
             long[] b = { baseX, baseY, baseZ };
@@ -699,6 +705,7 @@ namespace LandmarkEmulator.WorldServer.Game
             var solid = new Dictionary<(long X, long Y, long Z), ushort>();
             var air = new HashSet<(long X, long Y, long Z)>();
             var vertex = new Dictionary<(long X, long Y, long Z), (byte, byte, byte)>();
+            var unset = new Dictionary<ulong, byte[]>();
             for (int sz = 0; sz <= size[2]; sz++)
                 for (int sx = 0; sx <= size[0]; sx++)
                     for (int sy = 0; sy <= size[1]; sy++)
@@ -708,12 +715,26 @@ namespace LandmarkEmulator.WorldServer.Game
                         byte flags = source.Flags[from];
                         int[] s = { sx, sy, sz };
                         long gx = b[0] + Dot(m, 0, s), gy = b[1] + Dot(m, 1, s), gz = b[2] + Dot(m, 2, s);
-                        if (PastedMaterial(flags, source.Materials[from], pasteMode, sx == 0 || sy == 0 || sz == 0) is ushort written)
+                        bool padding = sx == 0 || sy == 0 || sz == 0;
+                        if (PastedMaterial(flags, source.Materials[from], pasteMode, padding) is ushort written)
                         {
                             if (written != 0)
                                 solid[(gx, gy, gz)] = written;
                             else
                                 air.Add((gx, gy, gz));
+                        }
+                        else if (readDestination != null && pasteMode == PasteAirMode && !padding && gx >= 0 && gy >= 0 && gz >= 0)
+                        {
+                            // Only present clipboard blocks are visited. A missing block does not establish air.
+                            if ((flags & 1) != 0 && source.Materials[from] == 0)
+                                air.Add((gx, gy, gz));
+                            else if ((flags & 1) == 0)
+                            {
+                                var (cell, index) = Address(gx, gy, gz);
+                                if (!unset.TryGetValue(cell, out byte[] mask))
+                                    unset[cell] = mask = new byte[BlockData.Count / 8];
+                                mask[index >> 3] |= (byte)(0x80 >> (index & 7));
+                            }
                         }
                         if ((flags & 2) != 0)
                         {
@@ -723,12 +744,16 @@ namespace LandmarkEmulator.WorldServer.Game
                         }
                     }
             var byCell = new Dictionary<ulong, List<TerrainEdits.VoxelValue>>();
+            static (ulong Cell, int Index) Address(long gx, long gy, long gz)
+                => (TerrainStore.CellId(TerrainEdits.Level, (uint)(gx / BlockData.Size), (uint)(gy / BlockData.Size), (uint)(gz / BlockData.Size)),
+                    TerrainEdits.VoxelIndex((int)(gx % BlockData.Size), (int)(gy % BlockData.Size), (int)(gz % BlockData.Size)));
+
             void Add(long gx, long gy, long gz, TerrainEdits.VoxelValue value)
             {
-                ulong cell = TerrainStore.CellId(TerrainEdits.Level, (uint)(gx / BlockData.Size), (uint)(gy / BlockData.Size), (uint)(gz / BlockData.Size));
+                var (cell, index) = Address(gx, gy, gz);
                 if (!byCell.TryGetValue(cell, out var values))
                     byCell[cell] = values = new List<TerrainEdits.VoxelValue>();
-                values.Add(value with { Index = TerrainEdits.VoxelIndex((int)(gx % BlockData.Size), (int)(gy % BlockData.Size), (int)(gz % BlockData.Size)) });
+                values.Add(value with { Index = index });
             }
             foreach (((long gx, long gy, long gz), ushort material) in solid)
             {
@@ -756,6 +781,32 @@ namespace LandmarkEmulator.WorldServer.Game
                     touches = solid.ContainsKey((gx + (d & 1), gy + (d >> 1 & 1), gz + (d >> 2)));
                 if (touches)
                     Add(gx, gy, gz, new TerrainEdits.VoxelValue(0, 2, 0, o0, o1, o2));
+            }
+
+            foreach ((ulong cell, byte[] mask) in unset)
+            {
+                byCell.TryGetValue(cell, out var values);
+                var surface = new Dictionary<int, int>();
+                if (values != null)
+                    for (int i = 0; i < values.Count; i++)
+                        if (values[i].Flags == 2)
+                            surface[values[i].Index] = i;
+
+                foreach (TerrainEdits.VoxelValue old in readDestination(cell, mask))
+                {
+                    // Only a known solid in the destination build layer can be cleared by an unset sample.
+                    if ((old.Flags & 1) == 0 || old.Material == 0 || old.Material >= VoxelTemplate.InteriorAir)
+                        continue;
+
+                    if (surface.TryGetValue(old.Index, out int i))
+                        values[i] = values[i] with { Flags = 3 };
+                    else
+                    {
+                        if (values == null)
+                            byCell[cell] = values = new List<TerrainEdits.VoxelValue>();
+                        values.Add(old with { Material = 0 });
+                    }
+                }
             }
             return byCell;
         }
